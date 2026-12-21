@@ -4,7 +4,7 @@ Checked on 2026-12-21 and 2026-12-22. The app is feasible. Xbox is the one part 
 
 | Goal | Verdict | Still unproven |
 | --- | --- | --- |
-| Steam logins that last | Yes | How long Steam must stay online to renew a login |
+| Steam logins that last | Yes | Whether Windows gives the same numbers as the Linux PC measured here |
 | Fast switching | Partly | Steam's own restart takes most of the time |
 | Official Xbox app with Game Pass | Likely | Whether its saved sign-in can be swapped |
 | Epic, Riot, Battle.net and others | Yes | Nothing. TcNo and accshift already switch these |
@@ -27,16 +27,18 @@ An account opened with 61 days left and then ignored for two months is signed ou
 
 Both renewals come from one account, so the 60-day limit is an observation. Valve does not publish the window ([server PR 654][pr654]).
 
+A renewal takes seconds. Steam's `logs/configstore_log.txt` records every time it saves `local.vdf`. In both renewals that save came 1 and 4 seconds after the logon. Steam saved the file within a minute of only 6 of the 439 repeat logons with more than 60 days left. One normal start of Steam should therefore be enough to renew a login, and the log shows when the new token is on disk.
+
 ## What current switchers do
 
-TcNo v4.0.10 edits `loginusers.vdf` and two registry values, then restarts Steam ([`switcher.go`][tcno-switch]). Its source never mentions `local.vdf`, so it cannot see that a login is about to expire. Its author's answer to a similar report is that staying signed in is up to Steam ([issue 196][tcno196]).
+TcNo v4.0.10 edits `loginusers.vdf` and two registry values, then restarts Steam ([`switcher.go`][tcno-switch]). Its source never mentions `local.vdf`, so it cannot see that a login is about to expire. Its author's answer to a similar report is that staying signed in is up to Steam ([issue 196][tcno196]). It also does not check whether the sign-in worked. It reports the switch as done once it has asked Windows to start Steam.
 
 TcNo also writes `RememberPassword` = 0 for every account except the target. The effect on the other logins is unknown and should be tested on Windows.
 
 ## Keeping logins alive
 
 1. Read each account's expiry date and show it in the app.
-2. When an account has less than 60 days left, open Steam once as that account so Steam renews it. This is about two logons per account per year.
+2. When an account has less than 60 days left, start Steam once as that account, wait until `local.vdf` is saved, then go back to the account that was signed in before. This is about two extra logons per account per year.
 3. Later, renew in the background without opening Steam. Valve's protocol has a call for it, `GenerateAccessTokenForApp` with renewal allowed ([protocol file][proto]). `swch` already logs on from Rust with the cached token and makes this call with renewal turned off ([`native_steam.rs`][swch]). `SteamDock` writes tokens back into `local.vdf` ([`connect-cache.ts`][steamdock]). None of the six switchers checked combines the two.
 4. Never restore an older copy of a token over a newer one. After a renewal the old token stops working ([steam-user documentation][steamuser]).
 
@@ -95,7 +97,7 @@ Three other projects are useful for comparison:
 
 1. Read `connection_log.txt` there and confirm the 211-day and 60-day numbers.
 2. Sign in to two accounts in the Xbox app, record which files and credentials change, then try to restore the first account.
-3. Open one account with less than 60 days left and measure how long Steam needs to renew it.
+3. Open one account with less than 60 days left and check that Steam saves `local.vdf` within seconds of the logon.
 4. Switch once with TcNo, then check whether the other accounts still have their tokens in `local.vdf`.
 
 [accshift]: https://github.com/klNuno/accshift
