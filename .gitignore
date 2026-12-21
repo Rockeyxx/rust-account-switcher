@@ -1,0 +1,5 @@
+# EGM briefs, drafts and review reports
+/.egm/
+
+# Read-only clone of the original app
+/reference/
