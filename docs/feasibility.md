@@ -1,13 +1,14 @@
 # Feasibility: a Windows account switcher with Xbox and lasting Steam logins
 
-Checked on 2026-12-21 and 2026-12-22. The app is feasible. Xbox is the one part that needs a test on Windows before it is built, because no published tool shows a working method.
+Checked on 2026-12-21 and 2026-12-22. The app is feasible. The Xbox switch, which no published tool offers, was tried on a Windows 11 PC and works.
 
 | Goal | Verdict | Still unproven |
 | --- | --- | --- |
 | Steam logins that last | Yes | Nothing. Steam on Windows gave the same numbers as on Linux |
 | Fast switching | Partly | Steam's own restart takes most of the time |
-| Official Xbox app with Game Pass | Likely | Whether its saved sign-in can be swapped |
+| Official Xbox app | Yes, in about 7 seconds | Whether the Microsoft Store account, which holds Game Pass, can be switched too |
 | Epic, Riot, Battle.net and others | Yes | Nothing. TcNo and accshift already switch these |
+| Little RAM and CPU use | Yes | The numbers on Windows. The window was measured on Linux only |
 
 ## Why Steam logins die
 
@@ -58,28 +59,63 @@ The slowness reported for TcNo was a window that froze for about 15 seconds with
 
 ## Xbox app
 
-- The official switch is Sign out, Sign in, Switch accounts, then pick an account already linked to the PC ([Windows Report][winreport]).
-- Game Pass follows the Microsoft Store account, which is a separate setting inside the Xbox app ([Microsoft Q&A][qa-store]). Microsoft's developer documentation says that 10 to 15% of Xbox users on Windows have a different account in the Store ([GDK documentation][gdk-mismatch]). A full switch has to change both.
-- The sign-in is shared with Windows, the Store and Game Bar. Users report the app signing itself back in to the old account ([Microsoft Q&A][qa-loop]).
+The registry key `HKCU\Software\Microsoft\GamingServicesAuth` decides which account the Xbox app uses. It has two values: `Xuid`, the Xbox user ID, and `AccountIdV1`, the ID of the Microsoft account. Neither is a password or a token. A switch has four steps:
 
-Microsoft's support answers place the saved sign-in in Credential Manager entries that start with `Xbl` and in the `TokenBroker` folder of the Xbox Identity Provider ([Microsoft Q&A][qa-creds]). That is out of date for the current app. The Windows PC checked here had the app open and signed in (version 2701.1001.48.0, Gaming Services 39.120.8001.0). It had no `Xbl` entries, and that folder had not changed for 210 days. These places were in use instead:
+1. Close the Xbox app.
+2. Stop the Windows service `GamingServices`.
+3. Write the two values of the other account.
+4. Start the service and the Xbox app.
 
-| Place | What it holds |
+Windows then fetches new Xbox tokens for that account by itself. In one test none of its old token files were left, and the switch still worked without a password. Administrator rights were not needed, because the service's permissions let any signed-in user stop and start it.
+
+This was tested on the Windows 11 PC with two accounts that had both used the app before (app version 2701.1001.48.0, Gaming Services 39.120.8001.0):
+
+| What was changed | Result |
 | --- | --- |
-| Registry key `HKCU\Software\Microsoft\XboxLive` | The current Xbox user: account ID, Xbox ID and gamertag |
-| `LocalState\Auth` in the Gaming Services package folder | Xbox tokens, encrypted for the Windows user ([Xbox-Achievement-Unlocker][xau]). That user can change the files without administrator rights |
-| Windows' own account stores | The Microsoft accounts on the PC. It had four at the same time, and the Xbox app used a different one than Windows itself |
+| The registry key `XboxLive`, the token files in the Gaming Services folder and the app's own files, with and without a service restart | The app stayed on the old account |
+| The two values, without a service restart | The app stayed on the old account |
+| The two values and a service restart, with the app closed first | 4 of 4 switches worked. The new account was on the screen after 6.3 to 7.5 seconds |
+| The same with the app left open | 3 of 3 switches worked, after 9.3 to 10.1 seconds. The app reloaded itself |
 
-There are two possible methods:
+Writing the values and restarting the service took about 2 of those seconds. The rest is the Xbox app loading.
 
-1. Save and restore the registry key and the token folder for each account. The Microsoft accounts themselves stay signed in to Windows, so they may not need to be copied. TcNo already does a similar swap for Epic (a Credential Manager entry) and for WhatsApp and Spotify (Microsoft Store apps) ([`Platforms.json`][tcno-platforms]).
-2. If the app rejects that, automate the official Switch accounts menu. It is slower but uses the supported path.
+The test script knew the first account by its gamertag in the app's window. It could not read the second account's gamertag. For that account it checked that the first gamertag was gone and that Windows had filled in the second account's ID. The owner also looked at the app once and saw the second account.
+
+If a Microsoft update breaks this method, the official way can be automated: Sign out, Sign in, then pick the account from a list. On this PC that did not ask for a password.
+
+### Game Pass
+
+The Xbox app on a PC uses two accounts ([Xbox Support][xbox-two]):
+
+- The Xbox profile is used for friends, achievements, in-game purchases and game streaming.
+- The Microsoft Store account provides the bought games and Game Pass. It has its own setting in the app: Settings, Account, "Change my Microsoft Store account".
+
+The switch above changes only the profile. Game Pass stays with the Store account, and another profile on the same PC can play with it. The app shows a banner when the two accounts differ. Someone who has a separate Game Pass on each account also needs the Store account to change. Whether that can be done in a similar way has not been tried.
+
+### What is still unknown
+
+- How long Windows keeps a Microsoft account signed in when nobody uses it.
+- What a restart of `GamingServices` does to a game from the Xbox app that is running or installing. Until that is tested, the app should not switch at such a moment.
 
 GitHub searches for an Xbox account switcher returned no repositories.
 
+## A window without a browser
+
+The owner wants as little RAM and CPU use as possible, so the app's window will not contain a browser. A throwaway copy of the planned main window was drawn with [Slint][slint] 1.19.1, a GUI library for Rust, without using the graphics card. These are the numbers on the Linux PC with 30 accounts and their pictures loaded. Two runs differed by at most 0.1 MB and 0.01 seconds.
+
+| State | The program's own RAM | CPU time |
+| --- | --- | --- |
+| In the background, window not opened yet | 4 MB | 0.06 s to start, then none |
+| Window open | 6 MB | 0.05 s to open, then none |
+| Window closed again | 6 MB | None |
+
+With the shared system libraries and its own program file counted, the total was 32 MB. Starting the program, drawing the window with 7 accounts and saving it as a picture took about 0.09 seconds.
+
+Names with emoji and names in Arabic, Chinese, Japanese, Korean and Russian were drawn correctly. Slint can be used under GPL-3.0, the license this app needs anyway.
+
 ## How to build it
 
-The owner chose to port [TcNo][tcno] v4.0.10 to Rust with [rust-anything][rustany] first, and then add the Xbox and login features. New code would have to relearn what TcNo already knows about each launcher. Its Epic switch is one example. It swaps a Windows credential together with Epic's login files, puts the old state back if a step fails, and keeps encrypted recovery copies ([`epic_new_launcher.go`][tcno-epic]). The Xbox app needs the same kind of swap.
+The owner chose to port [TcNo][tcno] v4.0.10 to Rust with [rust-anything][rustany] first, and then add the Xbox and login features. New code would have to relearn what TcNo already knows about each launcher. Its Epic switch is one example. It swaps a Windows credential together with Epic's login files, puts the old state back if a step fails, and keeps encrypted recovery copies ([`epic_new_launcher.go`][tcno-epic]).
 
 TcNo is licensed under GPL-3.0, so a published port has to use GPL-3.0 too.
 
@@ -106,17 +142,15 @@ Three other projects are useful for comparison:
 
 ## Next tests on Windows
 
-1. Switch between two accounts in the Xbox app by hand and record what changes in the places above. Then try to put the first account back.
-2. Switch once with TcNo v4.0.10, then check whether the other accounts still have their tokens in `local.vdf`. An older TcNo is installed on the PC checked here, and all three accounts in Steam's list still have theirs.
+1. Switch once with TcNo v4.0.10, then check whether the other accounts still have their tokens in `local.vdf`. An older TcNo is installed on the PC checked here, and all three accounts in Steam's list still have theirs.
+2. Measure the RAM and CPU use of the window.
+3. Restart `GamingServices` while a game from the Xbox app is running, and again while one is installing.
 
 [accshift]: https://github.com/klNuno/accshift
-[gdk-mismatch]: https://learn.microsoft.com/en-us/gaming/gdk/docs/store/commerce/pc-specific-considerations/xstore-handling-mismatched-store-accounts
 [pr654]: https://github.com/stardew-valley-dedicated-server/server/pull/654
 [proto]: https://github.com/SteamTracking/Protobufs/blob/master/steam/steammessages_auth.steamclient.proto
-[qa-creds]: https://learn.microsoft.com/en-us/answers/questions/5706900/i-cant-switch-emails-on-the-xbox-app
-[qa-loop]: https://learn.microsoft.com/en-us/answers/questions/6025292/xbox-account-sign-out-and-sign-in-issue
-[qa-store]: https://learn.microsoft.com/en-us/answers/questions/1528596/i-bought-the-game-pass-ultimate-subscription-and-m
 [rustany]: https://github.com/erkamyaman/rust-anything
+[slint]: https://github.com/slint-ui/slint
 [steamdock]: https://github.com/Belagum/SteamDock/blob/main/src/main/steam/connect-cache.ts
 [steamroom]: https://github.com/landaire/steamroom
 [steamuser]: https://github.com/DoctorMcKay/node-steam-user#renewrefreshtokens
@@ -124,10 +158,8 @@ Three other projects are useful for comparison:
 [swch]: https://github.com/Kabarab/swch/blob/main/src/auto_claim/native_steam.rs
 [tcno]: https://github.com/TCNOco/TcNo-Acc-Switcher
 [tcno-epic]: https://github.com/TCNOco/TcNo-Acc-Switcher/blob/v4.0.10/internal/basic/epic_new_launcher.go
-[tcno-platforms]: https://github.com/TCNOco/TcNo-Acc-Switcher/blob/v4.0.10/Platforms.json
 [tcno-quit]: https://github.com/TCNOco/TcNo-Acc-Switcher/blob/v4.0.10/internal/steam/native_quit_windows.go
 [tcno-switch]: https://github.com/TCNOco/TcNo-Acc-Switcher/blob/v4.0.10/internal/steam/switcher.go
 [tcno196]: https://github.com/TCNOco/TcNo-Acc-Switcher/issues/196
 [tcno263]: https://github.com/TCNOco/TcNo-Acc-Switcher/issues/263
-[winreport]: https://windowsreport.com/switch-accounts-xbox-app-windows-11/
-[xau]: https://github.com/Fumo-Unlockers/Xbox-Achievement-Unlocker/pull/545
+[xbox-two]: https://support.xbox.com/en-US/help/account-profile/manage-account/gaming-and-store-accounts
