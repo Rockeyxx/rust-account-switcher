@@ -6,6 +6,8 @@
 //! In tests, [`fake::Fake`] takes the place of Windows and the folders are temporary ones.
 
 pub mod fake;
+#[cfg(windows)]
+pub mod windows;
 
 use std::path::{Path, PathBuf};
 use std::time::Duration;

@@ -1,0 +1,572 @@
+//! Lists the running programs and closes those of a launcher.
+//!
+//! Windows gives the ID of a program that has ended to a new one. So a program counts as the same
+//! only if its ID and its start time are the same. Before it is ended, the app holds a handle to it,
+//! and as long as somebody holds one, Windows does not give the ID away.
+
+use std::mem::offset_of;
+use std::path::PathBuf;
+use std::time::{Duration, Instant};
+
+use ::windows::Wdk::System::SystemInformation::{
+    NtQuerySystemInformation, SystemProcessInformation,
+};
+use ::windows::Win32::Foundation::{
+    ERROR_ACCESS_DENIED, ERROR_INVALID_PARAMETER, FILETIME, HANDLE, HWND, LPARAM,
+    STATUS_INFO_LENGTH_MISMATCH, UNICODE_STRING, WAIT_OBJECT_0, WPARAM,
+};
+use ::windows::Win32::System::RemoteDesktop::ProcessIdToSessionId;
+use ::windows::Win32::System::Threading::{
+    GetCurrentProcess, GetProcessTimes, IsProcessCritical, OpenProcess, PROCESS_ACCESS_RIGHTS,
+    PROCESS_NAME_WIN32, PROCESS_QUERY_LIMITED_INFORMATION, PROCESS_SYNCHRONIZE, PROCESS_TERMINATE,
+    QueryFullProcessImageNameW, TerminateProcess, WaitForSingleObject,
+};
+use ::windows::Win32::System::WindowsProgramming::SYSTEM_PROCESS_INFORMATION;
+use ::windows::Win32::UI::WindowsAndMessaging::{
+    EnumWindows, GW_OWNER, GetShellWindow, GetWindow, GetWindowTextW, GetWindowThreadProcessId,
+    IsWindowVisible, PostMessageW, SC_CLOSE, WM_CLOSE, WM_SYSCOMMAND,
+};
+use ::windows::core::{BOOL, PWSTR};
+
+use super::{Handle, Windows, failed, number};
+use crate::error::{Error, Problem, Result};
+use crate::os::{Close, CloseMethod, Owner, Program, Programs, Session, Start, belongs_to};
+
+/// How long programs may take after the close message, and after they were ended.
+const PATIENCE: Duration = Duration::from_secs(5);
+const PAUSE: Duration = Duration::from_millis(100);
+/// Some programs with an icon next to the clock make a new hidden window when the first one closes.
+/// The second message reaches that one.
+const SECOND_MESSAGE: Duration = Duration::from_millis(200);
+
+/// A running program, as Windows' own list describes it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct Seen {
+    id: u32,
+    parent: u32,
+    session: u32,
+    /// In steps of 100 nanoseconds. Together with the ID it means one program only.
+    started: u64,
+    name: String,
+}
+
+impl Seen {
+    fn is(&self, other: &Seen) -> bool {
+        self.id == other.id && self.started == other.started
+    }
+
+    fn describe(&self, own_session: u32) -> Program {
+        Program {
+            id: self.id,
+            parent: self.parent,
+            name: self.name.clone(),
+            owner: match self.session {
+                session if session == own_session => Owner::User,
+                // Windows runs its services there. Nobody signs in to it.
+                0 => Owner::System,
+                _ => Owner::OtherUser,
+            },
+        }
+    }
+}
+
+// The list of all programs
+
+/// All running programs. Windows names them in one answer, also those of other users, and needs no
+/// rights to the programs themselves for that.
+fn look() -> Result<Vec<Seen>> {
+    let programs = parse(&process_information()?)
+        .ok_or_else(|| Error::unexpected("the list of programs has another form"))?;
+    // The place of the start time is not in Microsoft's documentation, so the app looks at itself.
+    // SAFETY: this handle always means the own process, and nobody has to close it.
+    let started = start_time(unsafe { GetCurrentProcess() })?;
+    let own = std::process::id();
+    if !programs.iter().any(|p| p.id == own && p.started == started) {
+        return Err(Error::unexpected("the list of programs is not complete"));
+    }
+    Ok(programs)
+}
+
+/// The answer of Windows, and the address where it was. The texts in it are named by addresses.
+struct Information {
+    /// Numbers of 8 bytes, because Windows wants the buffer at such an address.
+    buffer: Vec<u64>,
+}
+
+fn process_information() -> Result<Information> {
+    let mut size = 512 * 1024;
+    loop {
+        let mut buffer = vec![0_u64; size / 8];
+        let mut needed = 0;
+        // SAFETY: the buffer is as long as the function is told, and lives until after the call.
+        let status = unsafe {
+            NtQuerySystemInformation(
+                SystemProcessInformation,
+                buffer.as_mut_ptr().cast(),
+                (buffer.len() * 8) as u32,
+                &mut needed,
+            )
+        };
+        if status == STATUS_INFO_LENGTH_MISMATCH && size < 256 * 1024 * 1024 {
+            // New programs may have started until the next call.
+            size = (size * 2).max(needed as usize + 64 * 1024);
+            continue;
+        }
+        status.ok().map_err(failed("list the programs"))?;
+        return Ok(Information { buffer });
+    }
+}
+
+impl Information {
+    fn bytes<const N: usize>(&self, at: usize) -> Option<[u8; N]> {
+        let mut bytes = [0; N];
+        for (i, byte) in bytes.iter_mut().enumerate() {
+            let at = at.checked_add(i)?;
+            *byte = self.buffer.get(at / 8)?.to_ne_bytes()[at % 8];
+        }
+        Some(bytes)
+    }
+
+    fn u16(&self, at: usize) -> Option<u16> {
+        self.bytes(at).map(u16::from_ne_bytes)
+    }
+
+    fn u32(&self, at: usize) -> Option<u32> {
+        self.bytes(at).map(u32::from_ne_bytes)
+    }
+
+    fn u64(&self, at: usize) -> Option<u64> {
+        self.bytes(at).map(u64::from_ne_bytes)
+    }
+
+    fn text(&self, at: usize) -> Option<String> {
+        let length = usize::from(self.u16(at + offset_of!(UNICODE_STRING, Length))?) / 2;
+        if length == 0 {
+            return Some(String::new());
+        }
+        let address = self.u64(at + offset_of!(UNICODE_STRING, Buffer))? as usize;
+        let start = address.checked_sub(self.buffer.as_ptr() as usize)?;
+        let units: Option<Vec<u16>> = (0..length).map(|i| self.u16(start + i * 2)).collect();
+        Some(String::from_utf16_lossy(&units?))
+    }
+}
+
+/// The start time is the fourth number of 8 bytes in the part that Microsoft calls reserved.
+const STARTED: usize = offset_of!(SYSTEM_PROCESS_INFORMATION, Reserved1) + 24;
+/// The ID of the program that started this one.
+const PARENT: usize = offset_of!(SYSTEM_PROCESS_INFORMATION, Reserved2);
+
+/// Nothing if the answer does not have the expected form.
+fn parse(information: &Information) -> Option<Vec<Seen>> {
+    let mut programs = Vec::new();
+    let mut at = 0;
+    loop {
+        let field = |offset: usize| at + offset;
+        let id = information.u64(field(offset_of!(
+            SYSTEM_PROCESS_INFORMATION,
+            UniqueProcessId
+        )))?;
+        programs.push(Seen {
+            id: id.try_into().ok()?,
+            parent: information.u64(field(PARENT))?.try_into().ok()?,
+            session: information.u32(field(offset_of!(SYSTEM_PROCESS_INFORMATION, SessionId)))?,
+            started: information.u64(field(STARTED))?,
+            name: information.text(field(offset_of!(SYSTEM_PROCESS_INFORMATION, ImageName)))?,
+        });
+        match information.u32(field(offset_of!(
+            SYSTEM_PROCESS_INFORMATION,
+            NextEntryOffset
+        )))? {
+            0 => break,
+            next => at += next as usize,
+        }
+    }
+    // 0 is no program. Windows counts there the time in which nothing runs.
+    programs.retain(|p| p.id != 0);
+    Some(programs)
+}
+
+fn own_session() -> Result<u32> {
+    let mut session = 0;
+    // SAFETY: the function writes one number.
+    unsafe { ProcessIdToSessionId(std::process::id(), &mut session) }
+        .map_err(failed("ProcessIdToSessionId"))?;
+    Ok(session)
+}
+
+// One program
+
+/// Nothing if no program has this ID any more.
+pub(super) fn open(id: u32, rights: PROCESS_ACCESS_RIGHTS) -> Result<Option<Handle>> {
+    // SAFETY: the function only takes numbers. The handle that it returns is ours.
+    match unsafe { OpenProcess(rights, false, id) } {
+        Ok(handle) => Ok(Some(Handle(handle))),
+        Err(error) if number(error.code()) == ERROR_INVALID_PARAMETER.0 as i32 => Ok(None),
+        Err(error) => Err(failed("OpenProcess")(error)),
+    }
+}
+
+fn is_denied(error: &Error) -> bool {
+    error.os_code() == Some(ERROR_ACCESS_DENIED.0 as i32)
+}
+
+fn start_time(program: HANDLE) -> Result<u64> {
+    let mut started = FILETIME::default();
+    let mut other = [FILETIME::default(); 3];
+    let [ended, kernel, user] = &mut other;
+    // SAFETY: the function writes four times into variables that live until after the call.
+    unsafe { GetProcessTimes(program, &mut started, ended, kernel, user) }
+        .map_err(failed("GetProcessTimes"))?;
+    Ok(u64::from(started.dwHighDateTime) << 32 | u64::from(started.dwLowDateTime))
+}
+
+/// The program's file, if Windows names it.
+pub(super) fn file_of(program: &Handle) -> Option<PathBuf> {
+    use std::os::windows::ffi::OsStringExt;
+    // The longest path that Windows allows.
+    let mut path = vec![0_u16; 32768];
+    let mut length = path.len() as u32;
+    // SAFETY: the buffer is as long as the function is told.
+    unsafe {
+        QueryFullProcessImageNameW(
+            program.0,
+            PROCESS_NAME_WIN32,
+            PWSTR(path.as_mut_ptr()),
+            &mut length,
+        )
+    }
+    .ok()?;
+    let path = path.get(..length as usize)?;
+    Some(std::ffi::OsString::from_wide(path).into())
+}
+
+fn has_ended(program: &Handle) -> bool {
+    // SAFETY: the handle is open and was opened with the right to wait. The call returns at once.
+    unsafe { WaitForSingleObject(program.0, 0) == WAIT_OBJECT_0 }
+}
+
+/// Windows stops with a blue screen when such a program ends.
+fn is_critical(program: &Handle) -> bool {
+    let mut critical = BOOL::default();
+    // SAFETY: the function writes one value.
+    let asked = unsafe { IsProcessCritical(program.0, &mut critical) };
+    asked.is_err() || critical.as_bool()
+}
+
+// Windows on the screen
+
+/// The windows that belong to no other window, also the hidden ones, each with its program.
+pub(super) fn top_windows() -> Vec<(HWND, u32)> {
+    unsafe extern "system" fn note(window: HWND, list: LPARAM) -> BOOL {
+        // SAFETY: `EnumWindows` passes on the address of the list below, which nobody else uses
+        // during that call.
+        let list = unsafe { &mut *(list.0 as *mut Vec<(HWND, u32)>) };
+        // SAFETY: Windows checks whether the window still exists.
+        let owned = unsafe { GetWindow(window, GW_OWNER) }.is_ok();
+        if !owned && let Some(program) = program_of(window) {
+            list.push((window, program));
+        }
+        true.into()
+    }
+    let mut list = Vec::new();
+    // SAFETY: `note` gets the address of `list` only during this call. An error means that this
+    // session has no windows.
+    let _ = unsafe { EnumWindows(Some(note), LPARAM(&raw mut list as isize)) };
+    list
+}
+
+pub(super) fn program_of(window: HWND) -> Option<u32> {
+    let mut program = 0;
+    // SAFETY: the function writes one number, and checks whether the window still exists.
+    let thread = unsafe { GetWindowThreadProcessId(window, Some(&mut program)) };
+    (thread != 0 && program != 0).then_some(program)
+}
+
+fn title(window: HWND) -> Option<String> {
+    let mut text = [0_u16; 512];
+    // SAFETY: the function gets the buffer with its length, and checks whether the window exists.
+    let length = unsafe { GetWindowTextW(window, &mut text) };
+    let text = String::from_utf16_lossy(text.get(..length.try_into().ok()?)?);
+    (!text.trim().is_empty()).then_some(text)
+}
+
+/// The program that shows the desktop and the taskbar.
+pub(super) fn shell() -> Option<u32> {
+    // SAFETY: the function takes nothing. Without a desktop it returns no window.
+    program_of(unsafe { GetShellWindow() })
+}
+
+/// Sends Windows' normal close message to all windows of these programs, as the X in the corner of
+/// a window does. Says whether there was any window.
+pub(super) fn ask_to_close(programs: &[u32]) -> bool {
+    let mut reached = false;
+    for (window, program) in top_windows() {
+        if programs.contains(&program) {
+            reached = true;
+            for (message, detail) in [(WM_SYSCOMMAND, SC_CLOSE as usize), (WM_CLOSE, 0)] {
+                // SAFETY: the message carries no address. It is put into the queue of the window,
+                // so the call does not wait for the program.
+                let _ = unsafe { PostMessageW(Some(window), message, WPARAM(detail), LPARAM(0)) };
+            }
+        }
+    }
+    reached
+}
+
+// Closing
+
+/// A launcher's programs and everything that they have started.
+pub(super) struct Family<'a> {
+    close: &'a Close,
+    session: u32,
+    members: Vec<Member>,
+}
+
+struct Member {
+    seen: Seen,
+    /// Nothing if it had already ended when it was found, or is part of Windows. Its children still
+    /// count.
+    handle: Option<Handle>,
+}
+
+impl Member {
+    fn runs(&self) -> bool {
+        self.handle
+            .as_ref()
+            .is_some_and(|handle| !has_ended(handle))
+    }
+}
+
+impl<'a> Family<'a> {
+    fn new(close: &'a Close) -> Result<Self> {
+        Ok(Self {
+            close,
+            session: own_session()?,
+            members: Vec::new(),
+        })
+    }
+
+    /// Looks for new members. A launcher can start another program while it closes.
+    ///
+    /// Fails with `RunsAsAdministrator` if there is one that the app may not end.
+    fn update(&mut self) -> Result<()> {
+        let all = look()?;
+        // The app may have been started by the launcher, and the desktop by a program of it. What
+        // these two have started does not belong to the launcher either.
+        let spared = [Some(std::process::id()), shell()];
+        loop {
+            let new = all.iter().find(|seen| {
+                seen.session == self.session
+                    && !spared.contains(&Some(seen.id))
+                    && !self.members.iter().any(|m| m.seen.is(seen))
+                    && (self.is_named(seen) || self.has_started(seen, &all))
+            });
+            let Some(new) = new else {
+                return Ok(());
+            };
+            self.members.push(Member {
+                handle: hold(new)?,
+                seen: new.clone(),
+            });
+        }
+    }
+
+    fn is_named(&self, seen: &Seen) -> bool {
+        let program = seen.describe(self.session);
+        belongs_to(&program, &self.close.names, &self.close.folder, || {
+            Windows.program_file(seen.id)
+        })
+    }
+
+    fn has_started(&self, child: &Seen, all: &[Seen]) -> bool {
+        parent_of(child, all, self.members.iter().map(|m| &m.seen))
+    }
+
+    fn running(&self) -> Vec<u32> {
+        let running = self.members.iter().filter(|m| m.runs());
+        running.map(|m| m.seen.id).collect()
+    }
+
+    /// Whether all have ended before the time was over.
+    pub(super) fn wait(&mut self, at_most: Duration) -> Result<bool> {
+        self.until_ended(at_most, |_| {})
+    }
+
+    fn end(&mut self) -> Result<()> {
+        // The oldest first, so that a launcher does not start its helpers again.
+        let ended = self.until_ended(PATIENCE, |family| {
+            family.members.sort_by_key(|m| m.seen.started);
+            for member in family.members.iter().filter(|m| m.runs()) {
+                if let Some(handle) = &member.handle {
+                    // SAFETY: the handle was opened with this right, and it can only mean the
+                    // program that `hold` has checked. A program that is ending anyway refuses,
+                    // so the result says nothing. The caller looks whether it has ended.
+                    let _ = unsafe { TerminateProcess(handle.0, 1) };
+                }
+            }
+        })?;
+        if ended {
+            Ok(())
+        } else {
+            Err(Problem::DidNotClose.into())
+        }
+    }
+
+    fn until_ended(&mut self, at_most: Duration, each_time: impl Fn(&mut Self)) -> Result<bool> {
+        let end = Instant::now() + at_most;
+        loop {
+            self.update()?;
+            if self.running().is_empty() {
+                return Ok(true);
+            }
+            if Instant::now() >= end {
+                return Ok(false);
+            }
+            each_time(self);
+            std::thread::sleep(PAUSE);
+        }
+    }
+}
+
+/// Whether one of `family` has started `child`. The ID of the parent can be old: if another program
+/// has it now, that one counts, and only if it is older than the child.
+fn parent_of<'a>(child: &Seen, all: &[Seen], mut family: impl Iterator<Item = &'a Seen>) -> bool {
+    let could_be = |p: &Seen| p.id == child.parent && p.started <= child.started;
+    match all.iter().find(|p| could_be(p)) {
+        Some(parent) => family.any(|member| member.is(parent)),
+        None => family.any(could_be),
+    }
+}
+
+/// Holds a program with the right to end it. Nothing if it has ended in the meantime, also if a new
+/// program has its ID, or if it is part of Windows.
+fn hold(seen: &Seen) -> Result<Option<Handle>> {
+    let rights = PROCESS_TERMINATE | PROCESS_QUERY_LIMITED_INFORMATION | PROCESS_SYNCHRONIZE;
+    let handle = match open(seen.id, rights) {
+        Ok(Some(handle)) => handle,
+        Ok(None) => return Ok(None),
+        Err(error) if is_denied(&error) => {
+            // Even an administrator may not end the programs that Windows protects.
+            let problem = match Windows.is_elevated() {
+                true => Problem::DidNotClose,
+                false => Problem::RunsAsAdministrator,
+            };
+            return Err(problem.into());
+        }
+        Err(error) => return Err(error),
+    };
+    let same = start_time(handle.0)? == seen.started;
+    Ok((same && !is_critical(&handle)).then_some(handle))
+}
+
+impl Programs for Windows {
+    fn programs(&self) -> Result<Vec<Program>> {
+        let session = own_session()?;
+        Ok(look()?.iter().map(|p| p.describe(session)).collect())
+    }
+
+    fn program_file(&self, id: u32) -> Option<PathBuf> {
+        file_of(&open(id, PROCESS_QUERY_LIMITED_INFORMATION).ok()??)
+    }
+
+    fn window_title(&self, id: u32) -> Option<String> {
+        let own = top_windows()
+            .into_iter()
+            .filter(|(_, program)| *program == id);
+        // SAFETY: the function only reads, and checks whether the window still exists.
+        let visible = own.filter(|(window, _)| unsafe { IsWindowVisible(*window) }.as_bool());
+        visible.map(|(window, _)| window).find_map(title)
+    }
+
+    fn needs_administrator_to_end(&self, id: u32) -> bool {
+        !self.is_elevated() && open(id, PROCESS_TERMINATE).is_err_and(|error| is_denied(&error))
+    }
+
+    fn close(&self, close: &Close) -> Result<()> {
+        let mut family = Family::new(close)?;
+        family.update()?;
+        if family.running().is_empty() {
+            return Ok(());
+        }
+        let ended = match &close.method {
+            CloseMethod::End => false,
+            CloseMethod::Ask { quit } => {
+                // If the launcher's own command cannot be started, its windows are asked.
+                let asked = quit.as_ref().is_some_and(|quit| self.start(quit).is_ok())
+                    || ask_twice(&family);
+                asked && family.wait(PATIENCE)?
+            }
+            CloseMethod::AltF4 { .. } => {
+                return Err(Error::unexpected("this way to close is not built yet"));
+            }
+        };
+        if ended { Ok(()) } else { family.end() }
+    }
+
+    fn start(&self, start: &Start) -> Result<()> {
+        super::launch::start(start)
+    }
+}
+
+fn ask_twice(family: &Family<'_>) -> bool {
+    let first = ask_to_close(&family.running());
+    std::thread::sleep(SECOND_MESSAGE);
+    ask_to_close(&family.running()) || first
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn seen(id: u32, parent: u32, started: u64) -> Seen {
+        Seen {
+            id,
+            parent,
+            session: 1,
+            started,
+            name: String::new(),
+        }
+    }
+
+    #[test]
+    fn a_child_is_younger_than_its_parent() {
+        let launcher = seen(8, 4, 100);
+        let family = [launcher.clone()];
+        let is_child = |child: &Seen, all: &[Seen]| parent_of(child, all, family.iter());
+        assert!(is_child(&seen(12, 8, 150), &family));
+        // It was started by an earlier program with the ID 8.
+        assert!(!is_child(&seen(12, 8, 50), &family));
+        // The launcher has ended, and its child runs on.
+        assert!(is_child(&seen(12, 8, 150), &[]));
+    }
+
+    #[test]
+    fn a_new_program_with_an_old_id_has_children_of_its_own() {
+        let family = [seen(8, 4, 100)];
+        let new = [seen(8, 4, 200)];
+        assert!(!parent_of(&seen(12, 8, 250), &new, family.iter()));
+        // This one is from the time before.
+        assert!(parent_of(&seen(12, 8, 150), &new, family.iter()));
+    }
+
+    #[test]
+    fn a_program_that_got_the_id_of_another_one_is_not_held() {
+        let own = std::process::id();
+        let all = look().unwrap();
+        let program = all.iter().find(|p| p.id == own).unwrap();
+        assert!(hold(program).unwrap().is_some());
+        let older = Seen {
+            started: program.started - 1,
+            ..program.clone()
+        };
+        assert!(hold(&older).unwrap().is_none());
+    }
+
+    #[test]
+    fn an_answer_that_ends_too_early_is_refused() {
+        let mut information = process_information().unwrap();
+        assert!(parse(&information).is_some());
+        information.buffer.truncate(20);
+        assert!(parse(&information).is_none());
+    }
+}

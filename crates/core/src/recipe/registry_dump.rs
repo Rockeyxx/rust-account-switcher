@@ -34,6 +34,10 @@ pub struct Entry {
     /// The value was there without any content.
     #[serde(rename = "empty", skip_serializing_if = "is_false")]
     pub is_empty: bool,
+    /// The data did not fit its type, such as a text without the zero at its end. `text` has the
+    /// bytes.
+    #[serde(rename = "raw", skip_serializing_if = "is_false")]
+    pub is_raw: bool,
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub values: BTreeMap<String, Entry>,
 }
@@ -122,6 +126,7 @@ impl Entry {
             is_empty: text.is_empty(),
             text,
             kind: registry::kind(value),
+            is_raw: matches!(value, Value::Other { .. }),
             values: BTreeMap::new(),
         }
     }
@@ -159,9 +164,15 @@ impl Entry {
     }
 
     fn write_one(&self, registry: &dyn Registry, key: &Key, name: &str, kind: u32) -> Result<()> {
-        let value = match self.is_empty {
-            true => Some(empty(kind)),
-            false => registry::from_text(kind, &self.text)?,
+        let value = if self.is_raw {
+            Some(Value::Other {
+                kind: self.kind,
+                data: registry::parse_hex(&self.text)?,
+            })
+        } else if self.is_empty {
+            Some(empty(kind))
+        } else {
+            registry::from_text(kind, &self.text)?
         };
         match value {
             Some(value) => registry.set_value(key, name, &value),
@@ -256,6 +267,19 @@ mod tests {
             Value::Other {
                 kind: 8,
                 data: Vec::new(),
+            },
+            // What Windows calls a text, but without the zero at its end, and without anything.
+            Value::Other {
+                kind: registry::TEXT,
+                data: vec![97, 0],
+            },
+            Value::Other {
+                kind: registry::TEXT,
+                data: Vec::new(),
+            },
+            Value::Other {
+                kind: registry::DWORD,
+                data: vec![1],
             },
             Value::Texts(vec![String::new()]),
             Value::Text(" ".into()),
