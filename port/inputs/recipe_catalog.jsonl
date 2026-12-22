@@ -1,0 +1,332 @@
+{"fn":"PortParsePlatformNames","args":[""]}
+{"fn":"PortParsePlatformNames","args":["{}"]}
+{"fn":"PortParsePlatformNames","args":["[]"]}
+{"fn":"PortParsePlatformNames","args":["x"]}
+{"fn":"PortParsePlatformNames","args":["{\"Platforms\":null}"]}
+{"fn":"PortParsePlatformNames","args":["{\"Platforms\":{}}"]}
+{"fn":"PortParsePlatformNames","args":["{\"Platforms\":[]}"]}
+{"fn":"PortParsePlatformNames","args":["{\"Platforms\":{\"a\":{}}"]}
+{"fn":"PortParsePlatformNames","args":["{\"Version\":1,\"Platforms\":{\"b\":{},\"A\":{},\"c\":{},\"B2\":{}}}"]}
+{"fn":"PortParsePlatformNames","args":["{\"Platforms\": {\"Zebra\": {}, \"apple\": {}, \"Über\": {}, \"_x\": {}, \"Äpfel\": {}, \"zebra2\": {}}}"]}
+{"fn":"PortParsePlatformNames","args":["﻿{\"Platforms\": {\"A\": {}}}"]}
+{"fn":"PortParseDescriptor","args":["","Escape from Tarkov"]}
+{"fn":"PortParsePlatformEntry","args":["","Escape from Tarkov"]}
+{"fn":"PortToPlatformEntry","args":["","Escape from Tarkov"]}
+{"fn":"PortParseDescriptor","args":["","OBS Studio"]}
+{"fn":"PortParsePlatformEntry","args":["","OBS Studio"]}
+{"fn":"PortToPlatformEntry","args":["","OBS Studio"]}
+{"fn":"PortParseDescriptor","args":["","Epic Games (Legacy)"]}
+{"fn":"PortParsePlatformEntry","args":["","Epic Games (Legacy)"]}
+{"fn":"PortToPlatformEntry","args":["","Epic Games (Legacy)"]}
+{"fn":"PortParseDescriptor","args":["","Epic Games"]}
+{"fn":"PortParsePlatformEntry","args":["","Epic Games"]}
+{"fn":"PortToPlatformEntry","args":["","Epic Games"]}
+{"fn":"PortParseDescriptor","args":["","GOG Galaxy"]}
+{"fn":"PortParsePlatformEntry","args":["","GOG Galaxy"]}
+{"fn":"PortToPlatformEntry","args":["","GOG Galaxy"]}
+{"fn":"PortParseDescriptor","args":["","Discord"]}
+{"fn":"PortParsePlatformEntry","args":["","Discord"]}
+{"fn":"PortToPlatformEntry","args":["","Discord"]}
+{"fn":"PortParseDescriptor","args":["","Discord Canary"]}
+{"fn":"PortParsePlatformEntry","args":["","Discord Canary"]}
+{"fn":"PortToPlatformEntry","args":["","Discord Canary"]}
+{"fn":"PortParseDescriptor","args":["","Discord PTB"]}
+{"fn":"PortParsePlatformEntry","args":["","Discord PTB"]}
+{"fn":"PortToPlatformEntry","args":["","Discord PTB"]}
+{"fn":"PortParseDescriptor","args":["","Riot Games"]}
+{"fn":"PortParsePlatformEntry","args":["","Riot Games"]}
+{"fn":"PortToPlatformEntry","args":["","Riot Games"]}
+{"fn":"PortParseDescriptor","args":["","Origin"]}
+{"fn":"PortParsePlatformEntry","args":["","Origin"]}
+{"fn":"PortToPlatformEntry","args":["","Origin"]}
+{"fn":"PortParseDescriptor","args":["","EA Desktop"]}
+{"fn":"PortParsePlatformEntry","args":["","EA Desktop"]}
+{"fn":"PortToPlatformEntry","args":["","EA Desktop"]}
+{"fn":"PortParseDescriptor","args":["","GeForce Now"]}
+{"fn":"PortParsePlatformEntry","args":["","GeForce Now"]}
+{"fn":"PortToPlatformEntry","args":["","GeForce Now"]}
+{"fn":"PortParseDescriptor","args":["","Ubisoft"]}
+{"fn":"PortParsePlatformEntry","args":["","Ubisoft"]}
+{"fn":"PortToPlatformEntry","args":["","Ubisoft"]}
+{"fn":"PortParseDescriptor","args":["","Meta Horizon Link"]}
+{"fn":"PortParsePlatformEntry","args":["","Meta Horizon Link"]}
+{"fn":"PortToPlatformEntry","args":["","Meta Horizon Link"]}
+{"fn":"PortParseDescriptor","args":["","Oculus"]}
+{"fn":"PortParsePlatformEntry","args":["","Oculus"]}
+{"fn":"PortToPlatformEntry","args":["","Oculus"]}
+{"fn":"PortParseDescriptor","args":["","Magic Arena"]}
+{"fn":"PortParsePlatformEntry","args":["","Magic Arena"]}
+{"fn":"PortToPlatformEntry","args":["","Magic Arena"]}
+{"fn":"PortParseDescriptor","args":["","PS Remote Play"]}
+{"fn":"PortParsePlatformEntry","args":["","PS Remote Play"]}
+{"fn":"PortToPlatformEntry","args":["","PS Remote Play"]}
+{"fn":"PortParseDescriptor","args":["","Albion Online"]}
+{"fn":"PortParsePlatformEntry","args":["","Albion Online"]}
+{"fn":"PortToPlatformEntry","args":["","Albion Online"]}
+{"fn":"PortParseDescriptor","args":["","Roblox"]}
+{"fn":"PortParsePlatformEntry","args":["","Roblox"]}
+{"fn":"PortToPlatformEntry","args":["","Roblox"]}
+{"fn":"PortParseDescriptor","args":["","Rockstar"]}
+{"fn":"PortParsePlatformEntry","args":["","Rockstar"]}
+{"fn":"PortToPlatformEntry","args":["","Rockstar"]}
+{"fn":"PortParseDescriptor","args":["","BattleNet"]}
+{"fn":"PortParsePlatformEntry","args":["","BattleNet"]}
+{"fn":"PortToPlatformEntry","args":["","BattleNet"]}
+{"fn":"PortParseDescriptor","args":["","Arena Breakout: Infinite"]}
+{"fn":"PortParsePlatformEntry","args":["","Arena Breakout: Infinite"]}
+{"fn":"PortToPlatformEntry","args":["","Arena Breakout: Infinite"]}
+{"fn":"PortParseDescriptor","args":["","Delta Force"]}
+{"fn":"PortParsePlatformEntry","args":["","Delta Force"]}
+{"fn":"PortToPlatformEntry","args":["","Delta Force"]}
+{"fn":"PortParseDescriptor","args":["","Jagex"]}
+{"fn":"PortParsePlatformEntry","args":["","Jagex"]}
+{"fn":"PortToPlatformEntry","args":["","Jagex"]}
+{"fn":"PortParseDescriptor","args":["","Steam"]}
+{"fn":"PortParsePlatformEntry","args":["","Steam"]}
+{"fn":"PortToPlatformEntry","args":["","Steam"]}
+{"fn":"PortParseDescriptor","args":["","Spotify (Windows Store)"]}
+{"fn":"PortParsePlatformEntry","args":["","Spotify (Windows Store)"]}
+{"fn":"PortToPlatformEntry","args":["","Spotify (Windows Store)"]}
+{"fn":"PortParseDescriptor","args":["","Telegram Desktop"]}
+{"fn":"PortParsePlatformEntry","args":["","Telegram Desktop"]}
+{"fn":"PortToPlatformEntry","args":["","Telegram Desktop"]}
+{"fn":"PortParseDescriptor","args":["","WhatsApp (Microsoft Store)"]}
+{"fn":"PortParsePlatformEntry","args":["","WhatsApp (Microsoft Store)"]}
+{"fn":"PortToPlatformEntry","args":["","WhatsApp (Microsoft Store)"]}
+{"fn":"PortParseDescriptor","args":["",""]}
+{"fn":"PortParsePlatformEntry","args":["",""]}
+{"fn":"PortToPlatformEntry","args":["",""]}
+{"fn":"PortParseDescriptor","args":["","steam"]}
+{"fn":"PortParsePlatformEntry","args":["","steam"]}
+{"fn":"PortToPlatformEntry","args":["","steam"]}
+{"fn":"PortParseDescriptor","args":["","Discord "]}
+{"fn":"PortParsePlatformEntry","args":["","Discord "]}
+{"fn":"PortToPlatformEntry","args":["","Discord "]}
+{"fn":"PortParseDescriptor","args":["","Unknown"]}
+{"fn":"PortParsePlatformEntry","args":["","Unknown"]}
+{"fn":"PortToPlatformEntry","args":["","Unknown"]}
+{"fn":"PortParseDescriptor","args":["{\"Platforms\": {\"X\": {}}}","X"]}
+{"fn":"PortToPlatformEntry","args":["{\"Platforms\": {\"X\": {}}}","X"]}
+{"fn":"PortParseDescriptor","args":["{\"Platforms\": {\"X\": {\"PathListToClear\": [\" SAME_AS_LOGIN_FILES \", \"\", \"  \", \" C:\\\\x \"], \"LoginFiles\": {\"b\": \"1\", \"a\": \"2\"}}}}","X"]}
+{"fn":"PortToPlatformEntry","args":["{\"Platforms\": {\"X\": {\"PathListToClear\": [\" SAME_AS_LOGIN_FILES \", \"\", \"  \", \" C:\\\\x \"], \"LoginFiles\": {\"b\": \"1\", \"a\": \"2\"}}}}","X"]}
+{"fn":"PortParseDescriptor","args":["{\"Platforms\": {\"X\": {\"PathListToClear\": [\"SAME_AS_LOGIN_FILES\", \"SAME_AS_LOGIN_FILES\"], \"LoginFiles\": {\"a\": \"\"}}}}","X"]}
+{"fn":"PortToPlatformEntry","args":["{\"Platforms\": {\"X\": {\"PathListToClear\": [\"SAME_AS_LOGIN_FILES\", \"SAME_AS_LOGIN_FILES\"], \"LoginFiles\": {\"a\": \"\"}}}}","X"]}
+{"fn":"PortParseDescriptor","args":["{\"Platforms\": {\"X\": {\"PathListToClear\": [\"SAME_AS_LOGIN_FILES\"]}}}","X"]}
+{"fn":"PortToPlatformEntry","args":["{\"Platforms\": {\"X\": {\"PathListToClear\": [\"SAME_AS_LOGIN_FILES\"]}}}","X"]}
+{"fn":"PortParseDescriptor","args":["{\"Platforms\": {\"X\": {\"PathListToClear\": [\"same_as_login_files\"], \"LoginFiles\": {\"a\": \"\"}}}}","X"]}
+{"fn":"PortToPlatformEntry","args":["{\"Platforms\": {\"X\": {\"PathListToClear\": [\"same_as_login_files\"], \"LoginFiles\": {\"a\": \"\"}}}}","X"]}
+{"fn":"PortParseDescriptor","args":["{\"Platforms\": {\"X\": {\"ExeLocationDefault\": [\" C:\\\\a.exe \", \"\", \"C:\\\\b.exe\"], \"ExesToEnd\": [\" a.exe \"]}}}","X"]}
+{"fn":"PortToPlatformEntry","args":["{\"Platforms\": {\"X\": {\"ExeLocationDefault\": [\" C:\\\\a.exe \", \"\", \"C:\\\\b.exe\"], \"ExesToEnd\": [\" a.exe \"]}}}","X"]}
+{"fn":"PortParseDescriptor","args":["{\"Platforms\": {\"X\": {\"ExeLocationDefault\": \"  \"}}}","X"]}
+{"fn":"PortToPlatformEntry","args":["{\"Platforms\": {\"X\": {\"ExeLocationDefault\": \"  \"}}}","X"]}
+{"fn":"PortParseDescriptor","args":["{\"Platforms\": {\"X\": {\"ExeLocationDefault\": 5}}}","X"]}
+{"fn":"PortToPlatformEntry","args":["{\"Platforms\": {\"X\": {\"ExeLocationDefault\": 5}}}","X"]}
+{"fn":"PortParseDescriptor","args":["{\"Platforms\": {\"X\": {\"ExeLocationDefault\": [\"a\", 5]}}}","X"]}
+{"fn":"PortToPlatformEntry","args":["{\"Platforms\": {\"X\": {\"ExeLocationDefault\": [\"a\", 5]}}}","X"]}
+{"fn":"PortParseDescriptor","args":["{\"Platforms\": {\"X\": {\"LoginFiles\": [\"a\"]}}}","X"]}
+{"fn":"PortToPlatformEntry","args":["{\"Platforms\": {\"X\": {\"LoginFiles\": [\"a\"]}}}","X"]}
+{"fn":"PortParseDescriptor","args":["{\"Platforms\": {\"X\": {\"AllFilesRequired\": \"true\"}}}","X"]}
+{"fn":"PortToPlatformEntry","args":["{\"Platforms\": {\"X\": {\"AllFilesRequired\": \"true\"}}}","X"]}
+{"fn":"PortParseDescriptor","args":["{\"Platforms\": {\"X\": {\"Unknown\": {\"a\": [1, 2]}, \"UniqueIdFile\": \"Ünïcode ✓ <&>\"}}}","X"]}
+{"fn":"PortToPlatformEntry","args":["{\"Platforms\": {\"X\": {\"Unknown\": {\"a\": [1, 2]}, \"UniqueIdFile\": \"Ünïcode ✓ <&>\"}}}","X"]}
+{"fn":"PortParseDescriptor","args":["{\"Platforms\": {\"X\": {\"Extras\": {\"variables\": {\"A\": \"x\", \"b\": \"\"}, \"QuitArgs\": \"  --quit  --now \"}}}}","X"]}
+{"fn":"PortToPlatformEntry","args":["{\"Platforms\": {\"X\": {\"Extras\": {\"variables\": {\"A\": \"x\", \"b\": \"\"}, \"QuitArgs\": \"  --quit  --now \"}}}}","X"]}
+{"fn":"PortParseDescriptor","args":["{\"Platforms\": {\"X\": {\"Extras\": {\"ConfigOverrides\": [{\"File\": \"a\", \"Format\": \"json\", \"Path\": \"b.c\", \"Value\": true}, {\"File\": \"a\", \"Format\": \"json\", \"Path\": \"b.c\", \"Value\": 1}, {\"File\": \"a\", \"Format\": \"json\", \"Path\": \"b.c\", \"Value\": 1.5}, {\"File\": \"a\", \"Format\": \"json\", \"Path\": \"b.c\", \"Value\": \"x\"}, {\"File\": \"a\", \"Format\": \"json\", \"Path\": \"b.c\", \"Value\": null}]}}}}","X"]}
+{"fn":"PortToPlatformEntry","args":["{\"Platforms\": {\"X\": {\"Extras\": {\"ConfigOverrides\": [{\"File\": \"a\", \"Format\": \"json\", \"Path\": \"b.c\", \"Value\": true}, {\"File\": \"a\", \"Format\": \"json\", \"Path\": \"b.c\", \"Value\": 1}, {\"File\": \"a\", \"Format\": \"json\", \"Path\": \"b.c\", \"Value\": 1.5}, {\"File\": \"a\", \"Format\": \"json\", \"Path\": \"b.c\", \"Value\": \"x\"}, {\"File\": \"a\", \"Format\": \"json\", \"Path\": \"b.c\", \"Value\": null}]}}}}","X"]}
+{"fn":"PortParseDescriptor","args":["{\"Platforms\": {\"X\": {\"Extras\": {\"CredentialSession\": {\"Target\": \"t\", \"SnapshotFile\": \"s\"}}}}}","X"]}
+{"fn":"PortToPlatformEntry","args":["{\"Platforms\": {\"X\": {\"Extras\": {\"CredentialSession\": {\"Target\": \"t\", \"SnapshotFile\": \"s\"}}}}}","X"]}
+{"fn":"PortParseDescriptor","args":["{}","X"]}
+{"fn":"PortParsePlatformEntry","args":["{}","X"]}
+{"fn":"PortParseDescriptor","args":["[]","X"]}
+{"fn":"PortParsePlatformEntry","args":["[]","X"]}
+{"fn":"PortParseDescriptor","args":["nope","X"]}
+{"fn":"PortParsePlatformEntry","args":["nope","X"]}
+{"fn":"PortParseDescriptor","args":["{\"Platforms\":null}","X"]}
+{"fn":"PortParsePlatformEntry","args":["{\"Platforms\":null}","X"]}
+{"fn":"PortUnmarshalJSON","args":["\"C:\\\\Battlestate Games\\\\BsgLauncher\\\\BsgLauncher.exe\""]}
+{"fn":"PortPrimaryExeName","args":[{"USERPROFILE":"C:\\Users\\test","AppData":"C:\\Users\\test\\AppData\\Roaming","LocalAppData":"C:\\Users\\test\\AppData\\Local","ProgramData":"C:\\ProgramData","ProgramFiles":"C:\\Program Files","ProgramFiles(x86)":"C:\\Program Files (x86)"},["C:\\Battlestate Games\\BsgLauncher\\BsgLauncher.exe"]]}
+{"fn":"PortFirstExpanded","args":[{"USERPROFILE":"C:\\Users\\test","AppData":"C:\\Users\\test\\AppData\\Roaming","LocalAppData":"C:\\Users\\test\\AppData\\Local","ProgramData":"C:\\ProgramData","ProgramFiles":"C:\\Program Files","ProgramFiles(x86)":"C:\\Program Files (x86)"},["C:\\Battlestate Games\\BsgLauncher\\BsgLauncher.exe"]]}
+{"fn":"PortUnmarshalJSON","args":["\"%ProgramFiles%\\\\obs-studio\\\\bin\\\\64bit\\\\obs64.exe\""]}
+{"fn":"PortPrimaryExeName","args":[{"USERPROFILE":"C:\\Users\\test","AppData":"C:\\Users\\test\\AppData\\Roaming","LocalAppData":"C:\\Users\\test\\AppData\\Local","ProgramData":"C:\\ProgramData","ProgramFiles":"C:\\Program Files","ProgramFiles(x86)":"C:\\Program Files (x86)"},["%ProgramFiles%\\obs-studio\\bin\\64bit\\obs64.exe"]]}
+{"fn":"PortFirstExpanded","args":[{"USERPROFILE":"C:\\Users\\test","AppData":"C:\\Users\\test\\AppData\\Roaming","LocalAppData":"C:\\Users\\test\\AppData\\Local","ProgramData":"C:\\ProgramData","ProgramFiles":"C:\\Program Files","ProgramFiles(x86)":"C:\\Program Files (x86)"},["%ProgramFiles%\\obs-studio\\bin\\64bit\\obs64.exe"]]}
+{"fn":"PortUnmarshalJSON","args":["\"%ProgramFiles(x86)%\\\\Epic Games\\\\Launcher\\\\Portal\\\\Binaries\\\\Win32\\\\EpicGamesLauncher.exe\""]}
+{"fn":"PortPrimaryExeName","args":[{"USERPROFILE":"C:\\Users\\test","AppData":"C:\\Users\\test\\AppData\\Roaming","LocalAppData":"C:\\Users\\test\\AppData\\Local","ProgramData":"C:\\ProgramData","ProgramFiles":"C:\\Program Files","ProgramFiles(x86)":"C:\\Program Files (x86)"},["%ProgramFiles(x86)%\\Epic Games\\Launcher\\Portal\\Binaries\\Win32\\EpicGamesLauncher.exe"]]}
+{"fn":"PortFirstExpanded","args":[{"USERPROFILE":"C:\\Users\\test","AppData":"C:\\Users\\test\\AppData\\Roaming","LocalAppData":"C:\\Users\\test\\AppData\\Local","ProgramData":"C:\\ProgramData","ProgramFiles":"C:\\Program Files","ProgramFiles(x86)":"C:\\Program Files (x86)"},["%ProgramFiles(x86)%\\Epic Games\\Launcher\\Portal\\Binaries\\Win32\\EpicGamesLauncher.exe"]]}
+{"fn":"PortUnmarshalJSON","args":["\"%LocalAppData%\\\\Epic Games\\\\Launcher\\\\EpicGamesLauncher.exe\""]}
+{"fn":"PortPrimaryExeName","args":[{"USERPROFILE":"C:\\Users\\test","AppData":"C:\\Users\\test\\AppData\\Roaming","LocalAppData":"C:\\Users\\test\\AppData\\Local","ProgramData":"C:\\ProgramData","ProgramFiles":"C:\\Program Files","ProgramFiles(x86)":"C:\\Program Files (x86)"},["%LocalAppData%\\Epic Games\\Launcher\\EpicGamesLauncher.exe"]]}
+{"fn":"PortFirstExpanded","args":[{"USERPROFILE":"C:\\Users\\test","AppData":"C:\\Users\\test\\AppData\\Roaming","LocalAppData":"C:\\Users\\test\\AppData\\Local","ProgramData":"C:\\ProgramData","ProgramFiles":"C:\\Program Files","ProgramFiles(x86)":"C:\\Program Files (x86)"},["%LocalAppData%\\Epic Games\\Launcher\\EpicGamesLauncher.exe"]]}
+{"fn":"PortUnmarshalJSON","args":["\"%ProgramFiles(x86)%\\\\GOG Galaxy\\\\GalaxyClient.exe\""]}
+{"fn":"PortPrimaryExeName","args":[{"USERPROFILE":"C:\\Users\\test","AppData":"C:\\Users\\test\\AppData\\Roaming","LocalAppData":"C:\\Users\\test\\AppData\\Local","ProgramData":"C:\\ProgramData","ProgramFiles":"C:\\Program Files","ProgramFiles(x86)":"C:\\Program Files (x86)"},["%ProgramFiles(x86)%\\GOG Galaxy\\GalaxyClient.exe"]]}
+{"fn":"PortFirstExpanded","args":[{"USERPROFILE":"C:\\Users\\test","AppData":"C:\\Users\\test\\AppData\\Roaming","LocalAppData":"C:\\Users\\test\\AppData\\Local","ProgramData":"C:\\ProgramData","ProgramFiles":"C:\\Program Files","ProgramFiles(x86)":"C:\\Program Files (x86)"},["%ProgramFiles(x86)%\\GOG Galaxy\\GalaxyClient.exe"]]}
+{"fn":"PortUnmarshalJSON","args":["\"%LocalAppData%\\\\Discord\\\\Update.exe\""]}
+{"fn":"PortPrimaryExeName","args":[{"USERPROFILE":"C:\\Users\\test","AppData":"C:\\Users\\test\\AppData\\Roaming","LocalAppData":"C:\\Users\\test\\AppData\\Local","ProgramData":"C:\\ProgramData","ProgramFiles":"C:\\Program Files","ProgramFiles(x86)":"C:\\Program Files (x86)"},["%LocalAppData%\\Discord\\Update.exe"]]}
+{"fn":"PortFirstExpanded","args":[{"USERPROFILE":"C:\\Users\\test","AppData":"C:\\Users\\test\\AppData\\Roaming","LocalAppData":"C:\\Users\\test\\AppData\\Local","ProgramData":"C:\\ProgramData","ProgramFiles":"C:\\Program Files","ProgramFiles(x86)":"C:\\Program Files (x86)"},["%LocalAppData%\\Discord\\Update.exe"]]}
+{"fn":"PortUnmarshalJSON","args":["\"%LocalAppData%\\\\DiscordCanary\\\\Update.exe\""]}
+{"fn":"PortPrimaryExeName","args":[{"USERPROFILE":"C:\\Users\\test","AppData":"C:\\Users\\test\\AppData\\Roaming","LocalAppData":"C:\\Users\\test\\AppData\\Local","ProgramData":"C:\\ProgramData","ProgramFiles":"C:\\Program Files","ProgramFiles(x86)":"C:\\Program Files (x86)"},["%LocalAppData%\\DiscordCanary\\Update.exe"]]}
+{"fn":"PortFirstExpanded","args":[{"USERPROFILE":"C:\\Users\\test","AppData":"C:\\Users\\test\\AppData\\Roaming","LocalAppData":"C:\\Users\\test\\AppData\\Local","ProgramData":"C:\\ProgramData","ProgramFiles":"C:\\Program Files","ProgramFiles(x86)":"C:\\Program Files (x86)"},["%LocalAppData%\\DiscordCanary\\Update.exe"]]}
+{"fn":"PortUnmarshalJSON","args":["\"%LocalAppData%\\\\DiscordPTB\\\\Update.exe\""]}
+{"fn":"PortPrimaryExeName","args":[{"USERPROFILE":"C:\\Users\\test","AppData":"C:\\Users\\test\\AppData\\Roaming","LocalAppData":"C:\\Users\\test\\AppData\\Local","ProgramData":"C:\\ProgramData","ProgramFiles":"C:\\Program Files","ProgramFiles(x86)":"C:\\Program Files (x86)"},["%LocalAppData%\\DiscordPTB\\Update.exe"]]}
+{"fn":"PortFirstExpanded","args":[{"USERPROFILE":"C:\\Users\\test","AppData":"C:\\Users\\test\\AppData\\Roaming","LocalAppData":"C:\\Users\\test\\AppData\\Local","ProgramData":"C:\\ProgramData","ProgramFiles":"C:\\Program Files","ProgramFiles(x86)":"C:\\Program Files (x86)"},["%LocalAppData%\\DiscordPTB\\Update.exe"]]}
+{"fn":"PortUnmarshalJSON","args":["\"C:\\\\Riot Games\\\\Riot Client\\\\RiotClientServices.exe\""]}
+{"fn":"PortPrimaryExeName","args":[{"USERPROFILE":"C:\\Users\\test","AppData":"C:\\Users\\test\\AppData\\Roaming","LocalAppData":"C:\\Users\\test\\AppData\\Local","ProgramData":"C:\\ProgramData","ProgramFiles":"C:\\Program Files","ProgramFiles(x86)":"C:\\Program Files (x86)"},["C:\\Riot Games\\Riot Client\\RiotClientServices.exe"]]}
+{"fn":"PortFirstExpanded","args":[{"USERPROFILE":"C:\\Users\\test","AppData":"C:\\Users\\test\\AppData\\Roaming","LocalAppData":"C:\\Users\\test\\AppData\\Local","ProgramData":"C:\\ProgramData","ProgramFiles":"C:\\Program Files","ProgramFiles(x86)":"C:\\Program Files (x86)"},["C:\\Riot Games\\Riot Client\\RiotClientServices.exe"]]}
+{"fn":"PortUnmarshalJSON","args":["\"%ProgramFiles(x86)%\\\\Origin\\\\Origin.exe\""]}
+{"fn":"PortPrimaryExeName","args":[{"USERPROFILE":"C:\\Users\\test","AppData":"C:\\Users\\test\\AppData\\Roaming","LocalAppData":"C:\\Users\\test\\AppData\\Local","ProgramData":"C:\\ProgramData","ProgramFiles":"C:\\Program Files","ProgramFiles(x86)":"C:\\Program Files (x86)"},["%ProgramFiles(x86)%\\Origin\\Origin.exe"]]}
+{"fn":"PortFirstExpanded","args":[{"USERPROFILE":"C:\\Users\\test","AppData":"C:\\Users\\test\\AppData\\Roaming","LocalAppData":"C:\\Users\\test\\AppData\\Local","ProgramData":"C:\\ProgramData","ProgramFiles":"C:\\Program Files","ProgramFiles(x86)":"C:\\Program Files (x86)"},["%ProgramFiles(x86)%\\Origin\\Origin.exe"]]}
+{"fn":"PortUnmarshalJSON","args":["\"%ProgramFiles%\\\\Electronic Arts\\\\EA Desktop\\\\EA Desktop\\\\EADesktop.exe\""]}
+{"fn":"PortPrimaryExeName","args":[{"USERPROFILE":"C:\\Users\\test","AppData":"C:\\Users\\test\\AppData\\Roaming","LocalAppData":"C:\\Users\\test\\AppData\\Local","ProgramData":"C:\\ProgramData","ProgramFiles":"C:\\Program Files","ProgramFiles(x86)":"C:\\Program Files (x86)"},["%ProgramFiles%\\Electronic Arts\\EA Desktop\\EA Desktop\\EADesktop.exe"]]}
+{"fn":"PortFirstExpanded","args":[{"USERPROFILE":"C:\\Users\\test","AppData":"C:\\Users\\test\\AppData\\Roaming","LocalAppData":"C:\\Users\\test\\AppData\\Local","ProgramData":"C:\\ProgramData","ProgramFiles":"C:\\Program Files","ProgramFiles(x86)":"C:\\Program Files (x86)"},["%ProgramFiles%\\Electronic Arts\\EA Desktop\\EA Desktop\\EADesktop.exe"]]}
+{"fn":"PortUnmarshalJSON","args":["\"%LocalAppData%\\\\NVIDIA Corporation\\\\GeForceNOW\\\\CEF\\\\GeForceNOW.exe\""]}
+{"fn":"PortPrimaryExeName","args":[{"USERPROFILE":"C:\\Users\\test","AppData":"C:\\Users\\test\\AppData\\Roaming","LocalAppData":"C:\\Users\\test\\AppData\\Local","ProgramData":"C:\\ProgramData","ProgramFiles":"C:\\Program Files","ProgramFiles(x86)":"C:\\Program Files (x86)"},["%LocalAppData%\\NVIDIA Corporation\\GeForceNOW\\CEF\\GeForceNOW.exe"]]}
+{"fn":"PortFirstExpanded","args":[{"USERPROFILE":"C:\\Users\\test","AppData":"C:\\Users\\test\\AppData\\Roaming","LocalAppData":"C:\\Users\\test\\AppData\\Local","ProgramData":"C:\\ProgramData","ProgramFiles":"C:\\Program Files","ProgramFiles(x86)":"C:\\Program Files (x86)"},["%LocalAppData%\\NVIDIA Corporation\\GeForceNOW\\CEF\\GeForceNOW.exe"]]}
+{"fn":"PortUnmarshalJSON","args":["\"%ProgramFiles(x86)%\\\\Ubisoft\\\\Ubisoft Game launcher\\\\upc.exe\""]}
+{"fn":"PortPrimaryExeName","args":[{"USERPROFILE":"C:\\Users\\test","AppData":"C:\\Users\\test\\AppData\\Roaming","LocalAppData":"C:\\Users\\test\\AppData\\Local","ProgramData":"C:\\ProgramData","ProgramFiles":"C:\\Program Files","ProgramFiles(x86)":"C:\\Program Files (x86)"},["%ProgramFiles(x86)%\\Ubisoft\\Ubisoft Game launcher\\upc.exe"]]}
+{"fn":"PortFirstExpanded","args":[{"USERPROFILE":"C:\\Users\\test","AppData":"C:\\Users\\test\\AppData\\Roaming","LocalAppData":"C:\\Users\\test\\AppData\\Local","ProgramData":"C:\\ProgramData","ProgramFiles":"C:\\Program Files","ProgramFiles(x86)":"C:\\Program Files (x86)"},["%ProgramFiles(x86)%\\Ubisoft\\Ubisoft Game launcher\\upc.exe"]]}
+{"fn":"PortUnmarshalJSON","args":["\"%ProgramFiles%\\\\Meta Horizon\\\\Support\\\\oculus-client\\\\Client.exe\""]}
+{"fn":"PortPrimaryExeName","args":[{"USERPROFILE":"C:\\Users\\test","AppData":"C:\\Users\\test\\AppData\\Roaming","LocalAppData":"C:\\Users\\test\\AppData\\Local","ProgramData":"C:\\ProgramData","ProgramFiles":"C:\\Program Files","ProgramFiles(x86)":"C:\\Program Files (x86)"},["%ProgramFiles%\\Meta Horizon\\Support\\oculus-client\\Client.exe"]]}
+{"fn":"PortFirstExpanded","args":[{"USERPROFILE":"C:\\Users\\test","AppData":"C:\\Users\\test\\AppData\\Roaming","LocalAppData":"C:\\Users\\test\\AppData\\Local","ProgramData":"C:\\ProgramData","ProgramFiles":"C:\\Program Files","ProgramFiles(x86)":"C:\\Program Files (x86)"},["%ProgramFiles%\\Meta Horizon\\Support\\oculus-client\\Client.exe"]]}
+{"fn":"PortUnmarshalJSON","args":["\"%ProgramFiles%\\\\Oculus\\\\Support\\\\oculus-client\\\\OculusClient.exe\""]}
+{"fn":"PortPrimaryExeName","args":[{"USERPROFILE":"C:\\Users\\test","AppData":"C:\\Users\\test\\AppData\\Roaming","LocalAppData":"C:\\Users\\test\\AppData\\Local","ProgramData":"C:\\ProgramData","ProgramFiles":"C:\\Program Files","ProgramFiles(x86)":"C:\\Program Files (x86)"},["%ProgramFiles%\\Oculus\\Support\\oculus-client\\OculusClient.exe"]]}
+{"fn":"PortFirstExpanded","args":[{"USERPROFILE":"C:\\Users\\test","AppData":"C:\\Users\\test\\AppData\\Roaming","LocalAppData":"C:\\Users\\test\\AppData\\Local","ProgramData":"C:\\ProgramData","ProgramFiles":"C:\\Program Files","ProgramFiles(x86)":"C:\\Program Files (x86)"},["%ProgramFiles%\\Oculus\\Support\\oculus-client\\OculusClient.exe"]]}
+{"fn":"PortUnmarshalJSON","args":["\"%ProgramFiles%\\\\Wizards of the Coast\\\\MTGA\\\\MTGALauncher\\\\MTGALauncher.exe\""]}
+{"fn":"PortPrimaryExeName","args":[{"USERPROFILE":"C:\\Users\\test","AppData":"C:\\Users\\test\\AppData\\Roaming","LocalAppData":"C:\\Users\\test\\AppData\\Local","ProgramData":"C:\\ProgramData","ProgramFiles":"C:\\Program Files","ProgramFiles(x86)":"C:\\Program Files (x86)"},["%ProgramFiles%\\Wizards of the Coast\\MTGA\\MTGALauncher\\MTGALauncher.exe"]]}
+{"fn":"PortFirstExpanded","args":[{"USERPROFILE":"C:\\Users\\test","AppData":"C:\\Users\\test\\AppData\\Roaming","LocalAppData":"C:\\Users\\test\\AppData\\Local","ProgramData":"C:\\ProgramData","ProgramFiles":"C:\\Program Files","ProgramFiles(x86)":"C:\\Program Files (x86)"},["%ProgramFiles%\\Wizards of the Coast\\MTGA\\MTGALauncher\\MTGALauncher.exe"]]}
+{"fn":"PortUnmarshalJSON","args":["\"%ProgramFiles(x86)%\\\\Sony\\\\PS Remote Play\\\\RemotePlay.exe\""]}
+{"fn":"PortPrimaryExeName","args":[{"USERPROFILE":"C:\\Users\\test","AppData":"C:\\Users\\test\\AppData\\Roaming","LocalAppData":"C:\\Users\\test\\AppData\\Local","ProgramData":"C:\\ProgramData","ProgramFiles":"C:\\Program Files","ProgramFiles(x86)":"C:\\Program Files (x86)"},["%ProgramFiles(x86)%\\Sony\\PS Remote Play\\RemotePlay.exe"]]}
+{"fn":"PortFirstExpanded","args":[{"USERPROFILE":"C:\\Users\\test","AppData":"C:\\Users\\test\\AppData\\Roaming","LocalAppData":"C:\\Users\\test\\AppData\\Local","ProgramData":"C:\\ProgramData","ProgramFiles":"C:\\Program Files","ProgramFiles(x86)":"C:\\Program Files (x86)"},["%ProgramFiles(x86)%\\Sony\\PS Remote Play\\RemotePlay.exe"]]}
+{"fn":"PortUnmarshalJSON","args":["\"%ProgramFiles(x86)%\\\\AlbionOnline\\\\launcher\\\\AlbionLauncher.exe\""]}
+{"fn":"PortPrimaryExeName","args":[{"USERPROFILE":"C:\\Users\\test","AppData":"C:\\Users\\test\\AppData\\Roaming","LocalAppData":"C:\\Users\\test\\AppData\\Local","ProgramData":"C:\\ProgramData","ProgramFiles":"C:\\Program Files","ProgramFiles(x86)":"C:\\Program Files (x86)"},["%ProgramFiles(x86)%\\AlbionOnline\\launcher\\AlbionLauncher.exe"]]}
+{"fn":"PortFirstExpanded","args":[{"USERPROFILE":"C:\\Users\\test","AppData":"C:\\Users\\test\\AppData\\Roaming","LocalAppData":"C:\\Users\\test\\AppData\\Local","ProgramData":"C:\\ProgramData","ProgramFiles":"C:\\Program Files","ProgramFiles(x86)":"C:\\Program Files (x86)"},["%ProgramFiles(x86)%\\AlbionOnline\\launcher\\AlbionLauncher.exe"]]}
+{"fn":"PortUnmarshalJSON","args":["\"%LocalAppData%\\\\Roblox\\\\Versions\\\\RobloxPlayerBeta.exe\""]}
+{"fn":"PortPrimaryExeName","args":[{"USERPROFILE":"C:\\Users\\test","AppData":"C:\\Users\\test\\AppData\\Roaming","LocalAppData":"C:\\Users\\test\\AppData\\Local","ProgramData":"C:\\ProgramData","ProgramFiles":"C:\\Program Files","ProgramFiles(x86)":"C:\\Program Files (x86)"},["%LocalAppData%\\Roblox\\Versions\\RobloxPlayerBeta.exe"]]}
+{"fn":"PortFirstExpanded","args":[{"USERPROFILE":"C:\\Users\\test","AppData":"C:\\Users\\test\\AppData\\Roaming","LocalAppData":"C:\\Users\\test\\AppData\\Local","ProgramData":"C:\\ProgramData","ProgramFiles":"C:\\Program Files","ProgramFiles(x86)":"C:\\Program Files (x86)"},["%LocalAppData%\\Roblox\\Versions\\RobloxPlayerBeta.exe"]]}
+{"fn":"PortUnmarshalJSON","args":["\"%ProgramFiles%\\\\Rockstar Games\\\\Launcher\\\\LauncherPatcher.exe\""]}
+{"fn":"PortPrimaryExeName","args":[{"USERPROFILE":"C:\\Users\\test","AppData":"C:\\Users\\test\\AppData\\Roaming","LocalAppData":"C:\\Users\\test\\AppData\\Local","ProgramData":"C:\\ProgramData","ProgramFiles":"C:\\Program Files","ProgramFiles(x86)":"C:\\Program Files (x86)"},["%ProgramFiles%\\Rockstar Games\\Launcher\\LauncherPatcher.exe"]]}
+{"fn":"PortFirstExpanded","args":[{"USERPROFILE":"C:\\Users\\test","AppData":"C:\\Users\\test\\AppData\\Roaming","LocalAppData":"C:\\Users\\test\\AppData\\Local","ProgramData":"C:\\ProgramData","ProgramFiles":"C:\\Program Files","ProgramFiles(x86)":"C:\\Program Files (x86)"},["%ProgramFiles%\\Rockstar Games\\Launcher\\LauncherPatcher.exe"]]}
+{"fn":"PortUnmarshalJSON","args":["\"%ProgramFiles(x86)%\\\\Battle.net\\\\Battle.net.exe\""]}
+{"fn":"PortPrimaryExeName","args":[{"USERPROFILE":"C:\\Users\\test","AppData":"C:\\Users\\test\\AppData\\Roaming","LocalAppData":"C:\\Users\\test\\AppData\\Local","ProgramData":"C:\\ProgramData","ProgramFiles":"C:\\Program Files","ProgramFiles(x86)":"C:\\Program Files (x86)"},["%ProgramFiles(x86)%\\Battle.net\\Battle.net.exe"]]}
+{"fn":"PortFirstExpanded","args":[{"USERPROFILE":"C:\\Users\\test","AppData":"C:\\Users\\test\\AppData\\Roaming","LocalAppData":"C:\\Users\\test\\AppData\\Local","ProgramData":"C:\\ProgramData","ProgramFiles":"C:\\Program Files","ProgramFiles(x86)":"C:\\Program Files (x86)"},["%ProgramFiles(x86)%\\Battle.net\\Battle.net.exe"]]}
+{"fn":"PortUnmarshalJSON","args":["[\"C:\\\\Arena Breakout Infinite\\\\launcher\\\\arena_breakout_infinite_launcher.exe\", \"C:\\\\Program Files (x86)\\\\Arena Breakout Infinite\\\\launcher\\\\arena_breakout_infinite_launcher.exe\"]"]}
+{"fn":"PortPrimaryExeName","args":[{"USERPROFILE":"C:\\Users\\test","AppData":"C:\\Users\\test\\AppData\\Roaming","LocalAppData":"C:\\Users\\test\\AppData\\Local","ProgramData":"C:\\ProgramData","ProgramFiles":"C:\\Program Files","ProgramFiles(x86)":"C:\\Program Files (x86)"},["C:\\Arena Breakout Infinite\\launcher\\arena_breakout_infinite_launcher.exe","C:\\Program Files (x86)\\Arena Breakout Infinite\\launcher\\arena_breakout_infinite_launcher.exe"]]}
+{"fn":"PortFirstExpanded","args":[{"USERPROFILE":"C:\\Users\\test","AppData":"C:\\Users\\test\\AppData\\Roaming","LocalAppData":"C:\\Users\\test\\AppData\\Local","ProgramData":"C:\\ProgramData","ProgramFiles":"C:\\Program Files","ProgramFiles(x86)":"C:\\Program Files (x86)"},["C:\\Arena Breakout Infinite\\launcher\\arena_breakout_infinite_launcher.exe","C:\\Program Files (x86)\\Arena Breakout Infinite\\launcher\\arena_breakout_infinite_launcher.exe"]]}
+{"fn":"PortUnmarshalJSON","args":["\"C:\\\\Delta Force\\\\launcher\\\\df_launcher_global.exe\""]}
+{"fn":"PortPrimaryExeName","args":[{"USERPROFILE":"C:\\Users\\test","AppData":"C:\\Users\\test\\AppData\\Roaming","LocalAppData":"C:\\Users\\test\\AppData\\Local","ProgramData":"C:\\ProgramData","ProgramFiles":"C:\\Program Files","ProgramFiles(x86)":"C:\\Program Files (x86)"},["C:\\Delta Force\\launcher\\df_launcher_global.exe"]]}
+{"fn":"PortFirstExpanded","args":[{"USERPROFILE":"C:\\Users\\test","AppData":"C:\\Users\\test\\AppData\\Roaming","LocalAppData":"C:\\Users\\test\\AppData\\Local","ProgramData":"C:\\ProgramData","ProgramFiles":"C:\\Program Files","ProgramFiles(x86)":"C:\\Program Files (x86)"},["C:\\Delta Force\\launcher\\df_launcher_global.exe"]]}
+{"fn":"PortUnmarshalJSON","args":["\"%ProgramFiles(x86)%\\\\Jagex Launcher\\\\JagexLauncher.exe\""]}
+{"fn":"PortPrimaryExeName","args":[{"USERPROFILE":"C:\\Users\\test","AppData":"C:\\Users\\test\\AppData\\Roaming","LocalAppData":"C:\\Users\\test\\AppData\\Local","ProgramData":"C:\\ProgramData","ProgramFiles":"C:\\Program Files","ProgramFiles(x86)":"C:\\Program Files (x86)"},["%ProgramFiles(x86)%\\Jagex Launcher\\JagexLauncher.exe"]]}
+{"fn":"PortFirstExpanded","args":[{"USERPROFILE":"C:\\Users\\test","AppData":"C:\\Users\\test\\AppData\\Roaming","LocalAppData":"C:\\Users\\test\\AppData\\Local","ProgramData":"C:\\ProgramData","ProgramFiles":"C:\\Program Files","ProgramFiles(x86)":"C:\\Program Files (x86)"},["%ProgramFiles(x86)%\\Jagex Launcher\\JagexLauncher.exe"]]}
+{"fn":"PortUnmarshalJSON","args":["\"%ProgramFiles(x86)%\\\\Steam\\\\steam.exe\""]}
+{"fn":"PortPrimaryExeName","args":[{"USERPROFILE":"C:\\Users\\test","AppData":"C:\\Users\\test\\AppData\\Roaming","LocalAppData":"C:\\Users\\test\\AppData\\Local","ProgramData":"C:\\ProgramData","ProgramFiles":"C:\\Program Files","ProgramFiles(x86)":"C:\\Program Files (x86)"},["%ProgramFiles(x86)%\\Steam\\steam.exe"]]}
+{"fn":"PortFirstExpanded","args":[{"USERPROFILE":"C:\\Users\\test","AppData":"C:\\Users\\test\\AppData\\Roaming","LocalAppData":"C:\\Users\\test\\AppData\\Local","ProgramData":"C:\\ProgramData","ProgramFiles":"C:\\Program Files","ProgramFiles(x86)":"C:\\Program Files (x86)"},["%ProgramFiles(x86)%\\Steam\\steam.exe"]]}
+{"fn":"PortUnmarshalJSON","args":["\"C:\\\\Windows\\\\explorer.exe\""]}
+{"fn":"PortPrimaryExeName","args":[{"USERPROFILE":"C:\\Users\\test","AppData":"C:\\Users\\test\\AppData\\Roaming","LocalAppData":"C:\\Users\\test\\AppData\\Local","ProgramData":"C:\\ProgramData","ProgramFiles":"C:\\Program Files","ProgramFiles(x86)":"C:\\Program Files (x86)"},["C:\\Windows\\explorer.exe"]]}
+{"fn":"PortFirstExpanded","args":[{"USERPROFILE":"C:\\Users\\test","AppData":"C:\\Users\\test\\AppData\\Roaming","LocalAppData":"C:\\Users\\test\\AppData\\Local","ProgramData":"C:\\ProgramData","ProgramFiles":"C:\\Program Files","ProgramFiles(x86)":"C:\\Program Files (x86)"},["C:\\Windows\\explorer.exe"]]}
+{"fn":"PortUnmarshalJSON","args":["\"%AppData%\\\\Telegram Desktop\\\\Telegram.exe\""]}
+{"fn":"PortPrimaryExeName","args":[{"USERPROFILE":"C:\\Users\\test","AppData":"C:\\Users\\test\\AppData\\Roaming","LocalAppData":"C:\\Users\\test\\AppData\\Local","ProgramData":"C:\\ProgramData","ProgramFiles":"C:\\Program Files","ProgramFiles(x86)":"C:\\Program Files (x86)"},["%AppData%\\Telegram Desktop\\Telegram.exe"]]}
+{"fn":"PortFirstExpanded","args":[{"USERPROFILE":"C:\\Users\\test","AppData":"C:\\Users\\test\\AppData\\Roaming","LocalAppData":"C:\\Users\\test\\AppData\\Local","ProgramData":"C:\\ProgramData","ProgramFiles":"C:\\Program Files","ProgramFiles(x86)":"C:\\Program Files (x86)"},["%AppData%\\Telegram Desktop\\Telegram.exe"]]}
+{"fn":"PortUnmarshalJSON","args":["\"C:\\\\Windows\\\\explorer.exe\""]}
+{"fn":"PortPrimaryExeName","args":[{"USERPROFILE":"C:\\Users\\test","AppData":"C:\\Users\\test\\AppData\\Roaming","LocalAppData":"C:\\Users\\test\\AppData\\Local","ProgramData":"C:\\ProgramData","ProgramFiles":"C:\\Program Files","ProgramFiles(x86)":"C:\\Program Files (x86)"},["C:\\Windows\\explorer.exe"]]}
+{"fn":"PortFirstExpanded","args":[{"USERPROFILE":"C:\\Users\\test","AppData":"C:\\Users\\test\\AppData\\Roaming","LocalAppData":"C:\\Users\\test\\AppData\\Local","ProgramData":"C:\\ProgramData","ProgramFiles":"C:\\Program Files","ProgramFiles(x86)":"C:\\Program Files (x86)"},["C:\\Windows\\explorer.exe"]]}
+{"fn":"PortUnmarshalJSON","args":[""]}
+{"fn":"PortUnmarshalJSON","args":[" "]}
+{"fn":"PortUnmarshalJSON","args":["null"]}
+{"fn":"PortUnmarshalJSON","args":[" null "]}
+{"fn":"PortUnmarshalJSON","args":["\"\""]}
+{"fn":"PortUnmarshalJSON","args":["\" a \""]}
+{"fn":"PortUnmarshalJSON","args":["[]"]}
+{"fn":"PortUnmarshalJSON","args":["[\"\",\"\",\" b \"]"]}
+{"fn":"PortUnmarshalJSON","args":["{}"]}
+{"fn":"PortUnmarshalJSON","args":["5"]}
+{"fn":"PortUnmarshalJSON","args":["\"a"]}
+{"fn":"PortUnmarshalJSON","args":["[\"a\""]}
+{"fn":"PortUnmarshalJSON","args":["true"]}
+{"fn":"PortUnmarshalJSON","args":["\"\\u00fc\""]}
+{"fn":"PortUnmarshalJSON","args":["[null]"]}
+{"fn":"PortPrimaryExeName","args":[{},[]]}
+{"fn":"PortFirstExpanded","args":[{},[]]}
+{"fn":"PortPrimaryExeName","args":[{},[""]]}
+{"fn":"PortFirstExpanded","args":[{},[""]]}
+{"fn":"PortPrimaryExeName","args":[{},["%AppData%\\a.exe"," C:\\b\\c.exe "]]}
+{"fn":"PortFirstExpanded","args":[{},["%AppData%\\a.exe"," C:\\b\\c.exe "]]}
+{"fn":"PortPrimaryExeName","args":[{"USERPROFILE":"C:\\Users\\test","AppData":"C:\\Users\\test\\AppData\\Roaming","LocalAppData":"C:\\Users\\test\\AppData\\Local","ProgramData":"C:\\ProgramData","ProgramFiles":"C:\\Program Files","ProgramFiles(x86)":"C:\\Program Files (x86)"},[""," %AppData%\\a.exe"]]}
+{"fn":"PortFirstExpanded","args":[{"USERPROFILE":"C:\\Users\\test","AppData":"C:\\Users\\test\\AppData\\Roaming","LocalAppData":"C:\\Users\\test\\AppData\\Local","ProgramData":"C:\\ProgramData","ProgramFiles":"C:\\Program Files","ProgramFiles(x86)":"C:\\Program Files (x86)"},[""," %AppData%\\a.exe"]]}
+{"fn":"PortPrimaryExeName","args":[{},["%AppData%\\a.exe"]]}
+{"fn":"PortFirstExpanded","args":[{},["%AppData%\\a.exe"]]}
+{"fn":"PortPrimaryExeName","args":[{},["a.exe"]]}
+{"fn":"PortFirstExpanded","args":[{},["a.exe"]]}
+{"fn":"PortPrimaryExeName","args":[{},["C:\\folder\\"]]}
+{"fn":"PortFirstExpanded","args":[{},["C:\\folder\\"]]}
+{"fn":"PortPrimaryExeName","args":[{},["/usr/bin/steam"]]}
+{"fn":"PortFirstExpanded","args":[{},["/usr/bin/steam"]]}
+{"fn":"PortPrimaryExeName","args":[{},["%Unknown%\\x.exe"]]}
+{"fn":"PortFirstExpanded","args":[{},["%Unknown%\\x.exe"]]}
+{"fn":"PortPrimaryExeName","args":[{},["C:/mixed\\a/b.exe"]]}
+{"fn":"PortFirstExpanded","args":[{},["C:/mixed\\a/b.exe"]]}
+{"fn":"PortPrimaryExeName","args":[{},["https://example.com/a.exe"]]}
+{"fn":"PortFirstExpanded","args":[{},["https://example.com/a.exe"]]}
+{"fn":"PortFirstExpanded","args":[{},["/"]]}
+{"fn":"PortFirstExpanded","args":[{},["C:\\"]]}
+{"fn":"PortFirstExistingExe","args":[[],{"ProgramFiles":"{root}/one","LocalAppData":"{root}/two"},["%ProgramFiles%\\a.exe"]]}
+{"fn":"PortFirstExistingExe","args":[["one/a.exe=x"],{"ProgramFiles":"{root}/one","LocalAppData":"{root}/two"},["%ProgramFiles%\\a.exe"]]}
+{"fn":"PortFirstExistingExe","args":[["two/a.exe=x"],{"ProgramFiles":"{root}/one","LocalAppData":"{root}/two"},["%ProgramFiles%\\a.exe","%LocalAppData%\\a.exe"]]}
+{"fn":"PortFirstExistingExe","args":[["one/a.exe=x","two/a.exe=x"],{"ProgramFiles":"{root}/one","LocalAppData":"{root}/two"},[" %LocalAppData%\\a.exe ","%ProgramFiles%\\a.exe"]]}
+{"fn":"PortFirstExistingExe","args":[["one/a.exe/","two/a.exe=x"],{"ProgramFiles":"{root}/one","LocalAppData":"{root}/two"},["%ProgramFiles%\\a.exe","%LocalAppData%\\a.exe"]]}
+{"fn":"PortFirstExistingExe","args":[["one/ü b.exe="],{"ProgramFiles":"{root}/one","LocalAppData":"{root}/two"},["","%AppData%\\a.exe","{root}/one/ü b.exe"]]}
+{"fn":"PortFirstExistingExe","args":[["one/x/a.exe=x"],{"ProgramFiles":"{root}/one","LocalAppData":"{root}/two"},["%ProgramFiles%\\y\\..\\x\\a.exe"]]}
+{"fn":"NormalizeClosingMethod","args":[""]}
+{"fn":"PortNormalizeClosingMethodForOS","args":[""]}
+{"fn":"NormalizeClosingMethod","args":["Combined"]}
+{"fn":"PortNormalizeClosingMethodForOS","args":["Combined"]}
+{"fn":"NormalizeClosingMethod","args":[" combined "]}
+{"fn":"PortNormalizeClosingMethodForOS","args":[" combined "]}
+{"fn":"NormalizeClosingMethod","args":["Close"]}
+{"fn":"PortNormalizeClosingMethodForOS","args":["Close"]}
+{"fn":"NormalizeClosingMethod","args":["CLOSE"]}
+{"fn":"PortNormalizeClosingMethodForOS","args":["CLOSE"]}
+{"fn":"NormalizeClosingMethod","args":["TaskKill"]}
+{"fn":"PortNormalizeClosingMethodForOS","args":["TaskKill"]}
+{"fn":"NormalizeClosingMethod","args":["taskkill"]}
+{"fn":"PortNormalizeClosingMethodForOS","args":["taskkill"]}
+{"fn":"NormalizeClosingMethod","args":["Electron"]}
+{"fn":"PortNormalizeClosingMethodForOS","args":["Electron"]}
+{"fn":"NormalizeClosingMethod","args":["electron\n"]}
+{"fn":"PortNormalizeClosingMethodForOS","args":["electron\n"]}
+{"fn":"NormalizeClosingMethod","args":["Other"]}
+{"fn":"PortNormalizeClosingMethodForOS","args":["Other"]}
+{"fn":"DescriptorClosingPolicy","args":["Escape from Tarkov"]}
+{"fn":"DescriptorClosingPolicy","args":["OBS Studio"]}
+{"fn":"DescriptorClosingPolicy","args":["Epic Games (Legacy)"]}
+{"fn":"DescriptorClosingPolicy","args":["Epic Games"]}
+{"fn":"DescriptorClosingPolicy","args":["GOG Galaxy"]}
+{"fn":"DescriptorClosingPolicy","args":["Discord"]}
+{"fn":"DescriptorClosingPolicy","args":["Discord Canary"]}
+{"fn":"DescriptorClosingPolicy","args":["Discord PTB"]}
+{"fn":"DescriptorClosingPolicy","args":["Riot Games"]}
+{"fn":"DescriptorClosingPolicy","args":["Origin"]}
+{"fn":"DescriptorClosingPolicy","args":["EA Desktop"]}
+{"fn":"DescriptorClosingPolicy","args":["GeForce Now"]}
+{"fn":"DescriptorClosingPolicy","args":["Ubisoft"]}
+{"fn":"DescriptorClosingPolicy","args":["Meta Horizon Link"]}
+{"fn":"DescriptorClosingPolicy","args":["Oculus"]}
+{"fn":"DescriptorClosingPolicy","args":["Magic Arena"]}
+{"fn":"DescriptorClosingPolicy","args":["PS Remote Play"]}
+{"fn":"DescriptorClosingPolicy","args":["Albion Online"]}
+{"fn":"DescriptorClosingPolicy","args":["Roblox"]}
+{"fn":"DescriptorClosingPolicy","args":["Rockstar"]}
+{"fn":"DescriptorClosingPolicy","args":["BattleNet"]}
+{"fn":"DescriptorClosingPolicy","args":["Arena Breakout: Infinite"]}
+{"fn":"DescriptorClosingPolicy","args":["Delta Force"]}
+{"fn":"DescriptorClosingPolicy","args":["Jagex"]}
+{"fn":"DescriptorClosingPolicy","args":["Steam"]}
+{"fn":"DescriptorClosingPolicy","args":["Spotify (Windows Store)"]}
+{"fn":"DescriptorClosingPolicy","args":["Telegram Desktop"]}
+{"fn":"DescriptorClosingPolicy","args":["WhatsApp (Microsoft Store)"]}
+{"fn":"DescriptorClosingPolicy","args":["Unknown"]}
+{"fn":"LaunchArgTokens","args":[""]}
+{"fn":"LaunchArgTokens","args":["  "]}
+{"fn":"LaunchArgTokens","args":["-shutdown"]}
+{"fn":"LaunchArgTokens","args":["  --quit  --now "]}
+{"fn":"LaunchArgTokens","args":["a\tb\nc"]}
+{"fn":"LaunchArgTokens","args":["a b"]}
+{"fn":"LaunchArgTokens","args":["a bc"]}
+{"fn":"LaunchArgTokens","args":["\u001fa"]}
