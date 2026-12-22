@@ -7,7 +7,7 @@ Checked on 2026-12-21 and 2026-12-22. The app is feasible. The Xbox switch, whic
 | Steam logins that last | Yes | Nothing. Steam on Windows gave the same numbers as on Linux |
 | Fast switching | Partly | Steam's own restart takes most of the time |
 | Official Xbox app | Yes, in about 7 seconds | What a switch does to a running game or installation |
-| Microsoft Store account, which holds Game Pass | Yes, in about 3 seconds | Whether the Xbox app follows it |
+| Microsoft Store account, which holds Game Pass | Yes, in about 3 seconds, or 11 when the Xbox app restarts too | What a switch does to a running game or installation |
 | Epic, Riot, Battle.net and others | Yes | Nothing. TcNo and accshift already switch these |
 | Little RAM and CPU use | Yes | The numbers on Windows. The window was measured on Linux only |
 
@@ -100,9 +100,11 @@ The Xbox app on a PC uses two accounts ([Xbox Support][xbox-two]):
 - The Xbox profile is used for friends, achievements, in-game purchases and game streaming.
 - The Microsoft Store account provides the bought games and Game Pass. It has its own setting in the app: Settings, Account, "Change my Microsoft Store account".
 
-The Xbox switch above changes only the profile. Game Pass stays with the Store account, and another profile on the same PC can play with it. The app shows a banner when the two accounts differ. Someone who has a separate Game Pass on each account also needs to change the Store account.
+The Xbox switch above changes only the profile. Game Pass stays with the Store account, and another profile on the same PC can play with it. Someone who has a separate Game Pass on each account also needs to change the Store account.
 
-That is a single registry value: `PrimaryWebAccountId` in `HKCU\Software\Microsoft\Windows\CurrentVersion\Store`. It holds the ID of the Microsoft account, not a password or a token. A switch has three steps:
+Using two different accounts is normal. According to Microsoft's guide for game developers, 10 to 15 percent of Xbox users on Windows have another account in the Microsoft Store app. The guide also says that a PC game's Store functions always belong to the account in the Microsoft Store app ([Xbox documentation][xbox-mismatch]).
+
+The Store account is a single registry value: `PrimaryWebAccountId` in `HKCU\Software\Microsoft\Windows\CurrentVersion\Store`. It holds the ID of the Microsoft account, not a password or a token. A switch has three steps:
 
 1. Close the Microsoft Store.
 2. Write the ID of the other account.
@@ -121,7 +123,19 @@ Windows also lists every Microsoft account it knows, with mail address and ID, i
 
 The idea comes from [MsStoreAccountSwitcher][msstore] (MIT license), which writes the same value. It also swaps the Store's settings file and token files, which was not needed here. Microsoft has an official call for this, `StoreConfiguration.SetStoreWebAccountId`, but only Microsoft's own apps are allowed to use it ([documentation][storeconfig]).
 
-It has not been checked yet whether the Xbox app uses the Store account that was written this way.
+### The Xbox app during a Store switch
+
+Changing the Store account can sign the Xbox app out. Three tests on the Windows 11 PC, with the Xbox app signed in as the first account, showed when:
+
+| What was done | The Xbox app afterwards |
+| --- | --- |
+| The Store's value was changed while the Xbox app was open. Then the Xbox app was closed and opened again | Signed out. The two values in `GamingServicesAuth` were gone, and going back to the first Store account did not help. The owner had to sign in again, from a list and without a password |
+| The Store and the Xbox app were closed and `GamingServices` was stopped. The Store's value and the two values of the Xbox profile were written, then the service and the Xbox app were started | Still signed in as the first account, also after one more restart of the app. It showed the notice "Your XBOX account is different from your Microsoft Store account." |
+| The same steps, back to the first Store account | Still signed in. The notice was gone |
+
+The notice shows that the Xbox app reads the Store account that was written this way. The tests do not show which of the steps in the second row prevents the sign-out, so the app should do all of them.
+
+In both directions the profile was on the screen 11 seconds after the script began to close the apps. At least 4 of those seconds were fixed waits in the script.
 
 ## A window without a browser
 
@@ -168,10 +182,8 @@ Three other projects are useful for comparison:
 
 ## Next tests on Windows
 
-1. Switch once with TcNo v4.0.10, then check whether the other accounts still have their tokens in `local.vdf`. An older TcNo is installed on the PC checked here, and all three accounts in Steam's list still have theirs.
-2. Measure the RAM and CPU use of the window.
-3. Restart `GamingServices` while a game from the Xbox app is running, and again while one is installing.
-4. Switch the Microsoft Store account, then look at the account page in the Xbox app's settings.
+1. Measure the RAM and CPU use of the window.
+2. Restart `GamingServices` while a game from the Xbox app is running, and again while one is installing.
 
 [accshift]: https://github.com/klNuno/accshift
 [msstore]: https://github.com/Mymumu/MsStoreAccountSwitcher
@@ -191,4 +203,5 @@ Three other projects are useful for comparison:
 [tcno-switch]: https://github.com/TCNOco/TcNo-Acc-Switcher/blob/v4.0.10/internal/steam/switcher.go
 [tcno196]: https://github.com/TCNOco/TcNo-Acc-Switcher/issues/196
 [tcno263]: https://github.com/TCNOco/TcNo-Acc-Switcher/issues/263
+[xbox-mismatch]: https://docs.xbox.com/publishing/xstore-commerce/xstore-mismatched-accounts
 [xbox-two]: https://support.xbox.com/en-US/help/account-profile/manage-account/gaming-and-store-accounts
