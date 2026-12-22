@@ -13,7 +13,7 @@ Status: step 1 of the plan in the design, "Code for any system", has begun.
 | The switch, its note, and the saved data | Done. The top of `launcher.rs` has the rules for a launcher, and `tests/switch/made_up.rs` is an example of one |
 | The other base files of `core` | Done: `fsutil.rs`, `safe_delete.rs`, `registry.rs` and `lnk.rs` |
 | Steam | Open |
-| The 27 recipes | In work: reading them and the launchers' files. `catalog.rs`, `transforms.rs` and `select.rs` are done |
+| The 27 recipes | In work: reading them and the launchers' files. `catalog.rs`, `transforms.rs`, `select.rs`, `sqlite.rs` and `leveldb.rs` are done |
 | TcNo's functions for the import | Done: finding TcNo's folder, its account lists, and older Riot logins |
 
 - `docs/designs/raswitcher.md` is the design. Read it before you build anything. `docs/designs/mockup.html` shows the screens, and `docs/feasibility.md` holds the measurements.

@@ -19,6 +19,7 @@ getrandom.workspace = true
 gjson.workspace = true
 image.workspace = true
 regex.workspace = true
+rusty-leveldb.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 serde_yaml_ng.workspace = true

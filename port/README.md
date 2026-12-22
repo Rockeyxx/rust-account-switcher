@@ -88,6 +88,10 @@ Rust functions take folders and variables from `os::Folders`, and never from the
 
 A function that reads files gets them as a list in the call, such as `["Logs/new.log=text", "Logs/old.log=text", "empty/"]`. The first file is the newest, and each one after it is an hour older. The content `@discord/leveldb` copies a file or folder from `crates/core/tests/files/`. In the other arguments and in the results, `{root}` stands for the test folder. In Go, `platform.NewPortFiles` makes the folder, and in Rust `Files::new` from `tests/port_cases/files.rs`.
 
+A copied file can be damaged on the way: `@battle.net/large.db|cut:900` keeps its first 900 bytes, and `@battle.net/large.db|set:16:0d05` writes these two bytes at byte 16.
+
+`port/inputs/databases.py` made the databases in `crates/core/tests/files/` with the real SQLite and LevelDB. It explains what it needs. All accounts in there are made up.
+
 If `port/inputs/<unit>.py` exists, it prints `<unit>.jsonl`. Change the script and run it, not the file.
 
 ## Rules for the comparison
@@ -111,6 +115,9 @@ A direct port comes first and must show no difference. Then the changes from the
 | `recipe/transforms.rs` | `substring` writes a replacement character where it cuts through a character. Go keeps half of it, which is no text any more | Five inputs were left out. The new test is `half_a_character_becomes_a_replacement_character` |
 | `recipe/select.rs` | `replace_yaml` changes only the value, or adds a line. It leaves an unusual file as it is. TcNo writes the whole file again | None. TcNo's function belongs to `recipe/overrides.rs`. The new tests have `yaml` in their names |
 | `recipe/select.rs` | The YAML library follows version 1.2. TcNo reads `017` as an octal number, `1_000` as 1000 and `2026-12-22` as a date | Such inputs were left out. No recipe reads a number or a date from a YAML file |
+| `recipe/leveldb.rs` | It reads a copy of the database in memory. TcNo opens the real one, and copies it to the disk only if it is locked. The Rust library cannot open a database without changing it, and a copy on the disk would have login tokens in it | None. The new test is `the_real_database_stays_as_it_is` |
+| `recipe/leveldb.rs` | It finds values that Discord is just moving from a log into a table, as the original LevelDB does. TcNo's library leaves out 270 of the 900 values in `discord/large` | One input was left out. The new test is `values_that_are_being_tidied_up_are_found` |
+| `recipe/sqlite.rs` | The text `1_0` is no number, as in SQLite. In TcNo it is 10 | One input was left out. No recipe has such a value |
 | `fsutil.rs` | A copy goes into a temporary file first, keeps the time of the original and then replaces the old file | Two calls that copy a folder as if it were a file. TcNo leaves an empty file behind. The new tests are `a_copy_keeps_the_time_of_the_file` and `a_failed_copy_changes_nothing` |
 | `fsutil.rs` | Copying, removing and patterns do not follow links. A link among the files of a login fails the copy | None, because no recorded call has a link. New tests: `links_are_not_copied_and_not_written_through`, `removing_a_link_leaves_its_target` and `a_pattern_does_not_lead_through_a_link` |
 | `fsutil.rs` | A locked file is tried again for 5 seconds. TcNo tries 5 times within 150 ms to read or replace a file, for 2 seconds to remove one, and only once to copy one | Four calls with 5 or more failures. Also twelve that write to a path that is a folder, because Windows denies access there and TcNo tries that again too. In Rust, this fails at once, see `a_failed_copy_changes_nothing`. The other new tests are `a_short_lock_is_waited_for_and_a_long_one_is_not` and, on Windows, `a_file_that_another_program_has_open_is_tried_again` |
@@ -134,6 +141,9 @@ Functions of `keep.txt` that cannot be compared:
 | `syncDirBestEffort` | It is a part of `write` in `fsutil.rs`, and it returns nothing |
 | `coerceToString` | It turns a value of any Go type into text. In Rust the value is text already |
 | `isVolumeRoot` | This is compared, but not with `//`. TcNo asks it only about clean paths, and Windows writes that one as `\\` |
+| `leveldbLockedDirROSnapshot`, `copyFileWideShare` | The copy in memory takes their place |
+| `Compare`, `Name`, `Separator`, `Successor` of `indexedDBComparer` | They are not ported, because the Rust library does not look at the name of the order. The database `discord/indexeddb` has such a name and is compared |
+| `previewLevelDBValue` | It is not ported. It shortens a value for TcNo's log, and RASwitcher never logs values |
 | `yamlToJSONCompatible` | It is a part of `yaml_to_json` in `recipe/select.rs`, and `PortReadYAMLAsJSON` covers it |
 | `isSharingViolationErr` | `Cause::of` takes its place, and it looks at the number. On Linux it also knows error 26, a running program that cannot be written. TcNo does not, and that input was left out |
 

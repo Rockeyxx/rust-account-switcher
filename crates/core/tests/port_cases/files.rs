@@ -59,16 +59,39 @@ fn write(path: &Path, content: &str, time: SystemTime) {
     fs::create_dir_all(path.parent().unwrap()).unwrap();
     match content.strip_prefix('@') {
         Some(source) => {
+            let (source, damages) = source.split_once('|').unwrap_or((source, ""));
             let source = Path::new("tests/files").join(source);
             if source.is_dir() {
                 return copy_folder(&source, path);
             }
-            fs::write(path, fs::read(source).unwrap()).unwrap();
+            fs::write(path, damage(fs::read(source).unwrap(), damages)).unwrap();
         }
         None => fs::write(path, content).unwrap(),
     }
     let file = File::options().write(true).open(path).unwrap();
     file.set_modified(time).unwrap();
+}
+
+fn damage(mut data: Vec<u8>, damages: &str) -> Vec<u8> {
+    for damage in damages.split('|').filter(|damage| !damage.is_empty()) {
+        let parts: Vec<_> = damage.split(':').collect();
+        let number = parts[1].parse().unwrap();
+        match parts[0] {
+            "cut" => data.truncate(number),
+            "set" => {
+                let bytes = bytes(parts[2]);
+                data[number..][..bytes.len()].copy_from_slice(&bytes);
+            }
+            _ => panic!("{damage}"),
+        }
+    }
+    data
+}
+
+/// Reads a text such as `0d05`.
+pub fn bytes(hex: &str) -> Vec<u8> {
+    let byte = |at| u8::from_str_radix(&hex[at..at + 2], 16).unwrap();
+    (0..hex.len()).step_by(2).map(byte).collect()
 }
 
 fn copy_folder(from: &Path, to: &Path) {
