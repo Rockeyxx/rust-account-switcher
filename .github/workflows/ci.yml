@@ -60,6 +60,10 @@ jobs:
         with:
           tool: cargo-llvm-cov@0.9.4
       - run: cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
+      # The tests write thousands of small files and wait for the disk each time. On drive C:, where the
+      # temporary folder is, that takes six times as long as on the drive of the runner.
+      - shell: bash
+        run: printf 'TMP=%s\nTEMP=%s\n' "$RUNNER_TEMP" "$RUNNER_TEMP" >> "$GITHUB_ENV"
       # Runs the tests of core and measures them. Files in os/windows need real launchers.
       - run: cargo llvm-cov --package raswitcher-core --all-features --locked --ignore-filename-regex "os.windows" --fail-under-lines 85
       - run: cargo test --package raswitcher --all-features --locked
