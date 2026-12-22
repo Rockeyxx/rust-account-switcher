@@ -1,6 +1,6 @@
 //! When the saved logins of Steam end, from the lines that Steam writes into `connection_log*.txt`.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, VecDeque};
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -44,6 +44,8 @@ pub enum Event {
     LoggedOn,
     /// The login is no longer good, and the user has to sign in again.
     Refused,
+    /// Another reason, such as no connection. It says nothing about the login.
+    Failed,
 }
 
 impl Line {
@@ -58,7 +60,7 @@ impl Line {
                 a if a.ends_with("'License expired'") || a.ends_with("'Access Denied'") => {
                     Event::Refused
                 }
-                _ => return None,
+                _ => Event::Failed,
             }
         } else if line.contains("Using JWT ") {
             let (_, ends) = rest.split_once("expiry: ")?;
@@ -95,22 +97,23 @@ struct Logon {
 pub fn read(folder: &Path, clock: &(impl Clock + ?Sized)) -> Result<BTreeMap<Number, History>> {
     let mut all = Vec::new();
     for log in logs(folder)? {
-        all.extend(lines(&read_log(&log)?));
+        all.push(lines(&read_log(&log)?));
     }
     Ok(histories(all, clock))
 }
 
-fn histories(mut lines: Vec<Line>, clock: &(impl Clock + ?Sized)) -> BTreeMap<Number, History> {
-    // Lines of the same second stay in their order.
-    lines.sort_by_key(|line| line.at);
+fn histories(
+    mut logs: Vec<VecDeque<Line>>,
+    clock: &(impl Clock + ?Sized),
+) -> BTreeMap<Number, History> {
     let latest = clock.now() + WRONG_CLOCK;
+    for log in &mut logs {
+        log.retain(|line| clock.local_to_utc(line.at) <= latest);
+    }
     let mut histories = BTreeMap::<_, History>::new();
     let mut used = BTreeMap::new();
-    for line in lines {
+    for line in in_order(logs) {
         let at = clock.local_to_utc(line.at);
-        if at > latest {
-            break;
-        }
         let history = histories.entry(line.account).or_default();
         match line.event {
             Event::Uses(ends) => {
@@ -127,9 +130,23 @@ fn histories(mut lines: Vec<Line>, clock: &(impl Clock + ?Sized)) -> BTreeMap<Nu
                 used.remove(&line.account);
                 history.refused = Some(at);
             }
+            Event::Failed => {
+                used.remove(&line.account);
+            }
         }
     }
     histories
+}
+
+/// Puts the lines of all logs together by their time. The lines of one log stay in their order,
+/// because the clock can have been set back between two of them.
+fn in_order(mut logs: Vec<VecDeque<Line>>) -> Vec<Line> {
+    let next = || {
+        let logs = logs.iter_mut().filter(|log| !log.is_empty());
+        let earliest = logs.min_by_key(|log| log.front().map(|line| line.at));
+        earliest?.pop_front()
+    };
+    std::iter::from_fn(next).collect()
 }
 
 fn logs(folder: &Path) -> Result<Vec<PathBuf>> {
@@ -147,6 +164,8 @@ fn logs(folder: &Path) -> Result<Vec<PathBuf>> {
             logs.push(path);
         }
     }
+    // `connection_log.previous.txt` comes before `connection_log.txt`, for lines of the same second.
+    logs.sort();
     Ok(logs)
 }
 
@@ -158,7 +177,7 @@ fn read_log(log: &Path) -> Result<Vec<u8>> {
     }
 }
 
-fn lines(bytes: &[u8]) -> Vec<Line> {
+fn lines(bytes: &[u8]) -> VecDeque<Line> {
     let text = String::from_utf8_lossy(bytes);
     text.lines().filter_map(Line::read).collect()
 }
@@ -200,10 +219,10 @@ impl LogEnd {
                 let start = bytes.get(..end.length);
                 start.is_some_and(|start| crc32fast::hash(start) == end.checksum)
             });
-            new.extend(lines(&bytes[known.map_or(0, |end| end.length)..]));
+            new.push(lines(&bytes[known.map_or(0, |end| end.length)..]));
         }
-        new.sort_by_key(|line| line.at);
-        Ok(new.iter().map(|l| (l.account, l.event)).collect())
+        let new = in_order(new).into_iter();
+        Ok(new.map(|line| (line.account, line.event)).collect())
     }
 }
 
@@ -232,7 +251,11 @@ pub fn update(
     };
     let ended_before = account.ends.filter(|ends| *ends <= now);
     let counted = (account.ends_from == Some(EndsFrom::Counted)).then_some(account.ends);
-    let counted_from = counted.flatten().map(|ends| ends - life);
+    let counted_from = history.logon.map(|logon| logon.at).filter(|at| {
+        // The mark for "Remember me" can have changed since then.
+        let lives = [LIFE, LIFE_IF_NOT_REMEMBERED].map(|life| Some(*at + life));
+        counted.is_some_and(|ends| lives.contains(&ends))
+    });
 
     // Steam logs the date at the start of a logon, so this one was logged before the renewal.
     let is_old = |at| counted_from.is_some_and(|from| at <= from);
@@ -253,13 +276,13 @@ pub fn update(
         }
     }
     let ended = match (history.refused, saved) {
-        (Some(refused), _) => Some(refused),
+        (Some(refused), _) => Some(refused.min(now)),
         (None, Saved::Missing) => Some(ended_before.unwrap_or(now)),
         _ => None,
     };
     if let Some(ended) = ended {
         account.ends = Some(account.ends.map_or(ended, |ends| ends.min(ended)));
-        account.ends_from.get_or_insert(EndsFrom::Logged);
+        account.ends_from = Some(EndsFrom::Logged);
     }
 }
 
@@ -294,7 +317,7 @@ mod tests {
     fn history(log: &str) -> History {
         let clock = Fake::new("/unused");
         let lines = log.lines().filter_map(Line::read).collect();
-        let mut histories = histories(lines, &clock);
+        let mut histories = histories(vec![lines], &clock);
         histories.remove(&GRIZZLY).unwrap_or_default()
     }
 
@@ -332,8 +355,9 @@ mod tests {
             let line = answer(at, 7, &format!("[I:0:0] {refusal}"));
             assert_eq!(read(&line), Some((7, Event::Refused)), "{line}");
         }
+        let failed = answer(at, 7, "[I:0:0] 'No Connection'");
+        assert_eq!(read(&failed), Some((7, Event::Failed)));
         for line in [
-            &*answer(at, 7, "[I:0:0] 'No Connection'"),
             "",
             "[2026-08-01 18:00:05] [U:1:7] something else",
             "[2026-08-01 18:00:05] Using JWT 1, steamid: [U:1:7], expiry: Sun Feb 28 18:0",
@@ -356,7 +380,7 @@ mod tests {
         let short = opened("Tue Jan 19 09:00:00 2027");
         let account = updated(
             &Account::default(),
-            &(short + &old + &of_another),
+            &(old + &short + &of_another),
             Saved::Unknown,
         );
         assert_eq!(account.ends, Some(datetime!(2027-01-19 06:00 UTC)));
@@ -425,6 +449,35 @@ mod tests {
     }
 
     #[test]
+    fn a_date_before_a_failed_logon_does_not_belong_to_the_next_one() {
+        let log = uses("2026-12-20 09:00:00", GRIZZLY, "Mon Mar  1 18:00:03 2027")
+            + &answer("2026-12-20 09:00:02", GRIZZLY, "[I:0:0] 'No Connection'")
+            + &logged_on("2026-12-20 09:05:00", GRIZZLY);
+        let account = Account {
+            entry: Some(5),
+            ..Account::default()
+        };
+        assert_eq!(left(&updated(&account, &log, Saved::There(5))), Some(69));
+        assert_eq!(left(&updated(&account, &log, Saved::There(6))), Some(208));
+    }
+
+    #[test]
+    fn a_counted_login_can_be_refused() {
+        let account = Account {
+            ends: Some(NOW + Duration::days(100)),
+            ends_from: Some(EndsFrom::Counted),
+            ..Account::default()
+        };
+        // The clock of the PC was an hour ahead.
+        let refused = answer("2026-12-22 10:00:00", GRIZZLY, "[I:0:0] 'Access Denied'");
+        let ended = updated(&account, &refused, Saved::Unknown);
+        assert_eq!(
+            (ended.ends, ended.ends_from),
+            (Some(NOW), Some(EndsFrom::Logged))
+        );
+    }
+
+    #[test]
     fn a_login_without_an_entry_has_ended() {
         let log = opened("Sun Feb 28 18:00:03 2027");
         let account = updated(&Account::default(), &log, Saved::There(5));
@@ -455,6 +508,11 @@ mod tests {
             update(&mut account, &log, Saved::There(6), false, NOW);
             assert_eq!(left(&account), Some(28));
         }
+
+        // An older date does not come back when the account gets the mark "Remember me".
+        let log = uses("2026-12-20 09:00:00", GRIZZLY, "Thu Dec 24 18:00:03 2026")
+            + &logged_on("2026-12-20 09:00:02", GRIZZLY);
+        assert_eq!(left(&updated(&account, &log, Saved::There(6))), Some(28));
     }
 
     #[test]
@@ -464,6 +522,26 @@ mod tests {
         let log = future + &opened("Mon Mar  1 18:00:03 2027");
         let account = updated(&Account::default(), &log, Saved::Unknown);
         assert_eq!(left(&account), Some(69));
+    }
+
+    #[test]
+    fn a_sign_in_after_a_refusal_counts_although_the_clock_was_set_back() {
+        let log = answer("2026-12-20 12:00:00", GRIZZLY, "[I:0:0] 'Access Denied'")
+            + &logged_on("2026-12-20 11:00:00", GRIZZLY);
+        assert_eq!(history(&log).refused, None);
+    }
+
+    #[test]
+    fn the_lines_of_several_logs_are_put_together_by_their_time() {
+        let refused = |at| answer(at, GRIZZLY, "[I:0:0] 'Access Denied'");
+        let log = |text: String| lines(text.as_bytes());
+        let one = refused("2026-12-20 09:00:00") + &refused("2026-12-20 11:00:00");
+        let other = logged_on("2026-12-20 10:00:00", GRIZZLY);
+        for logs in [[one.clone(), other.clone()], [other, one]] {
+            let events: Vec<_> = in_order(logs.map(log).into());
+            let events: Vec<_> = events.iter().map(|line| line.event).collect();
+            assert_eq!(events, [Event::Refused, Event::LoggedOn, Event::Refused]);
+        }
     }
 
     #[test]

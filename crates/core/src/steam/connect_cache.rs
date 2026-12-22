@@ -61,15 +61,14 @@ impl ConnectCache {
 
     /// The checksum of the saved login of this account, or nothing if there is none.
     pub fn checksum(&self, login: &str) -> Option<u32> {
-        let texts = self.entries_of(login).filter_map(Entry::text);
-        let last = texts.filter(|text| !text.is_empty()).last()?;
+        let last = self.entries_of(login).filter_map(Entry::text).last();
+        let last = last.filter(|text| !text.is_empty())?;
         Some(crc32fast::hash(last.as_bytes()))
     }
 
-    /// Deletes the saved login of this account. Steam has to be closed, or it writes the login
-    /// again.
-    pub fn remove(&self, login: &str) -> Result<()> {
-        let entries = self.entries_of(login);
+    /// Deletes the saved logins of these accounts. Steam has to be closed, or it writes them again.
+    pub fn remove<'a>(self, logins: impl IntoIterator<Item = &'a str>) -> Result<()> {
+        let entries = logins.into_iter().flat_map(|login| self.entries_of(login));
         let changes: Vec<_> = entries.map(|entry| self.document.remove(entry)).collect();
         if changes.is_empty() {
             return Ok(());
@@ -89,8 +88,7 @@ mod tests {
 
     use super::*;
 
-    /// The checksum of `123456789` is the known test value of CRC-32. The one of `a3` begins with
-    /// a zero.
+    /// The checksum of `123456789` is the known test value of CRC-32.
     #[test]
     fn the_name_of_an_entry_is_a_checksum() {
         assert_eq!(entry_name("123456789"), "cbf439261");
@@ -145,9 +143,29 @@ mod tests {
         let stays = entry(&coyote, "aa") + &entry("odd", "");
         let (_folder, path) = file(&with_entries(&(entry(&grizzly, "00ff") + &stays)));
         let cache = ConnectCache::read(&path).unwrap().unwrap();
-        cache.remove("jellyfish").unwrap();
-        cache.remove("grizzly").unwrap();
+        cache.remove(["jellyfish", "grizzly"]).unwrap();
         assert_eq!(fs::read_to_string(&path).unwrap(), with_entries(&stays));
+    }
+
+    #[test]
+    fn several_logins_go_at_once() {
+        let names = ["grizzly", "coyote", "jellyfish"];
+        let entries = names.map(|name| entry(&entry_name(name), "00ff"));
+        let (_folder, path) = file(&with_entries(&entries.concat()));
+        let cache = ConnectCache::read(&path).unwrap().unwrap();
+        cache.remove(["grizzly", "jellyfish"]).unwrap();
+        let left = fs::read_to_string(&path).unwrap();
+        assert_eq!(left, with_entries(&entries[1]));
+    }
+
+    #[test]
+    fn the_last_of_two_entries_counts() {
+        let name = entry_name("grizzly");
+        let (_folder, path) = file(&with_entries(&(entry(&name, "00ff") + &entry(&name, ""))));
+        let cache = ConnectCache::read(&path).unwrap().unwrap();
+        assert_eq!(cache.checksum("grizzly"), None);
+        cache.remove(["grizzly"]).unwrap();
+        assert_eq!(fs::read_to_string(&path).unwrap(), with_entries(""));
     }
 
     #[test]

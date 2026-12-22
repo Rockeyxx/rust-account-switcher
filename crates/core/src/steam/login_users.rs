@@ -156,7 +156,11 @@ impl LoginUsers {
     /// again.
     pub fn select(&self, account: Option<&Account>) -> Result<Self> {
         let section = self.section().ok_or_else(no_section)?;
-        let lost = account.filter(|account| self.find(&account.id).is_none());
+        let login = account.map(|account| self.login_name(account).ok_or(Problem::LoginUnusable));
+        let login = login.transpose()?.unwrap_or_default();
+        // Steam cannot use a row without the name for the sign-in, so such an account is lost too.
+        let has_login = |user: User<'_>| !user.login().trim().is_empty();
+        let lost = account.filter(|account| !self.find(&account.id).is_some_and(has_login));
         let mut changes = Vec::new();
         for row in section.entries().iter().filter(|row| row.text().is_none()) {
             if account.is_none_or(|account| row.key.trim() != account.id) {
@@ -164,7 +168,6 @@ impl LoginUsers {
                     changes.extend(replace(row, mark, "0"));
                 }
             } else if lost.is_some() {
-                // It has no name, so Steam cannot use it.
                 changes.push(self.document.remove(row));
             } else {
                 for mark in [REMEMBER, MOST_RECENT, AUTO_LOGIN] {
@@ -179,7 +182,6 @@ impl LoginUsers {
             }
         }
         if let Some(lost) = lost {
-            let login = self.login_name(lost).ok_or(Problem::LoginUnusable)?;
             let fields = [
                 ("AccountName", login),
                 ("PersonaName", &lost.name),
@@ -236,7 +238,7 @@ fn fields<'a>(row: &'a Entry, name: &str) -> impl Iterator<Item = &'a Entry> {
 /// Gives a field another text where it has one. A missing field stays missing.
 fn replace(row: &Entry, name: &str, text: &str) -> impl Iterator<Item = Change> {
     fields(row, name)
-        .filter(move |entry| entry.text() != Some(text))
+        .filter(move |entry| entry.text().is_some_and(|before| before != text))
         .map(move |entry| entry.set(text))
 }
 
@@ -253,7 +255,7 @@ pub fn hide_chooser(folder: &Path) -> Result<()> {
     };
     let root = document.root();
     match root.and_then(|root| find_below(root, "AlwaysShowUserChooser")) {
-        Some(chooser) if chooser.text() != Some("0") => {
+        Some(chooser) if chooser.text().is_some_and(|text| text != "0") => {
             let document = document.with(vec![chooser.set("0")])?;
             fsutil::write(&path, document.bytes())
         }
@@ -366,12 +368,36 @@ mod tests {
             assert_eq!(user.name(), lost.name);
             assert_eq!(selected.users().len(), list.users().len() + 1);
         }
-        let nameless = account(JELLYFISH, " ", "Jellyfish");
-        let refused = list(FILE).select(Some(&nameless));
-        assert!(matches!(
-            refused,
-            Err(Error::Problem(Problem::LoginUnusable))
-        ));
+    }
+
+    #[test]
+    fn an_account_without_a_name_for_the_sign_in_cannot_be_selected() {
+        let listed = list(&FILE.replace("\"coyote\"", "\" \""));
+        for id in [JELLYFISH, COYOTE] {
+            let refused = listed.select(Some(&account(id, " ", "C")));
+            assert!(matches!(
+                refused,
+                Err(Error::Problem(Problem::LoginUnusable))
+            ));
+        }
+        // The app still knows the name.
+        let selected = listed.select(Some(&account(COYOTE, "coyote", "C")));
+        let selected = selected.unwrap();
+        assert_eq!(selected.selected().unwrap().login(), "coyote");
+        assert_eq!(selected.users().len(), 2);
+    }
+
+    #[test]
+    fn a_steam_id_has_only_digits() {
+        assert!(is_steam_id(" 76561197960265729 "));
+        for text in [
+            "",
+            "+6561197960265729",
+            "7656119796026572x",
+            "99999999999999999999",
+        ] {
+            assert!(!is_steam_id(text), "{text}");
+        }
     }
 
     #[test]
