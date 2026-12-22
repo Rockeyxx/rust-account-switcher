@@ -1,6 +1,6 @@
 # Tests on a Windows PC
 
-GitHub builds and tests every pull request on Windows. The checks here need real launchers and accounts, so somebody runs them by hand on a Windows PC. That PC is not always on. A check waits here until it is, and the work goes on in the meantime.
+GitHub builds and tests every pull request on Windows. The checks here need real launchers and accounts, so somebody runs them by hand on a Windows PC. Nobody has to test after each step. All checks are done once, with the finished version: `installer/test.ps1` leads through them and writes the results into a file next to the program (step 7 of the design). Until then this list collects what the script has to cover, and the work never waits for it.
 
 The full text of the numbered checks is in the Verification Plan of [the design](designs/raswitcher.md).
 
