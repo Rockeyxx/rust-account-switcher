@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RASwitcher — Third-Party Licenses</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      line-height: 1.5;
+    }
+    body {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem 4rem;
+    }
+    h1 {
+      margin-top: 0;
+    }
+    .overview {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 1.25rem;
+      list-style: none;
+      padding: 0;
+      margin: 1rem 0 2rem;
+    }
+    .license {
+      border-top: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+      padding-top: 1.5rem;
+      margin-top: 1.5rem;
+    }
+    .license h2 {
+      margin: 0 0 0.5rem;
+    }
+    .crates {
+      margin: 0.5rem 0 1rem;
+      padding-left: 1.25rem;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 1rem;
+      border-radius: 6px;
+      background: color-mix(in srgb, currentColor 6%, transparent);
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-size: 0.875rem;
+    }
+  </style>
+</head>
+<body>
+  <h1>RASwitcher — Third-Party Licenses</h1>
+  <p>
+    RASwitcher is free software under the GNU General Public License, version 3 only.
+    The switching logic in <code>crates/core</code> is ported from TcNo Account Switcher
+    v4.0.10 ((c) 2026, TroubleChute (Wesley Pyburn), GPL-3.0). See <code>NOTICE.md</code>
+    in the repository for full attribution of fonts, icons, and other ported code.
+  </p>
+
+  <h2>Overview</h2>
+  <ul class="overview">
+    {{#each overview}}
+    <li><a href="#{{id}}">{{name}}</a> ({{count}})</li>
+    {{/each}}
+  </ul>
+
+  {{#each licenses}}
+  <section class="license"{{#if first_of_kind}} id="{{id}}"{{/if}}>
+    <h2>{{name}}</h2>
+    <p>Used by:</p>
+    <ul class="crates">
+      {{#each used_by}}
+      <li>
+        {{#if crate.repository}}
+        <a href="{{crate.repository}}">{{crate.name}} {{crate.version}}</a>
+        {{else}}
+        {{crate.name}} {{crate.version}}
+        {{/if}}
+      </li>
+      {{/each}}
+    </ul>
+    <pre>{{text}}</pre>
+  </section>
+  {{/each}}
+</body>
+</html>
