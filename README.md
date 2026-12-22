@@ -39,6 +39,17 @@ cargo build --workspace --locked
 cargo test --workspace --locked
 ```
 
+To build the Windows installer, also install [`cargo-about`](https://github.com/EmbarkStudios/cargo-about) 0.9.3 and [Inno Setup](https://jrsoftware.org/isinfo.php) 7.1.1:
+
+```powershell
+$version = (Select-String -Path Cargo.toml -Pattern '^version\s*=\s*"([^"]+)"' | Select-Object -First 1).Matches[0].Groups[1].Value
+cargo build --release --package raswitcher --locked
+cargo about generate about.hbs --locked --manifest-path crates/app/Cargo.toml -o target/about.html
+ISCC.exe "/DAppVersion=$version" installer\raswitcher.iss
+```
+
+This writes `target\installer\RASwitcher-<version>-setup.exe`. It installs for the current user into `%LocalAppData%\Programs\RASwitcher`, adds the Start menu entry with the app ID, registers the `raswitcher:` link type, and places `about.html` next to `raswitcher.exe`.
+
 ## Credits
 
 RASwitcher is a Rust port of the switching logic in [TcNo Account Switcher](https://github.com/TCNOco/TcNo-Acc-Switcher) by TroubleChute (Wesley Pyburn). It is a separate project, and TroubleChute has nothing to do with it. [`NOTICE.md`](NOTICE.md) names every other source.

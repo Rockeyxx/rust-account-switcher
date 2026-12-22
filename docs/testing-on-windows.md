@@ -16,6 +16,11 @@ The full text of the numbered checks is in the Verification Plan of [the design]
 | Names in Arabic, Chinese and Japanese, and the emoji, which Windows draws with its own fonts | 2026-12-22 | the same |
 | Animations turned off in Windows: the dots and bars jump to their new state | 2026-12-22 | the same |
 | RAM and CPU time of the open window in Task Manager, as in check 10 | 2026-12-22 | the same |
+| Check 8: install and uninstall in a Windows account without administrator rights (no UAC prompt, nothing written outside the user's folders and `HKCU`) | 2026-12-22 | `raswitcher-installer` from the PR's checks, and a standard Windows account |
+| Check 8: update while `raswitcher.exe` runs (`--quit`, wait up to 3 minutes, relaunch after install; busy message if it does not stop) | 2026-12-22 | the same, once `--quit` is implemented |
+| Check 8: uninstall removes the daily task and Start with Windows entry (`--uninstall`) | 2026-12-22 | the same, once `--uninstall` is implemented |
+| Check 8: uninstall confirmation dialog defaults to No, names `%LocalAppData%\RASwitcher`, keeps data on No, and deletes only that folder on Yes without following links or junctions | 2026-12-22 | `raswitcher-installer` |
+| Check 8: clicking a `raswitcher:` link opens the installed app, and Windows shows notifications under the Start menu entry's app ID `Rockeyxx.RASwitcher` | 2026-12-22 | `raswitcher-installer`, once notifications exist |
 
 ## Results of the numbered checks
 
