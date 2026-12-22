@@ -384,7 +384,7 @@ static class StandIn {
     & $csc /nologo /target:winexe "/out:$v2Exe" $v2Cs
     Assert-True ($LASTEXITCODE -eq 0) 'Compiling standin-v2.exe failed'
 
-    $aboutArg = if ($AboutFile) { $AboutFile } else {
+    $aboutArg = if ($AboutFile) { (Resolve-Path -LiteralPath $AboutFile).Path } else {
         $stubAbout = Join-Path $WorkRoot 'about.html'
         Set-Content -LiteralPath $stubAbout -Value '<html><body>RASwitcher</body></html>' -Encoding UTF8
         $stubAbout
