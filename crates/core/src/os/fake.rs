@@ -80,7 +80,21 @@ pub enum Call {
     RestartAsAdministrator,
 }
 
+/// What has changed on the made-up PC. Windows and the launchers react to it, see [`Fake::on`].
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Changed {
+    /// The name of a registry value that was written or deleted.
+    Value(String),
+    /// The name of a service that was asked to stop.
+    ServiceStopped(String),
+    /// The name of a service that was asked to start.
+    ServiceStarted(String),
+    /// The family name of a Store package whose app was opened.
+    PackageOpened(String),
+}
+
 type Hook = Arc<Mutex<dyn FnMut(&Fake) -> Result<()> + Send>>;
+type Reaction = Arc<dyn Fn(&Fake) + Send + Sync>;
 type Event = Box<dyn FnOnce(&Fake) + Send>;
 
 pub struct Fake {
@@ -93,6 +107,7 @@ struct State {
     later: Vec<(OffsetDateTime, Event)>,
     before: Vec<(Call, Hook)>,
     on_start: Vec<(String, Hook)>,
+    on: Vec<(Changed, Reaction)>,
     next_id: u32,
     running: BTreeMap<u32, Running>,
     started: Vec<Start>,
@@ -132,6 +147,7 @@ impl Fake {
                 later: Vec::new(),
                 before: Vec::new(),
                 on_start: Vec::new(),
+                on: Vec::new(),
                 next_id: 1000,
                 running: BTreeMap::new(),
                 started: Vec::new(),
@@ -222,6 +238,12 @@ impl Fake {
             .push((name.into(), Arc::new(Mutex::new(step))));
     }
 
+    /// Runs `step` each time after this has changed, for what Windows or a launcher does then. What
+    /// the step itself changes counts as well, so it must not go on forever.
+    pub fn on(&self, changed: Changed, step: impl Fn(&Fake) + Send + Sync + 'static) {
+        self.state().on.push((changed, Arc::new(step)));
+    }
+
     /// Runs `event` as soon as this much time has passed.
     pub fn after(&self, time: Duration, event: impl FnOnce(&Fake) + Send + 'static) {
         let mut state = self.state();
@@ -269,6 +291,10 @@ impl Fake {
 
     pub fn install_package(&self, family: &str, folder: impl Into<PathBuf>) {
         self.state().packages.insert(family.into(), folder.into());
+    }
+
+    pub fn remove_package(&self, family: &str) {
+        self.state().packages.remove(family);
     }
 
     pub fn set_screen(&self, screen: Screen, idle_for: Duration) {
@@ -360,6 +386,17 @@ impl Fake {
             fitting.map(|(_, step)| step.clone()).collect()
         };
         run_steps(self, steps)
+    }
+
+    fn has_changed(&self, changed: &Changed) {
+        let steps: Vec<Reaction> = {
+            let state = self.state();
+            let fitting = state.on.iter().filter(|(c, _)| c == changed);
+            fitting.map(|(_, step)| step.clone()).collect()
+        };
+        for step in steps {
+            step(self);
+        }
     }
 
     /// The running programs that `close` means, without those of other Windows users.
@@ -565,6 +602,8 @@ impl Registry for Fake {
             Some((_, old)) => *old = value.clone(),
             None => values.push((name.into(), value.clone())),
         }
+        drop(state);
+        self.has_changed(&Changed::Value(name.into()));
         Ok(())
     }
 
@@ -573,6 +612,7 @@ impl Registry for Fake {
         if let Some(key) = self.state().registry.get_mut(&place(key)) {
             key.values.retain(|(n, _)| !same(n, name));
         }
+        self.has_changed(&Changed::Value(name.into()));
         Ok(())
     }
 
@@ -604,6 +644,7 @@ impl Services for Fake {
             return Err(missing("stop a service"));
         }
         self.set_service(name, ServiceState::Stopped);
+        self.has_changed(&Changed::ServiceStopped(name.into()));
         Ok(())
     }
 
@@ -613,6 +654,7 @@ impl Services for Fake {
             return Err(missing("start a service"));
         }
         self.set_service(name, ServiceState::Running);
+        self.has_changed(&Changed::ServiceStarted(name.into()));
         Ok(())
     }
 }
@@ -674,6 +716,11 @@ impl Protection for Fake {
     }
 }
 
+/// The program of a Store package has the name of the package here.
+fn package_program(family: &str) -> String {
+    format!("{}.exe", family.split('_').next().unwrap_or(family))
+}
+
 impl Packages for Fake {
     fn package_folder(&self, family: &str) -> Option<PathBuf> {
         self.state().packages.get(family).cloned()
@@ -690,8 +737,9 @@ impl Packages for Fake {
             .ok_or_else(|| missing("open a Store package"))?;
         self.run(Running {
             package: Some(family.into()),
-            ..Running::new(folder.join("app.exe"))
+            ..Running::new(folder.join(package_program(family)))
         });
+        self.has_changed(&Changed::PackageOpened(family.into()));
         Ok(())
     }
 }
@@ -1163,8 +1211,26 @@ mod tests {
         assert_eq!(fake.package_of(id).as_deref(), Some("Example_1"));
         assert_eq!(
             fake.program_file(id),
-            Some(Path::new("/packages/example").join("app.exe"))
+            Some(Path::new("/packages/example").join("Example.exe"))
         );
+    }
+
+    #[test]
+    fn windows_reacts_after_a_change() {
+        let fake = Fake::new("/unused");
+        let key = Key::new(Hive::CurrentUser, "Software");
+        let counter = key.clone();
+        fake.on(Changed::Value("a".into()), move |fake| {
+            let a = fake.value(&counter, "a").unwrap();
+            fake.set_value(&counter, "seen", &a.unwrap_or(Value::Dword(0)))
+                .unwrap();
+        });
+        fake.set_value(&key, "b", &Value::Dword(1)).unwrap();
+        assert_eq!(fake.value(&key, "seen").unwrap(), None);
+        fake.set_value(&key, "a", &Value::Dword(2)).unwrap();
+        assert_eq!(fake.value(&key, "seen").unwrap(), Some(Value::Dword(2)));
+        fake.delete_value(&key, "a").unwrap();
+        assert_eq!(fake.value(&key, "seen").unwrap(), Some(Value::Dword(0)));
     }
 
     #[test]

@@ -12,6 +12,7 @@ pub mod journal;
 pub mod launcher;
 pub mod lnk;
 pub mod log;
+pub mod microsoft;
 pub mod os;
 pub mod paths;
 pub mod picture;
