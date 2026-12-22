@@ -2,7 +2,11 @@ use std::path::PathBuf;
 
 use raswitcher_core::error::Result;
 
-use super::Wanted;
+use super::{
+    Wanted,
+    task::TaskError,
+    toast::{Toast, ToastError},
+};
 use crate::{copies::Copies, start::Message};
 
 /// Only Windows 11 rounds the corners of a window without a title bar.
@@ -14,6 +18,21 @@ pub fn to_front(_: &slint::Window) {}
 
 pub fn choose(_: Wanted) -> Option<PathBuf> {
     None
+}
+
+/// Notifications are shown only on Windows.
+pub fn show_toast(_: &Toast<'_>) -> Result<(), ToastError> {
+    Ok(())
+}
+
+/// The daily check task exists only on Windows.
+pub fn sync_daily_task(_: bool) -> Result<(), TaskError> {
+    Ok(())
+}
+
+/// The daily check task exists only on Windows.
+pub fn remove_daily_task() -> Result<(), TaskError> {
+    Ok(())
 }
 
 /// Every copy is the only one here.

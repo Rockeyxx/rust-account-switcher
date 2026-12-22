@@ -218,6 +218,113 @@ pub fn put_back(previous: Option<&str>) -> String {
     format!("The last switch was interrupted. {now}")
 }
 
+/// "21 July"
+fn day_and_month(date: Date) -> String {
+    let form = format_description!("[day padding:none] [month repr:long]");
+    date.format(form).unwrap_or_default()
+}
+
+/// The content of a Windows notification, ready to be turned into toast XML.
+/// Names and mail addresses stay unescaped and uncut here.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct NoticeText {
+    pub title: String,
+    pub body: String,
+    /// Label of the primary button. `None` when renewing cannot help (for example, when Steam
+    /// refused the login).
+    pub action: Option<String>,
+    /// Label of the button that only closes the notification.
+    pub dismiss: &'static str,
+}
+
+/// One Steam login that belongs in a warning notification.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct DueLogin<'a> {
+    pub name: &'a str,
+    pub when: LoginDue,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum LoginDue {
+    /// Full days left and the last day of the login.
+    Days { days: u32, until: Date },
+    /// Steam's log has no end date for this login yet.
+    Unknown,
+}
+
+/// Text for the daily notification about Steam logins that are due for renewal.
+/// Returns `None` when `logins` is empty.
+pub fn due_logins_notice(logins: &[DueLogin<'_>]) -> Option<NoticeText> {
+    match logins {
+        [] => None,
+        [only] => {
+            let (title, body) = match only.when {
+                LoginDue::Days { days: 0, .. } => (
+                    format!("{}: last day", only.name),
+                    "Renew this Steam login today, or you will have to sign in again.".into(),
+                ),
+                LoginDue::Days { days, until } => (
+                    format!("{}: {} left", only.name, plural(days as usize, "day")),
+                    format!(
+                        "Renew this Steam login before {}, or you will have to sign in again.",
+                        day_and_month(until)
+                    ),
+                ),
+                LoginDue::Unknown => (
+                    format!("{}: end date unknown", only.name),
+                    "Renew this Steam login to check how long it lasts.".into(),
+                ),
+            };
+            Some(NoticeText {
+                title,
+                body,
+                action: Some("Renew now".into()),
+                dismiss: "Later",
+            })
+        }
+        many => {
+            let has_unknown = many.iter().any(|login| login.when == LoginDue::Unknown);
+            let title = if has_unknown {
+                format!("{} Steam logins may end soon", many.len())
+            } else {
+                format!("{} Steam logins end soon", many.len())
+            };
+            let parts: Vec<String> = many
+                .iter()
+                .map(|login| match login.when {
+                    LoginDue::Days { days: 0, .. } => format!("{} today", login.name),
+                    LoginDue::Days { days, .. } => {
+                        format!("{} in {}", login.name, plural(days as usize, "day"))
+                    }
+                    LoginDue::Unknown => format!("{} (unknown)", login.name),
+                })
+                .collect();
+            let refs: Vec<&str> = parts.iter().map(String::as_str).collect();
+            let action = if many.len() == 2 {
+                "Renew both".into()
+            } else {
+                format!("Renew all {}", many.len())
+            };
+            Some(NoticeText {
+                title,
+                body: format!("{}.", listed(&refs)),
+                action: Some(action),
+                dismiss: "Later",
+            })
+        }
+    }
+}
+
+/// Text for the notification when Steam refuses a saved login during an automatic renewal.
+pub fn steam_refused_notice(name: &str) -> NoticeText {
+    NoticeText {
+        title: format!("{name} needs a new sign-in"),
+        body: format!("Steam refused this saved login. Open {APP_NAME} to sign in again."),
+        action: None,
+        dismiss: "Close",
+    }
+}
+
 /// The line after Cancel.
 pub fn cancelled(task: &Task, active: Option<&str>) -> String {
     match (task, active) {
@@ -793,5 +900,112 @@ mod tests {
         assert_eq!(renew(1), "Renew 1 login");
         assert_eq!(renew(2), "Renew 2 logins");
         assert_eq!(days(Life::Days(1)), "1 day");
+    }
+
+    #[test]
+    fn notice_handles_empty_single_multiple_unknown_last_day_and_refused() {
+        assert_eq!(due_logins_notice(&[]), None);
+
+        let until = date!(2027 - 07 - 21);
+        assert_eq!(
+            due_logins_notice(&[DueLogin {
+                name: "LAN spare",
+                when: LoginDue::Days { days: 12, until },
+            }]),
+            Some(NoticeText {
+                title: "LAN spare: 12 days left".into(),
+                body: "Renew this Steam login before 21 July, or you will have to sign in again."
+                    .into(),
+                action: Some("Renew now".into()),
+                dismiss: "Later",
+            })
+        );
+        assert_eq!(
+            due_logins_notice(&[DueLogin {
+                name: "LAN spare",
+                when: LoginDue::Days { days: 1, until },
+            }])
+            .unwrap()
+            .title,
+            "LAN spare: 1 day left"
+        );
+        assert_eq!(
+            due_logins_notice(&[DueLogin {
+                name: "LAN spare",
+                when: LoginDue::Days { days: 0, until },
+            }]),
+            Some(NoticeText {
+                title: "LAN spare: last day".into(),
+                body: "Renew this Steam login today, or you will have to sign in again.".into(),
+                action: Some("Renew now".into()),
+                dismiss: "Later",
+            })
+        );
+        assert_eq!(
+            due_logins_notice(&[DueLogin {
+                name: "player@example.com",
+                when: LoginDue::Unknown,
+            }]),
+            Some(NoticeText {
+                title: "player@example.com: end date unknown".into(),
+                body: "Renew this Steam login to check how long it lasts.".into(),
+                action: Some("Renew now".into()),
+                dismiss: "Later",
+            })
+        );
+
+        let two = [
+            DueLogin {
+                name: "LAN spare",
+                when: LoginDue::Days { days: 12, until },
+            },
+            DueLogin {
+                name: "Garage sale",
+                when: LoginDue::Days { days: 1, until },
+            },
+        ];
+        assert_eq!(
+            due_logins_notice(&two),
+            Some(NoticeText {
+                title: "2 Steam logins end soon".into(),
+                body: "LAN spare in 12 days and Garage sale in 1 day.".into(),
+                action: Some("Renew both".into()),
+                dismiss: "Later",
+            })
+        );
+
+        let three_with_unknown = [
+            DueLogin {
+                name: "LAN spare",
+                when: LoginDue::Days { days: 0, until },
+            },
+            DueLogin {
+                name: "very.long.address@example.com",
+                when: LoginDue::Unknown,
+            },
+            DueLogin {
+                name: "Garage sale",
+                when: LoginDue::Days { days: 5, until },
+            },
+        ];
+        assert_eq!(
+            due_logins_notice(&three_with_unknown),
+            Some(NoticeText {
+                title: "3 Steam logins may end soon".into(),
+                body: "LAN spare today, very.long.address@example.com (unknown) and 1 more.".into(),
+                action: Some("Renew all 3".into()),
+                dismiss: "Later",
+            })
+        );
+
+        assert_eq!(
+            steam_refused_notice("Coyote"),
+            NoticeText {
+                title: "Coyote needs a new sign-in".into(),
+                body: "Steam refused this saved login. Open RASwitcher to sign in again.".into(),
+                action: None,
+                dismiss: "Close",
+            }
+        );
     }
 }
