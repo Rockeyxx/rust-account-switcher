@@ -3,7 +3,8 @@ package platform
 import (
 	_ "embed"
 	"os"
-	"path/filepath"
+
+	"TcNo-Acc-Switcher/internal/settingsfile"
 )
 
 // The cut puts TcNo's Platforms.json next to this file.
@@ -27,9 +28,10 @@ func LoadPlatformsJSON(string) ([]byte, error) { return portPlatforms, nil }
 
 func ResolveExeDir() (string, error) { return PortFolder, nil }
 
-func DefaultUserDataDir() (string, error) { return filepath.Join(PortFolder, "user-data"), nil }
+// This one and the next do the same in TcNo, with a copy of the code.
+func DefaultUserDataDir() (string, error) { return settingsfile.DefaultUserDataDir() }
 
-func PortableUserDataDir(string) string { return filepath.Join(PortFolder, "portable") }
+func PortableUserDataDir(exeDir string) string { return settingsfile.PortableUserDataDir(exeDir) }
 
 func LoadAppSettings(exeDir string) (AppSettings, error) { return loadSettings(exeDir) }
 

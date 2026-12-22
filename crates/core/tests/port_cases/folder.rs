@@ -37,28 +37,36 @@ impl TestFolder {
 
     /// The path inside of the folder, with `/`.
     pub fn inside(&self, path: &Path) -> String {
-        let inside = path.strip_prefix(self.0.path()).unwrap();
-        inside.to_str().unwrap().replace('\\', "/")
+        inside(self.0.path(), path)
     }
 
     pub fn all(&self) -> Value {
-        let mut found = BTreeMap::new();
-        self.collect(self.0.path(), &mut found);
-        json!(found)
+        all_in(self.0.path())
     }
+}
 
-    fn collect(&self, folder: &Path, found: &mut BTreeMap<String, String>) {
+/// The files of a folder with their contents. Folders end with `/`.
+pub fn all_in(root: &Path) -> Value {
+    let mut found = BTreeMap::new();
+    let mut folders = vec![root.to_owned()];
+    while let Some(folder) = folders.pop() {
         for entry in fs::read_dir(folder).unwrap() {
             let path = entry.unwrap().path();
-            let name = self.inside(&path);
+            let name = inside(root, &path);
             if path.is_dir() {
                 found.insert(name + "/", String::new());
-                self.collect(&path, found);
+                folders.push(path);
             } else {
                 found.insert(name, fs::read_to_string(&path).unwrap());
             }
         }
     }
+    json!(found)
+}
+
+fn inside(root: &Path, path: &Path) -> String {
+    let inside = path.strip_prefix(root).unwrap();
+    inside.to_str().unwrap().replace('\\', "/")
 }
 
 /// The name of the cause, or nothing if it went well. The texts of the system are other ones in Wine

@@ -224,13 +224,17 @@ fn parts(path: &str) -> Vec<String> {
         .split(paths::is_separator)
         .map(|name| name.trim_end_matches(['.', ' ']))
         .filter(|name| !name.is_empty())
-        .map(|name| name.chars().map(without_case).collect())
+        .map(without_case)
         .collect()
 }
 
-fn without_case(c: char) -> char {
-    let upper = single(c.to_uppercase()).unwrap_or(c);
-    single(upper.to_lowercase()).unwrap_or(upper)
+/// The same text for all texts that differ only in the case of their letters.
+pub(crate) fn without_case(text: &str) -> String {
+    let fold = |c: char| {
+        let upper = single(c.to_uppercase()).unwrap_or(c);
+        single(upper.to_lowercase()).unwrap_or(upper)
+    };
+    text.chars().map(fold).collect()
 }
 
 /// Some letters become several, such as `ß`, and Windows leaves those as they are.
@@ -456,6 +460,21 @@ mod tests {
             assert!(pc.check(path).is_err(), "{path}");
         }
         pc.check(r"\\server\share\Example").unwrap();
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn a_short_name_does_not_hide_a_folder() {
+        let pc = Pc::new();
+        pc.system.set_variable("ProgramFiles", r"C:\Program Files");
+        pc.system
+            .set_variable("ProgramFiles(x86)", r"C:\Program Files (x86)");
+        // Windows can be told not to make short names.
+        let short = [r"C:\PROGRA~1", r"C:\PROGRA~2"];
+        for path in short.into_iter().filter(|path| Path::new(path).exists()) {
+            println!("{path} exists");
+            pc.refuses(path);
+        }
     }
 
     #[test]

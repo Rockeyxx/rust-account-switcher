@@ -1,0 +1,4 @@
+psl:
+  authorization:
+    riot-client:
+      id_token: "eyJhbGciOiAibm9uZSJ9.eyJzdWIiOiAibWFkZS11cC1ub3ZhIn0.c2ln"

@@ -1,0 +1,20 @@
+{
+  "ids": {
+    "nova@example.com": "Nova",
+    "kestrel@example.com": "Kestrel ゲーム"
+  },
+  "lastused": {
+    "nova@example.com": "2026-12-01T18:30:00Z"
+  },
+  "tags": {
+    "t1": {
+      "name": "Main",
+      "color": "#ff0000"
+    }
+  },
+  "accountTags": {
+    "nova@example.com": [
+      "t1"
+    ]
+  }
+}

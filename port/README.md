@@ -119,11 +119,15 @@ A direct port comes first and must show no difference. Then the changes from the
 | `safe_delete.rs` | A pattern that is not valid is an error. Go finds nothing and goes on | One call with `[*`. The new test is `a_pattern_finds_what_is_there` |
 | `safe_delete.rs` | Dots at the end of a name do not count, as on Windows | One call of `samePath` |
 | `registry.rs` | A list of texts and a value of a rare type come back as they were. In Go, a list gets one more empty text with each save, and a rare type becomes binary data | Twelve calls of `PortRegistryRoundTrip`. The new test is `a_saved_value_comes_back_as_it_was` |
+| `import/index.rs`, `import/riot.rs` | Nothing is written into TcNo's folder. The files of an older Riot login go to another folder | None. The door returns TcNo's folder afterwards, and the Rust test compares the other folder with it. It also checks that the first one is unchanged. New tests: `crates/core/tests/import.rs` |
+| `import/riot.rs` | `\` separates folders in the path of a recipe on Linux too. In Go, no older Riot login is found there | None. The recorded calls have a path with `/` |
 
 Functions of `keep.txt` that cannot be compared:
 
 | Function | What happens with it |
 | --- | --- |
+| `DataRoot` | It is not ported. TcNo remembers its folder there. In Rust, every function of `import/` gets the folder |
+| `ReadFile` | `parse` in `import/index.rs` returns the accounts. The part that writes the new list and a backup into TcNo's folder is not ported. The kind of the texts in `tags` and `accountTags` is not checked, because the import does not use them |
 | `copyOpErr` | It is not ported. It puts the name of the launcher into the text of an error. In Rust, the text in `System` already says what was tried |
 | `syncDirBestEffort` | It is a part of `write` in `fsutil.rs`, and it returns nothing |
 | `coerceToString` | It turns a value of any Go type into text. In Rust the value is text already |

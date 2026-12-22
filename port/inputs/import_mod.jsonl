@@ -1,0 +1,252 @@
+{"fn":"PortDiscover","args":[{},{"AppData":"{root}/Users/test/AppData/Roaming","HOME":"{root}/Users/test","XDG_CONFIG_HOME":"{root}/Users/test/AppData/Roaming"},"{root}/Programs/TcNo"]}
+{"fn":"PortResolveUserDataDir","args":[[],{"AppData":"{root}/Users/test/AppData/Roaming","HOME":"{root}/Users/test","XDG_CONFIG_HOME":"{root}/Users/test/AppData/Roaming"},"{root}/Programs/TcNo/",""]}
+{"fn":"PortDiscover","args":[{},{"AppData":"{root}/Users/test/AppData/Roaming/","HOME":"{root}/Users/test"},"{root}/Programs/TcNo"]}
+{"fn":"PortResolveUserDataDir","args":[[],{"AppData":"{root}/Users/test/AppData/Roaming/","HOME":"{root}/Users/test"},"{root}/Programs/TcNo/",""]}
+{"fn":"PortDiscover","args":[{},{"XDG_CONFIG_HOME":"relative","HOME":"{root}/Users/test"},"{root}/Programs/TcNo"]}
+{"fn":"PortResolveUserDataDir","args":[[],{"XDG_CONFIG_HOME":"relative","HOME":"{root}/Users/test"},"{root}/Programs/TcNo/",""]}
+{"fn":"PortDiscover","args":[{},{"XDG_CONFIG_HOME":"{root}/Users/test"},"{root}/Programs/TcNo"]}
+{"fn":"PortResolveUserDataDir","args":[[],{"XDG_CONFIG_HOME":"{root}/Users/test"},"{root}/Programs/TcNo/",""]}
+{"fn":"PortDiscover","args":[{},{},"{root}/Programs/TcNo"]}
+{"fn":"PortResolveUserDataDir","args":[[],{},"{root}/Programs/TcNo/",""]}
+{"fn":"PortFileInDir","args":[{},"{root}/Programs/TcNo"]}
+{"fn":"PortFileInDir","args":[{},"{root}/Programs/TcNo/"]}
+{"fn":"PortFileInDir","args":[{},"{root}/Programs/x/../TcNo"]}
+{"fn":"PortFileInDir","args":[{},"{root}/Users/test/AppData/Roaming/TcNo Account Switcher/"]}
+{"fn":"PortFileInDir","args":[{},"{root}/missing"]}
+{"fn":"PortDiscover","args":[{"Users/test/AppData/Roaming/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json":"{}"},{"AppData":"{root}/Users/test/AppData/Roaming","HOME":"{root}/Users/test","XDG_CONFIG_HOME":"{root}/Users/test/AppData/Roaming"},"{root}/Programs/TcNo"]}
+{"fn":"PortResolveUserDataDir","args":[["Users/test/AppData/Roaming/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json={}"],{"AppData":"{root}/Users/test/AppData/Roaming","HOME":"{root}/Users/test","XDG_CONFIG_HOME":"{root}/Users/test/AppData/Roaming"},"{root}/Programs/TcNo/",""]}
+{"fn":"PortDiscover","args":[{"Users/test/AppData/Roaming/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json":"{}"},{"AppData":"{root}/Users/test/AppData/Roaming/","HOME":"{root}/Users/test"},"{root}/Programs/TcNo"]}
+{"fn":"PortResolveUserDataDir","args":[["Users/test/AppData/Roaming/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json={}"],{"AppData":"{root}/Users/test/AppData/Roaming/","HOME":"{root}/Users/test"},"{root}/Programs/TcNo/",""]}
+{"fn":"PortDiscover","args":[{"Users/test/AppData/Roaming/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json":"{}"},{"XDG_CONFIG_HOME":"relative","HOME":"{root}/Users/test"},"{root}/Programs/TcNo"]}
+{"fn":"PortResolveUserDataDir","args":[["Users/test/AppData/Roaming/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json={}"],{"XDG_CONFIG_HOME":"relative","HOME":"{root}/Users/test"},"{root}/Programs/TcNo/",""]}
+{"fn":"PortDiscover","args":[{"Users/test/AppData/Roaming/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json":"{}"},{"XDG_CONFIG_HOME":"{root}/Users/test"},"{root}/Programs/TcNo"]}
+{"fn":"PortResolveUserDataDir","args":[["Users/test/AppData/Roaming/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json={}"],{"XDG_CONFIG_HOME":"{root}/Users/test"},"{root}/Programs/TcNo/",""]}
+{"fn":"PortDiscover","args":[{"Users/test/AppData/Roaming/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json":"{}"},{},"{root}/Programs/TcNo"]}
+{"fn":"PortResolveUserDataDir","args":[["Users/test/AppData/Roaming/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json={}"],{},"{root}/Programs/TcNo/",""]}
+{"fn":"PortFileInDir","args":[{"Users/test/AppData/Roaming/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json":"{}"},"{root}/Programs/TcNo"]}
+{"fn":"PortFileInDir","args":[{"Users/test/AppData/Roaming/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json":"{}"},"{root}/Programs/TcNo/"]}
+{"fn":"PortFileInDir","args":[{"Users/test/AppData/Roaming/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json":"{}"},"{root}/Programs/x/../TcNo"]}
+{"fn":"PortFileInDir","args":[{"Users/test/AppData/Roaming/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json":"{}"},"{root}/Users/test/AppData/Roaming/TcNo Account Switcher/"]}
+{"fn":"PortFileInDir","args":[{"Users/test/AppData/Roaming/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json":"{}"},"{root}/missing"]}
+{"fn":"PortDiscover","args":[{"Programs/TcNo/TcNo-Acc-Switcher.settings.json":"{}"},{"AppData":"{root}/Users/test/AppData/Roaming","HOME":"{root}/Users/test","XDG_CONFIG_HOME":"{root}/Users/test/AppData/Roaming"},"{root}/Programs/TcNo"]}
+{"fn":"PortResolveUserDataDir","args":[["Programs/TcNo/TcNo-Acc-Switcher.settings.json={}"],{"AppData":"{root}/Users/test/AppData/Roaming","HOME":"{root}/Users/test","XDG_CONFIG_HOME":"{root}/Users/test/AppData/Roaming"},"{root}/Programs/TcNo/",""]}
+{"fn":"PortDiscover","args":[{"Programs/TcNo/TcNo-Acc-Switcher.settings.json":"{}"},{"AppData":"{root}/Users/test/AppData/Roaming/","HOME":"{root}/Users/test"},"{root}/Programs/TcNo"]}
+{"fn":"PortResolveUserDataDir","args":[["Programs/TcNo/TcNo-Acc-Switcher.settings.json={}"],{"AppData":"{root}/Users/test/AppData/Roaming/","HOME":"{root}/Users/test"},"{root}/Programs/TcNo/",""]}
+{"fn":"PortDiscover","args":[{"Programs/TcNo/TcNo-Acc-Switcher.settings.json":"{}"},{"XDG_CONFIG_HOME":"relative","HOME":"{root}/Users/test"},"{root}/Programs/TcNo"]}
+{"fn":"PortResolveUserDataDir","args":[["Programs/TcNo/TcNo-Acc-Switcher.settings.json={}"],{"XDG_CONFIG_HOME":"relative","HOME":"{root}/Users/test"},"{root}/Programs/TcNo/",""]}
+{"fn":"PortDiscover","args":[{"Programs/TcNo/TcNo-Acc-Switcher.settings.json":"{}"},{"XDG_CONFIG_HOME":"{root}/Users/test"},"{root}/Programs/TcNo"]}
+{"fn":"PortResolveUserDataDir","args":[["Programs/TcNo/TcNo-Acc-Switcher.settings.json={}"],{"XDG_CONFIG_HOME":"{root}/Users/test"},"{root}/Programs/TcNo/",""]}
+{"fn":"PortDiscover","args":[{"Programs/TcNo/TcNo-Acc-Switcher.settings.json":"{}"},{},"{root}/Programs/TcNo"]}
+{"fn":"PortResolveUserDataDir","args":[["Programs/TcNo/TcNo-Acc-Switcher.settings.json={}"],{},"{root}/Programs/TcNo/",""]}
+{"fn":"PortFileInDir","args":[{"Programs/TcNo/TcNo-Acc-Switcher.settings.json":"{}"},"{root}/Programs/TcNo"]}
+{"fn":"PortFileInDir","args":[{"Programs/TcNo/TcNo-Acc-Switcher.settings.json":"{}"},"{root}/Programs/TcNo/"]}
+{"fn":"PortFileInDir","args":[{"Programs/TcNo/TcNo-Acc-Switcher.settings.json":"{}"},"{root}/Programs/x/../TcNo"]}
+{"fn":"PortFileInDir","args":[{"Programs/TcNo/TcNo-Acc-Switcher.settings.json":"{}"},"{root}/Users/test/AppData/Roaming/TcNo Account Switcher/"]}
+{"fn":"PortFileInDir","args":[{"Programs/TcNo/TcNo-Acc-Switcher.settings.json":"{}"},"{root}/missing"]}
+{"fn":"PortDiscover","args":[{"Programs/TcNo/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json":"{}"},{"AppData":"{root}/Users/test/AppData/Roaming","HOME":"{root}/Users/test","XDG_CONFIG_HOME":"{root}/Users/test/AppData/Roaming"},"{root}/Programs/TcNo"]}
+{"fn":"PortResolveUserDataDir","args":[["Programs/TcNo/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json={}"],{"AppData":"{root}/Users/test/AppData/Roaming","HOME":"{root}/Users/test","XDG_CONFIG_HOME":"{root}/Users/test/AppData/Roaming"},"{root}/Programs/TcNo/",""]}
+{"fn":"PortDiscover","args":[{"Programs/TcNo/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json":"{}"},{"AppData":"{root}/Users/test/AppData/Roaming/","HOME":"{root}/Users/test"},"{root}/Programs/TcNo"]}
+{"fn":"PortResolveUserDataDir","args":[["Programs/TcNo/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json={}"],{"AppData":"{root}/Users/test/AppData/Roaming/","HOME":"{root}/Users/test"},"{root}/Programs/TcNo/",""]}
+{"fn":"PortDiscover","args":[{"Programs/TcNo/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json":"{}"},{"XDG_CONFIG_HOME":"relative","HOME":"{root}/Users/test"},"{root}/Programs/TcNo"]}
+{"fn":"PortResolveUserDataDir","args":[["Programs/TcNo/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json={}"],{"XDG_CONFIG_HOME":"relative","HOME":"{root}/Users/test"},"{root}/Programs/TcNo/",""]}
+{"fn":"PortDiscover","args":[{"Programs/TcNo/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json":"{}"},{"XDG_CONFIG_HOME":"{root}/Users/test"},"{root}/Programs/TcNo"]}
+{"fn":"PortResolveUserDataDir","args":[["Programs/TcNo/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json={}"],{"XDG_CONFIG_HOME":"{root}/Users/test"},"{root}/Programs/TcNo/",""]}
+{"fn":"PortDiscover","args":[{"Programs/TcNo/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json":"{}"},{},"{root}/Programs/TcNo"]}
+{"fn":"PortResolveUserDataDir","args":[["Programs/TcNo/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json={}"],{},"{root}/Programs/TcNo/",""]}
+{"fn":"PortFileInDir","args":[{"Programs/TcNo/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json":"{}"},"{root}/Programs/TcNo"]}
+{"fn":"PortFileInDir","args":[{"Programs/TcNo/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json":"{}"},"{root}/Programs/TcNo/"]}
+{"fn":"PortFileInDir","args":[{"Programs/TcNo/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json":"{}"},"{root}/Programs/x/../TcNo"]}
+{"fn":"PortFileInDir","args":[{"Programs/TcNo/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json":"{}"},"{root}/Users/test/AppData/Roaming/TcNo Account Switcher/"]}
+{"fn":"PortFileInDir","args":[{"Programs/TcNo/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json":"{}"},"{root}/missing"]}
+{"fn":"PortDiscover","args":[{"Programs/TcNo/TcNo Account Switcher/":""},{"AppData":"{root}/Users/test/AppData/Roaming","HOME":"{root}/Users/test","XDG_CONFIG_HOME":"{root}/Users/test/AppData/Roaming"},"{root}/Programs/TcNo"]}
+{"fn":"PortResolveUserDataDir","args":[["Programs/TcNo/TcNo Account Switcher/"],{"AppData":"{root}/Users/test/AppData/Roaming","HOME":"{root}/Users/test","XDG_CONFIG_HOME":"{root}/Users/test/AppData/Roaming"},"{root}/Programs/TcNo/",""]}
+{"fn":"PortDiscover","args":[{"Programs/TcNo/TcNo Account Switcher/":""},{"AppData":"{root}/Users/test/AppData/Roaming/","HOME":"{root}/Users/test"},"{root}/Programs/TcNo"]}
+{"fn":"PortResolveUserDataDir","args":[["Programs/TcNo/TcNo Account Switcher/"],{"AppData":"{root}/Users/test/AppData/Roaming/","HOME":"{root}/Users/test"},"{root}/Programs/TcNo/",""]}
+{"fn":"PortDiscover","args":[{"Programs/TcNo/TcNo Account Switcher/":""},{"XDG_CONFIG_HOME":"relative","HOME":"{root}/Users/test"},"{root}/Programs/TcNo"]}
+{"fn":"PortResolveUserDataDir","args":[["Programs/TcNo/TcNo Account Switcher/"],{"XDG_CONFIG_HOME":"relative","HOME":"{root}/Users/test"},"{root}/Programs/TcNo/",""]}
+{"fn":"PortDiscover","args":[{"Programs/TcNo/TcNo Account Switcher/":""},{"XDG_CONFIG_HOME":"{root}/Users/test"},"{root}/Programs/TcNo"]}
+{"fn":"PortResolveUserDataDir","args":[["Programs/TcNo/TcNo Account Switcher/"],{"XDG_CONFIG_HOME":"{root}/Users/test"},"{root}/Programs/TcNo/",""]}
+{"fn":"PortDiscover","args":[{"Programs/TcNo/TcNo Account Switcher/":""},{},"{root}/Programs/TcNo"]}
+{"fn":"PortResolveUserDataDir","args":[["Programs/TcNo/TcNo Account Switcher/"],{},"{root}/Programs/TcNo/",""]}
+{"fn":"PortFileInDir","args":[{"Programs/TcNo/TcNo Account Switcher/":""},"{root}/Programs/TcNo"]}
+{"fn":"PortFileInDir","args":[{"Programs/TcNo/TcNo Account Switcher/":""},"{root}/Programs/TcNo/"]}
+{"fn":"PortFileInDir","args":[{"Programs/TcNo/TcNo Account Switcher/":""},"{root}/Programs/x/../TcNo"]}
+{"fn":"PortFileInDir","args":[{"Programs/TcNo/TcNo Account Switcher/":""},"{root}/Users/test/AppData/Roaming/TcNo Account Switcher/"]}
+{"fn":"PortFileInDir","args":[{"Programs/TcNo/TcNo Account Switcher/":""},"{root}/missing"]}
+{"fn":"PortDiscover","args":[{"Users/test/AppData/Roaming/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json":"{}","Programs/TcNo/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json":"{}","Programs/TcNo/TcNo-Acc-Switcher.settings.json":"{}"},{"AppData":"{root}/Users/test/AppData/Roaming","HOME":"{root}/Users/test","XDG_CONFIG_HOME":"{root}/Users/test/AppData/Roaming"},"{root}/Programs/TcNo"]}
+{"fn":"PortResolveUserDataDir","args":[["Users/test/AppData/Roaming/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json={}","Programs/TcNo/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json={}","Programs/TcNo/TcNo-Acc-Switcher.settings.json={}"],{"AppData":"{root}/Users/test/AppData/Roaming","HOME":"{root}/Users/test","XDG_CONFIG_HOME":"{root}/Users/test/AppData/Roaming"},"{root}/Programs/TcNo/",""]}
+{"fn":"PortDiscover","args":[{"Users/test/AppData/Roaming/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json":"{}","Programs/TcNo/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json":"{}","Programs/TcNo/TcNo-Acc-Switcher.settings.json":"{}"},{"AppData":"{root}/Users/test/AppData/Roaming/","HOME":"{root}/Users/test"},"{root}/Programs/TcNo"]}
+{"fn":"PortResolveUserDataDir","args":[["Users/test/AppData/Roaming/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json={}","Programs/TcNo/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json={}","Programs/TcNo/TcNo-Acc-Switcher.settings.json={}"],{"AppData":"{root}/Users/test/AppData/Roaming/","HOME":"{root}/Users/test"},"{root}/Programs/TcNo/",""]}
+{"fn":"PortDiscover","args":[{"Users/test/AppData/Roaming/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json":"{}","Programs/TcNo/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json":"{}","Programs/TcNo/TcNo-Acc-Switcher.settings.json":"{}"},{"XDG_CONFIG_HOME":"relative","HOME":"{root}/Users/test"},"{root}/Programs/TcNo"]}
+{"fn":"PortResolveUserDataDir","args":[["Users/test/AppData/Roaming/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json={}","Programs/TcNo/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json={}","Programs/TcNo/TcNo-Acc-Switcher.settings.json={}"],{"XDG_CONFIG_HOME":"relative","HOME":"{root}/Users/test"},"{root}/Programs/TcNo/",""]}
+{"fn":"PortDiscover","args":[{"Users/test/AppData/Roaming/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json":"{}","Programs/TcNo/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json":"{}","Programs/TcNo/TcNo-Acc-Switcher.settings.json":"{}"},{"XDG_CONFIG_HOME":"{root}/Users/test"},"{root}/Programs/TcNo"]}
+{"fn":"PortResolveUserDataDir","args":[["Users/test/AppData/Roaming/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json={}","Programs/TcNo/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json={}","Programs/TcNo/TcNo-Acc-Switcher.settings.json={}"],{"XDG_CONFIG_HOME":"{root}/Users/test"},"{root}/Programs/TcNo/",""]}
+{"fn":"PortDiscover","args":[{"Users/test/AppData/Roaming/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json":"{}","Programs/TcNo/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json":"{}","Programs/TcNo/TcNo-Acc-Switcher.settings.json":"{}"},{},"{root}/Programs/TcNo"]}
+{"fn":"PortResolveUserDataDir","args":[["Users/test/AppData/Roaming/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json={}","Programs/TcNo/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json={}","Programs/TcNo/TcNo-Acc-Switcher.settings.json={}"],{},"{root}/Programs/TcNo/",""]}
+{"fn":"PortFileInDir","args":[{"Users/test/AppData/Roaming/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json":"{}","Programs/TcNo/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json":"{}","Programs/TcNo/TcNo-Acc-Switcher.settings.json":"{}"},"{root}/Programs/TcNo"]}
+{"fn":"PortFileInDir","args":[{"Users/test/AppData/Roaming/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json":"{}","Programs/TcNo/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json":"{}","Programs/TcNo/TcNo-Acc-Switcher.settings.json":"{}"},"{root}/Programs/TcNo/"]}
+{"fn":"PortFileInDir","args":[{"Users/test/AppData/Roaming/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json":"{}","Programs/TcNo/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json":"{}","Programs/TcNo/TcNo-Acc-Switcher.settings.json":"{}"},"{root}/Programs/x/../TcNo"]}
+{"fn":"PortFileInDir","args":[{"Users/test/AppData/Roaming/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json":"{}","Programs/TcNo/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json":"{}","Programs/TcNo/TcNo-Acc-Switcher.settings.json":"{}"},"{root}/Users/test/AppData/Roaming/TcNo Account Switcher/"]}
+{"fn":"PortFileInDir","args":[{"Users/test/AppData/Roaming/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json":"{}","Programs/TcNo/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json":"{}","Programs/TcNo/TcNo-Acc-Switcher.settings.json":"{}"},"{root}/missing"]}
+{"fn":"PortDiscover","args":[{"Users/test/AppData/Roaming/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json":"{}","Programs/TcNo/TcNo-Acc-Switcher.settings.json":"{}"},{"AppData":"{root}/Users/test/AppData/Roaming","HOME":"{root}/Users/test","XDG_CONFIG_HOME":"{root}/Users/test/AppData/Roaming"},"{root}/Programs/TcNo"]}
+{"fn":"PortResolveUserDataDir","args":[["Users/test/AppData/Roaming/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json={}","Programs/TcNo/TcNo-Acc-Switcher.settings.json={}"],{"AppData":"{root}/Users/test/AppData/Roaming","HOME":"{root}/Users/test","XDG_CONFIG_HOME":"{root}/Users/test/AppData/Roaming"},"{root}/Programs/TcNo/",""]}
+{"fn":"PortDiscover","args":[{"Users/test/AppData/Roaming/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json":"{}","Programs/TcNo/TcNo-Acc-Switcher.settings.json":"{}"},{"AppData":"{root}/Users/test/AppData/Roaming/","HOME":"{root}/Users/test"},"{root}/Programs/TcNo"]}
+{"fn":"PortResolveUserDataDir","args":[["Users/test/AppData/Roaming/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json={}","Programs/TcNo/TcNo-Acc-Switcher.settings.json={}"],{"AppData":"{root}/Users/test/AppData/Roaming/","HOME":"{root}/Users/test"},"{root}/Programs/TcNo/",""]}
+{"fn":"PortDiscover","args":[{"Users/test/AppData/Roaming/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json":"{}","Programs/TcNo/TcNo-Acc-Switcher.settings.json":"{}"},{"XDG_CONFIG_HOME":"relative","HOME":"{root}/Users/test"},"{root}/Programs/TcNo"]}
+{"fn":"PortResolveUserDataDir","args":[["Users/test/AppData/Roaming/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json={}","Programs/TcNo/TcNo-Acc-Switcher.settings.json={}"],{"XDG_CONFIG_HOME":"relative","HOME":"{root}/Users/test"},"{root}/Programs/TcNo/",""]}
+{"fn":"PortDiscover","args":[{"Users/test/AppData/Roaming/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json":"{}","Programs/TcNo/TcNo-Acc-Switcher.settings.json":"{}"},{"XDG_CONFIG_HOME":"{root}/Users/test"},"{root}/Programs/TcNo"]}
+{"fn":"PortResolveUserDataDir","args":[["Users/test/AppData/Roaming/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json={}","Programs/TcNo/TcNo-Acc-Switcher.settings.json={}"],{"XDG_CONFIG_HOME":"{root}/Users/test"},"{root}/Programs/TcNo/",""]}
+{"fn":"PortDiscover","args":[{"Users/test/AppData/Roaming/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json":"{}","Programs/TcNo/TcNo-Acc-Switcher.settings.json":"{}"},{},"{root}/Programs/TcNo"]}
+{"fn":"PortResolveUserDataDir","args":[["Users/test/AppData/Roaming/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json={}","Programs/TcNo/TcNo-Acc-Switcher.settings.json={}"],{},"{root}/Programs/TcNo/",""]}
+{"fn":"PortFileInDir","args":[{"Users/test/AppData/Roaming/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json":"{}","Programs/TcNo/TcNo-Acc-Switcher.settings.json":"{}"},"{root}/Programs/TcNo"]}
+{"fn":"PortFileInDir","args":[{"Users/test/AppData/Roaming/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json":"{}","Programs/TcNo/TcNo-Acc-Switcher.settings.json":"{}"},"{root}/Programs/TcNo/"]}
+{"fn":"PortFileInDir","args":[{"Users/test/AppData/Roaming/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json":"{}","Programs/TcNo/TcNo-Acc-Switcher.settings.json":"{}"},"{root}/Programs/x/../TcNo"]}
+{"fn":"PortFileInDir","args":[{"Users/test/AppData/Roaming/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json":"{}","Programs/TcNo/TcNo-Acc-Switcher.settings.json":"{}"},"{root}/Users/test/AppData/Roaming/TcNo Account Switcher/"]}
+{"fn":"PortFileInDir","args":[{"Users/test/AppData/Roaming/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json":"{}","Programs/TcNo/TcNo-Acc-Switcher.settings.json":"{}"},"{root}/missing"]}
+{"fn":"PortDiscover","args":[{"Users/test/AppData/Roaming/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json/":"","Programs/TcNo/TcNo-Acc-Switcher.settings.json":"{}"},{"AppData":"{root}/Users/test/AppData/Roaming","HOME":"{root}/Users/test","XDG_CONFIG_HOME":"{root}/Users/test/AppData/Roaming"},"{root}/Programs/TcNo"]}
+{"fn":"PortResolveUserDataDir","args":[["Users/test/AppData/Roaming/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json/","Programs/TcNo/TcNo-Acc-Switcher.settings.json={}"],{"AppData":"{root}/Users/test/AppData/Roaming","HOME":"{root}/Users/test","XDG_CONFIG_HOME":"{root}/Users/test/AppData/Roaming"},"{root}/Programs/TcNo/",""]}
+{"fn":"PortDiscover","args":[{"Users/test/AppData/Roaming/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json/":"","Programs/TcNo/TcNo-Acc-Switcher.settings.json":"{}"},{"AppData":"{root}/Users/test/AppData/Roaming/","HOME":"{root}/Users/test"},"{root}/Programs/TcNo"]}
+{"fn":"PortResolveUserDataDir","args":[["Users/test/AppData/Roaming/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json/","Programs/TcNo/TcNo-Acc-Switcher.settings.json={}"],{"AppData":"{root}/Users/test/AppData/Roaming/","HOME":"{root}/Users/test"},"{root}/Programs/TcNo/",""]}
+{"fn":"PortDiscover","args":[{"Users/test/AppData/Roaming/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json/":"","Programs/TcNo/TcNo-Acc-Switcher.settings.json":"{}"},{"XDG_CONFIG_HOME":"relative","HOME":"{root}/Users/test"},"{root}/Programs/TcNo"]}
+{"fn":"PortResolveUserDataDir","args":[["Users/test/AppData/Roaming/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json/","Programs/TcNo/TcNo-Acc-Switcher.settings.json={}"],{"XDG_CONFIG_HOME":"relative","HOME":"{root}/Users/test"},"{root}/Programs/TcNo/",""]}
+{"fn":"PortDiscover","args":[{"Users/test/AppData/Roaming/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json/":"","Programs/TcNo/TcNo-Acc-Switcher.settings.json":"{}"},{"XDG_CONFIG_HOME":"{root}/Users/test"},"{root}/Programs/TcNo"]}
+{"fn":"PortResolveUserDataDir","args":[["Users/test/AppData/Roaming/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json/","Programs/TcNo/TcNo-Acc-Switcher.settings.json={}"],{"XDG_CONFIG_HOME":"{root}/Users/test"},"{root}/Programs/TcNo/",""]}
+{"fn":"PortDiscover","args":[{"Users/test/AppData/Roaming/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json/":"","Programs/TcNo/TcNo-Acc-Switcher.settings.json":"{}"},{},"{root}/Programs/TcNo"]}
+{"fn":"PortResolveUserDataDir","args":[["Users/test/AppData/Roaming/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json/","Programs/TcNo/TcNo-Acc-Switcher.settings.json={}"],{},"{root}/Programs/TcNo/",""]}
+{"fn":"PortFileInDir","args":[{"Users/test/AppData/Roaming/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json/":"","Programs/TcNo/TcNo-Acc-Switcher.settings.json":"{}"},"{root}/Programs/TcNo"]}
+{"fn":"PortFileInDir","args":[{"Users/test/AppData/Roaming/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json/":"","Programs/TcNo/TcNo-Acc-Switcher.settings.json":"{}"},"{root}/Programs/TcNo/"]}
+{"fn":"PortFileInDir","args":[{"Users/test/AppData/Roaming/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json/":"","Programs/TcNo/TcNo-Acc-Switcher.settings.json":"{}"},"{root}/Programs/x/../TcNo"]}
+{"fn":"PortFileInDir","args":[{"Users/test/AppData/Roaming/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json/":"","Programs/TcNo/TcNo-Acc-Switcher.settings.json":"{}"},"{root}/Users/test/AppData/Roaming/TcNo Account Switcher/"]}
+{"fn":"PortFileInDir","args":[{"Users/test/AppData/Roaming/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json/":"","Programs/TcNo/TcNo-Acc-Switcher.settings.json":"{}"},"{root}/missing"]}
+{"fn":"PortDiscover","args":[{"Programs/TcNo/TcNo Account Switcher":"{}"},{"AppData":"{root}/Users/test/AppData/Roaming","HOME":"{root}/Users/test","XDG_CONFIG_HOME":"{root}/Users/test/AppData/Roaming"},"{root}/Programs/TcNo"]}
+{"fn":"PortResolveUserDataDir","args":[["Programs/TcNo/TcNo Account Switcher={}"],{"AppData":"{root}/Users/test/AppData/Roaming","HOME":"{root}/Users/test","XDG_CONFIG_HOME":"{root}/Users/test/AppData/Roaming"},"{root}/Programs/TcNo/",""]}
+{"fn":"PortDiscover","args":[{"Programs/TcNo/TcNo Account Switcher":"{}"},{"AppData":"{root}/Users/test/AppData/Roaming/","HOME":"{root}/Users/test"},"{root}/Programs/TcNo"]}
+{"fn":"PortResolveUserDataDir","args":[["Programs/TcNo/TcNo Account Switcher={}"],{"AppData":"{root}/Users/test/AppData/Roaming/","HOME":"{root}/Users/test"},"{root}/Programs/TcNo/",""]}
+{"fn":"PortDiscover","args":[{"Programs/TcNo/TcNo Account Switcher":"{}"},{"XDG_CONFIG_HOME":"relative","HOME":"{root}/Users/test"},"{root}/Programs/TcNo"]}
+{"fn":"PortResolveUserDataDir","args":[["Programs/TcNo/TcNo Account Switcher={}"],{"XDG_CONFIG_HOME":"relative","HOME":"{root}/Users/test"},"{root}/Programs/TcNo/",""]}
+{"fn":"PortDiscover","args":[{"Programs/TcNo/TcNo Account Switcher":"{}"},{"XDG_CONFIG_HOME":"{root}/Users/test"},"{root}/Programs/TcNo"]}
+{"fn":"PortResolveUserDataDir","args":[["Programs/TcNo/TcNo Account Switcher={}"],{"XDG_CONFIG_HOME":"{root}/Users/test"},"{root}/Programs/TcNo/",""]}
+{"fn":"PortDiscover","args":[{"Programs/TcNo/TcNo Account Switcher":"{}"},{},"{root}/Programs/TcNo"]}
+{"fn":"PortResolveUserDataDir","args":[["Programs/TcNo/TcNo Account Switcher={}"],{},"{root}/Programs/TcNo/",""]}
+{"fn":"PortFileInDir","args":[{"Programs/TcNo/TcNo Account Switcher":"{}"},"{root}/Programs/TcNo"]}
+{"fn":"PortFileInDir","args":[{"Programs/TcNo/TcNo Account Switcher":"{}"},"{root}/Programs/TcNo/"]}
+{"fn":"PortFileInDir","args":[{"Programs/TcNo/TcNo Account Switcher":"{}"},"{root}/Programs/x/../TcNo"]}
+{"fn":"PortFileInDir","args":[{"Programs/TcNo/TcNo Account Switcher":"{}"},"{root}/Users/test/AppData/Roaming/TcNo Account Switcher/"]}
+{"fn":"PortFileInDir","args":[{"Programs/TcNo/TcNo Account Switcher":"{}"},"{root}/missing"]}
+{"fn":"PortDiscover","args":[{"Users/test/.config/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json":"{}"},{"AppData":"{root}/Users/test/AppData/Roaming","HOME":"{root}/Users/test","XDG_CONFIG_HOME":"{root}/Users/test/AppData/Roaming"},"{root}/Programs/TcNo"]}
+{"fn":"PortResolveUserDataDir","args":[["Users/test/.config/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json={}"],{"AppData":"{root}/Users/test/AppData/Roaming","HOME":"{root}/Users/test","XDG_CONFIG_HOME":"{root}/Users/test/AppData/Roaming"},"{root}/Programs/TcNo/",""]}
+{"fn":"PortDiscover","args":[{"Users/test/.config/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json":"{}"},{"AppData":"{root}/Users/test/AppData/Roaming/","HOME":"{root}/Users/test"},"{root}/Programs/TcNo"]}
+{"fn":"PortResolveUserDataDir","args":[["Users/test/.config/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json={}"],{"AppData":"{root}/Users/test/AppData/Roaming/","HOME":"{root}/Users/test"},"{root}/Programs/TcNo/",""]}
+{"fn":"PortDiscover","args":[{"Users/test/.config/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json":"{}"},{"XDG_CONFIG_HOME":"relative","HOME":"{root}/Users/test"},"{root}/Programs/TcNo"]}
+{"fn":"PortResolveUserDataDir","args":[["Users/test/.config/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json={}"],{"XDG_CONFIG_HOME":"relative","HOME":"{root}/Users/test"},"{root}/Programs/TcNo/",""]}
+{"fn":"PortDiscover","args":[{"Users/test/.config/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json":"{}"},{"XDG_CONFIG_HOME":"{root}/Users/test"},"{root}/Programs/TcNo"]}
+{"fn":"PortResolveUserDataDir","args":[["Users/test/.config/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json={}"],{"XDG_CONFIG_HOME":"{root}/Users/test"},"{root}/Programs/TcNo/",""]}
+{"fn":"PortDiscover","args":[{"Users/test/.config/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json":"{}"},{},"{root}/Programs/TcNo"]}
+{"fn":"PortResolveUserDataDir","args":[["Users/test/.config/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json={}"],{},"{root}/Programs/TcNo/",""]}
+{"fn":"PortFileInDir","args":[{"Users/test/.config/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json":"{}"},"{root}/Programs/TcNo"]}
+{"fn":"PortFileInDir","args":[{"Users/test/.config/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json":"{}"},"{root}/Programs/TcNo/"]}
+{"fn":"PortFileInDir","args":[{"Users/test/.config/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json":"{}"},"{root}/Programs/x/../TcNo"]}
+{"fn":"PortFileInDir","args":[{"Users/test/.config/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json":"{}"},"{root}/Users/test/AppData/Roaming/TcNo Account Switcher/"]}
+{"fn":"PortFileInDir","args":[{"Users/test/.config/TcNo Account Switcher/TcNo-Acc-Switcher.settings.json":"{}"},"{root}/missing"]}
+{"fn":"PortDefaultUserDataDir","args":[{},{"AppData":"{root}/Users/test/AppData/Roaming","HOME":"{root}/Users/test","XDG_CONFIG_HOME":"{root}/Users/test/AppData/Roaming"}]}
+{"fn":"PortDefaultSearchDirs","args":[{},{"AppData":"{root}/Users/test/AppData/Roaming","HOME":"{root}/Users/test","XDG_CONFIG_HOME":"{root}/Users/test/AppData/Roaming"},"{root}/Programs/TcNo"]}
+{"fn":"PortDefaultSearchDirs","args":[{},{"AppData":"{root}/Users/test/AppData/Roaming","HOME":"{root}/Users/test","XDG_CONFIG_HOME":"{root}/Users/test/AppData/Roaming"},"C:\\Programs\\TcNo\\"]}
+{"fn":"PortDefaultSearchDirs","args":[{},{"AppData":"{root}/Users/test/AppData/Roaming","HOME":"{root}/Users/test","XDG_CONFIG_HOME":"{root}/Users/test/AppData/Roaming"},""]}
+{"fn":"PortDefaultSearchDirs","args":[{},{"AppData":"{root}/Users/test/AppData/Roaming","HOME":"{root}/Users/test","XDG_CONFIG_HOME":"{root}/Users/test/AppData/Roaming"},"."]}
+{"fn":"PortIsDefaultUserDataDir","args":[{},{"AppData":"{root}/Users/test/AppData/Roaming","HOME":"{root}/Users/test","XDG_CONFIG_HOME":"{root}/Users/test/AppData/Roaming"},"{root}/Users/test/AppData/Roaming/TcNo Account Switcher/","{root}/Programs/TcNo"]}
+{"fn":"PortIsDefaultUserDataDir","args":[{},{"AppData":"{root}/Users/test/AppData/Roaming","HOME":"{root}/Users/test","XDG_CONFIG_HOME":"{root}/Users/test/AppData/Roaming"},"{root}/USERS/TEST/APPDATA/ROAMING/TCNO ACCOUNT SWITCHER/","{root}/Programs/TcNo"]}
+{"fn":"PortIsDefaultUserDataDir","args":[{},{"AppData":"{root}/Users/test/AppData/Roaming","HOME":"{root}/Users/test","XDG_CONFIG_HOME":"{root}/Users/test/AppData/Roaming"}," {root}/Users/test/AppData/Roaming/TcNo Account Switcher/ ","{root}/Programs/TcNo"]}
+{"fn":"PortIsDefaultUserDataDir","args":[{},{"AppData":"{root}/Users/test/AppData/Roaming","HOME":"{root}/Users/test","XDG_CONFIG_HOME":"{root}/Users/test/AppData/Roaming"},"{root}/Programs/TcNo/TcNo Account Switcher","{root}/Programs/TcNo"]}
+{"fn":"PortIsDefaultUserDataDir","args":[{},{"AppData":"{root}/Users/test/AppData/Roaming","HOME":"{root}/Users/test","XDG_CONFIG_HOME":"{root}/Users/test/AppData/Roaming"},"{root}/programs/tcno/tcno account switcher","{root}/Programs/TcNo"]}
+{"fn":"PortIsDefaultUserDataDir","args":[{},{"AppData":"{root}/Users/test/AppData/Roaming","HOME":"{root}/Users/test","XDG_CONFIG_HOME":"{root}/Users/test/AppData/Roaming"},"","{root}/Programs/TcNo"]}
+{"fn":"PortIsDefaultUserDataDir","args":[{},{"AppData":"{root}/Users/test/AppData/Roaming","HOME":"{root}/Users/test","XDG_CONFIG_HOME":"{root}/Users/test/AppData/Roaming"},"{root}/Programs/TcNo/","{root}/Programs/TcNo"]}
+{"fn":"PortIsDefaultUserDataDir","args":[{},{"AppData":"{root}/Users/test/AppData/Roaming","HOME":"{root}/Users/test","XDG_CONFIG_HOME":"{root}/Users/test/AppData/Roaming"},"{root}/Users/test","{root}/Programs/TcNo"]}
+{"fn":"PortIsDefaultUserDataDir","args":[{},{"AppData":"{root}/Users/test/AppData/Roaming","HOME":"{root}/Users/test","XDG_CONFIG_HOME":"{root}/Users/test/AppData/Roaming"},"{root}/Users/test/.config/TcNo Account Switcher","{root}/Programs/TcNo"]}
+{"fn":"PortIsDefaultUserDataDir","args":[{},{"AppData":"{root}/Users/test/AppData/Roaming","HOME":"{root}/Users/test","XDG_CONFIG_HOME":"{root}/Users/test/AppData/Roaming"},"D:\\TcNo Account Switcher","{root}/Programs/TcNo"]}
+{"fn":"PortResolveUserDataDir","args":[["Programs/TcNo/TcNo Account Switcher/"],{"AppData":"{root}/Users/test/AppData/Roaming","HOME":"{root}/Users/test","XDG_CONFIG_HOME":"{root}/Users/test/AppData/Roaming"},"{root}/Programs/TcNo","D:\\Data\\TcNo Account Switcher"]}
+{"fn":"PortResolveUserDataDir","args":[["Programs/TcNo/TcNo Account Switcher/"],{"AppData":"{root}/Users/test/AppData/Roaming","HOME":"{root}/Users/test","XDG_CONFIG_HOME":"{root}/Users/test/AppData/Roaming"},"{root}/Programs/TcNo"," D:/Data/x/.. "]}
+{"fn":"PortResolveUserDataDir","args":[["Programs/TcNo/TcNo Account Switcher/"],{"AppData":"{root}/Users/test/AppData/Roaming","HOME":"{root}/Users/test","XDG_CONFIG_HOME":"{root}/Users/test/AppData/Roaming"},"{root}/Programs/TcNo","  "]}
+{"fn":"PortResolveUserDataDir","args":[["Programs/TcNo/TcNo Account Switcher/"],{"AppData":"{root}/Users/test/AppData/Roaming","HOME":"{root}/Users/test","XDG_CONFIG_HOME":"{root}/Users/test/AppData/Roaming"},"{root}/Programs/TcNo","{root}/Data"]}
+{"fn":"PortDefaultUserDataDir","args":[{},{"AppData":"{root}/Users/test/AppData/Roaming/","HOME":"{root}/Users/test"}]}
+{"fn":"PortDefaultSearchDirs","args":[{},{"AppData":"{root}/Users/test/AppData/Roaming/","HOME":"{root}/Users/test"},"{root}/Programs/TcNo"]}
+{"fn":"PortDefaultSearchDirs","args":[{},{"AppData":"{root}/Users/test/AppData/Roaming/","HOME":"{root}/Users/test"},"C:\\Programs\\TcNo\\"]}
+{"fn":"PortDefaultSearchDirs","args":[{},{"AppData":"{root}/Users/test/AppData/Roaming/","HOME":"{root}/Users/test"},""]}
+{"fn":"PortDefaultSearchDirs","args":[{},{"AppData":"{root}/Users/test/AppData/Roaming/","HOME":"{root}/Users/test"},"."]}
+{"fn":"PortIsDefaultUserDataDir","args":[{},{"AppData":"{root}/Users/test/AppData/Roaming/","HOME":"{root}/Users/test"},"{root}/Users/test/AppData/Roaming/TcNo Account Switcher/","{root}/Programs/TcNo"]}
+{"fn":"PortIsDefaultUserDataDir","args":[{},{"AppData":"{root}/Users/test/AppData/Roaming/","HOME":"{root}/Users/test"},"{root}/USERS/TEST/APPDATA/ROAMING/TCNO ACCOUNT SWITCHER/","{root}/Programs/TcNo"]}
+{"fn":"PortIsDefaultUserDataDir","args":[{},{"AppData":"{root}/Users/test/AppData/Roaming/","HOME":"{root}/Users/test"}," {root}/Users/test/AppData/Roaming/TcNo Account Switcher/ ","{root}/Programs/TcNo"]}
+{"fn":"PortIsDefaultUserDataDir","args":[{},{"AppData":"{root}/Users/test/AppData/Roaming/","HOME":"{root}/Users/test"},"{root}/Programs/TcNo/TcNo Account Switcher","{root}/Programs/TcNo"]}
+{"fn":"PortIsDefaultUserDataDir","args":[{},{"AppData":"{root}/Users/test/AppData/Roaming/","HOME":"{root}/Users/test"},"{root}/programs/tcno/tcno account switcher","{root}/Programs/TcNo"]}
+{"fn":"PortIsDefaultUserDataDir","args":[{},{"AppData":"{root}/Users/test/AppData/Roaming/","HOME":"{root}/Users/test"},"","{root}/Programs/TcNo"]}
+{"fn":"PortIsDefaultUserDataDir","args":[{},{"AppData":"{root}/Users/test/AppData/Roaming/","HOME":"{root}/Users/test"},"{root}/Programs/TcNo/","{root}/Programs/TcNo"]}
+{"fn":"PortIsDefaultUserDataDir","args":[{},{"AppData":"{root}/Users/test/AppData/Roaming/","HOME":"{root}/Users/test"},"{root}/Users/test","{root}/Programs/TcNo"]}
+{"fn":"PortIsDefaultUserDataDir","args":[{},{"AppData":"{root}/Users/test/AppData/Roaming/","HOME":"{root}/Users/test"},"{root}/Users/test/.config/TcNo Account Switcher","{root}/Programs/TcNo"]}
+{"fn":"PortIsDefaultUserDataDir","args":[{},{"AppData":"{root}/Users/test/AppData/Roaming/","HOME":"{root}/Users/test"},"D:\\TcNo Account Switcher","{root}/Programs/TcNo"]}
+{"fn":"PortResolveUserDataDir","args":[["Programs/TcNo/TcNo Account Switcher/"],{"AppData":"{root}/Users/test/AppData/Roaming/","HOME":"{root}/Users/test"},"{root}/Programs/TcNo","D:\\Data\\TcNo Account Switcher"]}
+{"fn":"PortResolveUserDataDir","args":[["Programs/TcNo/TcNo Account Switcher/"],{"AppData":"{root}/Users/test/AppData/Roaming/","HOME":"{root}/Users/test"},"{root}/Programs/TcNo"," D:/Data/x/.. "]}
+{"fn":"PortResolveUserDataDir","args":[["Programs/TcNo/TcNo Account Switcher/"],{"AppData":"{root}/Users/test/AppData/Roaming/","HOME":"{root}/Users/test"},"{root}/Programs/TcNo","  "]}
+{"fn":"PortResolveUserDataDir","args":[["Programs/TcNo/TcNo Account Switcher/"],{"AppData":"{root}/Users/test/AppData/Roaming/","HOME":"{root}/Users/test"},"{root}/Programs/TcNo","{root}/Data"]}
+{"fn":"PortDefaultUserDataDir","args":[{},{"XDG_CONFIG_HOME":"relative","HOME":"{root}/Users/test"}]}
+{"fn":"PortDefaultSearchDirs","args":[{},{"XDG_CONFIG_HOME":"relative","HOME":"{root}/Users/test"},"{root}/Programs/TcNo"]}
+{"fn":"PortDefaultSearchDirs","args":[{},{"XDG_CONFIG_HOME":"relative","HOME":"{root}/Users/test"},"C:\\Programs\\TcNo\\"]}
+{"fn":"PortDefaultSearchDirs","args":[{},{"XDG_CONFIG_HOME":"relative","HOME":"{root}/Users/test"},""]}
+{"fn":"PortDefaultSearchDirs","args":[{},{"XDG_CONFIG_HOME":"relative","HOME":"{root}/Users/test"},"."]}
+{"fn":"PortIsDefaultUserDataDir","args":[{},{"XDG_CONFIG_HOME":"relative","HOME":"{root}/Users/test"},"{root}/Users/test/AppData/Roaming/TcNo Account Switcher/","{root}/Programs/TcNo"]}
+{"fn":"PortIsDefaultUserDataDir","args":[{},{"XDG_CONFIG_HOME":"relative","HOME":"{root}/Users/test"},"{root}/USERS/TEST/APPDATA/ROAMING/TCNO ACCOUNT SWITCHER/","{root}/Programs/TcNo"]}
+{"fn":"PortIsDefaultUserDataDir","args":[{},{"XDG_CONFIG_HOME":"relative","HOME":"{root}/Users/test"}," {root}/Users/test/AppData/Roaming/TcNo Account Switcher/ ","{root}/Programs/TcNo"]}
+{"fn":"PortIsDefaultUserDataDir","args":[{},{"XDG_CONFIG_HOME":"relative","HOME":"{root}/Users/test"},"{root}/Programs/TcNo/TcNo Account Switcher","{root}/Programs/TcNo"]}
+{"fn":"PortIsDefaultUserDataDir","args":[{},{"XDG_CONFIG_HOME":"relative","HOME":"{root}/Users/test"},"{root}/programs/tcno/tcno account switcher","{root}/Programs/TcNo"]}
+{"fn":"PortIsDefaultUserDataDir","args":[{},{"XDG_CONFIG_HOME":"relative","HOME":"{root}/Users/test"},"","{root}/Programs/TcNo"]}
+{"fn":"PortIsDefaultUserDataDir","args":[{},{"XDG_CONFIG_HOME":"relative","HOME":"{root}/Users/test"},"{root}/Programs/TcNo/","{root}/Programs/TcNo"]}
+{"fn":"PortIsDefaultUserDataDir","args":[{},{"XDG_CONFIG_HOME":"relative","HOME":"{root}/Users/test"},"{root}/Users/test","{root}/Programs/TcNo"]}
+{"fn":"PortIsDefaultUserDataDir","args":[{},{"XDG_CONFIG_HOME":"relative","HOME":"{root}/Users/test"},"{root}/Users/test/.config/TcNo Account Switcher","{root}/Programs/TcNo"]}
+{"fn":"PortIsDefaultUserDataDir","args":[{},{"XDG_CONFIG_HOME":"relative","HOME":"{root}/Users/test"},"D:\\TcNo Account Switcher","{root}/Programs/TcNo"]}
+{"fn":"PortResolveUserDataDir","args":[["Programs/TcNo/TcNo Account Switcher/"],{"XDG_CONFIG_HOME":"relative","HOME":"{root}/Users/test"},"{root}/Programs/TcNo","D:\\Data\\TcNo Account Switcher"]}
+{"fn":"PortResolveUserDataDir","args":[["Programs/TcNo/TcNo Account Switcher/"],{"XDG_CONFIG_HOME":"relative","HOME":"{root}/Users/test"},"{root}/Programs/TcNo"," D:/Data/x/.. "]}
+{"fn":"PortResolveUserDataDir","args":[["Programs/TcNo/TcNo Account Switcher/"],{"XDG_CONFIG_HOME":"relative","HOME":"{root}/Users/test"},"{root}/Programs/TcNo","  "]}
+{"fn":"PortResolveUserDataDir","args":[["Programs/TcNo/TcNo Account Switcher/"],{"XDG_CONFIG_HOME":"relative","HOME":"{root}/Users/test"},"{root}/Programs/TcNo","{root}/Data"]}
+{"fn":"PortDefaultUserDataDir","args":[{},{"XDG_CONFIG_HOME":"{root}/Users/test"}]}
+{"fn":"PortDefaultSearchDirs","args":[{},{"XDG_CONFIG_HOME":"{root}/Users/test"},"{root}/Programs/TcNo"]}
+{"fn":"PortDefaultSearchDirs","args":[{},{"XDG_CONFIG_HOME":"{root}/Users/test"},"C:\\Programs\\TcNo\\"]}
+{"fn":"PortDefaultSearchDirs","args":[{},{"XDG_CONFIG_HOME":"{root}/Users/test"},""]}
+{"fn":"PortDefaultSearchDirs","args":[{},{"XDG_CONFIG_HOME":"{root}/Users/test"},"."]}
+{"fn":"PortIsDefaultUserDataDir","args":[{},{"XDG_CONFIG_HOME":"{root}/Users/test"},"{root}/Users/test/AppData/Roaming/TcNo Account Switcher/","{root}/Programs/TcNo"]}
+{"fn":"PortIsDefaultUserDataDir","args":[{},{"XDG_CONFIG_HOME":"{root}/Users/test"},"{root}/USERS/TEST/APPDATA/ROAMING/TCNO ACCOUNT SWITCHER/","{root}/Programs/TcNo"]}
+{"fn":"PortIsDefaultUserDataDir","args":[{},{"XDG_CONFIG_HOME":"{root}/Users/test"}," {root}/Users/test/AppData/Roaming/TcNo Account Switcher/ ","{root}/Programs/TcNo"]}
+{"fn":"PortIsDefaultUserDataDir","args":[{},{"XDG_CONFIG_HOME":"{root}/Users/test"},"{root}/Programs/TcNo/TcNo Account Switcher","{root}/Programs/TcNo"]}
+{"fn":"PortIsDefaultUserDataDir","args":[{},{"XDG_CONFIG_HOME":"{root}/Users/test"},"{root}/programs/tcno/tcno account switcher","{root}/Programs/TcNo"]}
+{"fn":"PortIsDefaultUserDataDir","args":[{},{"XDG_CONFIG_HOME":"{root}/Users/test"},"","{root}/Programs/TcNo"]}
+{"fn":"PortIsDefaultUserDataDir","args":[{},{"XDG_CONFIG_HOME":"{root}/Users/test"},"{root}/Programs/TcNo/","{root}/Programs/TcNo"]}
+{"fn":"PortIsDefaultUserDataDir","args":[{},{"XDG_CONFIG_HOME":"{root}/Users/test"},"{root}/Users/test","{root}/Programs/TcNo"]}
+{"fn":"PortIsDefaultUserDataDir","args":[{},{"XDG_CONFIG_HOME":"{root}/Users/test"},"{root}/Users/test/.config/TcNo Account Switcher","{root}/Programs/TcNo"]}
+{"fn":"PortIsDefaultUserDataDir","args":[{},{"XDG_CONFIG_HOME":"{root}/Users/test"},"D:\\TcNo Account Switcher","{root}/Programs/TcNo"]}
+{"fn":"PortResolveUserDataDir","args":[["Programs/TcNo/TcNo Account Switcher/"],{"XDG_CONFIG_HOME":"{root}/Users/test"},"{root}/Programs/TcNo","D:\\Data\\TcNo Account Switcher"]}
+{"fn":"PortResolveUserDataDir","args":[["Programs/TcNo/TcNo Account Switcher/"],{"XDG_CONFIG_HOME":"{root}/Users/test"},"{root}/Programs/TcNo"," D:/Data/x/.. "]}
+{"fn":"PortResolveUserDataDir","args":[["Programs/TcNo/TcNo Account Switcher/"],{"XDG_CONFIG_HOME":"{root}/Users/test"},"{root}/Programs/TcNo","  "]}
+{"fn":"PortResolveUserDataDir","args":[["Programs/TcNo/TcNo Account Switcher/"],{"XDG_CONFIG_HOME":"{root}/Users/test"},"{root}/Programs/TcNo","{root}/Data"]}
+{"fn":"PortDefaultUserDataDir","args":[{},{}]}
+{"fn":"PortDefaultSearchDirs","args":[{},{},"{root}/Programs/TcNo"]}
+{"fn":"PortDefaultSearchDirs","args":[{},{},"C:\\Programs\\TcNo\\"]}
+{"fn":"PortDefaultSearchDirs","args":[{},{},""]}
+{"fn":"PortDefaultSearchDirs","args":[{},{},"."]}
+{"fn":"PortIsDefaultUserDataDir","args":[{},{},"{root}/Users/test/AppData/Roaming/TcNo Account Switcher/","{root}/Programs/TcNo"]}
+{"fn":"PortIsDefaultUserDataDir","args":[{},{},"{root}/USERS/TEST/APPDATA/ROAMING/TCNO ACCOUNT SWITCHER/","{root}/Programs/TcNo"]}
+{"fn":"PortIsDefaultUserDataDir","args":[{},{}," {root}/Users/test/AppData/Roaming/TcNo Account Switcher/ ","{root}/Programs/TcNo"]}
+{"fn":"PortIsDefaultUserDataDir","args":[{},{},"{root}/Programs/TcNo/TcNo Account Switcher","{root}/Programs/TcNo"]}
+{"fn":"PortIsDefaultUserDataDir","args":[{},{},"{root}/programs/tcno/tcno account switcher","{root}/Programs/TcNo"]}
+{"fn":"PortIsDefaultUserDataDir","args":[{},{},"","{root}/Programs/TcNo"]}
+{"fn":"PortIsDefaultUserDataDir","args":[{},{},"{root}/Programs/TcNo/","{root}/Programs/TcNo"]}
+{"fn":"PortIsDefaultUserDataDir","args":[{},{},"{root}/Users/test","{root}/Programs/TcNo"]}
+{"fn":"PortIsDefaultUserDataDir","args":[{},{},"{root}/Users/test/.config/TcNo Account Switcher","{root}/Programs/TcNo"]}
+{"fn":"PortIsDefaultUserDataDir","args":[{},{},"D:\\TcNo Account Switcher","{root}/Programs/TcNo"]}
+{"fn":"PortResolveUserDataDir","args":[["Programs/TcNo/TcNo Account Switcher/"],{},"{root}/Programs/TcNo","D:\\Data\\TcNo Account Switcher"]}
+{"fn":"PortResolveUserDataDir","args":[["Programs/TcNo/TcNo Account Switcher/"],{},"{root}/Programs/TcNo"," D:/Data/x/.. "]}
+{"fn":"PortResolveUserDataDir","args":[["Programs/TcNo/TcNo Account Switcher/"],{},"{root}/Programs/TcNo","  "]}
+{"fn":"PortResolveUserDataDir","args":[["Programs/TcNo/TcNo Account Switcher/"],{},"{root}/Programs/TcNo","{root}/Data"]}
+{"fn":"PortableUserDataDir","args":["C:\\Program Files\\TcNo Account Switcher"]}
+{"fn":"PortableUserDataDir","args":["C:/x/"]}
+{"fn":"PortableUserDataDir","args":["C:"]}
+{"fn":"PortableUserDataDir","args":["\\\\server\\share\\x\\"]}
+{"fn":"PortableUserDataDir","args":[""]}
+{"fn":"PortableUserDataDir","args":["."]}
+{"fn":"PortableUserDataDir","args":["/opt/tcno/../x"]}

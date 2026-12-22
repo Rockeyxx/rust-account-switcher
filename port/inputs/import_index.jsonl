@@ -1,0 +1,381 @@
+{"fn":"PortReadFile","args":["{\n  \"ids\": {\n    \"player-1\": \"Nova\",\n    \"player-2\": \"Größe ゲーム 😀\"\n  },\n  \"lastused\": {\n    \"player-1\": \"2026-01-01T00:00:00Z\"\n  },\n  \"tags\": {\n    \"t\": {\n      \"name\": \"Main\",\n      \"color\": \"#fff\"\n    }\n  },\n  \"accountTags\": {\n    \"player-1\": [\n      \"t\"\n    ]\n  }\n}"]}
+{"fn":"PortReadIdsFile","args":[{"LoginCache/BattleNet/ids.json":"{\n  \"ids\": {\n    \"player-1\": \"Nova\",\n    \"player-2\": \"Größe ゲーム 😀\"\n  },\n  \"lastused\": {\n    \"player-1\": \"2026-01-01T00:00:00Z\"\n  },\n  \"tags\": {\n    \"t\": {\n      \"name\": \"Main\",\n      \"color\": \"#fff\"\n    }\n  },\n  \"accountTags\": {\n    \"player-1\": [\n      \"t\"\n    ]\n  }\n}"},"BattleNet"]}
+{"fn":"PortReadIDs","args":[{"LoginCache/BattleNet/ids.json":"{\n  \"ids\": {\n    \"player-1\": \"Nova\",\n    \"player-2\": \"Größe ゲーム 😀\"\n  },\n  \"lastused\": {\n    \"player-1\": \"2026-01-01T00:00:00Z\"\n  },\n  \"tags\": {\n    \"t\": {\n      \"name\": \"Main\",\n      \"color\": \"#fff\"\n    }\n  },\n  \"accountTags\": {\n    \"player-1\": [\n      \"t\"\n    ]\n  }\n}"},"BattleNet"]}
+{"fn":"PortReadIdsFile","args":[{"LoginCache/BattleNet/ids.json":"{\n  \"ids\": {\n    \"player-1\": \"Nova\",\n    \"player-2\": \"Größe ゲーム 😀\"\n  },\n  \"lastused\": {\n    \"player-1\": \"2026-01-01T00:00:00Z\"\n  },\n  \"tags\": {\n    \"t\": {\n      \"name\": \"Main\",\n      \"color\": \"#fff\"\n    }\n  },\n  \"accountTags\": {\n    \"player-1\": [\n      \"t\"\n    ]\n  }\n}"},"Riot Games"]}
+{"fn":"PortReadIDs","args":[{"LoginCache/BattleNet/ids.json":"{\n  \"ids\": {\n    \"player-1\": \"Nova\",\n    \"player-2\": \"Größe ゲーム 😀\"\n  },\n  \"lastused\": {\n    \"player-1\": \"2026-01-01T00:00:00Z\"\n  },\n  \"tags\": {\n    \"t\": {\n      \"name\": \"Main\",\n      \"color\": \"#fff\"\n    }\n  },\n  \"accountTags\": {\n    \"player-1\": [\n      \"t\"\n    ]\n  }\n}"},"Riot Games"]}
+{"fn":"PortReadFile","args":["{\"first@example.com\": \"First#1234\", \"second@example.com\": \"Second \\\"x\\\" \\\\ /\"}"]}
+{"fn":"PortReadIdsFile","args":[{"LoginCache/BattleNet/ids.json":"{\"first@example.com\": \"First#1234\", \"second@example.com\": \"Second \\\"x\\\" \\\\ /\"}"},"BattleNet"]}
+{"fn":"PortReadIDs","args":[{"LoginCache/BattleNet/ids.json":"{\"first@example.com\": \"First#1234\", \"second@example.com\": \"Second \\\"x\\\" \\\\ /\"}"},"BattleNet"]}
+{"fn":"PortReadIdsFile","args":[{"LoginCache/BattleNet/ids.json":"{\"first@example.com\": \"First#1234\", \"second@example.com\": \"Second \\\"x\\\" \\\\ /\"}"},"Riot Games"]}
+{"fn":"PortReadIDs","args":[{"LoginCache/BattleNet/ids.json":"{\"first@example.com\": \"First#1234\", \"second@example.com\": \"Second \\\"x\\\" \\\\ /\"}"},"Riot Games"]}
+{"fn":"PortReadFile","args":["﻿{\"first@example.com\": \"First#1234\", \"second@example.com\": \"Second \\\"x\\\" \\\\ /\"}"]}
+{"fn":"PortReadIdsFile","args":[{"LoginCache/BattleNet/ids.json":"﻿{\"first@example.com\": \"First#1234\", \"second@example.com\": \"Second \\\"x\\\" \\\\ /\"}"},"BattleNet"]}
+{"fn":"PortReadIDs","args":[{"LoginCache/BattleNet/ids.json":"﻿{\"first@example.com\": \"First#1234\", \"second@example.com\": \"Second \\\"x\\\" \\\\ /\"}"},"BattleNet"]}
+{"fn":"PortReadIdsFile","args":[{"LoginCache/BattleNet/ids.json":"﻿{\"first@example.com\": \"First#1234\", \"second@example.com\": \"Second \\\"x\\\" \\\\ /\"}"},"Riot Games"]}
+{"fn":"PortReadIDs","args":[{"LoginCache/BattleNet/ids.json":"﻿{\"first@example.com\": \"First#1234\", \"second@example.com\": \"Second \\\"x\\\" \\\\ /\"}"},"Riot Games"]}
+{"fn":"PortReadFile","args":["﻿{\n  \"ids\": {\n    \"player-1\": \"Nova\",\n    \"player-2\": \"Größe ゲーム 😀\"\n  },\n  \"lastused\": {\n    \"player-1\": \"2026-01-01T00:00:00Z\"\n  },\n  \"tags\": {\n    \"t\": {\n      \"name\": \"Main\",\n      \"color\": \"#fff\"\n    }\n  },\n  \"accountTags\": {\n    \"player-1\": [\n      \"t\"\n    ]\n  }\n}"]}
+{"fn":"PortReadIdsFile","args":[{"LoginCache/BattleNet/ids.json":"﻿{\n  \"ids\": {\n    \"player-1\": \"Nova\",\n    \"player-2\": \"Größe ゲーム 😀\"\n  },\n  \"lastused\": {\n    \"player-1\": \"2026-01-01T00:00:00Z\"\n  },\n  \"tags\": {\n    \"t\": {\n      \"name\": \"Main\",\n      \"color\": \"#fff\"\n    }\n  },\n  \"accountTags\": {\n    \"player-1\": [\n      \"t\"\n    ]\n  }\n}"},"BattleNet"]}
+{"fn":"PortReadIDs","args":[{"LoginCache/BattleNet/ids.json":"﻿{\n  \"ids\": {\n    \"player-1\": \"Nova\",\n    \"player-2\": \"Größe ゲーム 😀\"\n  },\n  \"lastused\": {\n    \"player-1\": \"2026-01-01T00:00:00Z\"\n  },\n  \"tags\": {\n    \"t\": {\n      \"name\": \"Main\",\n      \"color\": \"#fff\"\n    }\n  },\n  \"accountTags\": {\n    \"player-1\": [\n      \"t\"\n    ]\n  }\n}"},"BattleNet"]}
+{"fn":"PortReadIdsFile","args":[{"LoginCache/BattleNet/ids.json":"﻿{\n  \"ids\": {\n    \"player-1\": \"Nova\",\n    \"player-2\": \"Größe ゲーム 😀\"\n  },\n  \"lastused\": {\n    \"player-1\": \"2026-01-01T00:00:00Z\"\n  },\n  \"tags\": {\n    \"t\": {\n      \"name\": \"Main\",\n      \"color\": \"#fff\"\n    }\n  },\n  \"accountTags\": {\n    \"player-1\": [\n      \"t\"\n    ]\n  }\n}"},"Riot Games"]}
+{"fn":"PortReadIDs","args":[{"LoginCache/BattleNet/ids.json":"﻿{\n  \"ids\": {\n    \"player-1\": \"Nova\",\n    \"player-2\": \"Größe ゲーム 😀\"\n  },\n  \"lastused\": {\n    \"player-1\": \"2026-01-01T00:00:00Z\"\n  },\n  \"tags\": {\n    \"t\": {\n      \"name\": \"Main\",\n      \"color\": \"#fff\"\n    }\n  },\n  \"accountTags\": {\n    \"player-1\": [\n      \"t\"\n    ]\n  }\n}"},"Riot Games"]}
+{"fn":"PortReadFile","args":["{\r\n  \"first@example.com\": \"First#1234\", \"second@example.com\": \"Second \\\"x\\\" \\\\ /\"}"]}
+{"fn":"PortReadIdsFile","args":[{"LoginCache/BattleNet/ids.json":"{\r\n  \"first@example.com\": \"First#1234\", \"second@example.com\": \"Second \\\"x\\\" \\\\ /\"}"},"BattleNet"]}
+{"fn":"PortReadIDs","args":[{"LoginCache/BattleNet/ids.json":"{\r\n  \"first@example.com\": \"First#1234\", \"second@example.com\": \"Second \\\"x\\\" \\\\ /\"}"},"BattleNet"]}
+{"fn":"PortReadIdsFile","args":[{"LoginCache/BattleNet/ids.json":"{\r\n  \"first@example.com\": \"First#1234\", \"second@example.com\": \"Second \\\"x\\\" \\\\ /\"}"},"Riot Games"]}
+{"fn":"PortReadIDs","args":[{"LoginCache/BattleNet/ids.json":"{\r\n  \"first@example.com\": \"First#1234\", \"second@example.com\": \"Second \\\"x\\\" \\\\ /\"}"},"Riot Games"]}
+{"fn":"PortReadFile","args":[""]}
+{"fn":"PortReadIdsFile","args":[{"LoginCache/BattleNet/ids.json":""},"BattleNet"]}
+{"fn":"PortReadIDs","args":[{"LoginCache/BattleNet/ids.json":""},"BattleNet"]}
+{"fn":"PortReadIdsFile","args":[{"LoginCache/BattleNet/ids.json":""},"Riot Games"]}
+{"fn":"PortReadIDs","args":[{"LoginCache/BattleNet/ids.json":""},"Riot Games"]}
+{"fn":"PortReadFile","args":[" "]}
+{"fn":"PortReadIdsFile","args":[{"LoginCache/BattleNet/ids.json":" "},"BattleNet"]}
+{"fn":"PortReadIDs","args":[{"LoginCache/BattleNet/ids.json":" "},"BattleNet"]}
+{"fn":"PortReadIdsFile","args":[{"LoginCache/BattleNet/ids.json":" "},"Riot Games"]}
+{"fn":"PortReadIDs","args":[{"LoginCache/BattleNet/ids.json":" "},"Riot Games"]}
+{"fn":"PortReadFile","args":["{}"]}
+{"fn":"PortReadIdsFile","args":[{"LoginCache/BattleNet/ids.json":"{}"},"BattleNet"]}
+{"fn":"PortReadIDs","args":[{"LoginCache/BattleNet/ids.json":"{}"},"BattleNet"]}
+{"fn":"PortReadIdsFile","args":[{"LoginCache/BattleNet/ids.json":"{}"},"Riot Games"]}
+{"fn":"PortReadIDs","args":[{"LoginCache/BattleNet/ids.json":"{}"},"Riot Games"]}
+{"fn":"PortReadFile","args":["﻿{}"]}
+{"fn":"PortReadIdsFile","args":[{"LoginCache/BattleNet/ids.json":"﻿{}"},"BattleNet"]}
+{"fn":"PortReadIDs","args":[{"LoginCache/BattleNet/ids.json":"﻿{}"},"BattleNet"]}
+{"fn":"PortReadIdsFile","args":[{"LoginCache/BattleNet/ids.json":"﻿{}"},"Riot Games"]}
+{"fn":"PortReadIDs","args":[{"LoginCache/BattleNet/ids.json":"﻿{}"},"Riot Games"]}
+{"fn":"PortReadFile","args":["null"]}
+{"fn":"PortReadIdsFile","args":[{"LoginCache/BattleNet/ids.json":"null"},"BattleNet"]}
+{"fn":"PortReadIDs","args":[{"LoginCache/BattleNet/ids.json":"null"},"BattleNet"]}
+{"fn":"PortReadIdsFile","args":[{"LoginCache/BattleNet/ids.json":"null"},"Riot Games"]}
+{"fn":"PortReadIDs","args":[{"LoginCache/BattleNet/ids.json":"null"},"Riot Games"]}
+{"fn":"PortReadFile","args":["[]"]}
+{"fn":"PortReadIdsFile","args":[{"LoginCache/BattleNet/ids.json":"[]"},"BattleNet"]}
+{"fn":"PortReadIDs","args":[{"LoginCache/BattleNet/ids.json":"[]"},"BattleNet"]}
+{"fn":"PortReadIdsFile","args":[{"LoginCache/BattleNet/ids.json":"[]"},"Riot Games"]}
+{"fn":"PortReadIDs","args":[{"LoginCache/BattleNet/ids.json":"[]"},"Riot Games"]}
+{"fn":"PortReadFile","args":["1"]}
+{"fn":"PortReadIdsFile","args":[{"LoginCache/BattleNet/ids.json":"1"},"BattleNet"]}
+{"fn":"PortReadIDs","args":[{"LoginCache/BattleNet/ids.json":"1"},"BattleNet"]}
+{"fn":"PortReadIdsFile","args":[{"LoginCache/BattleNet/ids.json":"1"},"Riot Games"]}
+{"fn":"PortReadIDs","args":[{"LoginCache/BattleNet/ids.json":"1"},"Riot Games"]}
+{"fn":"PortReadFile","args":["\"x\""]}
+{"fn":"PortReadIdsFile","args":[{"LoginCache/BattleNet/ids.json":"\"x\""},"BattleNet"]}
+{"fn":"PortReadIDs","args":[{"LoginCache/BattleNet/ids.json":"\"x\""},"BattleNet"]}
+{"fn":"PortReadIdsFile","args":[{"LoginCache/BattleNet/ids.json":"\"x\""},"Riot Games"]}
+{"fn":"PortReadIDs","args":[{"LoginCache/BattleNet/ids.json":"\"x\""},"Riot Games"]}
+{"fn":"PortReadFile","args":["{"]}
+{"fn":"PortReadIdsFile","args":[{"LoginCache/BattleNet/ids.json":"{"},"BattleNet"]}
+{"fn":"PortReadIDs","args":[{"LoginCache/BattleNet/ids.json":"{"},"BattleNet"]}
+{"fn":"PortReadIdsFile","args":[{"LoginCache/BattleNet/ids.json":"{"},"Riot Games"]}
+{"fn":"PortReadIDs","args":[{"LoginCache/BattleNet/ids.json":"{"},"Riot Games"]}
+{"fn":"PortReadFile","args":["{\"first@example.com\": \"First#1234\", \"second@example.com\": \"Second \\\"x\\\" \\\\ /\""]}
+{"fn":"PortReadIdsFile","args":[{"LoginCache/BattleNet/ids.json":"{\"first@example.com\": \"First#1234\", \"second@example.com\": \"Second \\\"x\\\" \\\\ /\""},"BattleNet"]}
+{"fn":"PortReadIDs","args":[{"LoginCache/BattleNet/ids.json":"{\"first@example.com\": \"First#1234\", \"second@example.com\": \"Second \\\"x\\\" \\\\ /\""},"BattleNet"]}
+{"fn":"PortReadIdsFile","args":[{"LoginCache/BattleNet/ids.json":"{\"first@example.com\": \"First#1234\", \"second@example.com\": \"Second \\\"x\\\" \\\\ /\""},"Riot Games"]}
+{"fn":"PortReadIDs","args":[{"LoginCache/BattleNet/ids.json":"{\"first@example.com\": \"First#1234\", \"second@example.com\": \"Second \\\"x\\\" \\\\ /\""},"Riot Games"]}
+{"fn":"PortReadFile","args":["{\"first@example.com\": \"First#1234\", \"second@example.com\": \"Second \\\"x\\\" \\\\ /\"}x"]}
+{"fn":"PortReadIdsFile","args":[{"LoginCache/BattleNet/ids.json":"{\"first@example.com\": \"First#1234\", \"second@example.com\": \"Second \\\"x\\\" \\\\ /\"}x"},"BattleNet"]}
+{"fn":"PortReadIDs","args":[{"LoginCache/BattleNet/ids.json":"{\"first@example.com\": \"First#1234\", \"second@example.com\": \"Second \\\"x\\\" \\\\ /\"}x"},"BattleNet"]}
+{"fn":"PortReadIdsFile","args":[{"LoginCache/BattleNet/ids.json":"{\"first@example.com\": \"First#1234\", \"second@example.com\": \"Second \\\"x\\\" \\\\ /\"}x"},"Riot Games"]}
+{"fn":"PortReadIDs","args":[{"LoginCache/BattleNet/ids.json":"{\"first@example.com\": \"First#1234\", \"second@example.com\": \"Second \\\"x\\\" \\\\ /\"}x"},"Riot Games"]}
+{"fn":"PortReadFile","args":["{\"first@example.com\": \"First#1234\", \"second@example.com\": \"Second \\\"x\\\" \\\\ /\"}\n"]}
+{"fn":"PortReadIdsFile","args":[{"LoginCache/BattleNet/ids.json":"{\"first@example.com\": \"First#1234\", \"second@example.com\": \"Second \\\"x\\\" \\\\ /\"}\n"},"BattleNet"]}
+{"fn":"PortReadIDs","args":[{"LoginCache/BattleNet/ids.json":"{\"first@example.com\": \"First#1234\", \"second@example.com\": \"Second \\\"x\\\" \\\\ /\"}\n"},"BattleNet"]}
+{"fn":"PortReadIdsFile","args":[{"LoginCache/BattleNet/ids.json":"{\"first@example.com\": \"First#1234\", \"second@example.com\": \"Second \\\"x\\\" \\\\ /\"}\n"},"Riot Games"]}
+{"fn":"PortReadIDs","args":[{"LoginCache/BattleNet/ids.json":"{\"first@example.com\": \"First#1234\", \"second@example.com\": \"Second \\\"x\\\" \\\\ /\"}\n"},"Riot Games"]}
+{"fn":"PortReadFile","args":["{\"first@example.com\": \"First#1234\", \"second@example.com\": \"Second \\\"x\\\" \\\\ /\"}{\"first@example.com\": \"First#1234\", \"second@example.com\": \"Second \\\"x\\\" \\\\ /\"}"]}
+{"fn":"PortReadIdsFile","args":[{"LoginCache/BattleNet/ids.json":"{\"first@example.com\": \"First#1234\", \"second@example.com\": \"Second \\\"x\\\" \\\\ /\"}{\"first@example.com\": \"First#1234\", \"second@example.com\": \"Second \\\"x\\\" \\\\ /\"}"},"BattleNet"]}
+{"fn":"PortReadIDs","args":[{"LoginCache/BattleNet/ids.json":"{\"first@example.com\": \"First#1234\", \"second@example.com\": \"Second \\\"x\\\" \\\\ /\"}{\"first@example.com\": \"First#1234\", \"second@example.com\": \"Second \\\"x\\\" \\\\ /\"}"},"BattleNet"]}
+{"fn":"PortReadIdsFile","args":[{"LoginCache/BattleNet/ids.json":"{\"first@example.com\": \"First#1234\", \"second@example.com\": \"Second \\\"x\\\" \\\\ /\"}{\"first@example.com\": \"First#1234\", \"second@example.com\": \"Second \\\"x\\\" \\\\ /\"}"},"Riot Games"]}
+{"fn":"PortReadIDs","args":[{"LoginCache/BattleNet/ids.json":"{\"first@example.com\": \"First#1234\", \"second@example.com\": \"Second \\\"x\\\" \\\\ /\"}{\"first@example.com\": \"First#1234\", \"second@example.com\": \"Second \\\"x\\\" \\\\ /\"}"},"Riot Games"]}
+{"fn":"PortReadFile","args":["{\"ids\":{\"a\":\"Player\"}}"]}
+{"fn":"PortReadIdsFile","args":[{"LoginCache/BattleNet/ids.json":"{\"ids\":{\"a\":\"Player\"}}"},"BattleNet"]}
+{"fn":"PortReadIDs","args":[{"LoginCache/BattleNet/ids.json":"{\"ids\":{\"a\":\"Player\"}}"},"BattleNet"]}
+{"fn":"PortReadIdsFile","args":[{"LoginCache/BattleNet/ids.json":"{\"ids\":{\"a\":\"Player\"}}"},"Riot Games"]}
+{"fn":"PortReadIDs","args":[{"LoginCache/BattleNet/ids.json":"{\"ids\":{\"a\":\"Player\"}}"},"Riot Games"]}
+{"fn":"PortReadFile","args":["{\"ids\":{}}"]}
+{"fn":"PortReadIdsFile","args":[{"LoginCache/BattleNet/ids.json":"{\"ids\":{}}"},"BattleNet"]}
+{"fn":"PortReadIDs","args":[{"LoginCache/BattleNet/ids.json":"{\"ids\":{}}"},"BattleNet"]}
+{"fn":"PortReadIdsFile","args":[{"LoginCache/BattleNet/ids.json":"{\"ids\":{}}"},"Riot Games"]}
+{"fn":"PortReadIDs","args":[{"LoginCache/BattleNet/ids.json":"{\"ids\":{}}"},"Riot Games"]}
+{"fn":"PortReadFile","args":["{\"ids\":null}"]}
+{"fn":"PortReadIdsFile","args":[{"LoginCache/BattleNet/ids.json":"{\"ids\":null}"},"BattleNet"]}
+{"fn":"PortReadIDs","args":[{"LoginCache/BattleNet/ids.json":"{\"ids\":null}"},"BattleNet"]}
+{"fn":"PortReadIdsFile","args":[{"LoginCache/BattleNet/ids.json":"{\"ids\":null}"},"Riot Games"]}
+{"fn":"PortReadIDs","args":[{"LoginCache/BattleNet/ids.json":"{\"ids\":null}"},"Riot Games"]}
+{"fn":"PortReadFile","args":["{\"ids\":null,\"lastused\":null}"]}
+{"fn":"PortReadIdsFile","args":[{"LoginCache/BattleNet/ids.json":"{\"ids\":null,\"lastused\":null}"},"BattleNet"]}
+{"fn":"PortReadIDs","args":[{"LoginCache/BattleNet/ids.json":"{\"ids\":null,\"lastused\":null}"},"BattleNet"]}
+{"fn":"PortReadIdsFile","args":[{"LoginCache/BattleNet/ids.json":"{\"ids\":null,\"lastused\":null}"},"Riot Games"]}
+{"fn":"PortReadIDs","args":[{"LoginCache/BattleNet/ids.json":"{\"ids\":null,\"lastused\":null}"},"Riot Games"]}
+{"fn":"PortReadFile","args":["{\"ids\":42}"]}
+{"fn":"PortReadIdsFile","args":[{"LoginCache/BattleNet/ids.json":"{\"ids\":42}"},"BattleNet"]}
+{"fn":"PortReadIDs","args":[{"LoginCache/BattleNet/ids.json":"{\"ids\":42}"},"BattleNet"]}
+{"fn":"PortReadIdsFile","args":[{"LoginCache/BattleNet/ids.json":"{\"ids\":42}"},"Riot Games"]}
+{"fn":"PortReadIDs","args":[{"LoginCache/BattleNet/ids.json":"{\"ids\":42}"},"Riot Games"]}
+{"fn":"PortReadFile","args":["{\"ids\":[]}"]}
+{"fn":"PortReadIdsFile","args":[{"LoginCache/BattleNet/ids.json":"{\"ids\":[]}"},"BattleNet"]}
+{"fn":"PortReadIDs","args":[{"LoginCache/BattleNet/ids.json":"{\"ids\":[]}"},"BattleNet"]}
+{"fn":"PortReadIdsFile","args":[{"LoginCache/BattleNet/ids.json":"{\"ids\":[]}"},"Riot Games"]}
+{"fn":"PortReadIDs","args":[{"LoginCache/BattleNet/ids.json":"{\"ids\":[]}"},"Riot Games"]}
+{"fn":"PortReadFile","args":["{\"ids\":{\"a\":1}}"]}
+{"fn":"PortReadIdsFile","args":[{"LoginCache/BattleNet/ids.json":"{\"ids\":{\"a\":1}}"},"BattleNet"]}
+{"fn":"PortReadIDs","args":[{"LoginCache/BattleNet/ids.json":"{\"ids\":{\"a\":1}}"},"BattleNet"]}
+{"fn":"PortReadIdsFile","args":[{"LoginCache/BattleNet/ids.json":"{\"ids\":{\"a\":1}}"},"Riot Games"]}
+{"fn":"PortReadIDs","args":[{"LoginCache/BattleNet/ids.json":"{\"ids\":{\"a\":1}}"},"Riot Games"]}
+{"fn":"PortReadFile","args":["{\"ids\":{\"a\":null}}"]}
+{"fn":"PortReadIdsFile","args":[{"LoginCache/BattleNet/ids.json":"{\"ids\":{\"a\":null}}"},"BattleNet"]}
+{"fn":"PortReadIDs","args":[{"LoginCache/BattleNet/ids.json":"{\"ids\":{\"a\":null}}"},"BattleNet"]}
+{"fn":"PortReadIdsFile","args":[{"LoginCache/BattleNet/ids.json":"{\"ids\":{\"a\":null}}"},"Riot Games"]}
+{"fn":"PortReadIDs","args":[{"LoginCache/BattleNet/ids.json":"{\"ids\":{\"a\":null}}"},"Riot Games"]}
+{"fn":"PortReadFile","args":["{\"ids\":\"Player\"}"]}
+{"fn":"PortReadIdsFile","args":[{"LoginCache/BattleNet/ids.json":"{\"ids\":\"Player\"}"},"BattleNet"]}
+{"fn":"PortReadIDs","args":[{"LoginCache/BattleNet/ids.json":"{\"ids\":\"Player\"}"},"BattleNet"]}
+{"fn":"PortReadIdsFile","args":[{"LoginCache/BattleNet/ids.json":"{\"ids\":\"Player\"}"},"Riot Games"]}
+{"fn":"PortReadIDs","args":[{"LoginCache/BattleNet/ids.json":"{\"ids\":\"Player\"}"},"Riot Games"]}
+{"fn":"PortReadFile","args":["{\"ids\":\"Player\",\"b\":\"Other\"}"]}
+{"fn":"PortReadIdsFile","args":[{"LoginCache/BattleNet/ids.json":"{\"ids\":\"Player\",\"b\":\"Other\"}"},"BattleNet"]}
+{"fn":"PortReadIDs","args":[{"LoginCache/BattleNet/ids.json":"{\"ids\":\"Player\",\"b\":\"Other\"}"},"BattleNet"]}
+{"fn":"PortReadIdsFile","args":[{"LoginCache/BattleNet/ids.json":"{\"ids\":\"Player\",\"b\":\"Other\"}"},"Riot Games"]}
+{"fn":"PortReadIDs","args":[{"LoginCache/BattleNet/ids.json":"{\"ids\":\"Player\",\"b\":\"Other\"}"},"Riot Games"]}
+{"fn":"PortReadFile","args":["{\"ids\":\"Player\",\"b\":null}"]}
+{"fn":"PortReadIdsFile","args":[{"LoginCache/BattleNet/ids.json":"{\"ids\":\"Player\",\"b\":null}"},"BattleNet"]}
+{"fn":"PortReadIDs","args":[{"LoginCache/BattleNet/ids.json":"{\"ids\":\"Player\",\"b\":null}"},"BattleNet"]}
+{"fn":"PortReadIdsFile","args":[{"LoginCache/BattleNet/ids.json":"{\"ids\":\"Player\",\"b\":null}"},"Riot Games"]}
+{"fn":"PortReadIDs","args":[{"LoginCache/BattleNet/ids.json":"{\"ids\":\"Player\",\"b\":null}"},"Riot Games"]}
+{"fn":"PortReadFile","args":["{\"ids\":{\"a\":\"Player\"},\"b\":\"Other\"}"]}
+{"fn":"PortReadIdsFile","args":[{"LoginCache/BattleNet/ids.json":"{\"ids\":{\"a\":\"Player\"},\"b\":\"Other\"}"},"BattleNet"]}
+{"fn":"PortReadIDs","args":[{"LoginCache/BattleNet/ids.json":"{\"ids\":{\"a\":\"Player\"},\"b\":\"Other\"}"},"BattleNet"]}
+{"fn":"PortReadIdsFile","args":[{"LoginCache/BattleNet/ids.json":"{\"ids\":{\"a\":\"Player\"},\"b\":\"Other\"}"},"Riot Games"]}
+{"fn":"PortReadIDs","args":[{"LoginCache/BattleNet/ids.json":"{\"ids\":{\"a\":\"Player\"},\"b\":\"Other\"}"},"Riot Games"]}
+{"fn":"PortReadFile","args":["{\"ids\":{\"a\":\"Player\"},\"futureField\":true}"]}
+{"fn":"PortReadIdsFile","args":[{"LoginCache/BattleNet/ids.json":"{\"ids\":{\"a\":\"Player\"},\"futureField\":true}"},"BattleNet"]}
+{"fn":"PortReadIDs","args":[{"LoginCache/BattleNet/ids.json":"{\"ids\":{\"a\":\"Player\"},\"futureField\":true}"},"BattleNet"]}
+{"fn":"PortReadIdsFile","args":[{"LoginCache/BattleNet/ids.json":"{\"ids\":{\"a\":\"Player\"},\"futureField\":true}"},"Riot Games"]}
+{"fn":"PortReadIDs","args":[{"LoginCache/BattleNet/ids.json":"{\"ids\":{\"a\":\"Player\"},\"futureField\":true}"},"Riot Games"]}
+{"fn":"PortReadFile","args":["{\"ids\":{\"a\":\"Player\"},\"futureField\":[1.5,{\"x\":null}]}"]}
+{"fn":"PortReadIdsFile","args":[{"LoginCache/BattleNet/ids.json":"{\"ids\":{\"a\":\"Player\"},\"futureField\":[1.5,{\"x\":null}]}"},"BattleNet"]}
+{"fn":"PortReadIDs","args":[{"LoginCache/BattleNet/ids.json":"{\"ids\":{\"a\":\"Player\"},\"futureField\":[1.5,{\"x\":null}]}"},"BattleNet"]}
+{"fn":"PortReadIdsFile","args":[{"LoginCache/BattleNet/ids.json":"{\"ids\":{\"a\":\"Player\"},\"futureField\":[1.5,{\"x\":null}]}"},"Riot Games"]}
+{"fn":"PortReadIDs","args":[{"LoginCache/BattleNet/ids.json":"{\"ids\":{\"a\":\"Player\"},\"futureField\":[1.5,{\"x\":null}]}"},"Riot Games"]}
+{"fn":"PortReadFile","args":["{\"lastused\":{\"a\":\"x\"}}"]}
+{"fn":"PortReadIdsFile","args":[{"LoginCache/BattleNet/ids.json":"{\"lastused\":{\"a\":\"x\"}}"},"BattleNet"]}
+{"fn":"PortReadIDs","args":[{"LoginCache/BattleNet/ids.json":"{\"lastused\":{\"a\":\"x\"}}"},"BattleNet"]}
+{"fn":"PortReadIdsFile","args":[{"LoginCache/BattleNet/ids.json":"{\"lastused\":{\"a\":\"x\"}}"},"Riot Games"]}
+{"fn":"PortReadIDs","args":[{"LoginCache/BattleNet/ids.json":"{\"lastused\":{\"a\":\"x\"}}"},"Riot Games"]}
+{"fn":"PortReadFile","args":["{\"lastused\":\"x\"}"]}
+{"fn":"PortReadIdsFile","args":[{"LoginCache/BattleNet/ids.json":"{\"lastused\":\"x\"}"},"BattleNet"]}
+{"fn":"PortReadIDs","args":[{"LoginCache/BattleNet/ids.json":"{\"lastused\":\"x\"}"},"BattleNet"]}
+{"fn":"PortReadIdsFile","args":[{"LoginCache/BattleNet/ids.json":"{\"lastused\":\"x\"}"},"Riot Games"]}
+{"fn":"PortReadIDs","args":[{"LoginCache/BattleNet/ids.json":"{\"lastused\":\"x\"}"},"Riot Games"]}
+{"fn":"PortReadFile","args":["{\"ids\":{\"a\":\"Player\"},\"lastused\":5}"]}
+{"fn":"PortReadIdsFile","args":[{"LoginCache/BattleNet/ids.json":"{\"ids\":{\"a\":\"Player\"},\"lastused\":5}"},"BattleNet"]}
+{"fn":"PortReadIDs","args":[{"LoginCache/BattleNet/ids.json":"{\"ids\":{\"a\":\"Player\"},\"lastused\":5}"},"BattleNet"]}
+{"fn":"PortReadIdsFile","args":[{"LoginCache/BattleNet/ids.json":"{\"ids\":{\"a\":\"Player\"},\"lastused\":5}"},"Riot Games"]}
+{"fn":"PortReadIDs","args":[{"LoginCache/BattleNet/ids.json":"{\"ids\":{\"a\":\"Player\"},\"lastused\":5}"},"Riot Games"]}
+{"fn":"PortReadFile","args":["{\"ids\":{\"a\":\"Player\"},\"lastused\":{\"a\":5}}"]}
+{"fn":"PortReadIdsFile","args":[{"LoginCache/BattleNet/ids.json":"{\"ids\":{\"a\":\"Player\"},\"lastused\":{\"a\":5}}"},"BattleNet"]}
+{"fn":"PortReadIDs","args":[{"LoginCache/BattleNet/ids.json":"{\"ids\":{\"a\":\"Player\"},\"lastused\":{\"a\":5}}"},"BattleNet"]}
+{"fn":"PortReadIdsFile","args":[{"LoginCache/BattleNet/ids.json":"{\"ids\":{\"a\":\"Player\"},\"lastused\":{\"a\":5}}"},"Riot Games"]}
+{"fn":"PortReadIDs","args":[{"LoginCache/BattleNet/ids.json":"{\"ids\":{\"a\":\"Player\"},\"lastused\":{\"a\":5}}"},"Riot Games"]}
+{"fn":"PortReadFile","args":["{\"ids\":{\"a\":\"Player\"},\"lastused\":{\"a\":null}}"]}
+{"fn":"PortReadIdsFile","args":[{"LoginCache/BattleNet/ids.json":"{\"ids\":{\"a\":\"Player\"},\"lastused\":{\"a\":null}}"},"BattleNet"]}
+{"fn":"PortReadIDs","args":[{"LoginCache/BattleNet/ids.json":"{\"ids\":{\"a\":\"Player\"},\"lastused\":{\"a\":null}}"},"BattleNet"]}
+{"fn":"PortReadIdsFile","args":[{"LoginCache/BattleNet/ids.json":"{\"ids\":{\"a\":\"Player\"},\"lastused\":{\"a\":null}}"},"Riot Games"]}
+{"fn":"PortReadIDs","args":[{"LoginCache/BattleNet/ids.json":"{\"ids\":{\"a\":\"Player\"},\"lastused\":{\"a\":null}}"},"Riot Games"]}
+{"fn":"PortReadFile","args":["{\"ids\":{\"a\":\"Player\"},\"lastused\":\"x\"}"]}
+{"fn":"PortReadIdsFile","args":[{"LoginCache/BattleNet/ids.json":"{\"ids\":{\"a\":\"Player\"},\"lastused\":\"x\"}"},"BattleNet"]}
+{"fn":"PortReadIDs","args":[{"LoginCache/BattleNet/ids.json":"{\"ids\":{\"a\":\"Player\"},\"lastused\":\"x\"}"},"BattleNet"]}
+{"fn":"PortReadIdsFile","args":[{"LoginCache/BattleNet/ids.json":"{\"ids\":{\"a\":\"Player\"},\"lastused\":\"x\"}"},"Riot Games"]}
+{"fn":"PortReadIDs","args":[{"LoginCache/BattleNet/ids.json":"{\"ids\":{\"a\":\"Player\"},\"lastused\":\"x\"}"},"Riot Games"]}
+{"fn":"PortReadFile","args":["{\"a\":\"Player\",\"b\":null}"]}
+{"fn":"PortReadIdsFile","args":[{"LoginCache/BattleNet/ids.json":"{\"a\":\"Player\",\"b\":null}"},"BattleNet"]}
+{"fn":"PortReadIDs","args":[{"LoginCache/BattleNet/ids.json":"{\"a\":\"Player\",\"b\":null}"},"BattleNet"]}
+{"fn":"PortReadIdsFile","args":[{"LoginCache/BattleNet/ids.json":"{\"a\":\"Player\",\"b\":null}"},"Riot Games"]}
+{"fn":"PortReadIDs","args":[{"LoginCache/BattleNet/ids.json":"{\"a\":\"Player\",\"b\":null}"},"Riot Games"]}
+{"fn":"PortReadFile","args":["{\"a\":\"Player\",\"unknown\":{}}"]}
+{"fn":"PortReadIdsFile","args":[{"LoginCache/BattleNet/ids.json":"{\"a\":\"Player\",\"unknown\":{}}"},"BattleNet"]}
+{"fn":"PortReadIDs","args":[{"LoginCache/BattleNet/ids.json":"{\"a\":\"Player\",\"unknown\":{}}"},"BattleNet"]}
+{"fn":"PortReadIdsFile","args":[{"LoginCache/BattleNet/ids.json":"{\"a\":\"Player\",\"unknown\":{}}"},"Riot Games"]}
+{"fn":"PortReadIDs","args":[{"LoginCache/BattleNet/ids.json":"{\"a\":\"Player\",\"unknown\":{}}"},"Riot Games"]}
+{"fn":"PortReadFile","args":["{\"a\":\"\"}"]}
+{"fn":"PortReadIdsFile","args":[{"LoginCache/BattleNet/ids.json":"{\"a\":\"\"}"},"BattleNet"]}
+{"fn":"PortReadIDs","args":[{"LoginCache/BattleNet/ids.json":"{\"a\":\"\"}"},"BattleNet"]}
+{"fn":"PortReadIdsFile","args":[{"LoginCache/BattleNet/ids.json":"{\"a\":\"\"}"},"Riot Games"]}
+{"fn":"PortReadIDs","args":[{"LoginCache/BattleNet/ids.json":"{\"a\":\"\"}"},"Riot Games"]}
+{"fn":"PortReadFile","args":["{\"\":\"Player\"}"]}
+{"fn":"PortReadIdsFile","args":[{"LoginCache/BattleNet/ids.json":"{\"\":\"Player\"}"},"BattleNet"]}
+{"fn":"PortReadIDs","args":[{"LoginCache/BattleNet/ids.json":"{\"\":\"Player\"}"},"BattleNet"]}
+{"fn":"PortReadIdsFile","args":[{"LoginCache/BattleNet/ids.json":"{\"\":\"Player\"}"},"Riot Games"]}
+{"fn":"PortReadIDs","args":[{"LoginCache/BattleNet/ids.json":"{\"\":\"Player\"}"},"Riot Games"]}
+{"fn":"PortReadFile","args":["{\"a\":\"\\u00e4\\ud83d\\ude00\\u0000\"}"]}
+{"fn":"PortReadIdsFile","args":[{"LoginCache/BattleNet/ids.json":"{\"a\":\"\\u00e4\\ud83d\\ude00\\u0000\"}"},"BattleNet"]}
+{"fn":"PortReadIDs","args":[{"LoginCache/BattleNet/ids.json":"{\"a\":\"\\u00e4\\ud83d\\ude00\\u0000\"}"},"BattleNet"]}
+{"fn":"PortReadIdsFile","args":[{"LoginCache/BattleNet/ids.json":"{\"a\":\"\\u00e4\\ud83d\\ude00\\u0000\"}"},"Riot Games"]}
+{"fn":"PortReadIDs","args":[{"LoginCache/BattleNet/ids.json":"{\"a\":\"\\u00e4\\ud83d\\ude00\\u0000\"}"},"Riot Games"]}
+{"fn":"PortReadFile","args":["{\"a\":\"x\",\"a\":\"y\"}"]}
+{"fn":"PortReadIdsFile","args":[{"LoginCache/BattleNet/ids.json":"{\"a\":\"x\",\"a\":\"y\"}"},"BattleNet"]}
+{"fn":"PortReadIDs","args":[{"LoginCache/BattleNet/ids.json":"{\"a\":\"x\",\"a\":\"y\"}"},"BattleNet"]}
+{"fn":"PortReadIdsFile","args":[{"LoginCache/BattleNet/ids.json":"{\"a\":\"x\",\"a\":\"y\"}"},"Riot Games"]}
+{"fn":"PortReadIDs","args":[{"LoginCache/BattleNet/ids.json":"{\"a\":\"x\",\"a\":\"y\"}"},"Riot Games"]}
+{"fn":"PortReadFile","args":["{'a':'x'}"]}
+{"fn":"PortReadIdsFile","args":[{"LoginCache/BattleNet/ids.json":"{'a':'x'}"},"BattleNet"]}
+{"fn":"PortReadIDs","args":[{"LoginCache/BattleNet/ids.json":"{'a':'x'}"},"BattleNet"]}
+{"fn":"PortReadIdsFile","args":[{"LoginCache/BattleNet/ids.json":"{'a':'x'}"},"Riot Games"]}
+{"fn":"PortReadIDs","args":[{"LoginCache/BattleNet/ids.json":"{'a':'x'}"},"Riot Games"]}
+{"fn":"PortReadFile","args":["{\"a\":\"x\",}"]}
+{"fn":"PortReadIdsFile","args":[{"LoginCache/BattleNet/ids.json":"{\"a\":\"x\",}"},"BattleNet"]}
+{"fn":"PortReadIDs","args":[{"LoginCache/BattleNet/ids.json":"{\"a\":\"x\",}"},"BattleNet"]}
+{"fn":"PortReadIdsFile","args":[{"LoginCache/BattleNet/ids.json":"{\"a\":\"x\",}"},"Riot Games"]}
+{"fn":"PortReadIDs","args":[{"LoginCache/BattleNet/ids.json":"{\"a\":\"x\",}"},"Riot Games"]}
+{"fn":"PortReadIdsFile","args":[{"LoginCache/BattleNet/ids.json/":""},"BattleNet"]}
+{"fn":"PortReadIDs","args":[{"LoginCache/BattleNet/ids.json/":""},"BattleNet"]}
+{"fn":"PortReadOrder","args":[{"LoginCache/BattleNet/order.json":"[\"player-2\",\"player-1\"]"},"BattleNet"]}
+{"fn":"PortReadOrder","args":[{"LoginCache/BattleNet/order.json":"[]"},"BattleNet"]}
+{"fn":"PortReadOrder","args":[{"LoginCache/BattleNet/order.json":"null"},"BattleNet"]}
+{"fn":"PortReadOrder","args":[{"LoginCache/BattleNet/order.json":"{}"},"BattleNet"]}
+{"fn":"PortReadOrder","args":[{"LoginCache/BattleNet/order.json":""},"BattleNet"]}
+{"fn":"PortReadOrder","args":[{"LoginCache/BattleNet/order.json":"x"},"BattleNet"]}
+{"fn":"PortReadOrder","args":[{"LoginCache/BattleNet/order.json":"[\"a\",1]"},"BattleNet"]}
+{"fn":"PortReadOrder","args":[{"LoginCache/BattleNet/order.json":"[\"a\",null]"},"BattleNet"]}
+{"fn":"PortReadOrder","args":[{"LoginCache/BattleNet/order.json":"[\"a\""},"BattleNet"]}
+{"fn":"PortReadOrder","args":[{"LoginCache/BattleNet/order.json":"﻿[\"a\"]"},"BattleNet"]}
+{"fn":"PortReadOrder","args":[{"LoginCache/BattleNet/order.json":"[\"a\"] "},"BattleNet"]}
+{"fn":"PortReadOrder","args":[{"LoginCache/BattleNet/order.json":"[\"a\"]x"},"BattleNet"]}
+{"fn":"PortReadOrder","args":[{"LoginCache/BattleNet/order.json":"[[\"a\"]]"},"BattleNet"]}
+{"fn":"PortReadOrder","args":[{"LoginCache/BattleNet/order.json":"\"a\""},"BattleNet"]}
+{"fn":"PortReadOrder","args":[{"LoginCache/BattleNet/order.json":"[\"😀\",\"\\u00e4\"]"},"BattleNet"]}
+{"fn":"PortReadOrder","args":[{},"BattleNet"]}
+{"fn":"PortReadOrder","args":[{"LoginCache/BattleNet/order.json/":""},"BattleNet"]}
+{"fn":"PortLoginCacheDir","args":["C:\\Users\\test\\AppData\\Roaming\\TcNo Account Switcher","BattleNet"]}
+{"fn":"PortLoginCacheDir","args":["C:\\Users\\test\\AppData\\Roaming\\TcNo Account Switcher","Riot Games"]}
+{"fn":"PortLoginCacheDir","args":["C:\\Users\\test\\AppData\\Roaming\\TcNo Account Switcher","Arena Breakout: Infinite"]}
+{"fn":"PortLoginCacheDir","args":["C:\\Users\\test\\AppData\\Roaming\\TcNo Account Switcher",""]}
+{"fn":"PortLoginCacheDir","args":["C:\\Users\\test\\AppData\\Roaming\\TcNo Account Switcher"," "]}
+{"fn":"PortLoginCacheDir","args":["C:\\Users\\test\\AppData\\Roaming\\TcNo Account Switcher",".."]}
+{"fn":"PortLoginCacheDir","args":["C:\\Users\\test\\AppData\\Roaming\\TcNo Account Switcher","a/b"]}
+{"fn":"PortLoginCacheDir","args":["C:\\Users\\test\\AppData\\Roaming\\TcNo Account Switcher","CON"]}
+{"fn":"PortLoginCacheDir","args":["C:\\Users\\test\\AppData\\Roaming\\TcNo Account Switcher","Epic Games (Legacy)"]}
+{"fn":"PortLoginCacheDir","args":["C:\\Users\\test\\AppData\\Roaming\\TcNo Account Switcher","x."]}
+{"fn":"PortLoginCacheDir","args":["/home/test/TcNo Account Switcher/","BattleNet"]}
+{"fn":"PortLoginCacheDir","args":["/home/test/TcNo Account Switcher/","Riot Games"]}
+{"fn":"PortLoginCacheDir","args":["/home/test/TcNo Account Switcher/","Arena Breakout: Infinite"]}
+{"fn":"PortLoginCacheDir","args":["/home/test/TcNo Account Switcher/",""]}
+{"fn":"PortLoginCacheDir","args":["/home/test/TcNo Account Switcher/"," "]}
+{"fn":"PortLoginCacheDir","args":["/home/test/TcNo Account Switcher/",".."]}
+{"fn":"PortLoginCacheDir","args":["/home/test/TcNo Account Switcher/","a/b"]}
+{"fn":"PortLoginCacheDir","args":["/home/test/TcNo Account Switcher/","CON"]}
+{"fn":"PortLoginCacheDir","args":["/home/test/TcNo Account Switcher/","Epic Games (Legacy)"]}
+{"fn":"PortLoginCacheDir","args":["/home/test/TcNo Account Switcher/","x."]}
+{"fn":"PortLoginCacheRoot","args":["C:\\Users\\test\\AppData\\Roaming\\TcNo Account Switcher","BattleNet"]}
+{"fn":"PortLoginCacheRoot","args":["C:\\Users\\test\\AppData\\Roaming\\TcNo Account Switcher","Riot Games"]}
+{"fn":"PortLoginCacheRoot","args":["C:\\Users\\test\\AppData\\Roaming\\TcNo Account Switcher","Arena Breakout: Infinite"]}
+{"fn":"PortLoginCacheRoot","args":["C:\\Users\\test\\AppData\\Roaming\\TcNo Account Switcher",""]}
+{"fn":"PortLoginCacheRoot","args":["C:\\Users\\test\\AppData\\Roaming\\TcNo Account Switcher"," "]}
+{"fn":"PortLoginCacheRoot","args":["C:\\Users\\test\\AppData\\Roaming\\TcNo Account Switcher",".."]}
+{"fn":"PortLoginCacheRoot","args":["C:\\Users\\test\\AppData\\Roaming\\TcNo Account Switcher","a/b"]}
+{"fn":"PortLoginCacheRoot","args":["C:\\Users\\test\\AppData\\Roaming\\TcNo Account Switcher","CON"]}
+{"fn":"PortLoginCacheRoot","args":["C:\\Users\\test\\AppData\\Roaming\\TcNo Account Switcher","Epic Games (Legacy)"]}
+{"fn":"PortLoginCacheRoot","args":["C:\\Users\\test\\AppData\\Roaming\\TcNo Account Switcher","x."]}
+{"fn":"PortLoginCacheRoot","args":["/home/test/TcNo Account Switcher/","BattleNet"]}
+{"fn":"PortLoginCacheRoot","args":["/home/test/TcNo Account Switcher/","Riot Games"]}
+{"fn":"PortLoginCacheRoot","args":["/home/test/TcNo Account Switcher/","Arena Breakout: Infinite"]}
+{"fn":"PortLoginCacheRoot","args":["/home/test/TcNo Account Switcher/",""]}
+{"fn":"PortLoginCacheRoot","args":["/home/test/TcNo Account Switcher/"," "]}
+{"fn":"PortLoginCacheRoot","args":["/home/test/TcNo Account Switcher/",".."]}
+{"fn":"PortLoginCacheRoot","args":["/home/test/TcNo Account Switcher/","a/b"]}
+{"fn":"PortLoginCacheRoot","args":["/home/test/TcNo Account Switcher/","CON"]}
+{"fn":"PortLoginCacheRoot","args":["/home/test/TcNo Account Switcher/","Epic Games (Legacy)"]}
+{"fn":"PortLoginCacheRoot","args":["/home/test/TcNo Account Switcher/","x."]}
+{"fn":"PortIdsPath","args":["C:\\Users\\test\\AppData\\Roaming\\TcNo Account Switcher","BattleNet"]}
+{"fn":"PortIdsPath","args":["C:\\Users\\test\\AppData\\Roaming\\TcNo Account Switcher","Riot Games"]}
+{"fn":"PortIdsPath","args":["C:\\Users\\test\\AppData\\Roaming\\TcNo Account Switcher","Arena Breakout: Infinite"]}
+{"fn":"PortIdsPath","args":["C:\\Users\\test\\AppData\\Roaming\\TcNo Account Switcher",""]}
+{"fn":"PortIdsPath","args":["C:\\Users\\test\\AppData\\Roaming\\TcNo Account Switcher"," "]}
+{"fn":"PortIdsPath","args":["C:\\Users\\test\\AppData\\Roaming\\TcNo Account Switcher",".."]}
+{"fn":"PortIdsPath","args":["C:\\Users\\test\\AppData\\Roaming\\TcNo Account Switcher","a/b"]}
+{"fn":"PortIdsPath","args":["C:\\Users\\test\\AppData\\Roaming\\TcNo Account Switcher","CON"]}
+{"fn":"PortIdsPath","args":["C:\\Users\\test\\AppData\\Roaming\\TcNo Account Switcher","Epic Games (Legacy)"]}
+{"fn":"PortIdsPath","args":["C:\\Users\\test\\AppData\\Roaming\\TcNo Account Switcher","x."]}
+{"fn":"PortIdsPath","args":["/home/test/TcNo Account Switcher/","BattleNet"]}
+{"fn":"PortIdsPath","args":["/home/test/TcNo Account Switcher/","Riot Games"]}
+{"fn":"PortIdsPath","args":["/home/test/TcNo Account Switcher/","Arena Breakout: Infinite"]}
+{"fn":"PortIdsPath","args":["/home/test/TcNo Account Switcher/",""]}
+{"fn":"PortIdsPath","args":["/home/test/TcNo Account Switcher/"," "]}
+{"fn":"PortIdsPath","args":["/home/test/TcNo Account Switcher/",".."]}
+{"fn":"PortIdsPath","args":["/home/test/TcNo Account Switcher/","a/b"]}
+{"fn":"PortIdsPath","args":["/home/test/TcNo Account Switcher/","CON"]}
+{"fn":"PortIdsPath","args":["/home/test/TcNo Account Switcher/","Epic Games (Legacy)"]}
+{"fn":"PortIdsPath","args":["/home/test/TcNo Account Switcher/","x."]}
+{"fn":"PortOrderPath","args":["C:\\Users\\test\\AppData\\Roaming\\TcNo Account Switcher","BattleNet"]}
+{"fn":"PortOrderPath","args":["C:\\Users\\test\\AppData\\Roaming\\TcNo Account Switcher","Riot Games"]}
+{"fn":"PortOrderPath","args":["C:\\Users\\test\\AppData\\Roaming\\TcNo Account Switcher","Arena Breakout: Infinite"]}
+{"fn":"PortOrderPath","args":["C:\\Users\\test\\AppData\\Roaming\\TcNo Account Switcher",""]}
+{"fn":"PortOrderPath","args":["C:\\Users\\test\\AppData\\Roaming\\TcNo Account Switcher"," "]}
+{"fn":"PortOrderPath","args":["C:\\Users\\test\\AppData\\Roaming\\TcNo Account Switcher",".."]}
+{"fn":"PortOrderPath","args":["C:\\Users\\test\\AppData\\Roaming\\TcNo Account Switcher","a/b"]}
+{"fn":"PortOrderPath","args":["C:\\Users\\test\\AppData\\Roaming\\TcNo Account Switcher","CON"]}
+{"fn":"PortOrderPath","args":["C:\\Users\\test\\AppData\\Roaming\\TcNo Account Switcher","Epic Games (Legacy)"]}
+{"fn":"PortOrderPath","args":["C:\\Users\\test\\AppData\\Roaming\\TcNo Account Switcher","x."]}
+{"fn":"PortOrderPath","args":["/home/test/TcNo Account Switcher/","BattleNet"]}
+{"fn":"PortOrderPath","args":["/home/test/TcNo Account Switcher/","Riot Games"]}
+{"fn":"PortOrderPath","args":["/home/test/TcNo Account Switcher/","Arena Breakout: Infinite"]}
+{"fn":"PortOrderPath","args":["/home/test/TcNo Account Switcher/",""]}
+{"fn":"PortOrderPath","args":["/home/test/TcNo Account Switcher/"," "]}
+{"fn":"PortOrderPath","args":["/home/test/TcNo Account Switcher/",".."]}
+{"fn":"PortOrderPath","args":["/home/test/TcNo Account Switcher/","a/b"]}
+{"fn":"PortOrderPath","args":["/home/test/TcNo Account Switcher/","CON"]}
+{"fn":"PortOrderPath","args":["/home/test/TcNo Account Switcher/","Epic Games (Legacy)"]}
+{"fn":"PortOrderPath","args":["/home/test/TcNo Account Switcher/","x."]}
+{"fn":"PortSafeLegacyAccountName","args":[""]}
+{"fn":"PortAccountCacheDir","args":[{},"BattleNet",""]}
+{"fn":"PortSafeLegacyAccountName","args":["."]}
+{"fn":"PortAccountCacheDir","args":[{},"BattleNet","."]}
+{"fn":"PortSafeLegacyAccountName","args":[".."]}
+{"fn":"PortAccountCacheDir","args":[{},"BattleNet",".."]}
+{"fn":"PortSafeLegacyAccountName","args":["../outside"]}
+{"fn":"PortAccountCacheDir","args":[{},"BattleNet","../outside"]}
+{"fn":"PortSafeLegacyAccountName","args":["..\\outside"]}
+{"fn":"PortAccountCacheDir","args":[{},"BattleNet","..\\outside"]}
+{"fn":"PortSafeLegacyAccountName","args":["C:\\outside"]}
+{"fn":"PortAccountCacheDir","args":[{},"BattleNet","C:\\outside"]}
+{"fn":"PortSafeLegacyAccountName","args":["account."]}
+{"fn":"PortAccountCacheDir","args":[{},"BattleNet","account."]}
+{"fn":"PortSafeLegacyAccountName","args":["account "]}
+{"fn":"PortAccountCacheDir","args":[{},"BattleNet","account "]}
+{"fn":"PortSafeLegacyAccountName","args":["NUL"]}
+{"fn":"PortAccountCacheDir","args":[{},"BattleNet","NUL"]}
+{"fn":"PortSafeLegacyAccountName","args":["CON.txt"]}
+{"fn":"PortAccountCacheDir","args":[{},"BattleNet","CON.txt"]}
+{"fn":"PortSafeLegacyAccountName","args":["a\u0000b"]}
+{"fn":"PortAccountCacheDir","args":[{},"BattleNet","a\u0000b"]}
+{"fn":"PortSafeLegacyAccountName","args":["a:b"]}
+{"fn":"PortAccountCacheDir","args":[{},"BattleNet","a:b"]}
+{"fn":"PortSafeLegacyAccountName","args":["a\tb"]}
+{"fn":"PortAccountCacheDir","args":[{},"BattleNet","a\tb"]}
+{"fn":"PortSafeLegacyAccountName","args":["Player#1234"]}
+{"fn":"PortAccountCacheDir","args":[{},"BattleNet","Player#1234"]}
+{"fn":"PortSafeLegacyAccountName","args":["player@example.com"]}
+{"fn":"PortAccountCacheDir","args":[{},"BattleNet","player@example.com"]}
+{"fn":"PortSafeLegacyAccountName","args":["Player 🎮"]}
+{"fn":"PortAccountCacheDir","args":[{},"BattleNet","Player 🎮"]}
+{"fn":"PortSafeLegacyAccountName","args":["Nova"]}
+{"fn":"PortAccountCacheDir","args":[{},"BattleNet","Nova"]}
+{"fn":"PortSafeLegacyAccountName","args":[" Nova"]}
+{"fn":"PortAccountCacheDir","args":[{},"BattleNet"," Nova"]}
+{"fn":"PortSafeLegacyAccountName","args":["Größe"]}
+{"fn":"PortAccountCacheDir","args":[{},"BattleNet","Größe"]}
+{"fn":"PortSafeLegacyAccountName","args":["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"]}
+{"fn":"PortAccountCacheDir","args":[{},"BattleNet","xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"]}
+{"fn":"PortSafeLegacyAccountName","args":["a|b"]}
+{"fn":"PortAccountCacheDir","args":[{},"BattleNet","a|b"]}
+{"fn":"PortSafeLegacyAccountName","args":["a?b"]}
+{"fn":"PortAccountCacheDir","args":[{},"BattleNet","a?b"]}
+{"fn":"PortSafeLegacyAccountName","args":["_"]}
+{"fn":"PortAccountCacheDir","args":[{},"BattleNet","_"]}
+{"fn":"PortAccountCacheDir","args":[{"LoginCache/BattleNet/Player#1234/email.json":"x"},"BattleNet","Player#1234"]}
+{"fn":"PortAccountCacheDir","args":[{"LoginCache/BattleNet/Player_1234/email.json":"x"},"BattleNet","Player#1234"]}
+{"fn":"PortAccountCacheDir","args":[{"LoginCache/BattleNet/Player#1234/":"","LoginCache/BattleNet/Player_1234/":""},"BattleNet","Player#1234"]}
+{"fn":"PortAccountCacheDir","args":[{"LoginCache/BattleNet/Player#1234":"a file"},"BattleNet","Player#1234"]}
+{"fn":"PortAccountCacheDir","args":[{"LoginCache/BattleNet/Player#1234/":"","LoginCache/BattleNet/Player_1234":"a file"},"BattleNet","Player#1234"]}
+{"fn":"PortAccountCacheDir","args":[{"LoginCache/Other/Player#1234/":""},"BattleNet","Player#1234"]}
