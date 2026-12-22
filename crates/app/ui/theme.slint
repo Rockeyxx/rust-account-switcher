@@ -1,0 +1,58 @@
+import "../assets/fonts/Archivo-450.ttf";
+import "../assets/fonts/Archivo-550.ttf";
+import "../assets/fonts/Archivo-600.ttf";
+import "../assets/fonts/Archivo-640.ttf";
+import "../assets/fonts/Doto-900.ttf";
+
+import { Level } from "state.slint";
+
+// All colors, font sizes and animation times of the window.
+export global Theme {
+    out property <color> ground: #121413;
+    out property <color> panel: #171a19;
+    out property <color> glass: #040505;
+    out property <color> lit: #f6f3ea;
+    out property <color> unlit: #a0a59f;
+    out property <color> text: #f3f4f1;
+    out property <color> muted: #a3a8a4;
+    out property <color> dim: #929893;
+    out property <color> soon: #e9b44c;
+    out property <color> urgent: #f2745a;
+    out property <color> ink: #0b0c0c;
+    out property <color> bar: #e8eae6;
+
+    out property <color> line: #ffffff1a;
+    out property <color> thin-line: #ffffff0e;
+    out property <color> edge: #ffffff2b;
+    out property <color> edge-hover: #ffffff4d;
+    out property <color> hover: #ffffff12;
+
+    out property <string> letters: "Archivo";
+    out property <string> dots: "Doto";
+    out property <length> small: 12px;
+    out property <length> body: 13px;
+    out property <length> name: 14px;
+    out property <length> title: 34px;
+    out property <length> number: 52px;
+    out property <int> plain: 450;
+    out property <int> medium: 550;
+    out property <int> bold: 600;
+    out property <int> strong: 640;
+
+    // Slint skips every animation by itself when animations are turned off in Windows.
+    out property <duration> quick: 140ms;
+    out property <duration> dot: 160ms;
+    out property <duration> dot-step: 34ms;
+    out property <duration> slow: 500ms;
+    out property <easing> settle: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+    public pure function tone(level: Level) -> color {
+        if (level == Level.soon || level == Level.unknown) {
+            return soon;
+        }
+        return level == Level.urgent || level == Level.ended ? urgent : text;
+    }
+    public pure function warns(level: Level) -> bool {
+        return level != Level.none && level != Level.fine;
+    }
+}

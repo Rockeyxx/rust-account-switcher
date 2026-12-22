@@ -1,0 +1,58 @@
+import { Theme } from "theme.slint";
+import { State } from "state.slint";
+import { AccountRow, Scroller, QuietButton, MainButton, Glyphs, Words } from "parts.slint";
+
+component Heading inherits Words {
+    font-size: Theme.small;
+    color: Theme.dim;
+}
+
+export component AccountsPage inherits VerticalLayout {
+    accessible-role: main;
+    accessible-label: "Accounts";
+    Rectangle {
+        height: 28px;
+        HorizontalLayout {
+            y: 0;
+            height: 27px;
+            padding-left: 16px;
+            padding-right: 16px;
+            spacing: 12px;
+            Heading { horizontal-stretch: 1; text: "Account"; }
+            Heading { width: 100px; text: "Last used"; }
+            Heading { width: 190px; text: State.has-dates ? "Login lasts" : ""; }
+        }
+        Rectangle { y: 27px; height: 1px; background: Theme.line; }
+    }
+    Scroller {
+        vertical-stretch: 1;
+        content-height: rows.preferred-height;
+        accessible-role: list;
+        accessible-label: "Accounts";
+        rows := VerticalLayout {
+            y: 0;
+            height: self.preferred-height;
+            for account[i] in State.accounts: AccountRow {
+                account: account;
+                picked: account.id == State.picked;
+                place: i;
+                places: State.accounts.length;
+                tab-stop: self.picked || account.active;
+                clicked => { State.pick(account.id); }
+            }
+            if State.accounts.length == 0: Rectangle {
+                height: 75px;
+                Words { x: 16px; width: parent.width - 32px; text: State.nothing; color: Theme.muted; }
+                Rectangle { y: 74px; height: 1px; background: Theme.thin-line; }
+            }
+        }
+    }
+}
+
+export component AccountsFoot inherits HorizontalLayout {
+    spacing: 8px;
+    QuietButton { text: "Add account"; glyph: Glyphs.plus; }
+    if State.renew != "": QuietButton { text: State.renew; tone: Theme.soon; }
+    Rectangle { horizontal-stretch: 1; }
+    if State.switch != "": MainButton { text: State.switch; glyph: Glyphs.enter; }
+}

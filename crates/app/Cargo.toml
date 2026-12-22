@@ -16,3 +16,15 @@ workspace = true
 
 [dependencies]
 raswitcher-core.workspace = true
+slint.workspace = true
+
+[build-dependencies]
+slint-build.workspace = true
+
+[dev-dependencies]
+i-slint-backend-testing.workspace = true
+image.workspace = true
+
+[[example]]
+name = "picture"
+required-features = ["demo"]

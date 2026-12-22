@@ -8,7 +8,7 @@ Status: step 1 of the plan in the design, "Code for any system", has begun.
 | --- | --- |
 | Repository files and CI | Done |
 | Tools for the port, and `paths.rs` as the first unit | Done. `port/record.py <Rust file>` records a unit |
-| The window with made-up accounts, `--demo` | In work |
+| The window with made-up accounts, `--demo` | In work: the main page can be looked at |
 | Interfaces: `error.rs`, `launcher.rs`, `os/mod.rs`, and the stand-in `os/fake.rs` | Done |
 | The switch, its note, and the saved data | In work |
 | The other base files of `core` | Done: `fsutil.rs`, `safe_delete.rs`, `registry.rs` and `lnk.rs` |
@@ -35,6 +35,8 @@ cargo clippy --workspace --all-targets --all-features --locked --target x86_64-p
 cargo test --workspace --all-features --locked
 cargo test --workspace --all-features --locked --target x86_64-pc-windows-gnu
 cargo deny check
+cargo run --all-features -- --demo
+cargo run --all-features --example picture -- window.png 2   # draws the window without a screen
 ```
 
 On a Linux PC with Wine, a Windows program may start through Wine by itself. `cargo test` and `cargo run` for the Windows target are safe, because `.cargo/config.toml` sends them through `port/sandbox.sh`. Never start a built `.exe` directly.

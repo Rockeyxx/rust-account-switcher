@@ -1,0 +1,134 @@
+import { Theme } from "theme.slint";
+import { State, Page } from "state.slint";
+import { Glyph, Glyphs, Pressable, QuietButton, Words } from "parts.slint";
+import { Display } from "display.slint";
+import { Sidebar } from "sidebar.slint";
+import { AccountsPage, AccountsFoot } from "accounts.slint";
+
+export { State }
+
+component CaptionButton inherits Pressable {
+    in property <string> glyph;
+    in property <length> size: 14px;
+    in property <color> lit: #ffffff14;
+    width: 42px;
+    background: self.down || self.hover ? lit : transparent;
+    Glyph { path: root.glyph; size: root.size; tone: root.hover ? Theme.text : Theme.muted; }
+}
+
+// Small squares mark the points where the frame's panels meet.
+component Seam inherits Rectangle {
+    width: 5px;
+    height: 5px;
+    background: Theme.ground;
+    border-width: 1px;
+    border-color: #ffffff6b;
+}
+
+component TitleBar inherits Rectangle {
+    height: 40px;
+    WindowMoveArea { }
+    HorizontalLayout {
+        y: 0;
+        height: 39px;
+        Rectangle { width: 184px; }
+        find := Rectangle {
+            horizontal-stretch: 1;
+            Glyph { x: 14px; path: Glyphs.search; tone: field.has-focus ? Theme.text : Theme.dim; }
+            field := TextInput {
+                x: 36px;
+                width: parent.width - 50px;
+                height: 100%;
+                vertical-alignment: center;
+                font-family: Theme.letters;
+                font-size: Theme.body;
+                font-weight: Theme.plain;
+                color: Theme.text;
+                text <=> State.query;
+                accessible-role: text-input;
+                accessible-label: "Find an account";
+                edited => { State.search(self.text); }
+            }
+            if field.text == "": Words { x: 36px; height: 100%; text: "Find an account"; color: Theme.dim; accessible-role: none; }
+        }
+        if State.update != "": VerticalLayout {
+            alignment: center;
+            padding-right: 8px;
+            QuietButton { height: 26px; side: 10px; font-size: 12.5px; text: State.update; }
+        }
+        CaptionButton { glyph: Glyphs.minimize; name: "Minimize"; clicked => { root.minimize(); } }
+        CaptionButton { glyph: Glyphs.maximize; size: 12px; name: root.maximized ? "Restore" : "Maximize"; clicked => { root.maximize(); } }
+        CaptionButton { glyph: Glyphs.close; lit: #c42b1c; name: "Close"; clicked => { root.close(); } }
+    }
+    Words { x: 14px; y: 0; height: 38px; text: State.app-name; font-weight: Theme.bold; }
+    Rectangle { y: 39px; height: 1px; background: Theme.line; }
+    in property <bool> maximized;
+    callback minimize;
+    callback maximize;
+    callback close;
+}
+
+export component App inherits Window {
+    title: State.app-name;
+    no-frame: true;
+    resize-border-width: self.maximized ? 0px : 5px;
+    preferred-width: 712px;
+    preferred-height: 632px;
+    min-width: 680px;
+    min-height: 480px;
+    background: State.round ? transparent : Theme.ground;
+    default-font-family: Theme.letters;
+    property <length> rim: self.maximized ? 0px : 1px;
+
+    // The frame. It is lighter at the top left.
+    Rectangle {
+        border-radius: State.round && !root.maximized ? 9px : 0px;
+        background: Theme.ground;
+    }
+    Rectangle {
+        border-radius: State.round && !root.maximized ? 9px : 0px;
+        background: @linear-gradient(155deg, #ffffff6b 0%, #ffffff1a 38%, #ffffff33 100%);
+    }
+    frame := Rectangle {
+        x: root.rim;
+        y: root.rim;
+        width: parent.width - 2 * root.rim;
+        height: parent.height - 2 * root.rim;
+        border-radius: State.round && !root.maximized ? 8px : 0px;
+        background: Theme.ground;
+
+        VerticalLayout {
+            TitleBar {
+                maximized: root.maximized;
+                minimize => { root.minimized = true; }
+                maximize => { root.maximized = !root.maximized; }
+                close => { root.close(); }
+            }
+            Display { }
+            HorizontalLayout {
+                height: frame.height - 228px;
+                Sidebar { }
+                Rectangle {
+                    horizontal-stretch: 1;
+                    background: Theme.panel;
+                    if State.page == Page.accounts: AccountsPage { }
+                }
+            }
+            Rectangle {
+                height: 56px;
+                Rectangle { y: 0; height: 1px; background: Theme.line; }
+                HorizontalLayout {
+                    y: 1px;
+                    height: 55px;
+                    padding-left: 14px;
+                    padding-right: 12px;
+                    padding-top: 10.5px;
+                    padding-bottom: 10.5px;
+                    if State.page == Page.accounts: AccountsFoot { }
+                }
+            }
+        }
+        Seam { x: 181px; y: 169px; }
+        Seam { x: 181px; y: parent.height - 58px; }
+    }
+}
