@@ -70,17 +70,9 @@ impl Stage {
     }
 
     fn copy_to(&mut self, place: &str) -> PathBuf {
-        // Cargo builds the examples next to the tests, together with them.
-        let tests = std::env::current_exe().unwrap();
-        let mut folders = tests.ancestors();
-        let dummy = folders.find_map(|folder| {
-            let dummy = folder.join("examples").join("dummy_launcher.exe");
-            dummy.is_file().then_some(dummy)
-        });
-        let dummy = dummy.expect("build it first: cargo build --example dummy_launcher");
         let program = self.path(place);
         fs::create_dir_all(program.parent().unwrap()).unwrap();
-        fs::copy(dummy, &program).unwrap();
+        fs::copy(dummy_launcher(), &program).unwrap();
         self.programs.push(name_of(&program));
         program
     }
@@ -129,6 +121,24 @@ impl Stage {
             method,
         }
     }
+}
+
+/// Cargo builds the examples together with the tests: into `examples` of the build folder, and into a
+/// folder next to the one of this test. An old copy can be in the other place, so the newest counts.
+fn dummy_launcher() -> PathBuf {
+    let tests = std::env::current_exe().unwrap();
+    let next_to_it = tests.ancestors().nth(3).and_then(|all| all.read_dir().ok());
+    let next_to_it = next_to_it.into_iter().flatten().flatten();
+    let next_to_it = next_to_it.map(|folder| folder.path().join("out"));
+    let examples = tests.ancestors().map(|folder| folder.join("examples"));
+    let copies = next_to_it
+        .chain(examples)
+        .map(|folder| folder.join("dummy_launcher.exe"));
+    let newest = copies
+        .filter_map(|file| Some((fs::metadata(&file).ok()?.modified().ok()?, file)))
+        .max();
+    let (_, file) = newest.expect("build it first: cargo build --example dummy_launcher");
+    file
 }
 
 impl Drop for Stage {

@@ -18,6 +18,7 @@ use ::windows::Win32::Foundation::{
     WAIT_OBJECT_0, WPARAM,
 };
 use ::windows::Win32::System::RemoteDesktop::ProcessIdToSessionId;
+use ::windows::Win32::System::SystemInformation::GetSystemTimePreciseAsFileTime;
 use ::windows::Win32::System::Threading::{
     GetCurrentProcess, GetProcessTimes, OpenProcess, PROCESS_ACCESS_RIGHTS, PROCESS_NAME_WIN32,
     PROCESS_QUERY_LIMITED_INFORMATION, PROCESS_SYNCHRONIZE, PROCESS_TERMINATE,
@@ -248,7 +249,7 @@ fn has_ended(program: &Handle) -> bool {
 }
 
 /// Windows stops with a blue screen when such a program ends.
-fn is_critical(program: &Handle) -> bool {
+fn is_critical(program: &Handle) -> Result<bool> {
     let mut critical = 0_u32;
     let mut written = 0;
     // SAFETY: the function writes one number, and is told its size.
@@ -263,8 +264,11 @@ fn is_critical(program: &Handle) -> bool {
     };
     match status {
         // Wine does not know the question, and has no such programs.
-        STATUS_NOT_IMPLEMENTED | STATUS_INVALID_INFO_CLASS => false,
-        status => status.is_err() || critical != 0,
+        STATUS_NOT_IMPLEMENTED | STATUS_INVALID_INFO_CLASS => Ok(false),
+        status => status
+            .ok()
+            .map(|()| critical != 0)
+            .map_err(failed("NtQueryInformationProcess")),
     }
 }
 
@@ -339,16 +343,28 @@ pub(super) struct Family<'a> {
 
 struct Member {
     seen: Seen,
-    /// Nothing if it had already ended when it was found, or is part of Windows. Its children still
-    /// count.
-    handle: Option<Handle>,
+    state: State,
+}
+
+enum State {
+    /// As long as the app holds it, no other program gets its ID, also after it has ended.
+    Held(Handle),
+    /// It had ended before the app could hold it, at this time or earlier. A child that started later
+    /// belongs to another program that has got the ID.
+    Ended(u64),
 }
 
 impl Member {
     fn runs(&self) -> bool {
-        self.handle
-            .as_ref()
-            .is_some_and(|handle| !has_ended(handle))
+        matches!(&self.state, State::Held(handle) if !has_ended(handle))
+    }
+
+    fn could_have_started(&self, child: &Seen) -> bool {
+        let in_time = match self.state {
+            State::Held(_) => true,
+            State::Ended(at) => child.started <= at,
+        };
+        in_time && could_be_parent(&self.seen, child)
     }
 }
 
@@ -380,7 +396,10 @@ impl<'a> Family<'a> {
                 return Ok(());
             };
             self.members.push(Member {
-                handle: hold(new)?,
+                state: match hold(new)? {
+                    Some(handle) => State::Held(handle),
+                    None => State::Ended(now()),
+                },
                 seen: new.clone(),
             });
         }
@@ -389,12 +408,20 @@ impl<'a> Family<'a> {
     fn is_named(&self, seen: &Seen) -> bool {
         let program = seen.describe(self.session);
         belongs_to(&program, &self.close.names, &self.close.folder, || {
-            Windows.program_file(seen.id)
+            // Another program can have the ID by now, so the same handle has to name both.
+            let program = open(seen.id, PROCESS_QUERY_LIMITED_INFORMATION).ok()??;
+            let same = start_time(program.0).ok()? == seen.started;
+            same.then(|| file_of(&program)).flatten()
         })
     }
 
+    /// The ID of the parent can be old: if another program has it now, that one counts, and only if
+    /// it is older than the child.
     fn has_started(&self, child: &Seen, all: &[Seen]) -> bool {
-        parent_of(child, all, self.members.iter().map(|m| &m.seen))
+        match all.iter().find(|p| could_be_parent(p, child)) {
+            Some(parent) => self.members.iter().any(|m| m.seen.is(parent)),
+            None => self.members.iter().any(|m| m.could_have_started(child)),
+        }
     }
 
     /// The launcher's own programs, without what they have started.
@@ -421,7 +448,7 @@ impl<'a> Family<'a> {
         let ended = self.until_ended(PATIENCE, |family| {
             family.members.sort_by_key(|m| m.seen.started);
             for member in family.members.iter().filter(|m| m.runs()) {
-                if let Some(handle) = &member.handle {
+                if let State::Held(handle) = &member.state {
                     // SAFETY: the handle was opened with this right, and it can only mean the
                     // program that `hold` has checked. A program that is ending anyway refuses,
                     // so the result says nothing. The caller looks whether it has ended.
@@ -452,18 +479,19 @@ impl<'a> Family<'a> {
     }
 }
 
-/// Whether one of `family` has started `child`. The ID of the parent can be old: if another program
-/// has it now, that one counts, and only if it is older than the child.
-fn parent_of<'a>(child: &Seen, all: &[Seen], mut family: impl Iterator<Item = &'a Seen>) -> bool {
-    let could_be = |p: &Seen| p.id == child.parent && p.started <= child.started;
-    match all.iter().find(|p| could_be(p)) {
-        Some(parent) => family.any(|member| member.is(parent)),
-        None => family.any(could_be),
-    }
+fn could_be_parent(parent: &Seen, child: &Seen) -> bool {
+    parent.id == child.parent && parent.started <= child.started
+}
+
+/// In the form of the start times.
+fn now() -> u64 {
+    // SAFETY: the function takes nothing.
+    let now = unsafe { GetSystemTimePreciseAsFileTime() };
+    u64::from(now.dwHighDateTime) << 32 | u64::from(now.dwLowDateTime)
 }
 
 /// Holds a program with the right to end it. Nothing if it has ended in the meantime, also if a new
-/// program has its ID, or if it is part of Windows.
+/// program has its ID. Fails if the app cannot or may not end it, because then it still runs.
 fn hold(seen: &Seen) -> Result<Option<Handle>> {
     let rights = PROCESS_TERMINATE | PROCESS_QUERY_LIMITED_INFORMATION | PROCESS_SYNCHRONIZE;
     let handle = match open(seen.id, rights) {
@@ -479,8 +507,13 @@ fn hold(seen: &Seen) -> Result<Option<Handle>> {
         }
         Err(error) => return Err(error),
     };
-    let same = start_time(handle.0)? == seen.started;
-    Ok((same && !is_critical(&handle)).then_some(handle))
+    if start_time(handle.0)? != seen.started || has_ended(&handle) {
+        return Ok(None);
+    }
+    match is_critical(&handle)? {
+        true => Err(Problem::DidNotClose.into()),
+        false => Ok(Some(handle)),
+    }
 }
 
 impl Programs for Windows {
@@ -550,25 +583,44 @@ mod tests {
         }
     }
 
+    /// Whether a child counts, if this launcher ended at the time 200 and `all` still runs.
+    fn counts(launcher: &Seen, child: &Seen, all: &[Seen]) -> bool {
+        let close = Close {
+            names: vec![],
+            folder: PathBuf::new(),
+            method: CloseMethod::End,
+        };
+        let family = Family {
+            close: &close,
+            session: 1,
+            members: vec![Member {
+                seen: launcher.clone(),
+                state: State::Ended(200),
+            }],
+        };
+        family.has_started(child, all)
+    }
+
     #[test]
     fn a_child_is_younger_than_its_parent() {
         let launcher = seen(8, 4, 100);
         let family = [launcher.clone()];
-        let is_child = |child: &Seen, all: &[Seen]| parent_of(child, all, family.iter());
-        assert!(is_child(&seen(12, 8, 150), &family));
+        assert!(counts(&launcher, &seen(12, 8, 150), &family));
         // It was started by an earlier program with the ID 8.
-        assert!(!is_child(&seen(12, 8, 50), &family));
+        assert!(!counts(&launcher, &seen(12, 8, 50), &family));
         // The launcher has ended, and its child runs on.
-        assert!(is_child(&seen(12, 8, 150), &[]));
+        assert!(counts(&launcher, &seen(12, 8, 150), &[]));
     }
 
     #[test]
     fn a_new_program_with_an_old_id_has_children_of_its_own() {
-        let family = [seen(8, 4, 100)];
-        let new = [seen(8, 4, 200)];
-        assert!(!parent_of(&seen(12, 8, 250), &new, family.iter()));
+        let launcher = seen(8, 4, 100);
+        let new = [seen(8, 4, 220)];
+        assert!(!counts(&launcher, &seen(12, 8, 250), &new));
+        // The new program has ended as well.
+        assert!(!counts(&launcher, &seen(12, 8, 250), &[]));
         // This one is from the time before.
-        assert!(parent_of(&seen(12, 8, 150), &new, family.iter()));
+        assert!(counts(&launcher, &seen(12, 8, 150), &new));
     }
 
     #[test]

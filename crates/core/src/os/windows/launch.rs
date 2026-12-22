@@ -13,9 +13,9 @@ use ::windows::Win32::Foundation::{
 };
 use ::windows::Win32::Security::{
     AdjustTokenPrivileges, DuplicateTokenEx, LUID_AND_ATTRIBUTES, LookupPrivilegeValueW,
-    SE_INCREASE_QUOTA_NAME, SE_PRIVILEGE_ENABLED, SecurityImpersonation, TOKEN_ACCESS_MASK,
-    TOKEN_ADJUST_DEFAULT, TOKEN_ADJUST_PRIVILEGES, TOKEN_ADJUST_SESSIONID, TOKEN_ASSIGN_PRIMARY,
-    TOKEN_DUPLICATE, TOKEN_PRIVILEGES, TOKEN_QUERY, TokenPrimary,
+    SE_IMPERSONATE_NAME, SE_INCREASE_QUOTA_NAME, SE_PRIVILEGE_ENABLED, SecurityImpersonation,
+    TOKEN_ACCESS_MASK, TOKEN_ADJUST_DEFAULT, TOKEN_ADJUST_PRIVILEGES, TOKEN_ADJUST_SESSIONID,
+    TOKEN_ASSIGN_PRIMARY, TOKEN_DUPLICATE, TOKEN_PRIVILEGES, TOKEN_QUERY, TokenPrimary,
 };
 use ::windows::Win32::System::Com::{
     CLSCTX_LOCAL_SERVER, COINIT_APARTMENTTHREADED, COINIT_DISABLE_OLE1DDE, CoCreateInstance,
@@ -172,7 +172,7 @@ impl Launch {
         let desktop = shell().ok_or_else(|| Error::unexpected("there is no desktop"))?;
         let desktop = open(desktop, PROCESS_CREATE_PROCESS)?
             .ok_or_else(|| Error::unexpected("the desktop has ended"))?;
-        let parent = Parent::new(&desktop)?;
+        let mut parent = Parent::new(&desktop)?;
         let startup = STARTUPINFOEXW {
             StartupInfo: STARTUPINFOW {
                 cb: size_of::<STARTUPINFOEXW>() as u32,
@@ -255,16 +255,15 @@ fn close_both(made: &PROCESS_INFORMATION) {
 }
 
 /// The part of the start information that names another parent for the new program.
-struct Parent {
+struct Parent<'a> {
     /// Numbers of 8 bytes, because Windows wants the list at such an address.
     list: Vec<u64>,
     /// The list keeps the address of this.
-    _desktop: Box<HANDLE>,
+    _desktop: &'a Handle,
 }
 
-impl Parent {
-    /// The handle has to live as long as this value is used.
-    fn new(desktop: &Handle) -> Result<Self> {
+impl<'a> Parent<'a> {
+    fn new(desktop: &'a Handle) -> Result<Self> {
         let mut size = 0;
         // SAFETY: without a list, the function only says how long it has to be. It counts that as an
         // error.
@@ -274,14 +273,12 @@ impl Parent {
         // SAFETY: the list is as long as Windows has asked for.
         unsafe { InitializeProcThreadAttributeList(Some(pointer), 1, None, &mut size) }
             .map_err(failed("InitializeProcThreadAttributeList"))?;
-        let desktop = Box::new(desktop.0);
-        let parent = Self {
+        let mut parent = Self {
             list,
             _desktop: desktop,
         };
-        let address: *const HANDLE = &*parent._desktop;
-        // SAFETY: the list is ready, and the handle in the box stays at its address as long as the
-        // list lives.
+        let address: *const HANDLE = &raw const desktop.0;
+        // SAFETY: the list is ready, and the handle stays at its address as long as the list lives.
         unsafe {
             UpdateProcThreadAttribute(
                 parent.list(),
@@ -297,12 +294,12 @@ impl Parent {
         Ok(parent)
     }
 
-    fn list(&self) -> LPPROC_THREAD_ATTRIBUTE_LIST {
-        LPPROC_THREAD_ATTRIBUTE_LIST(self.list.as_ptr().cast_mut().cast::<c_void>())
+    fn list(&mut self) -> LPPROC_THREAD_ATTRIBUTE_LIST {
+        LPPROC_THREAD_ATTRIBUTE_LIST(self.list.as_mut_ptr().cast::<c_void>())
     }
 }
 
-impl Drop for Parent {
+impl Drop for Parent<'_> {
     fn drop(&mut self) {
         // SAFETY: a value of this type exists only after its list was made ready.
         unsafe { DeleteProcThreadAttributeList(self.list()) };
@@ -337,23 +334,27 @@ impl Token {
     }
 }
 
-/// An administrator has the right to start programs for others, but it is turned off at first.
+/// An administrator has the rights to start programs for others, but they can be turned off at first.
+/// If the account does not have them, the start fails afterwards.
 fn allow_new_programs() -> Result<()> {
     let own = Token::own_with(TOKEN_ADJUST_PRIVILEGES | TOKEN_QUERY)?;
-    let mut privilege = LUID::default();
-    // SAFETY: the name is a fixed text, and the function writes one number.
-    unsafe { LookupPrivilegeValueW(PCWSTR::null(), SE_INCREASE_QUOTA_NAME, &mut privilege) }
-        .map_err(failed("LookupPrivilegeValue"))?;
-    let wanted = TOKEN_PRIVILEGES {
-        PrivilegeCount: 1,
-        Privileges: [LUID_AND_ATTRIBUTES {
-            Luid: privilege,
-            Attributes: SE_PRIVILEGE_ENABLED,
-        }],
-    };
-    // SAFETY: the list has the one entry that it says it has.
-    unsafe { AdjustTokenPrivileges(own.handle().0, false, Some(&wanted), 0, None, None) }
-        .map_err(failed("AdjustTokenPrivileges"))
+    for name in [SE_IMPERSONATE_NAME, SE_INCREASE_QUOTA_NAME] {
+        let mut privilege = LUID::default();
+        // SAFETY: the name is a fixed text, and the function writes one number.
+        unsafe { LookupPrivilegeValueW(PCWSTR::null(), name, &mut privilege) }
+            .map_err(failed("LookupPrivilegeValue"))?;
+        let wanted = TOKEN_PRIVILEGES {
+            PrivilegeCount: 1,
+            Privileges: [LUID_AND_ATTRIBUTES {
+                Luid: privilege,
+                Attributes: SE_PRIVILEGE_ENABLED,
+            }],
+        };
+        // SAFETY: the list has the one entry that it says it has.
+        unsafe { AdjustTokenPrivileges(own.handle().0, false, Some(&wanted), 0, None, None) }
+            .map_err(failed("AdjustTokenPrivileges"))?;
+    }
+    Ok(())
 }
 
 /// Windows' functions for objects of other programs. They have to be turned on for each thread.
