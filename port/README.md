@@ -129,6 +129,8 @@ Functions of `keep.txt` that cannot be compared:
 | `DataRoot` | It is not ported. TcNo remembers its folder there. In Rust, every function of `import/` gets the folder |
 | `ReadFile` | `parse` in `import/index.rs` returns the accounts. The part that writes the new list and a backup into TcNo's folder is not ported. The kind of the texts in `tags` and `accountTags` is not checked, because the import does not use them |
 | `copyOpErr` | It is not ported. It puts the name of the launcher into the text of an error. In Rust, the text in `System` already says what was tried |
+| `ForgetAccount` | It is written anew in `jobs.rs`, because `accounts.json` replaces TcNo's file `ids.json`. The signed-in account cannot be removed. `tests/switch.rs` checks it |
+| `launchAfterCompletedSwitch`, `launchAfterCompletedOperation`, `runSaveWithRelaunch`, `reportFlowWarning` | They are written anew as steps in `switch.rs`. As in TcNo's tests, a failed start does not undo a switch, and the launcher opens again after a failed save only if it was open. `tests/switch.rs` checks both |
 | `syncDirBestEffort` | It is a part of `write` in `fsutil.rs`, and it returns nothing |
 | `coerceToString` | It turns a value of any Go type into text. In Rust the value is text already |
 | `isVolumeRoot` | This is compared, but not with `//`. TcNo asks it only about clean paths, and Windows writes that one as `\\` |

@@ -3,10 +3,16 @@
 //!
 //! What `switch.rs` relies on:
 //!
-//! - Only `write` and `finish` change the login. `close` only ends programs, so a service such as
+//! - Only `write` and `finish` change the login, and `save_current` writes at most the app's own ID
+//!   file. `close` only ends programs, so a service such as
 //!   `GamingServices` is stopped in `write`, when the note of the job is already on the disk.
 //! - `write` with an account always leads to a complete login, whatever is there before: another
 //!   login, half of one, or nothing. `write(None)` does the same for an empty login.
+//! - `write` first deletes what names the account, such as the app's own ID file, and writes it last.
+//!   Otherwise half a login could be saved over the good copy of another account.
+//! - `write` gives each file the time that it had when it was saved, or `used_since` would take the
+//!   app's own work for a use of the launcher.
+//! - No function keeps a file of the launcher open when it returns, or the launcher could not use it.
 //! - After an error or a crash in one function, every other one can still be called.
 //! - `switch.rs` itself checks with `is_open` that the launcher stays closed while it writes, asks
 //!   about `SignedInUnreadable`, and puts the previous account back.
@@ -77,7 +83,7 @@ pub trait Launcher {
     }
 
     /// Whether the launcher has to be closed before its new login can be saved after "I'm signed
-    /// in".
+    /// in". Then `new_sign_in` has to leave the sign-in to the user's word.
     fn closes_before_save(&self) -> bool {
         false
     }
@@ -107,7 +113,8 @@ pub trait Launcher {
     fn save_current(&mut self, into: &Account, saving: Saving, job: &Job<'_>) -> Result<Known>;
 
     /// What the note of the job keeps of the state before the first change, such as registry
-    /// values. Called right before `write`, while the launcher is closed.
+    /// values. Called right before `write`, while the launcher is closed. If the user signs out by
+    /// hand, it is called before that instead, and the launcher can be open.
     fn before(&self) -> Result<Before>;
 
     /// Step 4. Writes the login of the target, or an empty one if there is none. Also puts the
@@ -127,7 +134,10 @@ pub trait Launcher {
     /// Ends the job, however it went: starts a service that is still stopped, and deletes files that
     /// were moved aside. The next start of the app calls it as well if the app was ended in between.
     /// It is no error if there is nothing to do.
-    fn finish(&mut self) -> Result<()> {
+    ///
+    /// `settled` is false if the previous account could not be put back. The user can try that
+    /// again, so files that were moved aside have to stay.
+    fn finish(&mut self, _settled: bool) -> Result<()> {
         Ok(())
     }
 
@@ -137,7 +147,7 @@ pub trait Launcher {
     fn used_since(&self, note: &Note) -> Result<bool>;
 
     /// Deletes the saved login of a removed account.
-    fn forget(&mut self, account: &Account) -> Result<()>;
+    fn forget(&mut self, account: &Account) -> Result<Forgotten>;
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -175,6 +185,14 @@ pub enum SignedIn {
     New,
     /// Somebody, but the app cannot read who it is.
     Unreadable,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Forgotten {
+    Gone,
+    /// Steam only: it is open, and would write the account into its files again. The account keeps
+    /// `removed_at` until Steam is closed.
+    WhenClosed,
 }
 
 /// When a login is saved.
@@ -229,6 +247,25 @@ pub enum Step {
     WaitingForSignOut,
     /// The previous account is put back after a failure, a renewal or Cancel.
     GoingBack,
+}
+
+impl Step {
+    /// The word for the log.
+    pub fn code(self) -> &'static str {
+        match self {
+            Self::Checking => "Checking",
+            Self::WaitingForUpdate => "WaitingForUpdate",
+            Self::Closing => "Closing",
+            Self::Saving => "Saving",
+            Self::Writing => "Writing",
+            Self::Starting => "Starting",
+            Self::Confirming => "Confirming",
+            Self::WaitingForSignIn => "WaitingForSignIn",
+            Self::NoLoginYet => "NoLoginYet",
+            Self::WaitingForSignOut => "WaitingForSignOut",
+            Self::GoingBack => "GoingBack",
+        }
+    }
 }
 
 /// The problems that the user has seen and wants to go on with.

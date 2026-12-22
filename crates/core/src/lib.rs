@@ -7,6 +7,7 @@ pub mod error;
 pub mod fsutil;
 pub mod games;
 pub mod import;
+pub mod jobs;
 pub mod journal;
 pub mod launcher;
 pub mod lnk;
@@ -18,6 +19,7 @@ pub mod recipe;
 pub mod registry;
 pub mod safe_delete;
 pub mod settings;
+pub mod switch;
 pub mod vault;
 
 /// The name that users see. The app's own folder has it too.
