@@ -347,6 +347,7 @@ pub fn problems() -> Vec<Problem> {
         Problem::DidNotStart,
         Problem::ServiceDidNotStart,
         Problem::Interrupted,
+        Problem::AlreadySignedIn,
         Problem::OpenForOtherUser,
         Problem::BusyForOtherUser,
         Problem::SignedInUnreadable,

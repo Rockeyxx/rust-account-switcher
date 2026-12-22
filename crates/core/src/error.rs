@@ -55,6 +55,9 @@ pub enum Problem {
     ServiceDidNotStart,
     /// The app was ended during the last job, and the launcher may have been used since.
     Interrupted,
+    /// The same, but the launcher already shows the account from before that job. This is no failure,
+    /// and nothing was changed.
+    AlreadySignedIn,
     /// All Windows users share the login files, and another one has the launcher open.
     OpenForOtherUser,
     /// RASwitcher does a job for another Windows user.
@@ -94,6 +97,7 @@ impl Problem {
             Self::DidNotStart => "DidNotStart",
             Self::ServiceDidNotStart => "ServiceDidNotStart",
             Self::Interrupted => "Interrupted",
+            Self::AlreadySignedIn => "AlreadySignedIn",
             Self::OpenForOtherUser => "OpenForOtherUser",
             Self::BusyForOtherUser => "BusyForOtherUser",
             Self::SignedInUnreadable => "SignedInUnreadable",

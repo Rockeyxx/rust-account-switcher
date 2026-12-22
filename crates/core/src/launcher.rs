@@ -8,8 +8,13 @@
 //!   `GamingServices` is stopped in `write`, when the note of the job is already on the disk.
 //! - `write` with an account always leads to a complete login, whatever is there before: another
 //!   login, half of one, or nothing. `write(None)` does the same for an empty login.
-//! - `write` first deletes what names the account, such as the app's own ID file, and writes it last.
-//!   Otherwise half a login could be saved over the good copy of another account.
+//! - `write` first deletes what `signed_in` reads the ID from, such as the app's own ID file, and
+//!   writes it last, after all other files, registry values and credentials. Then a login that is
+//!   only half there has no name. Otherwise it could be saved over the good copy of another account,
+//!   and after a crash the app could take it for the earlier account and leave it as it is.
+//! - If the ID stands in a folder with several files, `write` can copy the folder next to the old
+//!   one and rename it at the end. A launcher that cannot write the ID last in any way returns true
+//!   from `can_name_half_a_login`. After a crash the app then always asks if it was used.
 //! - `write` gives each file the time that it had when it was saved, or `used_since` would take the
 //!   app's own work for a use of the launcher.
 //! - No function keeps a file of the launcher open when it returns, or the launcher could not use it.
@@ -85,6 +90,13 @@ pub trait Launcher {
     /// Whether the launcher has to be closed before its new login can be saved after "I'm signed
     /// in". Then `new_sign_in` has to leave the sign-in to the user's word.
     fn closes_before_save(&self) -> bool {
+        false
+    }
+
+    /// Whether `signed_in` could name an account whose login `write` has written only by half, because
+    /// the ID cannot be written last. After a crash the app then does not believe that the earlier
+    /// account is signed in again, and asks.
+    fn can_name_half_a_login(&self) -> bool {
         false
     }
 

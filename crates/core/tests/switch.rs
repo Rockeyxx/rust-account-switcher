@@ -13,12 +13,12 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use made_up::{
-    KEY, MadeUp, Scene, Style, World, crash, end_app, fail, launcher_starts, lock,
+    KEY, MadeUp, PROGRAM, Scene, Style, World, crash, end_app, fail, launcher_starts, lock,
     open_for_other_user, stop_with,
 };
 use raswitcher_core::error::{Error, Problem, Result};
 use raswitcher_core::jobs::{Jobs, Request, Task};
-use raswitcher_core::launcher::{Launcher, Step};
+use raswitcher_core::launcher::{Launcher, SignedIn, Step};
 use raswitcher_core::os::Clock;
 use raswitcher_core::os::fake::Call;
 use raswitcher_core::settings::Settings;
@@ -35,6 +35,7 @@ const PLAIN: Style = Style {
     like_xbox: false,
     closes_before_save: false,
     not_remembered: false,
+    names_halves: false,
 };
 const OWN_IDS: Style = Style {
     own_ids: true,
@@ -282,9 +283,9 @@ const FAILURES_OF_A_SWITCH: [Failure; 14] = [
     ("save", "SwitchFailed", "grizzly"),
     ("saved", "SwitchFailed", "grizzly"),
     ("write", "SwitchFailed", "grizzly"),
-    ("write after login.dat", "SwitchFailed", "grizzly"),
     ("write after settings.ini", "SwitchFailed", "grizzly"),
-    ("write after id.txt", "SwitchFailed", "grizzly"),
+    ("write after registry", "SwitchFailed", "grizzly"),
+    ("write after login.dat", "SwitchFailed", "grizzly"),
     ("written", "SwitchFailed", "grizzly"),
     ("start", "DidNotStart, then Open", "coyote"),
     ("started", "DidNotStart, then Open", "coyote"),
@@ -292,12 +293,13 @@ const FAILURES_OF_A_SWITCH: [Failure; 14] = [
     ("finish", "switched to coyote", "coyote"),
 ];
 
-const FAILURES_OF_A_SIGN_IN: [Failure; 17] = [
+const FAILURES_OF_A_SIGN_IN: [Failure; 18] = [
     ("check", "SwitchFailed", "grizzly"),
     ("close", "SwitchFailed", "grizzly"),
     ("save", "SwitchFailed", "grizzly"),
     ("saved", "SwitchFailed", "grizzly"),
     ("write", "SwitchFailed", "grizzly"),
+    ("write after settings.ini", "SwitchFailed", "grizzly"),
     ("write after login.dat", "SwitchFailed", "grizzly"),
     ("written", "SwitchFailed", "grizzly"),
     ("start", "SwitchFailed", "grizzly"),
@@ -332,6 +334,13 @@ fn a_failed_switch_leaves_one_of_the_two_accounts_signed_in() {
             });
         }
     }
+    each_way_to_fail(
+        OWN_IDS,
+        "write after id.txt",
+        "SwitchFailed",
+        "grizzly",
+        |app| app.switch_to("coyote"),
+    );
 }
 
 #[test]
@@ -451,10 +460,11 @@ fn the_way_back_is_tried_again() {
         "close",
         "closed",
         "write",
+        "write after settings.ini",
         "write after login.dat",
         "written",
     ];
-    for first in ["write after login.dat", "written"] {
+    for first in ["write after settings.ini", "written"] {
         for second in on_the_way {
             for times in [1, 2] {
                 let case = format!("{first}, back: {second}, {times} times");
@@ -479,19 +489,20 @@ fn the_way_back_is_tried_again() {
 #[test]
 fn a_way_back_that_fails_can_be_done_later() {
     // The launcher starts at the end, so that the user can sign in by hand. It uses the login that it
-    // finds, and this one needs a new sign-in afterwards.
+    // finds, and this one needs a new sign-in afterwards. Half a login has no effect.
     let moments = [
-        ("close", "coyote"),
-        ("write", "coyote"),
-        ("write after login.dat", "grizzly"),
-        ("written", "grizzly"),
+        ("write after settings.ini", "close", None),
+        ("written", "close", Some("coyote")),
+        ("written", "write", Some("coyote")),
+        ("written", "write after settings.ini", None),
+        ("written", "write after registry", None),
     ];
-    for (moment, used) in moments {
+    for (first, moment, used) in moments {
         for leave_it in [false, true] {
-            let case = format!("{moment}, leave it: {leave_it}");
+            let case = format!("{first}, back: {moment}, leave it: {leave_it}");
             let mut app = App::with_two_accounts(PLAIN);
             let scene = app.scene();
-            scene.plan("write after login.dat", fail(LOCKED));
+            scene.plan(first, fail(LOCKED));
             for time in ["", " 2", " 3"] {
                 scene.plan(&format!("back: {moment}{time}"), fail(LOCKED));
             }
@@ -510,13 +521,114 @@ fn a_way_back_that_fails_can_be_done_later() {
                 assert_eq!(app.run(Request::new(Task::LeaveIt)), "nothing", "{case}");
             } else {
                 assert_eq!(app.put_back(true), "put back grizzly", "{case}");
-                assert!(scene.state().starts_with("grizzly"), "{case}");
+                assert_eq!(scene.state(), "grizzly", "{case}");
             }
             app.is_settled(&case);
-            let lost = if leave_it { vec![] } else { vec![used] };
+            let lost = used.filter(|_| !leave_it).map_or(vec![], |used| vec![used]);
             assert_eq!(app.lost_logins(), lost, "{case}");
         }
     }
+}
+
+/// The way back has written everything, but the app does not know that.
+#[test]
+fn a_way_back_that_fails_at_its_end_needs_no_question() {
+    for (style, moment) in [
+        (PLAIN, "write after login.dat"),
+        (PLAIN, "written"),
+        (OWN_IDS, "write after id.txt"),
+        (OWN_IDS, "written"),
+    ] {
+        for alone in [false, true] {
+            let case = format!("{style:?}, {moment}, alone: {alone}");
+            let mut app = App::with_two_accounts(style);
+            let scene = app.scene();
+            scene.plan("written", fail(LOCKED));
+            for time in ["", " 2", " 3"] {
+                scene.plan(&format!("back: {moment}{time}"), fail(LOCKED));
+            }
+            let request = app.switch_to("coyote");
+            let ends = "PreviousNotPutBack, then PutBack";
+            assert_eq!(app.run(request.clone()), ends, "{case}");
+            if alone {
+                assert_eq!(app.put_back(false), "AlreadySignedIn", "{case}");
+                assert_eq!(*lock(&scene.moments), ["finish"], "{case}");
+                assert_eq!(scene.state(), "grizzly", "{case}");
+            } else {
+                // Another job goes on right away, and saves this login first.
+                assert_eq!(app.run(request), "switched to coyote", "{case}");
+            }
+            app.is_settled(&case);
+            assert_eq!(app.lost_logins(), [""; 0], "{case}");
+        }
+    }
+}
+
+/// Grizzly has signed in without the app after a crash. That is no failure, but a service that is
+/// still stopped is one.
+#[test]
+fn an_account_that_is_signed_in_already_is_only_named() {
+    let mut app = App::with_two_accounts(PLAIN);
+    let scene = app.scene();
+    scene.plan("written", end_app);
+    app.run(app.switch_to("coyote"));
+    let mut app = App::start(scene.take_copy());
+    let scene = app.scene();
+    let logs = scene.app().join("Logs");
+    fs::remove_dir_all(&logs).unwrap();
+    scene.pc.pass(Duration::from_secs(60));
+    scene.sign_in("grizzly");
+
+    scene.plan("finish", stop_with(Problem::ServiceDidNotStart));
+    assert_eq!(app.put_back(false), "ServiceDidNotStart, then PutBack");
+    // From now on the older login may only come back after a question.
+    assert!(app.jobs.interrupted().unwrap().unwrap().opened);
+    fs::remove_dir_all(&logs).unwrap();
+    assert_eq!(app.put_back(false), "AlreadySignedIn");
+    let log = fs::read_to_string(logs.join("raswitcher.log")).unwrap();
+    assert!(log.contains("AlreadySignedIn"), "{log}");
+    assert!(!log.contains("failed"), "{log}");
+    assert_eq!(app.put_back(false), "nothing");
+    app.is_settled("signed in already");
+    assert_eq!(app.lost_logins(), [""; 0]);
+}
+
+/// Such a launcher could name an account whose login is only half there.
+#[test]
+fn a_launcher_that_can_name_half_a_login_is_not_believed() {
+    let style = Style {
+        names_halves: true,
+        ..PLAIN
+    };
+    the_app_is_ended(
+        style,
+        None,
+        (
+            "write",
+            Back,
+            AsksAndMayLose("grizzly"),
+            AsksAndMayLose("grizzly"),
+        ),
+        |app| app.switch_to("coyote"),
+    );
+}
+
+/// The files of a launcher can stay behind when it is uninstalled.
+#[test]
+fn a_launcher_that_is_gone_shows_no_account() {
+    let mut app = App::with_two_accounts(PLAIN);
+    let scene = app.scene();
+    scene.plan("write", end_app);
+    app.run(app.switch_to("coyote"));
+    let mut app = App::start(scene.take_copy());
+    let scene = app.scene();
+    fs::remove_file(scene.launcher().join(PROGRAM)).unwrap();
+    assert_eq!(app.put_back(false), "Interrupted, then PutBack");
+    assert_eq!(app.put_back(true), "LauncherNotFound, then PutBack");
+    assert!(app.note());
+    assert_eq!(scene.state(), "grizzly");
+    assert_eq!(app.run(Request::new(Task::LeaveIt)), "nothing");
+    app.is_settled("gone");
 }
 
 #[test]
@@ -565,8 +677,10 @@ enum Next {
     /// new login. "Sign Grizzly in" does not, because the repair never saves what it finds, and then
     /// this account needs a new sign-in.
     AsksAndMayLose(&'static str),
+    /// Grizzly is signed in already, so the app says that and changes nothing.
+    Stays,
 }
-use Next::{Asks, AsksAndMayLose, Back, Nothing};
+use Next::{Asks, AsksAndMayLose, Back, Nothing, Stays};
 
 /// The moment, and what the next start does if the launcher is closed, if it is open, and if it was
 /// used and closed again.
@@ -577,8 +691,47 @@ const ENDED_IN_A_SWITCH: [Ended; 13] = [
     ("close", Nothing, Nothing, Nothing),
     ("save", Nothing, Nothing, Nothing),
     ("saved", Nothing, Nothing, Nothing),
+    ("write", Back, Stays, Stays),
+    ("write after settings.ini", Back, Asks, Asks),
+    ("write after registry", Back, Asks, Asks),
     (
-        "write",
+        "write after login.dat",
+        Back,
+        AsksAndMayLose("coyote"),
+        AsksAndMayLose("coyote"),
+    ),
+    (
+        "written",
+        Back,
+        AsksAndMayLose("coyote"),
+        AsksAndMayLose("coyote"),
+    ),
+    (
+        "start",
+        Asks,
+        AsksAndMayLose("coyote"),
+        AsksAndMayLose("coyote"),
+    ),
+    (
+        "started",
+        AsksAndMayLose("coyote"),
+        AsksAndMayLose("coyote"),
+        AsksAndMayLose("coyote"),
+    ),
+    ("confirm", Nothing, Nothing, Nothing),
+    ("finish", Nothing, Nothing, Nothing),
+];
+
+/// The app's own file with the ID comes last here, and the launcher does not need it. So it can use
+/// a login that has no name yet.
+const ENDED_IN_A_SWITCH_WITH_OWN_IDS: [Ended; 14] = [
+    ("check", Nothing, Nothing, Nothing),
+    ("close", Nothing, Nothing, Nothing),
+    ("save", Nothing, Nothing, Nothing),
+    ("saved", Nothing, Nothing, Nothing),
+    ("write", Back, Stays, Stays),
+    (
+        "write after settings.ini",
         Back,
         AsksAndMayLose("grizzly"),
         AsksAndMayLose("grizzly"),
@@ -590,7 +743,7 @@ const ENDED_IN_A_SWITCH: [Ended; 13] = [
         AsksAndMayLose("coyote"),
     ),
     (
-        "write after settings.ini",
+        "write after registry",
         Back,
         AsksAndMayLose("coyote"),
         AsksAndMayLose("coyote"),
@@ -623,14 +776,10 @@ const ENDED_IN_A_SWITCH: [Ended; 13] = [
     ("finish", Nothing, Nothing, Nothing),
 ];
 
-const ENDED_IN_A_SIGN_IN: [Ended; 12] = [
+const ENDED_IN_A_SIGN_IN: [Ended; 13] = [
     ("saved", Nothing, Nothing, Nothing),
-    (
-        "write",
-        Back,
-        AsksAndMayLose("grizzly"),
-        AsksAndMayLose("grizzly"),
-    ),
+    ("write", Back, Stays, Stays),
+    ("write after settings.ini", Back, Asks, Asks),
     ("write after login.dat", Back, Asks, Asks),
     ("written", Back, Asks, Asks),
     ("start", Asks, Asks, Asks),
@@ -645,7 +794,27 @@ const ENDED_IN_A_SIGN_IN: [Ended; 12] = [
 ];
 
 /// Step 4 fails, and the app is ended on the way back.
-const ENDED_ON_THE_WAY_BACK: [Ended; 5] = [
+const ENDED_ON_THE_WAY_BACK: [Ended; 7] = [
+    (
+        "back: close",
+        Back,
+        AsksAndMayLose("coyote"),
+        AsksAndMayLose("coyote"),
+    ),
+    (
+        "back: write",
+        Back,
+        AsksAndMayLose("coyote"),
+        AsksAndMayLose("coyote"),
+    ),
+    ("back: write after settings.ini", Back, Asks, Asks),
+    ("back: write after registry", Back, Asks, Asks),
+    ("back: write after login.dat", Back, Stays, Stays),
+    ("back: written", Back, Stays, Stays),
+    ("back: start", Nothing, Nothing, Nothing),
+];
+
+const ENDED_ON_THE_WAY_BACK_WITH_OWN_IDS: [Ended; 8] = [
     (
         "back: close",
         Back,
@@ -659,17 +828,25 @@ const ENDED_ON_THE_WAY_BACK: [Ended; 5] = [
         AsksAndMayLose("coyote"),
     ),
     (
+        "back: write after settings.ini",
+        Back,
+        AsksAndMayLose("coyote"),
+        AsksAndMayLose("coyote"),
+    ),
+    (
         "back: write after login.dat",
         Back,
         AsksAndMayLose("grizzly"),
         AsksAndMayLose("grizzly"),
     ),
     (
-        "back: written",
+        "back: write after registry",
         Back,
         AsksAndMayLose("grizzly"),
         AsksAndMayLose("grizzly"),
     ),
+    ("back: write after id.txt", Back, Stays, Stays),
+    ("back: written", Back, Stays, Stays),
     ("back: start", Nothing, Nothing, Nothing),
 ];
 
@@ -684,8 +861,8 @@ const ENDED_WHILE_THE_LOGIN_IS_SAVED: [Ended; 4] = [
 const ENDED_IN_A_SIGN_IN_BY_HAND: [Ended; 6] = [
     ("check", Nothing, Nothing, Nothing),
     ("save", Nothing, Nothing, Nothing),
-    ("start", Asks, Asks, Asks),
-    ("wait 2", Asks, Asks, Asks),
+    ("start", Stays, Stays, Stays),
+    ("wait 2", Stays, Stays, Stays),
     ("save 2", Asks, Asks, Asks),
     ("finish", Nothing, Nothing, Nothing),
 ];
@@ -699,7 +876,7 @@ fn the_next_start_repairs_a_switch_that_was_cut_off() {
 
 #[test]
 fn the_next_start_repairs_a_switch_of_a_launcher_without_readable_ids() {
-    for ended in ENDED_IN_A_SWITCH {
+    for ended in ENDED_IN_A_SWITCH_WITH_OWN_IDS {
         the_app_is_ended(OWN_IDS, None, ended, |app| app.switch_to("coyote"));
     }
 }
@@ -707,9 +884,12 @@ fn the_next_start_repairs_a_switch_of_a_launcher_without_readable_ids() {
 #[test]
 fn the_next_start_repairs_a_way_back_that_was_cut_off() {
     for ended in ENDED_ON_THE_WAY_BACK {
-        for style in [PLAIN, OWN_IDS] {
-            the_app_is_ended(style, Some("written"), ended, |app| app.switch_to("coyote"));
-        }
+        the_app_is_ended(PLAIN, Some("written"), ended, |app| app.switch_to("coyote"));
+    }
+    for ended in ENDED_ON_THE_WAY_BACK_WITH_OWN_IDS {
+        the_app_is_ended(OWN_IDS, Some("written"), ended, |app| {
+            app.switch_to("coyote")
+        });
     }
 }
 
@@ -735,11 +915,11 @@ fn the_next_start_repairs_a_sign_in_that_was_cut_off() {
             add()
         });
     }
-    let old = AsksAndMayLose("grizzly");
     let cancelled = [
         ("back: close", Asks, Asks, Asks),
-        ("back: write after login.dat", Asks, old, old),
-        ("back: written", Asks, old, old),
+        ("back: write after settings.ini", Asks, Asks, Asks),
+        ("back: write after login.dat", Stays, Stays, Stays),
+        ("back: written", Stays, Stays, Stays),
         ("back: start", Nothing, Nothing, Nothing),
     ];
     for ended in cancelled {
@@ -809,6 +989,13 @@ fn the_app_is_ended(
                     assert_eq!(scene.state(), "grizzly", "{case}");
                     assert!(!scene.is_open(), "{case}");
                 }
+                Stays => {
+                    assert_eq!(first, "AlreadySignedIn", "{case}");
+                    assert_eq!(found, "grizzly", "{case}");
+                    assert_eq!(scene.state(), found, "{case}");
+                    assert_eq!(scene.is_open(), meanwhile == Meanwhile::Open, "{case}");
+                    assert_eq!(*lock(&scene.moments), ["finish"], "{case}");
+                }
                 Asks | AsksAndMayLose(_) => {
                     assert_eq!(first, "Interrupted, then PutBack", "{case}");
                     assert_eq!(
@@ -846,6 +1033,51 @@ fn the_app_is_ended(
                 app.run(app.switch_to(&new));
                 assert_eq!(scene.state(), user, "{case}");
             }
+        }
+    }
+}
+
+/// Wherever `write` stops, on the way forward and on the way back, the launcher may name an account
+/// only if its whole login is there. The repair believes this name.
+#[test]
+fn a_half_login_names_nobody() {
+    let switch: fn(&App) -> Request = |app| app.switch_to("coyote");
+    for style in [PLAIN, OWN_IDS, STEAM, CLOSES] {
+        for (fails, job) in [
+            (None, switch),
+            (Some("written"), switch),
+            (None, |_| add()),
+            (Some("written"), |_| add()),
+        ] {
+            let start = || {
+                let app = App::with_two_accounts(style);
+                app.cancel_after(3);
+                if let Some(fails) = fails {
+                    app.scene().plan(fails, fail(LOCKED));
+                }
+                app
+            };
+            let mut app = start();
+            app.run(job(&app));
+            let moments = lock(&app.scene().moments).clone();
+            // The first `written` fails here, and another round ends the app there.
+            let inside = |m: &&String| m.contains("writ") && fails != Some(m.as_str());
+            let writes = moments.iter().filter(inside);
+            let mut whole = 0;
+            for moment in writes.clone() {
+                let case = format!("{style:?}, {moment}");
+                let mut app = start();
+                let scene = app.scene();
+                scene.plan(moment, end_app);
+                app.run(job(&app));
+                let app = App::start(scene.take_copy());
+                if let SignedIn::Account(known) = app.launchers[0].signed_in().unwrap() {
+                    let user = app.scene().state();
+                    assert_eq!(known.id, app.id(&user), "{case}: {user}");
+                    whole += 1;
+                }
+            }
+            assert!(whole > 0 && whole < writes.count(), "{style:?}: {whole}");
         }
     }
 }
@@ -1151,7 +1383,7 @@ fn an_account_that_cannot_be_read_is_given_up_only_after_a_question() {
 
     // If the switch fails then, this login is lost, and the app says so.
     request.answers.agree(Problem::SignedInUnreadable);
-    scene.plan("write after login.dat", fail(LOCKED));
+    scene.plan("write after settings.ini", fail(LOCKED));
     assert_eq!(app.run(request.clone()), "PreviousNotPutBack");
     assert_eq!(scene.state(), "nobody");
     app.is_settled("unreadable");
@@ -1197,6 +1429,7 @@ fn a_launcher_that_starts_again_in_between_does_not_mix_two_logins() {
     let cases = [
         ("closed", "SwitchFailed", "grizzly", ""),
         ("saved", "SwitchFailed", "grizzly", ""),
+        ("write after settings.ini", "SwitchFailed", "grizzly", ""),
         ("write after login.dat", "SwitchFailed", "grizzly", "coyote"),
         ("written", "SwitchFailed", "grizzly", "coyote"),
         ("start", "switched to coyote", "coyote", ""),
@@ -1249,7 +1482,7 @@ fn a_full_disk_costs_no_login() {
     assert_eq!(*lock(&scene.moments), ["check", "finish"]);
     scene.pc.set_free_space(1 << 30);
     // Another program fills it after the check.
-    for moment in ["save", "saved", "write after login.dat", "written"] {
+    for moment in ["save", "saved", "write after settings.ini", "written"] {
         scene.plan(moment, fail(DISK_FULL));
         assert_eq!(app.run(app.switch_to("coyote")), "SwitchFailed", "{moment}");
         assert_eq!(scene.state(), "grizzly", "{moment}");
@@ -1270,7 +1503,7 @@ fn a_refused_file_leads_to_the_question_for_administrator_rights() {
     ];
     for (elevated, can_elevate, ends) in rights {
         scene.pc.set_rights(elevated, can_elevate);
-        scene.plan("write after login.dat", fail(ACCESS_DENIED));
+        scene.plan("write after settings.ini", fail(ACCESS_DENIED));
         assert_eq!(app.run(app.switch_to("coyote")), ends);
         assert_eq!(scene.state(), "grizzly");
         app.is_settled(ends);

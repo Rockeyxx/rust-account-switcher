@@ -147,8 +147,9 @@ pub fn run(work: Work<'_>, goal: Goal<'_>) -> Result<Done, Stopped> {
     result
 }
 
-/// Puts the account back that this note names. It asks first if somebody may have used the launcher
-/// since then.
+/// Puts the account back that this note names. If somebody may have used the launcher since then, it
+/// asks first. If they have signed in to this account themselves, it changes nothing and stops with
+/// `AlreadySignedIn`, because the login there is newer than the saved one.
 pub fn put_back(work: Work<'_>, note: Note) -> Result<Done, Stopped> {
     let mut run = Run::new(work);
     run.previous.clone_from(&note.previous);
@@ -581,6 +582,18 @@ impl<'a> Run<'a> {
     }
 
     fn repair(&mut self, used: bool) -> Result<Done, Stopped> {
+        let launcher = &self.work.launcher;
+        let can_be_believed = launcher.find().is_some() && !launcher.can_name_half_a_login();
+        if used && can_be_believed && self.previous_is_signed_in() {
+            // If the note stays, because a service does not start or it cannot be deleted, the older
+            // login may come back only after a question, also when the launcher is closed again.
+            let marked = self.mark_opened();
+            self.log_error("note", marked);
+            self.finish(true)
+                .map_err(|error| self.stopped(error, Again::PutBack))?;
+            self.delete_note();
+            return Err(self.stopped(Problem::AlreadySignedIn, Again::Same));
+        }
         if used {
             let agreed = self.work.answers.ask(Problem::Interrupted);
             agreed.map_err(|question| self.stopped(question, Again::PutBack))?;
@@ -652,7 +665,7 @@ impl<'a> Run<'a> {
         result
     }
 
-    /// Whether the user has cancelled before they signed out in the Xbox app or the Store.
+    /// Whether the launcher itself names the previous account. It does that only for a whole login.
     fn previous_is_signed_in(&self) -> bool {
         let now = caught(|| self.work.launcher.signed_in());
         match (now, &self.previous) {
