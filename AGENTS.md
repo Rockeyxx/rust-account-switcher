@@ -15,6 +15,7 @@ Status: step 1 of the plan in the design, "Code for any system", has begun.
 | Steam | In work: everything that reads and changes Steam's files is done, see `crates/core/src/steam/` |
 | The 27 recipes | In work. Reading them and the launchers' files is done, except for the Riot Client, which has to be asked over its own interface. Saving, restoring and pictures follow |
 | TcNo's functions for the import | Done: finding TcNo's folder, its account lists, and older Riot logins |
+| The Windows layer, `os/windows/`, for steps 2 and 3 | Done. `tests/windows_layer.rs` closes, starts and switches a dummy launcher with real files and a real registry key. To run only some of these tests, first build it with `cargo build --example dummy_launcher`. What needs a Windows PC waits in `docs/testing-on-windows.md` |
 
 Parts of later steps that are done already:
 

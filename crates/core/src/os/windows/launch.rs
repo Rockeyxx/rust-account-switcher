@@ -40,7 +40,7 @@ use ::windows::Win32::UI::WindowsAndMessaging::{SHOW_WINDOW_CMD, SW_HIDE, SW_SHO
 use ::windows::core::{BSTR, Interface, PCWSTR};
 
 use super::process::{open, shell};
-use super::session::{Elevation, Token};
+use super::session::{Elevation, Token, is_another_user_signed_in};
 use super::{Handle, Wide, failed};
 use crate::error::{Error, Problem, Result};
 use crate::os::Start;
@@ -86,7 +86,8 @@ fn gives_away_rights() -> Result<bool> {
     // have typed in the password of such an account for the app, and is not that user.
     match desktop_token() {
         Ok(desktop) => Ok(desktop.user()? != own.user()?),
-        Err(_) => Ok(false),
+        // Explorer can have ended for a moment. The start then fails if it is another user.
+        Err(_) => is_another_user_signed_in(),
     }
 }
 

@@ -14,12 +14,14 @@ use ::windows::Win32::System::Power::{
 };
 use ::windows::Win32::System::RemoteDesktop::{
     WTS_CURRENT_SESSION, WTSFreeMemory, WTSINFOEXW, WTSQuerySessionInformationW, WTSSessionInfoEx,
+    WTSUserName,
 };
 use ::windows::Win32::System::SystemInformation::GetTickCount;
 use ::windows::Win32::System::Threading::{
     CreateMutexW, GetCurrentProcess, OpenProcessToken, POWER_REQUEST_CONTEXT_SIMPLE_STRING,
     PROCESS_QUERY_LIMITED_INFORMATION, REASON_CONTEXT, REASON_CONTEXT_0,
 };
+use ::windows::Win32::System::WindowsProgramming::GetUserNameW;
 use ::windows::Win32::UI::Input::KeyboardAndMouse::{GetLastInputInfo, LASTINPUTINFO};
 use ::windows::Win32::UI::Shell::{
     QUNS_BUSY, QUNS_NOT_PRESENT, QUNS_PRESENTATION_MODE, QUNS_RUNNING_D3D_FULL_SCREEN,
@@ -139,6 +141,30 @@ impl Token {
             id.map_err(|_| Error::unexpected("the ID of the user is not valid text"))
         }
     }
+}
+
+/// Whether somebody else than the app's own user has signed in to this session. Nobody signs in to
+/// the session of the services.
+pub(super) fn is_another_user_signed_in() -> Result<bool> {
+    let mut name = PWSTR::null();
+    let mut size = 0;
+    // SAFETY: Windows returns a text with a zero at its end, which the app has to free. It is copied
+    // before that.
+    let signed_in = unsafe {
+        WTSQuerySessionInformationW(None, WTS_CURRENT_SESSION, WTSUserName, &mut name, &mut size)
+            .map_err(failed("WTSQuerySessionInformation"))?;
+        let copy = name.to_string();
+        WTSFreeMemory(name.0.cast());
+        copy.map_err(|_| Error::unexpected("the name of the user is not valid text"))?
+    };
+    // The longest name that Windows allows, with the zero at the end.
+    let mut own = [0_u16; 257];
+    let mut length = own.len() as u32;
+    // SAFETY: the buffer is as long as the function is told. It counts the zero as well.
+    unsafe { GetUserNameW(Some(PWSTR(own.as_mut_ptr())), &mut length) }
+        .map_err(failed("GetUserName"))?;
+    let own = String::from_utf16_lossy(&own[..(length as usize).saturating_sub(1)]);
+    Ok(!signed_in.is_empty() && signed_in.to_lowercase() != own.to_lowercase())
 }
 
 impl Session for Windows {
@@ -273,6 +299,11 @@ fn is_locked() -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_test_runs_for_the_user_who_is_signed_in() {
+        assert!(!is_another_user_signed_in().unwrap());
+    }
 
     #[test]
     fn only_one_copy_can_hold_the_lock_and_dropping_gives_it_back() {
