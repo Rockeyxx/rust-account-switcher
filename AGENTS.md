@@ -16,6 +16,14 @@ Status: step 1 of the plan in the design, "Code for any system", has begun.
 | The 27 recipes | In work: reading them and the launchers' files. `catalog.rs`, `transforms.rs`, `select.rs`, `sqlite.rs`, `leveldb.rs`, `registry_dump.rs` and `session_paths.rs` are done |
 | TcNo's functions for the import | Done: finding TcNo's folder, its account lists, and older Riot logins |
 
+Parts of later steps that are done already:
+
+| Part | Step | State |
+| --- | --- | --- |
+| Icons of all launchers | 3 | Done. `tests/launcher_icons.rs` checks that each launcher has one |
+| Installer | 4 | Done, except for `--quit` and `--uninstall` in the app itself. `installer/check.ps1` tests it on GitHub's Windows machine when a file of the installer changes |
+| Stats page | 6 | Done with the made-up accounts |
+
 - `docs/designs/raswitcher.md` is the design. Read it before you build anything. `docs/designs/mockup.html` shows the screens, and `docs/feasibility.md` holds the measurements.
 - `port/README.md` tells how to port a function and compare it with TcNo. Read it before you port anything. `port/keep.txt` lists the functions to port, and `port/stubs.txt` the ones that get a stand-in.
 - The work happens on a Linux PC. The Windows PC is only for tests, and it is not always on. Do not wait for it. Write down what has to be tried there and go on with the next part.
