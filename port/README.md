@@ -111,6 +111,7 @@ A direct port comes first and must show no difference. Then the changes from the
 | `fsutil.rs` | A copy goes into a temporary file first, keeps the time of the original and then replaces the old file | Two calls that copy a folder as if it were a file. TcNo leaves an empty file behind. The new tests are `a_copy_keeps_the_time_of_the_file` and `a_failed_copy_changes_nothing` |
 | `fsutil.rs` | Copying, removing and patterns do not follow links. A link among the files of a login fails the copy | None, because no recorded call has a link. New tests: `links_are_not_copied_and_not_written_through`, `removing_a_link_leaves_its_target` and `a_pattern_does_not_lead_through_a_link` |
 | `fsutil.rs` | A locked file is tried again for 5 seconds. TcNo tries 5 times within 150 ms to read or replace a file, for 2 seconds to remove one, and only once to copy one | Four calls with 5 or more failures. Also twelve that write to a path that is a folder, because Windows denies access there and TcNo tries that again too. In Rust, this fails at once, see `a_failed_copy_changes_nothing`. The other new tests are `a_short_lock_is_waited_for_and_a_long_one_is_not` and, on Windows, `a_file_that_another_program_has_open_is_tried_again` |
+| `vault.rs` | A saved login keeps the exact times of its files. Go rounds them to seconds | None. The recorded calls compare the seconds. The new test is `the_times_come_back_exactly` |
 
 Functions of `keep.txt` that cannot be compared:
 
