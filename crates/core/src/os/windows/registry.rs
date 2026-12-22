@@ -200,7 +200,7 @@ fn typed(kind: u32, data: &[u8]) -> Option<Value> {
         TEXT => Value::Text(one_text(data)?),
         EXPAND_TEXT => Value::ExpandText(one_text(data)?),
         TEXTS => {
-            let all = one_text(data)?;
+            let all = up_to_last_zero(data)?;
             let texts = all.split_terminator('\0').map(str::to_owned);
             Value::Texts(texts.collect())
         }
@@ -211,8 +211,13 @@ fn typed(kind: u32, data: &[u8]) -> Option<Value> {
     })
 }
 
-/// Everything in front of the zero at the end.
+/// A zero inside would surprise everybody who reads the text.
 fn one_text(data: &[u8]) -> Option<String> {
+    up_to_last_zero(data).filter(|text| !text.contains('\0'))
+}
+
+/// Everything in front of the zero at the end.
+fn up_to_last_zero(data: &[u8]) -> Option<String> {
     let (units, []) = data.as_chunks::<2>() else {
         return None;
     };
@@ -318,6 +323,11 @@ mod tests {
                 wide("a\0b\0\0"),
                 Value::Texts(vec!["a".into(), "b".into()]),
             ),
+            (
+                TEXTS,
+                wide("a\0\0\0"),
+                Value::Texts(vec!["a".into(), String::new()]),
+            ),
             (BINARY, vec![], Value::Binary(vec![])),
             (DWORD, vec![1, 0, 0, 0], Value::Dword(1)),
             (QWORD, vec![1, 0, 0, 0, 0, 0, 0, 0], Value::Qword(1)),
@@ -336,7 +346,6 @@ mod tests {
             (TEXT, vec![97, 0, 0]),
             (TEXT, vec![0, 0xd8, 0, 0]),
             (TEXTS, wide("a\0")),
-            (TEXTS, wide("a\0\0\0\0")),
             (TEXTS, vec![]),
             (DWORD, vec![1, 2]),
             (QWORD, vec![1, 2, 3, 4]),
