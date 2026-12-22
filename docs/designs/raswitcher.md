@@ -626,6 +626,7 @@ Intended differences to Go. First the direct port is compared and must show none
 | `recipe/install.rs` | The two versions of the Epic Games Launcher are told apart by the folder of the program. Spotify and WhatsApp count as installed only if Windows has their package. In TcNo they always do |
 | `recipe/epic.rs` | It writes no recovery copies to `SessionRecovery`, because `Vault` and the note of the job cover the same case. Epic's browser files, which it moves aside during a switch, are deleted when the switch has ended. In TcNo they stay for the next three switches |
 | `recipe/leveldb.rs` | It always reads a temporary copy. TcNo makes one only if the database is locked |
+| `recipe/registry_dump.rs` | A registry value that exists but is empty stays empty when a login is restored, and keeps its type. TcNo deletes it. A value that did not exist is deleted. In copies from TcNo, an empty text means that the value did not exist. The owner decided this |
 | `recipe/launcher_data.rs` | The address of a picture has to begin with https, and the name of the server has to match exactly. TcNo also accepts http, and for Rockstar it looks for the name anywhere in the address |
 | `steam/login_users.rs`, `steam/vdf.rs` | The "remember me" marks of the other accounts stay. So do fields that TcNo does not know, and empty values. A damaged `loginusers.vdf` never replaces its backup |
 | `steam/root.rs` | It also reads the value `SteamPath` that Steam keeps in the registry, so a Steam folder on another drive is found |

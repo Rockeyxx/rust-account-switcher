@@ -287,6 +287,12 @@ pub fn find(pattern: &str) -> Result<Vec<PathBuf>> {
     Ok(found)
 }
 
+/// Whether a name without separators fits a pattern, as in [`find`]. A pattern that is not valid fits
+/// nothing.
+pub fn name_fits(pattern: &str, name: &str) -> bool {
+    NamePattern::parse(pattern).is_some_and(|pattern| pattern.fits(name))
+}
+
 struct NamePattern(Vec<Piece>);
 
 enum Piece {

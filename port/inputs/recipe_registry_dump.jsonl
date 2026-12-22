@@ -1,0 +1,420 @@
+{"fn":"PortSplitRegistryPathValue","args":["REG:HKCU\\Software\\Epic Games\\Unreal Engine\\Identifiers:AccountId"]}
+{"fn":"PortSplitRegistryPathValue","args":["HKCU\\Software\\Epic Games\\Unreal Engine\\Identifiers:AccountId"]}
+{"fn":"PortSplitRegistryKeyPathAndValueGlob","args":["REG:HKCU\\Software\\Epic Games\\Unreal Engine\\Identifiers:AccountId"]}
+{"fn":"PortSplitRegistryKeyPathAndValueGlob","args":["HKCU\\Software\\Epic Games\\Unreal Engine\\Identifiers:AccountId"]}
+{"fn":"PortSplitRegistryPathValue","args":["REG:HKCU\\Software\\GOG.com\\Galaxy\\settings:username"]}
+{"fn":"PortSplitRegistryPathValue","args":["HKCU\\Software\\GOG.com\\Galaxy\\settings:username"]}
+{"fn":"PortSplitRegistryKeyPathAndValueGlob","args":["REG:HKCU\\Software\\GOG.com\\Galaxy\\settings:username"]}
+{"fn":"PortSplitRegistryKeyPathAndValueGlob","args":["HKCU\\Software\\GOG.com\\Galaxy\\settings:username"]}
+{"fn":"PortSplitRegistryPathValue","args":["REG:HKCU\\Software\\GOG.com\\Galaxy:refreshToken"]}
+{"fn":"PortSplitRegistryPathValue","args":["HKCU\\Software\\GOG.com\\Galaxy:refreshToken"]}
+{"fn":"PortSplitRegistryKeyPathAndValueGlob","args":["REG:HKCU\\Software\\GOG.com\\Galaxy:refreshToken"]}
+{"fn":"PortSplitRegistryKeyPathAndValueGlob","args":["HKCU\\Software\\GOG.com\\Galaxy:refreshToken"]}
+{"fn":"PortSplitRegistryPathValue","args":["REG:HKCU\\Software\\GOG.com\\Galaxy\\settings:userId"]}
+{"fn":"PortSplitRegistryPathValue","args":["HKCU\\Software\\GOG.com\\Galaxy\\settings:userId"]}
+{"fn":"PortSplitRegistryKeyPathAndValueGlob","args":["REG:HKCU\\Software\\GOG.com\\Galaxy\\settings:userId"]}
+{"fn":"PortSplitRegistryKeyPathAndValueGlob","args":["HKCU\\Software\\GOG.com\\Galaxy\\settings:userId"]}
+{"fn":"PortSplitRegistryPathValue","args":["REG:HKCU\\SOFTWARE\\Wizards Of The Coast\\MTGA:LastLoginString_*"]}
+{"fn":"PortSplitRegistryPathValue","args":["HKCU\\SOFTWARE\\Wizards Of The Coast\\MTGA:LastLoginString_*"]}
+{"fn":"PortSplitRegistryKeyPathAndValueGlob","args":["REG:HKCU\\SOFTWARE\\Wizards Of The Coast\\MTGA:LastLoginString_*"]}
+{"fn":"PortSplitRegistryKeyPathAndValueGlob","args":["HKCU\\SOFTWARE\\Wizards Of The Coast\\MTGA:LastLoginString_*"]}
+{"fn":"PortSplitRegistryPathValue","args":["REG:HKCU\\SOFTWARE\\Wizards Of The Coast\\MTGA:LastLoginDate_*"]}
+{"fn":"PortSplitRegistryPathValue","args":["HKCU\\SOFTWARE\\Wizards Of The Coast\\MTGA:LastLoginDate_*"]}
+{"fn":"PortSplitRegistryKeyPathAndValueGlob","args":["REG:HKCU\\SOFTWARE\\Wizards Of The Coast\\MTGA:LastLoginDate_*"]}
+{"fn":"PortSplitRegistryKeyPathAndValueGlob","args":["HKCU\\SOFTWARE\\Wizards Of The Coast\\MTGA:LastLoginDate_*"]}
+{"fn":"PortSplitRegistryPathValue","args":["REG:HKCU\\SOFTWARE\\Wizards Of The Coast\\MTGA:unity.*"]}
+{"fn":"PortSplitRegistryPathValue","args":["HKCU\\SOFTWARE\\Wizards Of The Coast\\MTGA:unity.*"]}
+{"fn":"PortSplitRegistryKeyPathAndValueGlob","args":["REG:HKCU\\SOFTWARE\\Wizards Of The Coast\\MTGA:unity.*"]}
+{"fn":"PortSplitRegistryKeyPathAndValueGlob","args":["HKCU\\SOFTWARE\\Wizards Of The Coast\\MTGA:unity.*"]}
+{"fn":"PortSplitRegistryPathValue","args":["REG:HKCU\\SOFTWARE\\Wizards Of The Coast\\MTGA:WAS-*"]}
+{"fn":"PortSplitRegistryPathValue","args":["HKCU\\SOFTWARE\\Wizards Of The Coast\\MTGA:WAS-*"]}
+{"fn":"PortSplitRegistryKeyPathAndValueGlob","args":["REG:HKCU\\SOFTWARE\\Wizards Of The Coast\\MTGA:WAS-*"]}
+{"fn":"PortSplitRegistryKeyPathAndValueGlob","args":["HKCU\\SOFTWARE\\Wizards Of The Coast\\MTGA:WAS-*"]}
+{"fn":"PortSplitRegistryPathValue","args":["REG:HKCU\\Software\\Sandbox Interactive GmbH\\Albion Online Client:LastUsedAccountId_h136571812"]}
+{"fn":"PortSplitRegistryPathValue","args":["HKCU\\Software\\Sandbox Interactive GmbH\\Albion Online Client:LastUsedAccountId_h136571812"]}
+{"fn":"PortSplitRegistryKeyPathAndValueGlob","args":["REG:HKCU\\Software\\Sandbox Interactive GmbH\\Albion Online Client:LastUsedAccountId_h136571812"]}
+{"fn":"PortSplitRegistryKeyPathAndValueGlob","args":["HKCU\\Software\\Sandbox Interactive GmbH\\Albion Online Client:LastUsedAccountId_h136571812"]}
+{"fn":"PortSplitRegistryPathValue","args":["REG:HKCU\\Software\\Sandbox Interactive GmbH\\Albion Online Client:login.last_h1502067074"]}
+{"fn":"PortSplitRegistryPathValue","args":["HKCU\\Software\\Sandbox Interactive GmbH\\Albion Online Client:login.last_h1502067074"]}
+{"fn":"PortSplitRegistryKeyPathAndValueGlob","args":["REG:HKCU\\Software\\Sandbox Interactive GmbH\\Albion Online Client:login.last_h1502067074"]}
+{"fn":"PortSplitRegistryKeyPathAndValueGlob","args":["HKCU\\Software\\Sandbox Interactive GmbH\\Albion Online Client:login.last_h1502067074"]}
+{"fn":"PortSplitRegistryPathValue","args":["REG:HKCU\\Software\\Sandbox Interactive GmbH\\Albion Online Client:login.hash_h1501923354"]}
+{"fn":"PortSplitRegistryPathValue","args":["HKCU\\Software\\Sandbox Interactive GmbH\\Albion Online Client:login.hash_h1501923354"]}
+{"fn":"PortSplitRegistryKeyPathAndValueGlob","args":["REG:HKCU\\Software\\Sandbox Interactive GmbH\\Albion Online Client:login.hash_h1501923354"]}
+{"fn":"PortSplitRegistryKeyPathAndValueGlob","args":["HKCU\\Software\\Sandbox Interactive GmbH\\Albion Online Client:login.hash_h1501923354"]}
+{"fn":"PortSplitRegistryPathValue","args":["REG:HKCU\\Software\\Sandbox Interactive GmbH\\Albion Online Client:login.accountname_h1930415854"]}
+{"fn":"PortSplitRegistryPathValue","args":["HKCU\\Software\\Sandbox Interactive GmbH\\Albion Online Client:login.accountname_h1930415854"]}
+{"fn":"PortSplitRegistryKeyPathAndValueGlob","args":["REG:HKCU\\Software\\Sandbox Interactive GmbH\\Albion Online Client:login.accountname_h1930415854"]}
+{"fn":"PortSplitRegistryKeyPathAndValueGlob","args":["HKCU\\Software\\Sandbox Interactive GmbH\\Albion Online Client:login.accountname_h1930415854"]}
+{"fn":"PortSplitRegistryPathValue","args":[""]}
+{"fn":"PortSplitRegistryPathValue","args":[""]}
+{"fn":"PortSplitRegistryKeyPathAndValueGlob","args":[""]}
+{"fn":"PortSplitRegistryKeyPathAndValueGlob","args":[""]}
+{"fn":"PortSplitRegistryPathValue","args":["REG:"]}
+{"fn":"PortSplitRegistryPathValue","args":[""]}
+{"fn":"PortSplitRegistryKeyPathAndValueGlob","args":["REG:"]}
+{"fn":"PortSplitRegistryKeyPathAndValueGlob","args":[""]}
+{"fn":"PortSplitRegistryPathValue","args":[":"]}
+{"fn":"PortSplitRegistryPathValue","args":[":"]}
+{"fn":"PortSplitRegistryKeyPathAndValueGlob","args":[":"]}
+{"fn":"PortSplitRegistryKeyPathAndValueGlob","args":[":"]}
+{"fn":"PortSplitRegistryPathValue","args":["a"]}
+{"fn":"PortSplitRegistryPathValue","args":["a"]}
+{"fn":"PortSplitRegistryKeyPathAndValueGlob","args":["a"]}
+{"fn":"PortSplitRegistryKeyPathAndValueGlob","args":["a"]}
+{"fn":"PortSplitRegistryPathValue","args":["HKCU"]}
+{"fn":"PortSplitRegistryPathValue","args":["HKCU"]}
+{"fn":"PortSplitRegistryKeyPathAndValueGlob","args":["HKCU"]}
+{"fn":"PortSplitRegistryKeyPathAndValueGlob","args":["HKCU"]}
+{"fn":"PortSplitRegistryPathValue","args":["HKCU:a"]}
+{"fn":"PortSplitRegistryPathValue","args":["HKCU:a"]}
+{"fn":"PortSplitRegistryKeyPathAndValueGlob","args":["HKCU:a"]}
+{"fn":"PortSplitRegistryKeyPathAndValueGlob","args":["HKCU:a"]}
+{"fn":"PortSplitRegistryPathValue","args":["HKCU\\a"]}
+{"fn":"PortSplitRegistryPathValue","args":["HKCU\\a"]}
+{"fn":"PortSplitRegistryKeyPathAndValueGlob","args":["HKCU\\a"]}
+{"fn":"PortSplitRegistryKeyPathAndValueGlob","args":["HKCU\\a"]}
+{"fn":"PortSplitRegistryPathValue","args":["HKCU\\a:"]}
+{"fn":"PortSplitRegistryPathValue","args":["HKCU\\a:"]}
+{"fn":"PortSplitRegistryKeyPathAndValueGlob","args":["HKCU\\a:"]}
+{"fn":"PortSplitRegistryKeyPathAndValueGlob","args":["HKCU\\a:"]}
+{"fn":"PortSplitRegistryPathValue","args":["HKCU\\a: "]}
+{"fn":"PortSplitRegistryPathValue","args":["HKCU\\a: "]}
+{"fn":"PortSplitRegistryKeyPathAndValueGlob","args":["HKCU\\a: "]}
+{"fn":"PortSplitRegistryKeyPathAndValueGlob","args":["HKCU\\a: "]}
+{"fn":"PortSplitRegistryPathValue","args":[":a\\b"]}
+{"fn":"PortSplitRegistryPathValue","args":[":a\\b"]}
+{"fn":"PortSplitRegistryKeyPathAndValueGlob","args":[":a\\b"]}
+{"fn":"PortSplitRegistryKeyPathAndValueGlob","args":[":a\\b"]}
+{"fn":"PortSplitRegistryPathValue","args":["HKCU\\a:b"]}
+{"fn":"PortSplitRegistryPathValue","args":["HKCU\\a:b"]}
+{"fn":"PortSplitRegistryKeyPathAndValueGlob","args":["HKCU\\a:b"]}
+{"fn":"PortSplitRegistryKeyPathAndValueGlob","args":["HKCU\\a:b"]}
+{"fn":"PortSplitRegistryPathValue","args":[" HKCU\\a:b "]}
+{"fn":"PortSplitRegistryPathValue","args":[" HKCU\\a:b "]}
+{"fn":"PortSplitRegistryKeyPathAndValueGlob","args":[" HKCU\\a:b "]}
+{"fn":"PortSplitRegistryKeyPathAndValueGlob","args":[" HKCU\\a:b "]}
+{"fn":"PortSplitRegistryPathValue","args":["reg:HKCU\\a:b"]}
+{"fn":"PortSplitRegistryPathValue","args":["reg:HKCU\\a:b"]}
+{"fn":"PortSplitRegistryKeyPathAndValueGlob","args":["reg:HKCU\\a:b"]}
+{"fn":"PortSplitRegistryKeyPathAndValueGlob","args":["reg:HKCU\\a:b"]}
+{"fn":"PortSplitRegistryPathValue","args":["HKCU\\a:b:c"]}
+{"fn":"PortSplitRegistryPathValue","args":["HKCU\\a:b:c"]}
+{"fn":"PortSplitRegistryKeyPathAndValueGlob","args":["HKCU\\a:b:c"]}
+{"fn":"PortSplitRegistryKeyPathAndValueGlob","args":["HKCU\\a:b:c"]}
+{"fn":"PortSplitRegistryPathValue","args":["HKCU\\a:*"]}
+{"fn":"PortSplitRegistryPathValue","args":["HKCU\\a:*"]}
+{"fn":"PortSplitRegistryKeyPathAndValueGlob","args":["HKCU\\a:*"]}
+{"fn":"PortSplitRegistryKeyPathAndValueGlob","args":["HKCU\\a:*"]}
+{"fn":"PortSplitRegistryPathValue","args":["HKCU\\a:b*"]}
+{"fn":"PortSplitRegistryPathValue","args":["HKCU\\a:b*"]}
+{"fn":"PortSplitRegistryKeyPathAndValueGlob","args":["HKCU\\a:b*"]}
+{"fn":"PortSplitRegistryKeyPathAndValueGlob","args":["HKCU\\a:b*"]}
+{"fn":"PortSplitRegistryPathValue","args":["HKCU\\a:b?"]}
+{"fn":"PortSplitRegistryPathValue","args":["HKCU\\a:b?"]}
+{"fn":"PortSplitRegistryKeyPathAndValueGlob","args":["HKCU\\a:b?"]}
+{"fn":"PortSplitRegistryKeyPathAndValueGlob","args":["HKCU\\a:b?"]}
+{"fn":"PortSplitRegistryPathValue","args":["HKCU\\a:**"]}
+{"fn":"PortSplitRegistryPathValue","args":["HKCU\\a:**"]}
+{"fn":"PortSplitRegistryKeyPathAndValueGlob","args":["HKCU\\a:**"]}
+{"fn":"PortSplitRegistryKeyPathAndValueGlob","args":["HKCU\\a:**"]}
+{"fn":"PortSplitRegistryPathValue","args":["C:\\a"]}
+{"fn":"PortSplitRegistryPathValue","args":["C:\\a"]}
+{"fn":"PortSplitRegistryKeyPathAndValueGlob","args":["C:\\a"]}
+{"fn":"PortSplitRegistryKeyPathAndValueGlob","args":["C:\\a"]}
+{"fn":"PortSplitRegistryPathValue","args":["HKCU\\Ünï:日本*"]}
+{"fn":"PortSplitRegistryPathValue","args":["HKCU\\Ünï:日本*"]}
+{"fn":"PortSplitRegistryKeyPathAndValueGlob","args":["HKCU\\Ünï:日本*"]}
+{"fn":"PortSplitRegistryKeyPathAndValueGlob","args":["HKCU\\Ünï:日本*"]}
+{"fn":"PortSplitRegistryPathValue","args":["HKCU\\a:b\\c"]}
+{"fn":"PortSplitRegistryPathValue","args":["HKCU\\a:b\\c"]}
+{"fn":"PortSplitRegistryKeyPathAndValueGlob","args":["HKCU\\a:b\\c"]}
+{"fn":"PortSplitRegistryKeyPathAndValueGlob","args":["HKCU\\a:b\\c"]}
+{"fn":"PortSplitRegistryPathValue","args":["HKCU\\a:b\\*"]}
+{"fn":"PortSplitRegistryPathValue","args":["HKCU\\a:b\\*"]}
+{"fn":"PortSplitRegistryKeyPathAndValueGlob","args":["HKCU\\a:b\\*"]}
+{"fn":"PortSplitRegistryKeyPathAndValueGlob","args":["HKCU\\a:b\\*"]}
+{"fn":"PortRegDumpFromJSON","args":["{\"REG:HKCU\\\\Software\\\\GOG.com\\\\Galaxy:refreshToken\": {\"v\": \"made-up token\", \"t\": 1}, \"HKCU\\\\Software\\\\GOG.com\\\\Galaxy\\\\settings:userId\": {\"v\": \"42\", \"t\": 4}, \"REG:HKCU\\\\Software\\\\Epic Games\\\\Unreal Engine\\\\Identifiers:AccountId\": \"made-up id\", \"REG:HKCU\\\\SOFTWARE\\\\Wizards Of The Coast\\\\MTGA:LastLoginString_*\": {\"values\": {\"LastLoginString_h1\": {\"v\": \"(hex) 00ff\", \"t\": 3}, \"LastLoginString_h0\": {\"v\": \"x\", \"t\": 1}, \"Other\": {\"v\": \"never read\"}}}, \"REG:HKCU\\\\SOFTWARE\\\\Wizards Of The Coast\\\\MTGA:unity.*\": {\"values\": {\"unity.player\": {\"v\": \"7\", \"t\": 11}}}, \"HKCU\\\\All:*\": {\"values\": {\"One\": {\"v\": \"1\", \"t\": 1}, \"Ünï\": {\"v\": \"2\"}, \"*\": {\"v\": \"3\"}}}, \"REG:HKCU\\\\Exact:Name\": {\"values\": {\"Name\": {\"v\": \"not a pattern\"}}, \"v\": \"\", \"t\": 7}, \"REG:HKCU\\\\Empty:a*\": {}}"]}
+{"fn":"PortRegDumpFromJSON","args":["{}"]}
+{"fn":"PortRegDumpFromJSON","args":[""]}
+{"fn":"PortRegDumpFromJSON","args":["[]"]}
+{"fn":"PortRegDumpFromJSON","args":["3"]}
+{"fn":"PortRegDumpFromJSON","args":["{"]}
+{"fn":"PortRegDumpFromJSON","args":["{\"a\":\"b\""]}
+{"fn":"PortRegDumpFromJSON","args":["{\"a\":\"b\"}x"]}
+{"fn":"PortRegDumpFromJSON","args":["{\"a\":3}"]}
+{"fn":"PortRegDumpFromJSON","args":["{\"a\":[]}"]}
+{"fn":"PortRegDumpFromJSON","args":["{\"a\":true}"]}
+{"fn":"PortRegDumpFromJSON","args":["{\"a\":{\"v\":3}}"]}
+{"fn":"PortRegDumpFromJSON","args":["{\"a\":{\"t\":\"4\"}}"]}
+{"fn":"PortRegDumpFromJSON","args":["{\"a\":{\"t\":-1}}"]}
+{"fn":"PortRegDumpFromJSON","args":["{\"a\":{\"t\":4294967295}}"]}
+{"fn":"PortRegDumpFromJSON","args":["{\"a\":{\"t\":4294967296}}"]}
+{"fn":"PortRegDumpFromJSON","args":["{\"a\":{\"t\":1.5}}"]}
+{"fn":"PortRegDumpFromJSON","args":["{\"a\":{\"values\":{\"b\":\"text\"}}}"]}
+{"fn":"PortRegDumpFromJSON","args":["{\"a\":{\"values\":{\"b\":{\"v\":\"x\",\"t\":2}},\"v\":\"y\",\"t\":1}}"]}
+{"fn":"PortRegDumpFromJSON","args":["{\"a\":{\"values\":{}}}"]}
+{"fn":"PortRegDumpFromJSON","args":["{\"a\":{\"other\":1,\"v\":\"x\"}}"]}
+{"fn":"PortRegDumpFromJSON","args":["{\"a\":\"\"}"]}
+{"fn":"PortRegDumpFromJSON","args":["{\"a\":\" x \"}"]}
+{"fn":"PortRegDumpFromJSON","args":["{\"\":\"x\"}"]}
+{"fn":"PortRegDumpFromJSON","args":["{\"a\":\"\\u00fc\\n\\u0000\"}"]}
+{"fn":"PortRegDumpFromJSON","args":["{\"a\":\"1\",\"a\":\"2\"}"]}
+{"fn":"PortRegDumpFromJSON","args":["{\"b\":\"1\",\"a\":{\"v\":\"2\",\"t\":1}}"]}
+{"fn":"PortRegDumpFromJSON","args":["\n{ \"a\" : { \"v\" : \"x\" } }\r\n"]}
+{"fn":"PortRegDumpFromJSON","args":["{\"a\":{\"values\":{\"b\":{\"values\":{\"c\":{\"v\":\"x\"}}}}}}"]}
+{"fn":"PortRegDumpLookup","args":["{\"REG:HKCU\\\\Software\\\\GOG.com\\\\Galaxy:refreshToken\": {\"v\": \"made-up token\", \"t\": 1}, \"HKCU\\\\Software\\\\GOG.com\\\\Galaxy\\\\settings:userId\": {\"v\": \"42\", \"t\": 4}, \"REG:HKCU\\\\Software\\\\Epic Games\\\\Unreal Engine\\\\Identifiers:AccountId\": \"made-up id\", \"REG:HKCU\\\\SOFTWARE\\\\Wizards Of The Coast\\\\MTGA:LastLoginString_*\": {\"values\": {\"LastLoginString_h1\": {\"v\": \"(hex) 00ff\", \"t\": 3}, \"LastLoginString_h0\": {\"v\": \"x\", \"t\": 1}, \"Other\": {\"v\": \"never read\"}}}, \"REG:HKCU\\\\SOFTWARE\\\\Wizards Of The Coast\\\\MTGA:unity.*\": {\"values\": {\"unity.player\": {\"v\": \"7\", \"t\": 11}}}, \"HKCU\\\\All:*\": {\"values\": {\"One\": {\"v\": \"1\", \"t\": 1}, \"Ünï\": {\"v\": \"2\"}, \"*\": {\"v\": \"3\"}}}, \"REG:HKCU\\\\Exact:Name\": {\"values\": {\"Name\": {\"v\": \"not a pattern\"}}, \"v\": \"\", \"t\": 7}, \"REG:HKCU\\\\Empty:a*\": {}}","REG:HKCU\\Software\\GOG.com\\Galaxy:refreshToken"]}
+{"fn":"PortRegDumpLookup","args":["{}","REG:HKCU\\Software\\GOG.com\\Galaxy:refreshToken"]}
+{"fn":"PortRegDumpLookup","args":["{\"REG:HKCU\\\\Software\\\\GOG.com\\\\Galaxy:refreshToken\": {\"v\": \"made-up token\", \"t\": 1}, \"HKCU\\\\Software\\\\GOG.com\\\\Galaxy\\\\settings:userId\": {\"v\": \"42\", \"t\": 4}, \"REG:HKCU\\\\Software\\\\Epic Games\\\\Unreal Engine\\\\Identifiers:AccountId\": \"made-up id\", \"REG:HKCU\\\\SOFTWARE\\\\Wizards Of The Coast\\\\MTGA:LastLoginString_*\": {\"values\": {\"LastLoginString_h1\": {\"v\": \"(hex) 00ff\", \"t\": 3}, \"LastLoginString_h0\": {\"v\": \"x\", \"t\": 1}, \"Other\": {\"v\": \"never read\"}}}, \"REG:HKCU\\\\SOFTWARE\\\\Wizards Of The Coast\\\\MTGA:unity.*\": {\"values\": {\"unity.player\": {\"v\": \"7\", \"t\": 11}}}, \"HKCU\\\\All:*\": {\"values\": {\"One\": {\"v\": \"1\", \"t\": 1}, \"Ünï\": {\"v\": \"2\"}, \"*\": {\"v\": \"3\"}}}, \"REG:HKCU\\\\Exact:Name\": {\"values\": {\"Name\": {\"v\": \"not a pattern\"}}, \"v\": \"\", \"t\": 7}, \"REG:HKCU\\\\Empty:a*\": {}}","HKCU\\Software\\GOG.com\\Galaxy\\settings:userId"]}
+{"fn":"PortRegDumpLookup","args":["{}","HKCU\\Software\\GOG.com\\Galaxy\\settings:userId"]}
+{"fn":"PortRegDumpLookup","args":["{\"REG:HKCU\\\\Software\\\\GOG.com\\\\Galaxy:refreshToken\": {\"v\": \"made-up token\", \"t\": 1}, \"HKCU\\\\Software\\\\GOG.com\\\\Galaxy\\\\settings:userId\": {\"v\": \"42\", \"t\": 4}, \"REG:HKCU\\\\Software\\\\Epic Games\\\\Unreal Engine\\\\Identifiers:AccountId\": \"made-up id\", \"REG:HKCU\\\\SOFTWARE\\\\Wizards Of The Coast\\\\MTGA:LastLoginString_*\": {\"values\": {\"LastLoginString_h1\": {\"v\": \"(hex) 00ff\", \"t\": 3}, \"LastLoginString_h0\": {\"v\": \"x\", \"t\": 1}, \"Other\": {\"v\": \"never read\"}}}, \"REG:HKCU\\\\SOFTWARE\\\\Wizards Of The Coast\\\\MTGA:unity.*\": {\"values\": {\"unity.player\": {\"v\": \"7\", \"t\": 11}}}, \"HKCU\\\\All:*\": {\"values\": {\"One\": {\"v\": \"1\", \"t\": 1}, \"Ünï\": {\"v\": \"2\"}, \"*\": {\"v\": \"3\"}}}, \"REG:HKCU\\\\Exact:Name\": {\"values\": {\"Name\": {\"v\": \"not a pattern\"}}, \"v\": \"\", \"t\": 7}, \"REG:HKCU\\\\Empty:a*\": {}}","REG:HKCU\\Software\\Epic Games\\Unreal Engine\\Identifiers:AccountId"]}
+{"fn":"PortRegDumpLookup","args":["{}","REG:HKCU\\Software\\Epic Games\\Unreal Engine\\Identifiers:AccountId"]}
+{"fn":"PortRegDumpLookup","args":["{\"REG:HKCU\\\\Software\\\\GOG.com\\\\Galaxy:refreshToken\": {\"v\": \"made-up token\", \"t\": 1}, \"HKCU\\\\Software\\\\GOG.com\\\\Galaxy\\\\settings:userId\": {\"v\": \"42\", \"t\": 4}, \"REG:HKCU\\\\Software\\\\Epic Games\\\\Unreal Engine\\\\Identifiers:AccountId\": \"made-up id\", \"REG:HKCU\\\\SOFTWARE\\\\Wizards Of The Coast\\\\MTGA:LastLoginString_*\": {\"values\": {\"LastLoginString_h1\": {\"v\": \"(hex) 00ff\", \"t\": 3}, \"LastLoginString_h0\": {\"v\": \"x\", \"t\": 1}, \"Other\": {\"v\": \"never read\"}}}, \"REG:HKCU\\\\SOFTWARE\\\\Wizards Of The Coast\\\\MTGA:unity.*\": {\"values\": {\"unity.player\": {\"v\": \"7\", \"t\": 11}}}, \"HKCU\\\\All:*\": {\"values\": {\"One\": {\"v\": \"1\", \"t\": 1}, \"Ünï\": {\"v\": \"2\"}, \"*\": {\"v\": \"3\"}}}, \"REG:HKCU\\\\Exact:Name\": {\"values\": {\"Name\": {\"v\": \"not a pattern\"}}, \"v\": \"\", \"t\": 7}, \"REG:HKCU\\\\Empty:a*\": {}}","REG:HKCU\\SOFTWARE\\Wizards Of The Coast\\MTGA:LastLoginString_*"]}
+{"fn":"PortRegDumpLookup","args":["{}","REG:HKCU\\SOFTWARE\\Wizards Of The Coast\\MTGA:LastLoginString_*"]}
+{"fn":"PortRegDumpLookup","args":["{\"REG:HKCU\\\\Software\\\\GOG.com\\\\Galaxy:refreshToken\": {\"v\": \"made-up token\", \"t\": 1}, \"HKCU\\\\Software\\\\GOG.com\\\\Galaxy\\\\settings:userId\": {\"v\": \"42\", \"t\": 4}, \"REG:HKCU\\\\Software\\\\Epic Games\\\\Unreal Engine\\\\Identifiers:AccountId\": \"made-up id\", \"REG:HKCU\\\\SOFTWARE\\\\Wizards Of The Coast\\\\MTGA:LastLoginString_*\": {\"values\": {\"LastLoginString_h1\": {\"v\": \"(hex) 00ff\", \"t\": 3}, \"LastLoginString_h0\": {\"v\": \"x\", \"t\": 1}, \"Other\": {\"v\": \"never read\"}}}, \"REG:HKCU\\\\SOFTWARE\\\\Wizards Of The Coast\\\\MTGA:unity.*\": {\"values\": {\"unity.player\": {\"v\": \"7\", \"t\": 11}}}, \"HKCU\\\\All:*\": {\"values\": {\"One\": {\"v\": \"1\", \"t\": 1}, \"Ünï\": {\"v\": \"2\"}, \"*\": {\"v\": \"3\"}}}, \"REG:HKCU\\\\Exact:Name\": {\"values\": {\"Name\": {\"v\": \"not a pattern\"}}, \"v\": \"\", \"t\": 7}, \"REG:HKCU\\\\Empty:a*\": {}}","REG:HKCU\\SOFTWARE\\Wizards Of The Coast\\MTGA:unity.*"]}
+{"fn":"PortRegDumpLookup","args":["{}","REG:HKCU\\SOFTWARE\\Wizards Of The Coast\\MTGA:unity.*"]}
+{"fn":"PortRegDumpLookup","args":["{\"REG:HKCU\\\\Software\\\\GOG.com\\\\Galaxy:refreshToken\": {\"v\": \"made-up token\", \"t\": 1}, \"HKCU\\\\Software\\\\GOG.com\\\\Galaxy\\\\settings:userId\": {\"v\": \"42\", \"t\": 4}, \"REG:HKCU\\\\Software\\\\Epic Games\\\\Unreal Engine\\\\Identifiers:AccountId\": \"made-up id\", \"REG:HKCU\\\\SOFTWARE\\\\Wizards Of The Coast\\\\MTGA:LastLoginString_*\": {\"values\": {\"LastLoginString_h1\": {\"v\": \"(hex) 00ff\", \"t\": 3}, \"LastLoginString_h0\": {\"v\": \"x\", \"t\": 1}, \"Other\": {\"v\": \"never read\"}}}, \"REG:HKCU\\\\SOFTWARE\\\\Wizards Of The Coast\\\\MTGA:unity.*\": {\"values\": {\"unity.player\": {\"v\": \"7\", \"t\": 11}}}, \"HKCU\\\\All:*\": {\"values\": {\"One\": {\"v\": \"1\", \"t\": 1}, \"Ünï\": {\"v\": \"2\"}, \"*\": {\"v\": \"3\"}}}, \"REG:HKCU\\\\Exact:Name\": {\"values\": {\"Name\": {\"v\": \"not a pattern\"}}, \"v\": \"\", \"t\": 7}, \"REG:HKCU\\\\Empty:a*\": {}}","HKCU\\All:*"]}
+{"fn":"PortRegDumpLookup","args":["{}","HKCU\\All:*"]}
+{"fn":"PortRegDumpLookup","args":["{\"REG:HKCU\\\\Software\\\\GOG.com\\\\Galaxy:refreshToken\": {\"v\": \"made-up token\", \"t\": 1}, \"HKCU\\\\Software\\\\GOG.com\\\\Galaxy\\\\settings:userId\": {\"v\": \"42\", \"t\": 4}, \"REG:HKCU\\\\Software\\\\Epic Games\\\\Unreal Engine\\\\Identifiers:AccountId\": \"made-up id\", \"REG:HKCU\\\\SOFTWARE\\\\Wizards Of The Coast\\\\MTGA:LastLoginString_*\": {\"values\": {\"LastLoginString_h1\": {\"v\": \"(hex) 00ff\", \"t\": 3}, \"LastLoginString_h0\": {\"v\": \"x\", \"t\": 1}, \"Other\": {\"v\": \"never read\"}}}, \"REG:HKCU\\\\SOFTWARE\\\\Wizards Of The Coast\\\\MTGA:unity.*\": {\"values\": {\"unity.player\": {\"v\": \"7\", \"t\": 11}}}, \"HKCU\\\\All:*\": {\"values\": {\"One\": {\"v\": \"1\", \"t\": 1}, \"Ünï\": {\"v\": \"2\"}, \"*\": {\"v\": \"3\"}}}, \"REG:HKCU\\\\Exact:Name\": {\"values\": {\"Name\": {\"v\": \"not a pattern\"}}, \"v\": \"\", \"t\": 7}, \"REG:HKCU\\\\Empty:a*\": {}}","REG:HKCU\\Exact:Name"]}
+{"fn":"PortRegDumpLookup","args":["{}","REG:HKCU\\Exact:Name"]}
+{"fn":"PortRegDumpLookup","args":["{\"REG:HKCU\\\\Software\\\\GOG.com\\\\Galaxy:refreshToken\": {\"v\": \"made-up token\", \"t\": 1}, \"HKCU\\\\Software\\\\GOG.com\\\\Galaxy\\\\settings:userId\": {\"v\": \"42\", \"t\": 4}, \"REG:HKCU\\\\Software\\\\Epic Games\\\\Unreal Engine\\\\Identifiers:AccountId\": \"made-up id\", \"REG:HKCU\\\\SOFTWARE\\\\Wizards Of The Coast\\\\MTGA:LastLoginString_*\": {\"values\": {\"LastLoginString_h1\": {\"v\": \"(hex) 00ff\", \"t\": 3}, \"LastLoginString_h0\": {\"v\": \"x\", \"t\": 1}, \"Other\": {\"v\": \"never read\"}}}, \"REG:HKCU\\\\SOFTWARE\\\\Wizards Of The Coast\\\\MTGA:unity.*\": {\"values\": {\"unity.player\": {\"v\": \"7\", \"t\": 11}}}, \"HKCU\\\\All:*\": {\"values\": {\"One\": {\"v\": \"1\", \"t\": 1}, \"Ünï\": {\"v\": \"2\"}, \"*\": {\"v\": \"3\"}}}, \"REG:HKCU\\\\Exact:Name\": {\"values\": {\"Name\": {\"v\": \"not a pattern\"}}, \"v\": \"\", \"t\": 7}, \"REG:HKCU\\\\Empty:a*\": {}}","REG:HKCU\\Empty:a*"]}
+{"fn":"PortRegDumpLookup","args":["{}","REG:HKCU\\Empty:a*"]}
+{"fn":"PortRegDumpLookup","args":["{\"REG:HKCU\\\\Software\\\\GOG.com\\\\Galaxy:refreshToken\": {\"v\": \"made-up token\", \"t\": 1}, \"HKCU\\\\Software\\\\GOG.com\\\\Galaxy\\\\settings:userId\": {\"v\": \"42\", \"t\": 4}, \"REG:HKCU\\\\Software\\\\Epic Games\\\\Unreal Engine\\\\Identifiers:AccountId\": \"made-up id\", \"REG:HKCU\\\\SOFTWARE\\\\Wizards Of The Coast\\\\MTGA:LastLoginString_*\": {\"values\": {\"LastLoginString_h1\": {\"v\": \"(hex) 00ff\", \"t\": 3}, \"LastLoginString_h0\": {\"v\": \"x\", \"t\": 1}, \"Other\": {\"v\": \"never read\"}}}, \"REG:HKCU\\\\SOFTWARE\\\\Wizards Of The Coast\\\\MTGA:unity.*\": {\"values\": {\"unity.player\": {\"v\": \"7\", \"t\": 11}}}, \"HKCU\\\\All:*\": {\"values\": {\"One\": {\"v\": \"1\", \"t\": 1}, \"Ünï\": {\"v\": \"2\"}, \"*\": {\"v\": \"3\"}}}, \"REG:HKCU\\\\Exact:Name\": {\"values\": {\"Name\": {\"v\": \"not a pattern\"}}, \"v\": \"\", \"t\": 7}, \"REG:HKCU\\\\Empty:a*\": {}}","REG:HKCU\\Software\\GOG.com\\Galaxy\\settings:username"]}
+{"fn":"PortRegDumpLookup","args":["{}","REG:HKCU\\Software\\GOG.com\\Galaxy\\settings:username"]}
+{"fn":"PortRegDumpLookup","args":["{\"REG:HKCU\\\\Software\\\\GOG.com\\\\Galaxy:refreshToken\": {\"v\": \"made-up token\", \"t\": 1}, \"HKCU\\\\Software\\\\GOG.com\\\\Galaxy\\\\settings:userId\": {\"v\": \"42\", \"t\": 4}, \"REG:HKCU\\\\Software\\\\Epic Games\\\\Unreal Engine\\\\Identifiers:AccountId\": \"made-up id\", \"REG:HKCU\\\\SOFTWARE\\\\Wizards Of The Coast\\\\MTGA:LastLoginString_*\": {\"values\": {\"LastLoginString_h1\": {\"v\": \"(hex) 00ff\", \"t\": 3}, \"LastLoginString_h0\": {\"v\": \"x\", \"t\": 1}, \"Other\": {\"v\": \"never read\"}}}, \"REG:HKCU\\\\SOFTWARE\\\\Wizards Of The Coast\\\\MTGA:unity.*\": {\"values\": {\"unity.player\": {\"v\": \"7\", \"t\": 11}}}, \"HKCU\\\\All:*\": {\"values\": {\"One\": {\"v\": \"1\", \"t\": 1}, \"Ünï\": {\"v\": \"2\"}, \"*\": {\"v\": \"3\"}}}, \"REG:HKCU\\\\Exact:Name\": {\"values\": {\"Name\": {\"v\": \"not a pattern\"}}, \"v\": \"\", \"t\": 7}, \"REG:HKCU\\\\Empty:a*\": {}}","REG:HKCU\\Software\\GOG.com\\Galaxy\\settings:userId"]}
+{"fn":"PortRegDumpLookup","args":["{}","REG:HKCU\\Software\\GOG.com\\Galaxy\\settings:userId"]}
+{"fn":"PortRegDumpLookup","args":["{\"REG:HKCU\\\\Software\\\\GOG.com\\\\Galaxy:refreshToken\": {\"v\": \"made-up token\", \"t\": 1}, \"HKCU\\\\Software\\\\GOG.com\\\\Galaxy\\\\settings:userId\": {\"v\": \"42\", \"t\": 4}, \"REG:HKCU\\\\Software\\\\Epic Games\\\\Unreal Engine\\\\Identifiers:AccountId\": \"made-up id\", \"REG:HKCU\\\\SOFTWARE\\\\Wizards Of The Coast\\\\MTGA:LastLoginString_*\": {\"values\": {\"LastLoginString_h1\": {\"v\": \"(hex) 00ff\", \"t\": 3}, \"LastLoginString_h0\": {\"v\": \"x\", \"t\": 1}, \"Other\": {\"v\": \"never read\"}}}, \"REG:HKCU\\\\SOFTWARE\\\\Wizards Of The Coast\\\\MTGA:unity.*\": {\"values\": {\"unity.player\": {\"v\": \"7\", \"t\": 11}}}, \"HKCU\\\\All:*\": {\"values\": {\"One\": {\"v\": \"1\", \"t\": 1}, \"Ünï\": {\"v\": \"2\"}, \"*\": {\"v\": \"3\"}}}, \"REG:HKCU\\\\Exact:Name\": {\"values\": {\"Name\": {\"v\": \"not a pattern\"}}, \"v\": \"\", \"t\": 7}, \"REG:HKCU\\\\Empty:a*\": {}}","REG:HKCU\\SOFTWARE\\Wizards Of The Coast\\MTGA:LastLoginDate_*"]}
+{"fn":"PortRegDumpLookup","args":["{}","REG:HKCU\\SOFTWARE\\Wizards Of The Coast\\MTGA:LastLoginDate_*"]}
+{"fn":"PortRegDumpLookup","args":["{\"REG:HKCU\\\\Software\\\\GOG.com\\\\Galaxy:refreshToken\": {\"v\": \"made-up token\", \"t\": 1}, \"HKCU\\\\Software\\\\GOG.com\\\\Galaxy\\\\settings:userId\": {\"v\": \"42\", \"t\": 4}, \"REG:HKCU\\\\Software\\\\Epic Games\\\\Unreal Engine\\\\Identifiers:AccountId\": \"made-up id\", \"REG:HKCU\\\\SOFTWARE\\\\Wizards Of The Coast\\\\MTGA:LastLoginString_*\": {\"values\": {\"LastLoginString_h1\": {\"v\": \"(hex) 00ff\", \"t\": 3}, \"LastLoginString_h0\": {\"v\": \"x\", \"t\": 1}, \"Other\": {\"v\": \"never read\"}}}, \"REG:HKCU\\\\SOFTWARE\\\\Wizards Of The Coast\\\\MTGA:unity.*\": {\"values\": {\"unity.player\": {\"v\": \"7\", \"t\": 11}}}, \"HKCU\\\\All:*\": {\"values\": {\"One\": {\"v\": \"1\", \"t\": 1}, \"Ünï\": {\"v\": \"2\"}, \"*\": {\"v\": \"3\"}}}, \"REG:HKCU\\\\Exact:Name\": {\"values\": {\"Name\": {\"v\": \"not a pattern\"}}, \"v\": \"\", \"t\": 7}, \"REG:HKCU\\\\Empty:a*\": {}}","REG:HKCU\\SOFTWARE\\Wizards Of The Coast\\MTGA:WAS-*"]}
+{"fn":"PortRegDumpLookup","args":["{}","REG:HKCU\\SOFTWARE\\Wizards Of The Coast\\MTGA:WAS-*"]}
+{"fn":"PortRegDumpLookup","args":["{\"REG:HKCU\\\\Software\\\\GOG.com\\\\Galaxy:refreshToken\": {\"v\": \"made-up token\", \"t\": 1}, \"HKCU\\\\Software\\\\GOG.com\\\\Galaxy\\\\settings:userId\": {\"v\": \"42\", \"t\": 4}, \"REG:HKCU\\\\Software\\\\Epic Games\\\\Unreal Engine\\\\Identifiers:AccountId\": \"made-up id\", \"REG:HKCU\\\\SOFTWARE\\\\Wizards Of The Coast\\\\MTGA:LastLoginString_*\": {\"values\": {\"LastLoginString_h1\": {\"v\": \"(hex) 00ff\", \"t\": 3}, \"LastLoginString_h0\": {\"v\": \"x\", \"t\": 1}, \"Other\": {\"v\": \"never read\"}}}, \"REG:HKCU\\\\SOFTWARE\\\\Wizards Of The Coast\\\\MTGA:unity.*\": {\"values\": {\"unity.player\": {\"v\": \"7\", \"t\": 11}}}, \"HKCU\\\\All:*\": {\"values\": {\"One\": {\"v\": \"1\", \"t\": 1}, \"Ünï\": {\"v\": \"2\"}, \"*\": {\"v\": \"3\"}}}, \"REG:HKCU\\\\Exact:Name\": {\"values\": {\"Name\": {\"v\": \"not a pattern\"}}, \"v\": \"\", \"t\": 7}, \"REG:HKCU\\\\Empty:a*\": {}}","REG:HKCU\\Software\\Sandbox Interactive GmbH\\Albion Online Client:LastUsedAccountId_h136571812"]}
+{"fn":"PortRegDumpLookup","args":["{}","REG:HKCU\\Software\\Sandbox Interactive GmbH\\Albion Online Client:LastUsedAccountId_h136571812"]}
+{"fn":"PortRegDumpLookup","args":["{\"REG:HKCU\\\\Software\\\\GOG.com\\\\Galaxy:refreshToken\": {\"v\": \"made-up token\", \"t\": 1}, \"HKCU\\\\Software\\\\GOG.com\\\\Galaxy\\\\settings:userId\": {\"v\": \"42\", \"t\": 4}, \"REG:HKCU\\\\Software\\\\Epic Games\\\\Unreal Engine\\\\Identifiers:AccountId\": \"made-up id\", \"REG:HKCU\\\\SOFTWARE\\\\Wizards Of The Coast\\\\MTGA:LastLoginString_*\": {\"values\": {\"LastLoginString_h1\": {\"v\": \"(hex) 00ff\", \"t\": 3}, \"LastLoginString_h0\": {\"v\": \"x\", \"t\": 1}, \"Other\": {\"v\": \"never read\"}}}, \"REG:HKCU\\\\SOFTWARE\\\\Wizards Of The Coast\\\\MTGA:unity.*\": {\"values\": {\"unity.player\": {\"v\": \"7\", \"t\": 11}}}, \"HKCU\\\\All:*\": {\"values\": {\"One\": {\"v\": \"1\", \"t\": 1}, \"Ünï\": {\"v\": \"2\"}, \"*\": {\"v\": \"3\"}}}, \"REG:HKCU\\\\Exact:Name\": {\"values\": {\"Name\": {\"v\": \"not a pattern\"}}, \"v\": \"\", \"t\": 7}, \"REG:HKCU\\\\Empty:a*\": {}}","REG:HKCU\\Software\\Sandbox Interactive GmbH\\Albion Online Client:login.last_h1502067074"]}
+{"fn":"PortRegDumpLookup","args":["{}","REG:HKCU\\Software\\Sandbox Interactive GmbH\\Albion Online Client:login.last_h1502067074"]}
+{"fn":"PortRegDumpLookup","args":["{\"REG:HKCU\\\\Software\\\\GOG.com\\\\Galaxy:refreshToken\": {\"v\": \"made-up token\", \"t\": 1}, \"HKCU\\\\Software\\\\GOG.com\\\\Galaxy\\\\settings:userId\": {\"v\": \"42\", \"t\": 4}, \"REG:HKCU\\\\Software\\\\Epic Games\\\\Unreal Engine\\\\Identifiers:AccountId\": \"made-up id\", \"REG:HKCU\\\\SOFTWARE\\\\Wizards Of The Coast\\\\MTGA:LastLoginString_*\": {\"values\": {\"LastLoginString_h1\": {\"v\": \"(hex) 00ff\", \"t\": 3}, \"LastLoginString_h0\": {\"v\": \"x\", \"t\": 1}, \"Other\": {\"v\": \"never read\"}}}, \"REG:HKCU\\\\SOFTWARE\\\\Wizards Of The Coast\\\\MTGA:unity.*\": {\"values\": {\"unity.player\": {\"v\": \"7\", \"t\": 11}}}, \"HKCU\\\\All:*\": {\"values\": {\"One\": {\"v\": \"1\", \"t\": 1}, \"Ünï\": {\"v\": \"2\"}, \"*\": {\"v\": \"3\"}}}, \"REG:HKCU\\\\Exact:Name\": {\"values\": {\"Name\": {\"v\": \"not a pattern\"}}, \"v\": \"\", \"t\": 7}, \"REG:HKCU\\\\Empty:a*\": {}}","REG:HKCU\\Software\\Sandbox Interactive GmbH\\Albion Online Client:login.hash_h1501923354"]}
+{"fn":"PortRegDumpLookup","args":["{}","REG:HKCU\\Software\\Sandbox Interactive GmbH\\Albion Online Client:login.hash_h1501923354"]}
+{"fn":"PortRegDumpLookup","args":["{\"REG:HKCU\\\\Software\\\\GOG.com\\\\Galaxy:refreshToken\": {\"v\": \"made-up token\", \"t\": 1}, \"HKCU\\\\Software\\\\GOG.com\\\\Galaxy\\\\settings:userId\": {\"v\": \"42\", \"t\": 4}, \"REG:HKCU\\\\Software\\\\Epic Games\\\\Unreal Engine\\\\Identifiers:AccountId\": \"made-up id\", \"REG:HKCU\\\\SOFTWARE\\\\Wizards Of The Coast\\\\MTGA:LastLoginString_*\": {\"values\": {\"LastLoginString_h1\": {\"v\": \"(hex) 00ff\", \"t\": 3}, \"LastLoginString_h0\": {\"v\": \"x\", \"t\": 1}, \"Other\": {\"v\": \"never read\"}}}, \"REG:HKCU\\\\SOFTWARE\\\\Wizards Of The Coast\\\\MTGA:unity.*\": {\"values\": {\"unity.player\": {\"v\": \"7\", \"t\": 11}}}, \"HKCU\\\\All:*\": {\"values\": {\"One\": {\"v\": \"1\", \"t\": 1}, \"Ünï\": {\"v\": \"2\"}, \"*\": {\"v\": \"3\"}}}, \"REG:HKCU\\\\Exact:Name\": {\"values\": {\"Name\": {\"v\": \"not a pattern\"}}, \"v\": \"\", \"t\": 7}, \"REG:HKCU\\\\Empty:a*\": {}}","REG:HKCU\\Software\\Sandbox Interactive GmbH\\Albion Online Client:login.accountname_h1930415854"]}
+{"fn":"PortRegDumpLookup","args":["{}","REG:HKCU\\Software\\Sandbox Interactive GmbH\\Albion Online Client:login.accountname_h1930415854"]}
+{"fn":"PortRegDumpLookup","args":["{\"REG:HKCU\\\\Software\\\\GOG.com\\\\Galaxy:refreshToken\": {\"v\": \"made-up token\", \"t\": 1}, \"HKCU\\\\Software\\\\GOG.com\\\\Galaxy\\\\settings:userId\": {\"v\": \"42\", \"t\": 4}, \"REG:HKCU\\\\Software\\\\Epic Games\\\\Unreal Engine\\\\Identifiers:AccountId\": \"made-up id\", \"REG:HKCU\\\\SOFTWARE\\\\Wizards Of The Coast\\\\MTGA:LastLoginString_*\": {\"values\": {\"LastLoginString_h1\": {\"v\": \"(hex) 00ff\", \"t\": 3}, \"LastLoginString_h0\": {\"v\": \"x\", \"t\": 1}, \"Other\": {\"v\": \"never read\"}}}, \"REG:HKCU\\\\SOFTWARE\\\\Wizards Of The Coast\\\\MTGA:unity.*\": {\"values\": {\"unity.player\": {\"v\": \"7\", \"t\": 11}}}, \"HKCU\\\\All:*\": {\"values\": {\"One\": {\"v\": \"1\", \"t\": 1}, \"Ünï\": {\"v\": \"2\"}, \"*\": {\"v\": \"3\"}}}, \"REG:HKCU\\\\Exact:Name\": {\"values\": {\"Name\": {\"v\": \"not a pattern\"}}, \"v\": \"\", \"t\": 7}, \"REG:HKCU\\\\Empty:a*\": {}}","REG:HKCU\\SOFTWARE\\Wizards Of The Coast\\MTGA:LastLoginString_h1"]}
+{"fn":"PortRegDumpLookup","args":["{}","REG:HKCU\\SOFTWARE\\Wizards Of The Coast\\MTGA:LastLoginString_h1"]}
+{"fn":"PortRegDumpLookup","args":["{\"REG:HKCU\\\\Software\\\\GOG.com\\\\Galaxy:refreshToken\": {\"v\": \"made-up token\", \"t\": 1}, \"HKCU\\\\Software\\\\GOG.com\\\\Galaxy\\\\settings:userId\": {\"v\": \"42\", \"t\": 4}, \"REG:HKCU\\\\Software\\\\Epic Games\\\\Unreal Engine\\\\Identifiers:AccountId\": \"made-up id\", \"REG:HKCU\\\\SOFTWARE\\\\Wizards Of The Coast\\\\MTGA:LastLoginString_*\": {\"values\": {\"LastLoginString_h1\": {\"v\": \"(hex) 00ff\", \"t\": 3}, \"LastLoginString_h0\": {\"v\": \"x\", \"t\": 1}, \"Other\": {\"v\": \"never read\"}}}, \"REG:HKCU\\\\SOFTWARE\\\\Wizards Of The Coast\\\\MTGA:unity.*\": {\"values\": {\"unity.player\": {\"v\": \"7\", \"t\": 11}}}, \"HKCU\\\\All:*\": {\"values\": {\"One\": {\"v\": \"1\", \"t\": 1}, \"Ünï\": {\"v\": \"2\"}, \"*\": {\"v\": \"3\"}}}, \"REG:HKCU\\\\Exact:Name\": {\"values\": {\"Name\": {\"v\": \"not a pattern\"}}, \"v\": \"\", \"t\": 7}, \"REG:HKCU\\\\Empty:a*\": {}}","REG:HKCU\\SOFTWARE\\Wizards Of The Coast\\MTGA:LastLoginString_h0"]}
+{"fn":"PortRegDumpLookup","args":["{}","REG:HKCU\\SOFTWARE\\Wizards Of The Coast\\MTGA:LastLoginString_h0"]}
+{"fn":"PortRegDumpLookup","args":["{\"REG:HKCU\\\\Software\\\\GOG.com\\\\Galaxy:refreshToken\": {\"v\": \"made-up token\", \"t\": 1}, \"HKCU\\\\Software\\\\GOG.com\\\\Galaxy\\\\settings:userId\": {\"v\": \"42\", \"t\": 4}, \"REG:HKCU\\\\Software\\\\Epic Games\\\\Unreal Engine\\\\Identifiers:AccountId\": \"made-up id\", \"REG:HKCU\\\\SOFTWARE\\\\Wizards Of The Coast\\\\MTGA:LastLoginString_*\": {\"values\": {\"LastLoginString_h1\": {\"v\": \"(hex) 00ff\", \"t\": 3}, \"LastLoginString_h0\": {\"v\": \"x\", \"t\": 1}, \"Other\": {\"v\": \"never read\"}}}, \"REG:HKCU\\\\SOFTWARE\\\\Wizards Of The Coast\\\\MTGA:unity.*\": {\"values\": {\"unity.player\": {\"v\": \"7\", \"t\": 11}}}, \"HKCU\\\\All:*\": {\"values\": {\"One\": {\"v\": \"1\", \"t\": 1}, \"Ünï\": {\"v\": \"2\"}, \"*\": {\"v\": \"3\"}}}, \"REG:HKCU\\\\Exact:Name\": {\"values\": {\"Name\": {\"v\": \"not a pattern\"}}, \"v\": \"\", \"t\": 7}, \"REG:HKCU\\\\Empty:a*\": {}}","REG:HKCU\\SOFTWARE\\Wizards Of The Coast\\MTGA:LastLoginString_none"]}
+{"fn":"PortRegDumpLookup","args":["{}","REG:HKCU\\SOFTWARE\\Wizards Of The Coast\\MTGA:LastLoginString_none"]}
+{"fn":"PortRegDumpLookup","args":["{\"REG:HKCU\\\\Software\\\\GOG.com\\\\Galaxy:refreshToken\": {\"v\": \"made-up token\", \"t\": 1}, \"HKCU\\\\Software\\\\GOG.com\\\\Galaxy\\\\settings:userId\": {\"v\": \"42\", \"t\": 4}, \"REG:HKCU\\\\Software\\\\Epic Games\\\\Unreal Engine\\\\Identifiers:AccountId\": \"made-up id\", \"REG:HKCU\\\\SOFTWARE\\\\Wizards Of The Coast\\\\MTGA:LastLoginString_*\": {\"values\": {\"LastLoginString_h1\": {\"v\": \"(hex) 00ff\", \"t\": 3}, \"LastLoginString_h0\": {\"v\": \"x\", \"t\": 1}, \"Other\": {\"v\": \"never read\"}}}, \"REG:HKCU\\\\SOFTWARE\\\\Wizards Of The Coast\\\\MTGA:unity.*\": {\"values\": {\"unity.player\": {\"v\": \"7\", \"t\": 11}}}, \"HKCU\\\\All:*\": {\"values\": {\"One\": {\"v\": \"1\", \"t\": 1}, \"Ünï\": {\"v\": \"2\"}, \"*\": {\"v\": \"3\"}}}, \"REG:HKCU\\\\Exact:Name\": {\"values\": {\"Name\": {\"v\": \"not a pattern\"}}, \"v\": \"\", \"t\": 7}, \"REG:HKCU\\\\Empty:a*\": {}}","REG:HKCU\\SOFTWARE\\Wizards Of The Coast\\MTGA:Other"]}
+{"fn":"PortRegDumpLookup","args":["{}","REG:HKCU\\SOFTWARE\\Wizards Of The Coast\\MTGA:Other"]}
+{"fn":"PortRegDumpLookup","args":["{\"REG:HKCU\\\\Software\\\\GOG.com\\\\Galaxy:refreshToken\": {\"v\": \"made-up token\", \"t\": 1}, \"HKCU\\\\Software\\\\GOG.com\\\\Galaxy\\\\settings:userId\": {\"v\": \"42\", \"t\": 4}, \"REG:HKCU\\\\Software\\\\Epic Games\\\\Unreal Engine\\\\Identifiers:AccountId\": \"made-up id\", \"REG:HKCU\\\\SOFTWARE\\\\Wizards Of The Coast\\\\MTGA:LastLoginString_*\": {\"values\": {\"LastLoginString_h1\": {\"v\": \"(hex) 00ff\", \"t\": 3}, \"LastLoginString_h0\": {\"v\": \"x\", \"t\": 1}, \"Other\": {\"v\": \"never read\"}}}, \"REG:HKCU\\\\SOFTWARE\\\\Wizards Of The Coast\\\\MTGA:unity.*\": {\"values\": {\"unity.player\": {\"v\": \"7\", \"t\": 11}}}, \"HKCU\\\\All:*\": {\"values\": {\"One\": {\"v\": \"1\", \"t\": 1}, \"Ünï\": {\"v\": \"2\"}, \"*\": {\"v\": \"3\"}}}, \"REG:HKCU\\\\Exact:Name\": {\"values\": {\"Name\": {\"v\": \"not a pattern\"}}, \"v\": \"\", \"t\": 7}, \"REG:HKCU\\\\Empty:a*\": {}}","REG:HKCU\\SOFTWARE\\Wizards Of The Coast\\MTGA:unity.player"]}
+{"fn":"PortRegDumpLookup","args":["{}","REG:HKCU\\SOFTWARE\\Wizards Of The Coast\\MTGA:unity.player"]}
+{"fn":"PortRegDumpLookup","args":["{\"REG:HKCU\\\\Software\\\\GOG.com\\\\Galaxy:refreshToken\": {\"v\": \"made-up token\", \"t\": 1}, \"HKCU\\\\Software\\\\GOG.com\\\\Galaxy\\\\settings:userId\": {\"v\": \"42\", \"t\": 4}, \"REG:HKCU\\\\Software\\\\Epic Games\\\\Unreal Engine\\\\Identifiers:AccountId\": \"made-up id\", \"REG:HKCU\\\\SOFTWARE\\\\Wizards Of The Coast\\\\MTGA:LastLoginString_*\": {\"values\": {\"LastLoginString_h1\": {\"v\": \"(hex) 00ff\", \"t\": 3}, \"LastLoginString_h0\": {\"v\": \"x\", \"t\": 1}, \"Other\": {\"v\": \"never read\"}}}, \"REG:HKCU\\\\SOFTWARE\\\\Wizards Of The Coast\\\\MTGA:unity.*\": {\"values\": {\"unity.player\": {\"v\": \"7\", \"t\": 11}}}, \"HKCU\\\\All:*\": {\"values\": {\"One\": {\"v\": \"1\", \"t\": 1}, \"Ünï\": {\"v\": \"2\"}, \"*\": {\"v\": \"3\"}}}, \"REG:HKCU\\\\Exact:Name\": {\"values\": {\"Name\": {\"v\": \"not a pattern\"}}, \"v\": \"\", \"t\": 7}, \"REG:HKCU\\\\Empty:a*\": {}}","REG:HKCU\\SOFTWARE\\Wizards Of The Coast\\MTGA:UNITY.player"]}
+{"fn":"PortRegDumpLookup","args":["{}","REG:HKCU\\SOFTWARE\\Wizards Of The Coast\\MTGA:UNITY.player"]}
+{"fn":"PortRegDumpLookup","args":["{\"REG:HKCU\\\\Software\\\\GOG.com\\\\Galaxy:refreshToken\": {\"v\": \"made-up token\", \"t\": 1}, \"HKCU\\\\Software\\\\GOG.com\\\\Galaxy\\\\settings:userId\": {\"v\": \"42\", \"t\": 4}, \"REG:HKCU\\\\Software\\\\Epic Games\\\\Unreal Engine\\\\Identifiers:AccountId\": \"made-up id\", \"REG:HKCU\\\\SOFTWARE\\\\Wizards Of The Coast\\\\MTGA:LastLoginString_*\": {\"values\": {\"LastLoginString_h1\": {\"v\": \"(hex) 00ff\", \"t\": 3}, \"LastLoginString_h0\": {\"v\": \"x\", \"t\": 1}, \"Other\": {\"v\": \"never read\"}}}, \"REG:HKCU\\\\SOFTWARE\\\\Wizards Of The Coast\\\\MTGA:unity.*\": {\"values\": {\"unity.player\": {\"v\": \"7\", \"t\": 11}}}, \"HKCU\\\\All:*\": {\"values\": {\"One\": {\"v\": \"1\", \"t\": 1}, \"Ünï\": {\"v\": \"2\"}, \"*\": {\"v\": \"3\"}}}, \"REG:HKCU\\\\Exact:Name\": {\"values\": {\"Name\": {\"v\": \"not a pattern\"}}, \"v\": \"\", \"t\": 7}, \"REG:HKCU\\\\Empty:a*\": {}}","REG:HKCU\\SOFTWARE\\Wizards Of The Coast\\MTGA:*"]}
+{"fn":"PortRegDumpLookup","args":["{}","REG:HKCU\\SOFTWARE\\Wizards Of The Coast\\MTGA:*"]}
+{"fn":"PortRegDumpLookup","args":["{\"REG:HKCU\\\\Software\\\\GOG.com\\\\Galaxy:refreshToken\": {\"v\": \"made-up token\", \"t\": 1}, \"HKCU\\\\Software\\\\GOG.com\\\\Galaxy\\\\settings:userId\": {\"v\": \"42\", \"t\": 4}, \"REG:HKCU\\\\Software\\\\Epic Games\\\\Unreal Engine\\\\Identifiers:AccountId\": \"made-up id\", \"REG:HKCU\\\\SOFTWARE\\\\Wizards Of The Coast\\\\MTGA:LastLoginString_*\": {\"values\": {\"LastLoginString_h1\": {\"v\": \"(hex) 00ff\", \"t\": 3}, \"LastLoginString_h0\": {\"v\": \"x\", \"t\": 1}, \"Other\": {\"v\": \"never read\"}}}, \"REG:HKCU\\\\SOFTWARE\\\\Wizards Of The Coast\\\\MTGA:unity.*\": {\"values\": {\"unity.player\": {\"v\": \"7\", \"t\": 11}}}, \"HKCU\\\\All:*\": {\"values\": {\"One\": {\"v\": \"1\", \"t\": 1}, \"Ünï\": {\"v\": \"2\"}, \"*\": {\"v\": \"3\"}}}, \"REG:HKCU\\\\Exact:Name\": {\"values\": {\"Name\": {\"v\": \"not a pattern\"}}, \"v\": \"\", \"t\": 7}, \"REG:HKCU\\\\Empty:a*\": {}}","REG:HKCU\\All:One"]}
+{"fn":"PortRegDumpLookup","args":["{}","REG:HKCU\\All:One"]}
+{"fn":"PortRegDumpLookup","args":["{\"REG:HKCU\\\\Software\\\\GOG.com\\\\Galaxy:refreshToken\": {\"v\": \"made-up token\", \"t\": 1}, \"HKCU\\\\Software\\\\GOG.com\\\\Galaxy\\\\settings:userId\": {\"v\": \"42\", \"t\": 4}, \"REG:HKCU\\\\Software\\\\Epic Games\\\\Unreal Engine\\\\Identifiers:AccountId\": \"made-up id\", \"REG:HKCU\\\\SOFTWARE\\\\Wizards Of The Coast\\\\MTGA:LastLoginString_*\": {\"values\": {\"LastLoginString_h1\": {\"v\": \"(hex) 00ff\", \"t\": 3}, \"LastLoginString_h0\": {\"v\": \"x\", \"t\": 1}, \"Other\": {\"v\": \"never read\"}}}, \"REG:HKCU\\\\SOFTWARE\\\\Wizards Of The Coast\\\\MTGA:unity.*\": {\"values\": {\"unity.player\": {\"v\": \"7\", \"t\": 11}}}, \"HKCU\\\\All:*\": {\"values\": {\"One\": {\"v\": \"1\", \"t\": 1}, \"Ünï\": {\"v\": \"2\"}, \"*\": {\"v\": \"3\"}}}, \"REG:HKCU\\\\Exact:Name\": {\"values\": {\"Name\": {\"v\": \"not a pattern\"}}, \"v\": \"\", \"t\": 7}, \"REG:HKCU\\\\Empty:a*\": {}}","HKCU\\ALL:One"]}
+{"fn":"PortRegDumpLookup","args":["{}","HKCU\\ALL:One"]}
+{"fn":"PortRegDumpLookup","args":["{\"REG:HKCU\\\\Software\\\\GOG.com\\\\Galaxy:refreshToken\": {\"v\": \"made-up token\", \"t\": 1}, \"HKCU\\\\Software\\\\GOG.com\\\\Galaxy\\\\settings:userId\": {\"v\": \"42\", \"t\": 4}, \"REG:HKCU\\\\Software\\\\Epic Games\\\\Unreal Engine\\\\Identifiers:AccountId\": \"made-up id\", \"REG:HKCU\\\\SOFTWARE\\\\Wizards Of The Coast\\\\MTGA:LastLoginString_*\": {\"values\": {\"LastLoginString_h1\": {\"v\": \"(hex) 00ff\", \"t\": 3}, \"LastLoginString_h0\": {\"v\": \"x\", \"t\": 1}, \"Other\": {\"v\": \"never read\"}}}, \"REG:HKCU\\\\SOFTWARE\\\\Wizards Of The Coast\\\\MTGA:unity.*\": {\"values\": {\"unity.player\": {\"v\": \"7\", \"t\": 11}}}, \"HKCU\\\\All:*\": {\"values\": {\"One\": {\"v\": \"1\", \"t\": 1}, \"Ünï\": {\"v\": \"2\"}, \"*\": {\"v\": \"3\"}}}, \"REG:HKCU\\\\Exact:Name\": {\"values\": {\"Name\": {\"v\": \"not a pattern\"}}, \"v\": \"\", \"t\": 7}, \"REG:HKCU\\\\Empty:a*\": {}}","hkcu\\all:One"]}
+{"fn":"PortRegDumpLookup","args":["{}","hkcu\\all:One"]}
+{"fn":"PortRegDumpLookup","args":["{\"REG:HKCU\\\\Software\\\\GOG.com\\\\Galaxy:refreshToken\": {\"v\": \"made-up token\", \"t\": 1}, \"HKCU\\\\Software\\\\GOG.com\\\\Galaxy\\\\settings:userId\": {\"v\": \"42\", \"t\": 4}, \"REG:HKCU\\\\Software\\\\Epic Games\\\\Unreal Engine\\\\Identifiers:AccountId\": \"made-up id\", \"REG:HKCU\\\\SOFTWARE\\\\Wizards Of The Coast\\\\MTGA:LastLoginString_*\": {\"values\": {\"LastLoginString_h1\": {\"v\": \"(hex) 00ff\", \"t\": 3}, \"LastLoginString_h0\": {\"v\": \"x\", \"t\": 1}, \"Other\": {\"v\": \"never read\"}}}, \"REG:HKCU\\\\SOFTWARE\\\\Wizards Of The Coast\\\\MTGA:unity.*\": {\"values\": {\"unity.player\": {\"v\": \"7\", \"t\": 11}}}, \"HKCU\\\\All:*\": {\"values\": {\"One\": {\"v\": \"1\", \"t\": 1}, \"Ünï\": {\"v\": \"2\"}, \"*\": {\"v\": \"3\"}}}, \"REG:HKCU\\\\Exact:Name\": {\"values\": {\"Name\": {\"v\": \"not a pattern\"}}, \"v\": \"\", \"t\": 7}, \"REG:HKCU\\\\Empty:a*\": {}}","HKCU\\All:one"]}
+{"fn":"PortRegDumpLookup","args":["{}","HKCU\\All:one"]}
+{"fn":"PortRegDumpLookup","args":["{\"REG:HKCU\\\\Software\\\\GOG.com\\\\Galaxy:refreshToken\": {\"v\": \"made-up token\", \"t\": 1}, \"HKCU\\\\Software\\\\GOG.com\\\\Galaxy\\\\settings:userId\": {\"v\": \"42\", \"t\": 4}, \"REG:HKCU\\\\Software\\\\Epic Games\\\\Unreal Engine\\\\Identifiers:AccountId\": \"made-up id\", \"REG:HKCU\\\\SOFTWARE\\\\Wizards Of The Coast\\\\MTGA:LastLoginString_*\": {\"values\": {\"LastLoginString_h1\": {\"v\": \"(hex) 00ff\", \"t\": 3}, \"LastLoginString_h0\": {\"v\": \"x\", \"t\": 1}, \"Other\": {\"v\": \"never read\"}}}, \"REG:HKCU\\\\SOFTWARE\\\\Wizards Of The Coast\\\\MTGA:unity.*\": {\"values\": {\"unity.player\": {\"v\": \"7\", \"t\": 11}}}, \"HKCU\\\\All:*\": {\"values\": {\"One\": {\"v\": \"1\", \"t\": 1}, \"Ünï\": {\"v\": \"2\"}, \"*\": {\"v\": \"3\"}}}, \"REG:HKCU\\\\Exact:Name\": {\"values\": {\"Name\": {\"v\": \"not a pattern\"}}, \"v\": \"\", \"t\": 7}, \"REG:HKCU\\\\Empty:a*\": {}}","HKCU\\All:Ünï"]}
+{"fn":"PortRegDumpLookup","args":["{}","HKCU\\All:Ünï"]}
+{"fn":"PortRegDumpLookup","args":["{\"REG:HKCU\\\\Software\\\\GOG.com\\\\Galaxy:refreshToken\": {\"v\": \"made-up token\", \"t\": 1}, \"HKCU\\\\Software\\\\GOG.com\\\\Galaxy\\\\settings:userId\": {\"v\": \"42\", \"t\": 4}, \"REG:HKCU\\\\Software\\\\Epic Games\\\\Unreal Engine\\\\Identifiers:AccountId\": \"made-up id\", \"REG:HKCU\\\\SOFTWARE\\\\Wizards Of The Coast\\\\MTGA:LastLoginString_*\": {\"values\": {\"LastLoginString_h1\": {\"v\": \"(hex) 00ff\", \"t\": 3}, \"LastLoginString_h0\": {\"v\": \"x\", \"t\": 1}, \"Other\": {\"v\": \"never read\"}}}, \"REG:HKCU\\\\SOFTWARE\\\\Wizards Of The Coast\\\\MTGA:unity.*\": {\"values\": {\"unity.player\": {\"v\": \"7\", \"t\": 11}}}, \"HKCU\\\\All:*\": {\"values\": {\"One\": {\"v\": \"1\", \"t\": 1}, \"Ünï\": {\"v\": \"2\"}, \"*\": {\"v\": \"3\"}}}, \"REG:HKCU\\\\Exact:Name\": {\"values\": {\"Name\": {\"v\": \"not a pattern\"}}, \"v\": \"\", \"t\": 7}, \"REG:HKCU\\\\Empty:a*\": {}}","HKCU\\All:"]}
+{"fn":"PortRegDumpLookup","args":["{}","HKCU\\All:"]}
+{"fn":"PortRegDumpLookup","args":["{\"REG:HKCU\\\\Software\\\\GOG.com\\\\Galaxy:refreshToken\": {\"v\": \"made-up token\", \"t\": 1}, \"HKCU\\\\Software\\\\GOG.com\\\\Galaxy\\\\settings:userId\": {\"v\": \"42\", \"t\": 4}, \"REG:HKCU\\\\Software\\\\Epic Games\\\\Unreal Engine\\\\Identifiers:AccountId\": \"made-up id\", \"REG:HKCU\\\\SOFTWARE\\\\Wizards Of The Coast\\\\MTGA:LastLoginString_*\": {\"values\": {\"LastLoginString_h1\": {\"v\": \"(hex) 00ff\", \"t\": 3}, \"LastLoginString_h0\": {\"v\": \"x\", \"t\": 1}, \"Other\": {\"v\": \"never read\"}}}, \"REG:HKCU\\\\SOFTWARE\\\\Wizards Of The Coast\\\\MTGA:unity.*\": {\"values\": {\"unity.player\": {\"v\": \"7\", \"t\": 11}}}, \"HKCU\\\\All:*\": {\"values\": {\"One\": {\"v\": \"1\", \"t\": 1}, \"Ünï\": {\"v\": \"2\"}, \"*\": {\"v\": \"3\"}}}, \"REG:HKCU\\\\Exact:Name\": {\"values\": {\"Name\": {\"v\": \"not a pattern\"}}, \"v\": \"\", \"t\": 7}, \"REG:HKCU\\\\Empty:a*\": {}}","HKCU\\All\\Below:One"]}
+{"fn":"PortRegDumpLookup","args":["{}","HKCU\\All\\Below:One"]}
+{"fn":"PortRegDumpLookup","args":["{\"REG:HKCU\\\\Software\\\\GOG.com\\\\Galaxy:refreshToken\": {\"v\": \"made-up token\", \"t\": 1}, \"HKCU\\\\Software\\\\GOG.com\\\\Galaxy\\\\settings:userId\": {\"v\": \"42\", \"t\": 4}, \"REG:HKCU\\\\Software\\\\Epic Games\\\\Unreal Engine\\\\Identifiers:AccountId\": \"made-up id\", \"REG:HKCU\\\\SOFTWARE\\\\Wizards Of The Coast\\\\MTGA:LastLoginString_*\": {\"values\": {\"LastLoginString_h1\": {\"v\": \"(hex) 00ff\", \"t\": 3}, \"LastLoginString_h0\": {\"v\": \"x\", \"t\": 1}, \"Other\": {\"v\": \"never read\"}}}, \"REG:HKCU\\\\SOFTWARE\\\\Wizards Of The Coast\\\\MTGA:unity.*\": {\"values\": {\"unity.player\": {\"v\": \"7\", \"t\": 11}}}, \"HKCU\\\\All:*\": {\"values\": {\"One\": {\"v\": \"1\", \"t\": 1}, \"Ünï\": {\"v\": \"2\"}, \"*\": {\"v\": \"3\"}}}, \"REG:HKCU\\\\Exact:Name\": {\"values\": {\"Name\": {\"v\": \"not a pattern\"}}, \"v\": \"\", \"t\": 7}, \"REG:HKCU\\\\Empty:a*\": {}}","HKCU\\Exact:Name"]}
+{"fn":"PortRegDumpLookup","args":["{}","HKCU\\Exact:Name"]}
+{"fn":"PortRegDumpLookup","args":["{\"REG:HKCU\\\\Software\\\\GOG.com\\\\Galaxy:refreshToken\": {\"v\": \"made-up token\", \"t\": 1}, \"HKCU\\\\Software\\\\GOG.com\\\\Galaxy\\\\settings:userId\": {\"v\": \"42\", \"t\": 4}, \"REG:HKCU\\\\Software\\\\Epic Games\\\\Unreal Engine\\\\Identifiers:AccountId\": \"made-up id\", \"REG:HKCU\\\\SOFTWARE\\\\Wizards Of The Coast\\\\MTGA:LastLoginString_*\": {\"values\": {\"LastLoginString_h1\": {\"v\": \"(hex) 00ff\", \"t\": 3}, \"LastLoginString_h0\": {\"v\": \"x\", \"t\": 1}, \"Other\": {\"v\": \"never read\"}}}, \"REG:HKCU\\\\SOFTWARE\\\\Wizards Of The Coast\\\\MTGA:unity.*\": {\"values\": {\"unity.player\": {\"v\": \"7\", \"t\": 11}}}, \"HKCU\\\\All:*\": {\"values\": {\"One\": {\"v\": \"1\", \"t\": 1}, \"Ünï\": {\"v\": \"2\"}, \"*\": {\"v\": \"3\"}}}, \"REG:HKCU\\\\Exact:Name\": {\"values\": {\"Name\": {\"v\": \"not a pattern\"}}, \"v\": \"\", \"t\": 7}, \"REG:HKCU\\\\Empty:a*\": {}}","HKCU\\Exact:Other"]}
+{"fn":"PortRegDumpLookup","args":["{}","HKCU\\Exact:Other"]}
+{"fn":"PortRegDumpLookup","args":["{\"REG:HKCU\\\\Software\\\\GOG.com\\\\Galaxy:refreshToken\": {\"v\": \"made-up token\", \"t\": 1}, \"HKCU\\\\Software\\\\GOG.com\\\\Galaxy\\\\settings:userId\": {\"v\": \"42\", \"t\": 4}, \"REG:HKCU\\\\Software\\\\Epic Games\\\\Unreal Engine\\\\Identifiers:AccountId\": \"made-up id\", \"REG:HKCU\\\\SOFTWARE\\\\Wizards Of The Coast\\\\MTGA:LastLoginString_*\": {\"values\": {\"LastLoginString_h1\": {\"v\": \"(hex) 00ff\", \"t\": 3}, \"LastLoginString_h0\": {\"v\": \"x\", \"t\": 1}, \"Other\": {\"v\": \"never read\"}}}, \"REG:HKCU\\\\SOFTWARE\\\\Wizards Of The Coast\\\\MTGA:unity.*\": {\"values\": {\"unity.player\": {\"v\": \"7\", \"t\": 11}}}, \"HKCU\\\\All:*\": {\"values\": {\"One\": {\"v\": \"1\", \"t\": 1}, \"Ünï\": {\"v\": \"2\"}, \"*\": {\"v\": \"3\"}}}, \"REG:HKCU\\\\Exact:Name\": {\"values\": {\"Name\": {\"v\": \"not a pattern\"}}, \"v\": \"\", \"t\": 7}, \"REG:HKCU\\\\Empty:a*\": {}}","HKCU\\Empty:ab"]}
+{"fn":"PortRegDumpLookup","args":["{}","HKCU\\Empty:ab"]}
+{"fn":"PortRegDumpLookup","args":["{\"REG:HKCU\\\\Software\\\\GOG.com\\\\Galaxy:refreshToken\": {\"v\": \"made-up token\", \"t\": 1}, \"HKCU\\\\Software\\\\GOG.com\\\\Galaxy\\\\settings:userId\": {\"v\": \"42\", \"t\": 4}, \"REG:HKCU\\\\Software\\\\Epic Games\\\\Unreal Engine\\\\Identifiers:AccountId\": \"made-up id\", \"REG:HKCU\\\\SOFTWARE\\\\Wizards Of The Coast\\\\MTGA:LastLoginString_*\": {\"values\": {\"LastLoginString_h1\": {\"v\": \"(hex) 00ff\", \"t\": 3}, \"LastLoginString_h0\": {\"v\": \"x\", \"t\": 1}, \"Other\": {\"v\": \"never read\"}}}, \"REG:HKCU\\\\SOFTWARE\\\\Wizards Of The Coast\\\\MTGA:unity.*\": {\"values\": {\"unity.player\": {\"v\": \"7\", \"t\": 11}}}, \"HKCU\\\\All:*\": {\"values\": {\"One\": {\"v\": \"1\", \"t\": 1}, \"Ünï\": {\"v\": \"2\"}, \"*\": {\"v\": \"3\"}}}, \"REG:HKCU\\\\Exact:Name\": {\"values\": {\"Name\": {\"v\": \"not a pattern\"}}, \"v\": \"\", \"t\": 7}, \"REG:HKCU\\\\Empty:a*\": {}}",""]}
+{"fn":"PortRegDumpLookup","args":["{}",""]}
+{"fn":"PortRegDumpLookup","args":["{\"REG:HKCU\\\\Software\\\\GOG.com\\\\Galaxy:refreshToken\": {\"v\": \"made-up token\", \"t\": 1}, \"HKCU\\\\Software\\\\GOG.com\\\\Galaxy\\\\settings:userId\": {\"v\": \"42\", \"t\": 4}, \"REG:HKCU\\\\Software\\\\Epic Games\\\\Unreal Engine\\\\Identifiers:AccountId\": \"made-up id\", \"REG:HKCU\\\\SOFTWARE\\\\Wizards Of The Coast\\\\MTGA:LastLoginString_*\": {\"values\": {\"LastLoginString_h1\": {\"v\": \"(hex) 00ff\", \"t\": 3}, \"LastLoginString_h0\": {\"v\": \"x\", \"t\": 1}, \"Other\": {\"v\": \"never read\"}}}, \"REG:HKCU\\\\SOFTWARE\\\\Wizards Of The Coast\\\\MTGA:unity.*\": {\"values\": {\"unity.player\": {\"v\": \"7\", \"t\": 11}}}, \"HKCU\\\\All:*\": {\"values\": {\"One\": {\"v\": \"1\", \"t\": 1}, \"Ünï\": {\"v\": \"2\"}, \"*\": {\"v\": \"3\"}}}, \"REG:HKCU\\\\Exact:Name\": {\"values\": {\"Name\": {\"v\": \"not a pattern\"}}, \"v\": \"\", \"t\": 7}, \"REG:HKCU\\\\Empty:a*\": {}}","REG:"]}
+{"fn":"PortRegDumpLookup","args":["{}","REG:"]}
+{"fn":"PortRegDumpLookup","args":["{\"REG:HKCU\\\\Software\\\\GOG.com\\\\Galaxy:refreshToken\": {\"v\": \"made-up token\", \"t\": 1}, \"HKCU\\\\Software\\\\GOG.com\\\\Galaxy\\\\settings:userId\": {\"v\": \"42\", \"t\": 4}, \"REG:HKCU\\\\Software\\\\Epic Games\\\\Unreal Engine\\\\Identifiers:AccountId\": \"made-up id\", \"REG:HKCU\\\\SOFTWARE\\\\Wizards Of The Coast\\\\MTGA:LastLoginString_*\": {\"values\": {\"LastLoginString_h1\": {\"v\": \"(hex) 00ff\", \"t\": 3}, \"LastLoginString_h0\": {\"v\": \"x\", \"t\": 1}, \"Other\": {\"v\": \"never read\"}}}, \"REG:HKCU\\\\SOFTWARE\\\\Wizards Of The Coast\\\\MTGA:unity.*\": {\"values\": {\"unity.player\": {\"v\": \"7\", \"t\": 11}}}, \"HKCU\\\\All:*\": {\"values\": {\"One\": {\"v\": \"1\", \"t\": 1}, \"Ünï\": {\"v\": \"2\"}, \"*\": {\"v\": \"3\"}}}, \"REG:HKCU\\\\Exact:Name\": {\"values\": {\"Name\": {\"v\": \"not a pattern\"}}, \"v\": \"\", \"t\": 7}, \"REG:HKCU\\\\Empty:a*\": {}}","x"]}
+{"fn":"PortRegDumpLookup","args":["{}","x"]}
+{"fn":"PortRegDumpLookup","args":["{\"REG:HKCU\\\\Software\\\\GOG.com\\\\Galaxy:refreshToken\": {\"v\": \"made-up token\", \"t\": 1}, \"HKCU\\\\Software\\\\GOG.com\\\\Galaxy\\\\settings:userId\": {\"v\": \"42\", \"t\": 4}, \"REG:HKCU\\\\Software\\\\Epic Games\\\\Unreal Engine\\\\Identifiers:AccountId\": \"made-up id\", \"REG:HKCU\\\\SOFTWARE\\\\Wizards Of The Coast\\\\MTGA:LastLoginString_*\": {\"values\": {\"LastLoginString_h1\": {\"v\": \"(hex) 00ff\", \"t\": 3}, \"LastLoginString_h0\": {\"v\": \"x\", \"t\": 1}, \"Other\": {\"v\": \"never read\"}}}, \"REG:HKCU\\\\SOFTWARE\\\\Wizards Of The Coast\\\\MTGA:unity.*\": {\"values\": {\"unity.player\": {\"v\": \"7\", \"t\": 11}}}, \"HKCU\\\\All:*\": {\"values\": {\"One\": {\"v\": \"1\", \"t\": 1}, \"Ünï\": {\"v\": \"2\"}, \"*\": {\"v\": \"3\"}}}, \"REG:HKCU\\\\Exact:Name\": {\"values\": {\"Name\": {\"v\": \"not a pattern\"}}, \"v\": \"\", \"t\": 7}, \"REG:HKCU\\\\Empty:a*\": {}}"," HKCU\\All:One "]}
+{"fn":"PortRegDumpLookup","args":["{}"," HKCU\\All:One "]}
+{"fn":"PortRegDumpLookup","args":["{\"REG:HKCU\\\\Software\\\\GOG.com\\\\Galaxy:refreshToken\": {\"v\": \"made-up token\", \"t\": 1}, \"HKCU\\\\Software\\\\GOG.com\\\\Galaxy\\\\settings:userId\": {\"v\": \"42\", \"t\": 4}, \"REG:HKCU\\\\Software\\\\Epic Games\\\\Unreal Engine\\\\Identifiers:AccountId\": \"made-up id\", \"REG:HKCU\\\\SOFTWARE\\\\Wizards Of The Coast\\\\MTGA:LastLoginString_*\": {\"values\": {\"LastLoginString_h1\": {\"v\": \"(hex) 00ff\", \"t\": 3}, \"LastLoginString_h0\": {\"v\": \"x\", \"t\": 1}, \"Other\": {\"v\": \"never read\"}}}, \"REG:HKCU\\\\SOFTWARE\\\\Wizards Of The Coast\\\\MTGA:unity.*\": {\"values\": {\"unity.player\": {\"v\": \"7\", \"t\": 11}}}, \"HKCU\\\\All:*\": {\"values\": {\"One\": {\"v\": \"1\", \"t\": 1}, \"Ünï\": {\"v\": \"2\"}, \"*\": {\"v\": \"3\"}}}, \"REG:HKCU\\\\Exact:Name\": {\"values\": {\"Name\": {\"v\": \"not a pattern\"}}, \"v\": \"\", \"t\": 7}, \"REG:HKCU\\\\Empty:a*\": {}}","reg:HKCU\\All:One"]}
+{"fn":"PortRegDumpLookup","args":["{}","reg:HKCU\\All:One"]}
+{"fn":"PortRegDumpLookup","args":["{\"REG:HKCU\\\\Software\\\\GOG.com\\\\Galaxy:refreshToken\": {\"v\": \"made-up token\", \"t\": 1}, \"HKCU\\\\Software\\\\GOG.com\\\\Galaxy\\\\settings:userId\": {\"v\": \"42\", \"t\": 4}, \"REG:HKCU\\\\Software\\\\Epic Games\\\\Unreal Engine\\\\Identifiers:AccountId\": \"made-up id\", \"REG:HKCU\\\\SOFTWARE\\\\Wizards Of The Coast\\\\MTGA:LastLoginString_*\": {\"values\": {\"LastLoginString_h1\": {\"v\": \"(hex) 00ff\", \"t\": 3}, \"LastLoginString_h0\": {\"v\": \"x\", \"t\": 1}, \"Other\": {\"v\": \"never read\"}}}, \"REG:HKCU\\\\SOFTWARE\\\\Wizards Of The Coast\\\\MTGA:unity.*\": {\"values\": {\"unity.player\": {\"v\": \"7\", \"t\": 11}}}, \"HKCU\\\\All:*\": {\"values\": {\"One\": {\"v\": \"1\", \"t\": 1}, \"Ünï\": {\"v\": \"2\"}, \"*\": {\"v\": \"3\"}}}, \"REG:HKCU\\\\Exact:Name\": {\"values\": {\"Name\": {\"v\": \"not a pattern\"}}, \"v\": \"\", \"t\": 7}, \"REG:HKCU\\\\Empty:a*\": {}}","reg:HKCU\\Exact:Name"]}
+{"fn":"PortRegDumpLookup","args":["{}","reg:HKCU\\Exact:Name"]}
+{"fn":"PortRegDumpLookup","args":["{\"REG:HKCU\\\\Software\\\\GOG.com\\\\Galaxy:refreshToken\": {\"v\": \"made-up token\", \"t\": 1}, \"HKCU\\\\Software\\\\GOG.com\\\\Galaxy\\\\settings:userId\": {\"v\": \"42\", \"t\": 4}, \"REG:HKCU\\\\Software\\\\Epic Games\\\\Unreal Engine\\\\Identifiers:AccountId\": \"made-up id\", \"REG:HKCU\\\\SOFTWARE\\\\Wizards Of The Coast\\\\MTGA:LastLoginString_*\": {\"values\": {\"LastLoginString_h1\": {\"v\": \"(hex) 00ff\", \"t\": 3}, \"LastLoginString_h0\": {\"v\": \"x\", \"t\": 1}, \"Other\": {\"v\": \"never read\"}}}, \"REG:HKCU\\\\SOFTWARE\\\\Wizards Of The Coast\\\\MTGA:unity.*\": {\"values\": {\"unity.player\": {\"v\": \"7\", \"t\": 11}}}, \"HKCU\\\\All:*\": {\"values\": {\"One\": {\"v\": \"1\", \"t\": 1}, \"Ünï\": {\"v\": \"2\"}, \"*\": {\"v\": \"3\"}}}, \"REG:HKCU\\\\Exact:Name\": {\"values\": {\"Name\": {\"v\": \"not a pattern\"}}, \"v\": \"\", \"t\": 7}, \"REG:HKCU\\\\Empty:a*\": {}}","HKCU\\Software\\GOG.com\\Galaxy:refreshToken"]}
+{"fn":"PortRegDumpLookup","args":["{}","HKCU\\Software\\GOG.com\\Galaxy:refreshToken"]}
+{"fn":"PortRegDumpLookup","args":["{\"REG:HKCU\\\\Software\\\\GOG.com\\\\Galaxy:refreshToken\": {\"v\": \"made-up token\", \"t\": 1}, \"HKCU\\\\Software\\\\GOG.com\\\\Galaxy\\\\settings:userId\": {\"v\": \"42\", \"t\": 4}, \"REG:HKCU\\\\Software\\\\Epic Games\\\\Unreal Engine\\\\Identifiers:AccountId\": \"made-up id\", \"REG:HKCU\\\\SOFTWARE\\\\Wizards Of The Coast\\\\MTGA:LastLoginString_*\": {\"values\": {\"LastLoginString_h1\": {\"v\": \"(hex) 00ff\", \"t\": 3}, \"LastLoginString_h0\": {\"v\": \"x\", \"t\": 1}, \"Other\": {\"v\": \"never read\"}}}, \"REG:HKCU\\\\SOFTWARE\\\\Wizards Of The Coast\\\\MTGA:unity.*\": {\"values\": {\"unity.player\": {\"v\": \"7\", \"t\": 11}}}, \"HKCU\\\\All:*\": {\"values\": {\"One\": {\"v\": \"1\", \"t\": 1}, \"Ünï\": {\"v\": \"2\"}, \"*\": {\"v\": \"3\"}}}, \"REG:HKCU\\\\Exact:Name\": {\"values\": {\"Name\": {\"v\": \"not a pattern\"}}, \"v\": \"\", \"t\": 7}, \"REG:HKCU\\\\Empty:a*\": {}}","HKCU\\SOFTWARE\\GOG.com\\Galaxy:refreshToken"]}
+{"fn":"PortRegDumpLookup","args":["{}","HKCU\\SOFTWARE\\GOG.com\\Galaxy:refreshToken"]}
+{"fn":"PortFirstValueNameMatchingGlob","args":[["LastLoginString_h9","LastLoginString_h10","LastLoginDate_h1","unity.b","unity.a","WAS-x","Ünï","a[b","Z","a"],"LastLoginString_*"]}
+{"fn":"PortFirstValueNameMatchingGlob","args":[[],"LastLoginString_*"]}
+{"fn":"PortFirstValueNameMatchingGlob","args":[["LastLoginString_h9","LastLoginString_h10","LastLoginDate_h1","unity.b","unity.a","WAS-x","Ünï","a[b","Z","a"],"LastLoginDate_*"]}
+{"fn":"PortFirstValueNameMatchingGlob","args":[[],"LastLoginDate_*"]}
+{"fn":"PortFirstValueNameMatchingGlob","args":[["LastLoginString_h9","LastLoginString_h10","LastLoginDate_h1","unity.b","unity.a","WAS-x","Ünï","a[b","Z","a"],"unity.*"]}
+{"fn":"PortFirstValueNameMatchingGlob","args":[[],"unity.*"]}
+{"fn":"PortFirstValueNameMatchingGlob","args":[["LastLoginString_h9","LastLoginString_h10","LastLoginDate_h1","unity.b","unity.a","WAS-x","Ünï","a[b","Z","a"],"WAS-*"]}
+{"fn":"PortFirstValueNameMatchingGlob","args":[[],"WAS-*"]}
+{"fn":"PortFirstValueNameMatchingGlob","args":[["LastLoginString_h9","LastLoginString_h10","LastLoginDate_h1","unity.b","unity.a","WAS-x","Ünï","a[b","Z","a"],"*"]}
+{"fn":"PortFirstValueNameMatchingGlob","args":[[],"*"]}
+{"fn":"PortFirstValueNameMatchingGlob","args":[["LastLoginString_h9","LastLoginString_h10","LastLoginDate_h1","unity.b","unity.a","WAS-x","Ünï","a[b","Z","a"],"?"]}
+{"fn":"PortFirstValueNameMatchingGlob","args":[[],"?"]}
+{"fn":"PortFirstValueNameMatchingGlob","args":[["LastLoginString_h9","LastLoginString_h10","LastLoginDate_h1","unity.b","unity.a","WAS-x","Ünï","a[b","Z","a"],"??"]}
+{"fn":"PortFirstValueNameMatchingGlob","args":[[],"??"]}
+{"fn":"PortFirstValueNameMatchingGlob","args":[["LastLoginString_h9","LastLoginString_h10","LastLoginDate_h1","unity.b","unity.a","WAS-x","Ünï","a[b","Z","a"],"none*"]}
+{"fn":"PortFirstValueNameMatchingGlob","args":[[],"none*"]}
+{"fn":"PortFirstValueNameMatchingGlob","args":[["LastLoginString_h9","LastLoginString_h10","LastLoginDate_h1","unity.b","unity.a","WAS-x","Ünï","a[b","Z","a"],""]}
+{"fn":"PortFirstValueNameMatchingGlob","args":[[],""]}
+{"fn":"PortFirstValueNameMatchingGlob","args":[["LastLoginString_h9","LastLoginString_h10","LastLoginDate_h1","unity.b","unity.a","WAS-x","Ünï","a[b","Z","a"],"Z"]}
+{"fn":"PortFirstValueNameMatchingGlob","args":[[],"Z"]}
+{"fn":"PortFirstValueNameMatchingGlob","args":[["LastLoginString_h9","LastLoginString_h10","LastLoginDate_h1","unity.b","unity.a","WAS-x","Ünï","a[b","Z","a"],"Ü*"]}
+{"fn":"PortFirstValueNameMatchingGlob","args":[[],"Ü*"]}
+{"fn":"PortFirstValueNameMatchingGlob","args":[["LastLoginString_h9","LastLoginString_h10","LastLoginDate_h1","unity.b","unity.a","WAS-x","Ünï","a[b","Z","a"],"was-*"]}
+{"fn":"PortFirstValueNameMatchingGlob","args":[[],"was-*"]}
+{"fn":"PortRegistryValueStringForDump","args":[1,""]}
+{"fn":"PortRegistryValueStringForDump","args":[1,"made-up"]}
+{"fn":"PortRegistryValueStringForDump","args":[1," x "]}
+{"fn":"PortRegistryValueStringForDump","args":[1,"(hex) 00"]}
+{"fn":"PortRegistryValueStringForDump","args":[1,"a\u0000b\u0000"]}
+{"fn":"PortRegistryValueStringForDump","args":[3,""]}
+{"fn":"PortRegistryValueStringForDump","args":[3,"00"]}
+{"fn":"PortRegistryValueStringForDump","args":[3,"00ff10"]}
+{"fn":"PortRegistryValueStringForDump","args":[4,"0"]}
+{"fn":"PortRegistryValueStringForDump","args":[4,"4294967295"]}
+{"fn":"PortRegistryValueStringForDump","args":[11,"0"]}
+{"fn":"PortRegistryValueStringForDump","args":[11,"18446744073709551615"]}
+{"fn":"PortParseHexReg","args":[""]}
+{"fn":"PortParseHexReg","args":["(hex)"]}
+{"fn":"PortParseHexReg","args":["(hex) 00ff"]}
+{"fn":"PortParseHexReg","args":["(HEX)00 ff"]}
+{"fn":"PortParseHexReg","args":["00FF"]}
+{"fn":"PortParseHexReg","args":["0"]}
+{"fn":"PortParseHexReg","args":["(hex) 0"]}
+{"fn":"PortParseHexReg","args":["xy"]}
+{"fn":"PortParseHexReg","args":[" 01 "]}
+{"fn":"PortParseHexReg","args":["(hex) (hex) 01"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["REG:HKCU\\Software\\Port Dump:Old","{\"v\": \"\", \"t\": 1}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["REG:HKCU\\Software\\Port Dump:New","{\"v\": \"\", \"t\": 1}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["REG:HKCU\\Software\\Port Dump:LastLogin_*","{\"values\": {\"LastLogin_1\": {\"v\": \"\", \"t\": 1}, \"LastLogin_old\": {\"v\": \"\", \"t\": 1}}}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["REG:HKCU\\Software\\Port Dump:Old","{\"v\": \"\", \"t\": 2}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["REG:HKCU\\Software\\Port Dump:New","{\"v\": \"\", \"t\": 2}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["REG:HKCU\\Software\\Port Dump:LastLogin_*","{\"values\": {\"LastLogin_1\": {\"v\": \"\", \"t\": 2}, \"LastLogin_old\": {\"v\": \"\", \"t\": 2}}}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["REG:HKCU\\Software\\Port Dump:Old","{\"v\": \"\", \"t\": 3}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["REG:HKCU\\Software\\Port Dump:New","{\"v\": \"\", \"t\": 3}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["REG:HKCU\\Software\\Port Dump:LastLogin_*","{\"values\": {\"LastLogin_1\": {\"v\": \"\", \"t\": 3}, \"LastLogin_old\": {\"v\": \"\", \"t\": 3}}}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["REG:HKCU\\Software\\Port Dump:Old","{\"v\": \"\", \"t\": 7}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["REG:HKCU\\Software\\Port Dump:New","{\"v\": \"\", \"t\": 7}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["REG:HKCU\\Software\\Port Dump:LastLogin_*","{\"values\": {\"LastLogin_1\": {\"v\": \"\", \"t\": 7}, \"LastLogin_old\": {\"v\": \"\", \"t\": 7}}}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["REG:HKCU\\Software\\Port Dump:Old","{\"v\": \"\", \"t\": 4}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["REG:HKCU\\Software\\Port Dump:New","{\"v\": \"\", \"t\": 4}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["REG:HKCU\\Software\\Port Dump:LastLogin_*","{\"values\": {\"LastLogin_1\": {\"v\": \"\", \"t\": 4}, \"LastLogin_old\": {\"v\": \"\", \"t\": 4}}}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["REG:HKCU\\Software\\Port Dump:Old","{\"v\": \"\", \"t\": 11}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["REG:HKCU\\Software\\Port Dump:New","{\"v\": \"\", \"t\": 11}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["REG:HKCU\\Software\\Port Dump:LastLogin_*","{\"values\": {\"LastLogin_1\": {\"v\": \"\", \"t\": 11}, \"LastLogin_old\": {\"v\": \"\", \"t\": 11}}}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["REG:HKCU\\Software\\Port Dump:Old","{\"v\": \" \", \"t\": 3}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["REG:HKCU\\Software\\Port Dump:New","{\"v\": \" \", \"t\": 3}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["REG:HKCU\\Software\\Port Dump:LastLogin_*","{\"values\": {\"LastLogin_1\": {\"v\": \" \", \"t\": 3}, \"LastLogin_old\": {\"v\": \" \", \"t\": 3}}}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["REG:HKCU\\Software\\Port Dump:Old","{\"v\": \"new\", \"t\": 1}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["REG:HKCU\\Software\\Port Dump:New","{\"v\": \"new\", \"t\": 1}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["REG:HKCU\\Software\\Port Dump:LastLogin_*","{\"values\": {\"LastLogin_1\": {\"v\": \"new\", \"t\": 1}, \"LastLogin_old\": {\"v\": \"new\", \"t\": 1}}}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["REG:HKCU\\Software\\Port Dump:Old","{\"v\": \"new\"}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["REG:HKCU\\Software\\Port Dump:New","{\"v\": \"new\"}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["REG:HKCU\\Software\\Port Dump:LastLogin_*","{\"values\": {\"LastLogin_1\": {\"v\": \"new\"}, \"LastLogin_old\": {\"v\": \"new\"}}}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["REG:HKCU\\Software\\Port Dump:Old","{\"v\": \"%AppData%\\\\x\", \"t\": 2}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["REG:HKCU\\Software\\Port Dump:New","{\"v\": \"%AppData%\\\\x\", \"t\": 2}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["REG:HKCU\\Software\\Port Dump:LastLogin_*","{\"values\": {\"LastLogin_1\": {\"v\": \"%AppData%\\\\x\", \"t\": 2}, \"LastLogin_old\": {\"v\": \"%AppData%\\\\x\", \"t\": 2}}}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["REG:HKCU\\Software\\Port Dump:Old","{\"v\": \"(hex) 00ff\", \"t\": 3}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["REG:HKCU\\Software\\Port Dump:New","{\"v\": \"(hex) 00ff\", \"t\": 3}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["REG:HKCU\\Software\\Port Dump:LastLogin_*","{\"values\": {\"LastLogin_1\": {\"v\": \"(hex) 00ff\", \"t\": 3}, \"LastLogin_old\": {\"v\": \"(hex) 00ff\", \"t\": 3}}}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["REG:HKCU\\Software\\Port Dump:Old","{\"v\": \"(hex) 0\"}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["REG:HKCU\\Software\\Port Dump:New","{\"v\": \"(hex) 0\"}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["REG:HKCU\\Software\\Port Dump:LastLogin_*","{\"values\": {\"LastLogin_1\": {\"v\": \"(hex) 0\"}, \"LastLogin_old\": {\"v\": \"(hex) 0\"}}}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["REG:HKCU\\Software\\Port Dump:Old","{\"v\": \"(hex) 0\", \"t\": 3}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["REG:HKCU\\Software\\Port Dump:New","{\"v\": \"(hex) 0\", \"t\": 3}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["REG:HKCU\\Software\\Port Dump:LastLogin_*","{\"values\": {\"LastLogin_1\": {\"v\": \"(hex) 0\", \"t\": 3}, \"LastLogin_old\": {\"v\": \"(hex) 0\", \"t\": 3}}}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["REG:HKCU\\Software\\Port Dump:Old","{\"v\": \"(hex) xy\"}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["REG:HKCU\\Software\\Port Dump:New","{\"v\": \"(hex) xy\"}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["REG:HKCU\\Software\\Port Dump:LastLogin_*","{\"values\": {\"LastLogin_1\": {\"v\": \"(hex) xy\"}, \"LastLogin_old\": {\"v\": \"(hex) xy\"}}}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["REG:HKCU\\Software\\Port Dump:Old","{\"v\": \"(HEX) 01\", \"t\": 0}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["REG:HKCU\\Software\\Port Dump:New","{\"v\": \"(HEX) 01\", \"t\": 0}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["REG:HKCU\\Software\\Port Dump:LastLogin_*","{\"values\": {\"LastLogin_1\": {\"v\": \"(HEX) 01\", \"t\": 0}, \"LastLogin_old\": {\"v\": \"(HEX) 01\", \"t\": 0}}}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["REG:HKCU\\Software\\Port Dump:Old","{\"v\": \"(hex) 01020304\", \"t\": 4}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["REG:HKCU\\Software\\Port Dump:New","{\"v\": \"(hex) 01020304\", \"t\": 4}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["REG:HKCU\\Software\\Port Dump:LastLogin_*","{\"values\": {\"LastLogin_1\": {\"v\": \"(hex) 01020304\", \"t\": 4}, \"LastLogin_old\": {\"v\": \"(hex) 01020304\", \"t\": 4}}}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["REG:HKCU\\Software\\Port Dump:Old","{\"v\": \"(hex) 01\", \"t\": 4}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["REG:HKCU\\Software\\Port Dump:New","{\"v\": \"(hex) 01\", \"t\": 4}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["REG:HKCU\\Software\\Port Dump:LastLogin_*","{\"values\": {\"LastLogin_1\": {\"v\": \"(hex) 01\", \"t\": 4}, \"LastLogin_old\": {\"v\": \"(hex) 01\", \"t\": 4}}}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["REG:HKCU\\Software\\Port Dump:Old","{\"v\": \"42\", \"t\": 4}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["REG:HKCU\\Software\\Port Dump:New","{\"v\": \"42\", \"t\": 4}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["REG:HKCU\\Software\\Port Dump:LastLogin_*","{\"values\": {\"LastLogin_1\": {\"v\": \"42\", \"t\": 4}, \"LastLogin_old\": {\"v\": \"42\", \"t\": 4}}}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["REG:HKCU\\Software\\Port Dump:Old","{\"v\": \" 42 \", \"t\": 4}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["REG:HKCU\\Software\\Port Dump:New","{\"v\": \" 42 \", \"t\": 4}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["REG:HKCU\\Software\\Port Dump:LastLogin_*","{\"values\": {\"LastLogin_1\": {\"v\": \" 42 \", \"t\": 4}, \"LastLogin_old\": {\"v\": \" 42 \", \"t\": 4}}}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["REG:HKCU\\Software\\Port Dump:Old","{\"v\": \"x\", \"t\": 4}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["REG:HKCU\\Software\\Port Dump:New","{\"v\": \"x\", \"t\": 4}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["REG:HKCU\\Software\\Port Dump:LastLogin_*","{\"values\": {\"LastLogin_1\": {\"v\": \"x\", \"t\": 4}, \"LastLogin_old\": {\"v\": \"x\", \"t\": 4}}}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["REG:HKCU\\Software\\Port Dump:Old","{\"v\": \"4294967296\", \"t\": 4}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["REG:HKCU\\Software\\Port Dump:New","{\"v\": \"4294967296\", \"t\": 4}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["REG:HKCU\\Software\\Port Dump:LastLogin_*","{\"values\": {\"LastLogin_1\": {\"v\": \"4294967296\", \"t\": 4}, \"LastLogin_old\": {\"v\": \"4294967296\", \"t\": 4}}}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["REG:HKCU\\Software\\Port Dump:Old","{\"v\": \"18446744073709551615\", \"t\": 11}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["REG:HKCU\\Software\\Port Dump:New","{\"v\": \"18446744073709551615\", \"t\": 11}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["REG:HKCU\\Software\\Port Dump:LastLogin_*","{\"values\": {\"LastLogin_1\": {\"v\": \"18446744073709551615\", \"t\": 11}, \"LastLogin_old\": {\"v\": \"18446744073709551615\", \"t\": 11}}}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["REG:HKCU\\Software\\Port Dump:Old","{\"v\": \"(hex) 01\", \"t\": 11}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["REG:HKCU\\Software\\Port Dump:New","{\"v\": \"(hex) 01\", \"t\": 11}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["REG:HKCU\\Software\\Port Dump:LastLogin_*","{\"values\": {\"LastLogin_1\": {\"v\": \"(hex) 01\", \"t\": 11}, \"LastLogin_old\": {\"v\": \"(hex) 01\", \"t\": 11}}}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["REG:HKCU\\Software\\Port Dump:Old","{\"v\": \"text\", \"t\": 3}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["REG:HKCU\\Software\\Port Dump:New","{\"v\": \"text\", \"t\": 3}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["REG:HKCU\\Software\\Port Dump:LastLogin_*","{\"values\": {\"LastLogin_1\": {\"v\": \"text\", \"t\": 3}, \"LastLogin_old\": {\"v\": \"text\", \"t\": 3}}}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["REG:HKCU\\Software\\Port Dump:Old","{\"v\": \"ünï 日本\", \"t\": 1}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["REG:HKCU\\Software\\Port Dump:New","{\"v\": \"ünï 日本\", \"t\": 1}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["REG:HKCU\\Software\\Port Dump:LastLogin_*","{\"values\": {\"LastLogin_1\": {\"v\": \"ünï 日本\", \"t\": 1}, \"LastLogin_old\": {\"v\": \"ünï 日本\", \"t\": 1}}}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["REG:HKCU\\Software\\Port Dump:Old","{\"v\": \"x\", \"t\": 99}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["REG:HKCU\\Software\\Port Dump:New","{\"v\": \"x\", \"t\": 99}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["REG:HKCU\\Software\\Port Dump:LastLogin_*","{\"values\": {\"LastLogin_1\": {\"v\": \"x\", \"t\": 99}, \"LastLogin_old\": {\"v\": \"x\", \"t\": 99}}}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["REG:HKCU\\Software\\Port Dump:Old","{\"v\": \"HKCU\\\\a:b\", \"t\": 1}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["REG:HKCU\\Software\\Port Dump:New","{\"v\": \"HKCU\\\\a:b\", \"t\": 1}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["REG:HKCU\\Software\\Port Dump:LastLogin_*","{\"values\": {\"LastLogin_1\": {\"v\": \"HKCU\\\\a:b\", \"t\": 1}, \"LastLogin_old\": {\"v\": \"HKCU\\\\a:b\", \"t\": 1}}}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["HKCU\\Software\\Port Dump:New","{\"v\": \"new\", \"t\": 1}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["HKCU\\Software\\Port Dump:New","{\"v\": \"42\", \"t\": 1}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":[" REG:HKCU\\Software\\Port Dump:New ","{\"v\": \"new\", \"t\": 1}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":[" REG:HKCU\\Software\\Port Dump:New ","{\"v\": \"42\", \"t\": 1}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["reg:HKCU\\Software\\Port Dump:New","{\"v\": \"new\", \"t\": 1}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["reg:HKCU\\Software\\Port Dump:New","{\"v\": \"42\", \"t\": 1}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["hkcu\\software\\port dump:New","{\"v\": \"new\", \"t\": 1}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["hkcu\\software\\port dump:New","{\"v\": \"42\", \"t\": 1}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["HKEY_CURRENT_USER\\Software\\Port Dump:New","{\"v\": \"new\", \"t\": 1}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["HKEY_CURRENT_USER\\Software\\Port Dump:New","{\"v\": \"42\", \"t\": 1}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["HKCU\\Software\\Port Dump:New:REG_DWORD","{\"v\": \"new\", \"t\": 1}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["HKCU\\Software\\Port Dump:New:REG_DWORD","{\"v\": \"42\", \"t\": 1}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["HKCU\\Software\\Port Dump:New:sz","{\"v\": \"new\", \"t\": 1}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["HKCU\\Software\\Port Dump:New:sz","{\"v\": \"42\", \"t\": 1}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["HKCU\\Software\\Port Dump:DWORD","{\"v\": \"new\", \"t\": 1}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["HKCU\\Software\\Port Dump:DWORD","{\"v\": \"42\", \"t\": 1}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["HKCU\\Software\\Port Dump","{\"v\": \"new\", \"t\": 1}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["HKCU\\Software\\Port Dump","{\"v\": \"42\", \"t\": 1}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["HKCU\\Software\\Port Dump:","{\"v\": \"new\", \"t\": 1}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["HKCU\\Software\\Port Dump:","{\"v\": \"42\", \"t\": 1}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["","{\"v\": \"new\", \"t\": 1}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["","{\"v\": \"42\", \"t\": 1}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["HKXX\\a:b","{\"v\": \"new\", \"t\": 1}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["HKXX\\a:b","{\"v\": \"42\", \"t\": 1}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["HKCU:New","{\"v\": \"new\", \"t\": 1}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["HKCU:New","{\"v\": \"42\", \"t\": 1}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["a","{\"v\": \"new\", \"t\": 1}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["a","{\"v\": \"42\", \"t\": 1}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["REG:HKCU\\Software\\Port Dump:*","{\"values\": {\"Old\": {\"v\": \"new\", \"t\": 1}}}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["REG:HKCU\\Software\\Port Dump:*","{\"values\": {\"New one\": {\"v\": \"new\", \"t\": 1}, \"Ünï\": {\"v\": \"3\", \"t\": 4}, \"Old\": {\"t\": 1}}, \"v\": \"not used\", \"t\": 4}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["HKCU\\Software\\Port Dump:*","{\"values\": {\"Old\": {\"v\": \"new\", \"t\": 1}}}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["HKCU\\Software\\Port Dump:*","{\"values\": {\"New one\": {\"v\": \"new\", \"t\": 1}, \"Ünï\": {\"v\": \"3\", \"t\": 4}, \"Old\": {\"t\": 1}}, \"v\": \"not used\", \"t\": 4}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["reg:HKCU\\Software\\Port Dump:La*","{\"values\": {\"Old\": {\"v\": \"new\", \"t\": 1}}}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["reg:HKCU\\Software\\Port Dump:La*","{\"values\": {\"New one\": {\"v\": \"new\", \"t\": 1}, \"Ünï\": {\"v\": \"3\", \"t\": 4}, \"Old\": {\"t\": 1}}, \"v\": \"not used\", \"t\": 4}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["HKCU\\Software\\Port Dump:Old","{\"values\": {\"Old\": {\"v\": \"new\", \"t\": 1}}}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["HKCU\\Software\\Port Dump:Old","{\"values\": {\"New one\": {\"v\": \"new\", \"t\": 1}, \"Ünï\": {\"v\": \"3\", \"t\": 4}, \"Old\": {\"t\": 1}}, \"v\": \"not used\", \"t\": 4}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["REG:HKCU\\Software\\Port Dump:Old","{\"values\": {\"Old\": {\"v\": \"new\", \"t\": 1}}}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["REG:HKCU\\Software\\Port Dump:Old","{\"values\": {\"New one\": {\"v\": \"new\", \"t\": 1}, \"Ünï\": {\"v\": \"3\", \"t\": 4}, \"Old\": {\"t\": 1}}, \"v\": \"not used\", \"t\": 4}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["HKCU\\Software\\Port Dump","{\"values\": {\"Old\": {\"v\": \"new\", \"t\": 1}}}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["HKCU\\Software\\Port Dump","{\"values\": {\"New one\": {\"v\": \"new\", \"t\": 1}, \"Ünï\": {\"v\": \"3\", \"t\": 4}, \"Old\": {\"t\": 1}}, \"v\": \"not used\", \"t\": 4}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["","{\"values\": {\"Old\": {\"v\": \"new\", \"t\": 1}}}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["","{\"values\": {\"New one\": {\"v\": \"new\", \"t\": 1}, \"Ünï\": {\"v\": \"3\", \"t\": 4}, \"Old\": {\"t\": 1}}, \"v\": \"not used\", \"t\": 4}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["HKXX\\a:*","{\"values\": {\"Old\": {\"v\": \"new\", \"t\": 1}}}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["HKXX\\a:*","{\"values\": {\"New one\": {\"v\": \"new\", \"t\": 1}, \"Ünï\": {\"v\": \"3\", \"t\": 4}, \"Old\": {\"t\": 1}}, \"v\": \"not used\", \"t\": 4}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["a:*","{\"values\": {\"Old\": {\"v\": \"new\", \"t\": 1}}}"]}
+{"fn":"PortWriteRegistryFromRegDump","args":["a:*","{\"values\": {\"New one\": {\"v\": \"new\", \"t\": 1}, \"Ünï\": {\"v\": \"3\", \"t\": 4}, \"Old\": {\"t\": 1}}, \"v\": \"not used\", \"t\": 4}"]}
