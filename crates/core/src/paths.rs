@@ -166,8 +166,21 @@ fn is_web_address(text: &str) -> bool {
 pub fn join(folder: &str, name: &str) -> String {
     let needs_separator =
         !(folder.is_empty() || folder.ends_with(is_separator) || WINDOWS && folder.ends_with(':'));
-    let separator = if needs_separator { "/" } else { "" };
+    let separator = if needs_separator { SEPARATOR } else { "" };
     clean(&format!("{folder}{separator}{name}"))
+}
+
+/// The folder that contains a path, cleaned, and the name in it. A path without a folder is in `.`.
+pub fn split(path: &str) -> (String, &str) {
+    let (volume, rest) = path.split_at(volume_len(path));
+    let name_at = rest.rfind(is_separator).map_or(0, |at| at + 1);
+    let folder = clean(&rest[..name_at]);
+    let folder = if folder == "." && volume.len() > 2 {
+        volume.to_owned()
+    } else {
+        volume.to_owned() + &folder
+    };
+    (folder, &rest[name_at..])
 }
 
 /// The shortest path with the same meaning: without `.`, `..` and double separators where that is
@@ -233,13 +246,13 @@ pub fn clean(path: &str) -> String {
     with_system_separators(volume) + &cleaned
 }
 
-fn is_separator(c: char) -> bool {
+pub(crate) fn is_separator(c: char) -> bool {
     c == '/' || WINDOWS && c == '\\'
 }
 
 /// The length of what stands before the path itself on Windows: `C:`, `\\server\share`, or a device
 /// such as `\\.\pipe`. Always 0 on Linux.
-fn volume_len(path: &str) -> usize {
+pub(crate) fn volume_len(path: &str) -> usize {
     if !WINDOWS {
         return 0;
     }

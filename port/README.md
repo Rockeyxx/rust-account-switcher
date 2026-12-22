@@ -69,6 +69,7 @@ rust-anything needs plain types: text, numbers, booleans, lists, maps, and struc
 | Is a method | Makes the value that the method belongs to, and calls it |
 | Takes or returns a pointer, a function, an interface or a private type | Takes and returns plain values. `PortExpandRegex` returns what the expression finds |
 | Needs files | Takes their contents as a map, writes them into a new `os.MkdirTemp` folder, calls the function and returns the contents afterwards. The path of that folder has a random name, so cut it out of results and error texts |
+| Works with files or folders anywhere | Calls `portfiles.In`, which does the above and also returns the folders. In Rust, `TestFolder` from `tests/port_cases/folder.rs` does the same. `portfiles.Cause` names what an error means, as `Error::cause()` does |
 | Remembers its first result, or needs TcNo's folders | Resets it first, as `PortAccountCacheDir` does with `ResetForTest` |
 | Needs another answer from a stand-in | Sets it first: `basic.PortLoginFolder`, `platform.PortFolder`, `platform.PortSettings`, `security.PortEncrypted`, `steam.PortSteamFolder`, `accountstore.PortRecords` |
 | Reads variables such as `AppData`, or the home folder | Takes them as its first argument, see below |
@@ -107,6 +108,14 @@ A direct port comes first and must show no difference. Then the changes from the
 | `paths.rs` | `recipe_regex` accepts `a**`, which Go refuses | One input was left out. No recipe has such an expression |
 | `recipe/catalog.rs` | A drive such as `C:\` has no program name. Go returns `\` | Two inputs were left out. The new test is `a_folder_has_no_program_name` |
 | `recipe/catalog.rs` | The name of a closing method is ASCII. Go also accepts the Kelvin sign as a K | One input was left out |
+
+Functions of `keep.txt` that cannot be compared:
+
+| Function | What happens with it |
+| --- | --- |
+| `copyOpErr` | It is not ported. It puts the name of the launcher into the text of an error. In Rust, the text in `System` already says what was tried |
+| `syncDirBestEffort` | It is a part of `write` in `fsutil.rs`, and it returns nothing |
+| `isSharingViolationErr` | `Cause::of` takes its place, and it looks at the number. On Linux it also knows error 26, a running program that cannot be written. TcNo does not, and that input was left out |
 
 ## Take over a later version of TcNo
 

@@ -25,12 +25,16 @@ macro_rules! units {
 mod environment;
 #[path = "port_cases/files.rs"]
 mod files;
+#[path = "port_cases/folder.rs"]
+mod folder;
+#[path = "port_cases/fsutil.rs"]
+mod fsutil;
 #[path = "port_cases/paths.rs"]
 mod paths;
 #[path = "port_cases/recipe_catalog.rs"]
 mod recipe_catalog;
 
-units! { paths recipe_catalog }
+units! { fsutil paths recipe_catalog }
 
 /// What a function returned, or the text of its error.
 type Answer = Result<Value, String>;
