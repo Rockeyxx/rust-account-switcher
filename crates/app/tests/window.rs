@@ -312,6 +312,29 @@ fn an_account_is_selected_and_then_signed_in() {
 }
 
 #[test]
+fn the_search_selects_what_it_shows() {
+    with_both(|screen| {
+        let button = || String::from(screen.state().get_switch());
+        screen.enter("Find an account");
+        screen.write("garage");
+        assert_eq!(button(), "Switch to Garage sale");
+        screen.write("?");
+        assert_eq!(button(), "");
+        for key in [Key::Return, Key::F2] {
+            screen.press(key);
+            assert_eq!(screen.state().get_mode(), Mode::Idle);
+        }
+        screen.press(Key::Backspace);
+        match screen.hand {
+            Mouse => screen.choose("Switch to Garage sale"),
+            Keyboard => screen.press(Key::Return),
+        }
+        screen.until_idle();
+        assert_eq!(screen.title(), "Garage sale");
+    });
+}
+
+#[test]
 fn a_double_click_switches() {
     let screen = open(Mouse);
     screen.choose("Nightrun");

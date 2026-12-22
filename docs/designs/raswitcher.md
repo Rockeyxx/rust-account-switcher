@@ -913,7 +913,7 @@ The rules of the daily check. `steam/daily.rs` in `core` decides by them, and `s
 #### 11. The window
 
 *   **Step**: 1. `tray.slint` follows in step 2, `launchers.slint` in step 3, `known.slint` in step 5, `import.slint` and `stats.slint` in step 6
-*   **Type / Scope**: Slint files in `crates/app/ui/`, drawn after the mockup. Where this document says nothing, the mockup decides how the window behaves. For example, the signed-in account cannot be removed, the last launcher cannot be turned off, and a click next to the label field keeps the typed text
+*   **Type / Scope**: Slint files in `crates/app/ui/`, drawn after the mockup. Where this document says nothing, the mockup decides how the window behaves. For example, the signed-in account cannot be removed, the last launcher cannot be turned off, and a click next to the label field keeps the typed text. One thing differs, by a decision of the owner: while a search hides the selected account, the first match that the user can switch to is selected, so Enter, F2 and the main button always mean an account that is visible. Without a match nothing is selected. When the search is cleared, the selection stays, or the account from before the search comes back if there was no match
 *   **Proposed Changes**:
 
 | File in `crates/app/ui/` | What it shows |
