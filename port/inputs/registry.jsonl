@@ -1,0 +1,589 @@
+{"fn":"PortParseRegistryPath","args":["HKCU\\Software\\Valve\\Steam:AutoLoginUser"]}
+{"fn":"RegistryKeyPathForAllValuesSpecifier","args":["HKCU\\Software\\Valve\\Steam:AutoLoginUser"]}
+{"fn":"PortTrimTrailingExplicitType","args":["HKCU\\Software\\Valve\\Steam:AutoLoginUser"]}
+{"fn":"PortParseRegistryPath","args":["REG:HKCU\\Software\\Valve\\Steam:AutoLoginUser"]}
+{"fn":"RegistryKeyPathForAllValuesSpecifier","args":["REG:HKCU\\Software\\Valve\\Steam:AutoLoginUser"]}
+{"fn":"PortTrimTrailingExplicitType","args":["REG:HKCU\\Software\\Valve\\Steam:AutoLoginUser"]}
+{"fn":"PortParseRegistryPath","args":["reg:HKCU\\Software\\Valve\\Steam:AutoLoginUser"]}
+{"fn":"RegistryKeyPathForAllValuesSpecifier","args":["reg:HKCU\\Software\\Valve\\Steam:AutoLoginUser"]}
+{"fn":"PortTrimTrailingExplicitType","args":["reg:HKCU\\Software\\Valve\\Steam:AutoLoginUser"]}
+{"fn":"PortParseRegistryPath","args":["Reg:HKCU\\Software\\Valve\\Steam:x"]}
+{"fn":"RegistryKeyPathForAllValuesSpecifier","args":["Reg:HKCU\\Software\\Valve\\Steam:x"]}
+{"fn":"PortTrimTrailingExplicitType","args":["Reg:HKCU\\Software\\Valve\\Steam:x"]}
+{"fn":"PortParseRegistryPath","args":["HKCU\\Software\\Valve\\Steam:RememberPassword:REG_DWORD"]}
+{"fn":"RegistryKeyPathForAllValuesSpecifier","args":["HKCU\\Software\\Valve\\Steam:RememberPassword:REG_DWORD"]}
+{"fn":"PortTrimTrailingExplicitType","args":["HKCU\\Software\\Valve\\Steam:RememberPassword:REG_DWORD"]}
+{"fn":"PortParseRegistryPath","args":["HKCU\\Software\\Valve\\Steam:RememberPassword:dword"]}
+{"fn":"RegistryKeyPathForAllValuesSpecifier","args":["HKCU\\Software\\Valve\\Steam:RememberPassword:dword"]}
+{"fn":"PortTrimTrailingExplicitType","args":["HKCU\\Software\\Valve\\Steam:RememberPassword:dword"]}
+{"fn":"PortParseRegistryPath","args":["HKCU\\Software\\Valve\\Steam:RememberPassword: QWORD "]}
+{"fn":"RegistryKeyPathForAllValuesSpecifier","args":["HKCU\\Software\\Valve\\Steam:RememberPassword: QWORD "]}
+{"fn":"PortTrimTrailingExplicitType","args":["HKCU\\Software\\Valve\\Steam:RememberPassword: QWORD "]}
+{"fn":"PortParseRegistryPath","args":["HKCU\\Software\\Valve\\Steam:DWORD"]}
+{"fn":"RegistryKeyPathForAllValuesSpecifier","args":["HKCU\\Software\\Valve\\Steam:DWORD"]}
+{"fn":"PortTrimTrailingExplicitType","args":["HKCU\\Software\\Valve\\Steam:DWORD"]}
+{"fn":"PortParseRegistryPath","args":["HKCU\\Software\\Valve\\Steam:DWORD:DWORD"]}
+{"fn":"RegistryKeyPathForAllValuesSpecifier","args":["HKCU\\Software\\Valve\\Steam:DWORD:DWORD"]}
+{"fn":"PortTrimTrailingExplicitType","args":["HKCU\\Software\\Valve\\Steam:DWORD:DWORD"]}
+{"fn":"PortParseRegistryPath","args":["HKCU\\Software\\Valve\\Steam:Value:Binary"]}
+{"fn":"RegistryKeyPathForAllValuesSpecifier","args":["HKCU\\Software\\Valve\\Steam:Value:Binary"]}
+{"fn":"PortTrimTrailingExplicitType","args":["HKCU\\Software\\Valve\\Steam:Value:Binary"]}
+{"fn":"PortParseRegistryPath","args":["HKCU\\Software\\Valve\\Steam:Value:REG_MULTI_SZ"]}
+{"fn":"RegistryKeyPathForAllValuesSpecifier","args":["HKCU\\Software\\Valve\\Steam:Value:REG_MULTI_SZ"]}
+{"fn":"PortTrimTrailingExplicitType","args":["HKCU\\Software\\Valve\\Steam:Value:REG_MULTI_SZ"]}
+{"fn":"PortParseRegistryPath","args":["HKCU\\Software\\Valve\\Steam:Value:EXPAND_SZ"]}
+{"fn":"RegistryKeyPathForAllValuesSpecifier","args":["HKCU\\Software\\Valve\\Steam:Value:EXPAND_SZ"]}
+{"fn":"PortTrimTrailingExplicitType","args":["HKCU\\Software\\Valve\\Steam:Value:EXPAND_SZ"]}
+{"fn":"PortParseRegistryPath","args":["HKCU\\Software\\Valve\\Steam:Value:REG_SZ"]}
+{"fn":"RegistryKeyPathForAllValuesSpecifier","args":["HKCU\\Software\\Valve\\Steam:Value:REG_SZ"]}
+{"fn":"PortTrimTrailingExplicitType","args":["HKCU\\Software\\Valve\\Steam:Value:REG_SZ"]}
+{"fn":"PortParseRegistryPath","args":["HKCU\\Software\\Valve\\Steam:Value:REG_NONE"]}
+{"fn":"RegistryKeyPathForAllValuesSpecifier","args":["HKCU\\Software\\Valve\\Steam:Value:REG_NONE"]}
+{"fn":"PortTrimTrailingExplicitType","args":["HKCU\\Software\\Valve\\Steam:Value:REG_NONE"]}
+{"fn":"PortParseRegistryPath","args":["HKCU\\Software\\Valve\\Steam:a:b"]}
+{"fn":"RegistryKeyPathForAllValuesSpecifier","args":["HKCU\\Software\\Valve\\Steam:a:b"]}
+{"fn":"PortTrimTrailingExplicitType","args":["HKCU\\Software\\Valve\\Steam:a:b"]}
+{"fn":"PortParseRegistryPath","args":["HKCU\\Software\\Valve\\Steam:"]}
+{"fn":"RegistryKeyPathForAllValuesSpecifier","args":["HKCU\\Software\\Valve\\Steam:"]}
+{"fn":"PortTrimTrailingExplicitType","args":["HKCU\\Software\\Valve\\Steam:"]}
+{"fn":"PortParseRegistryPath","args":["HKCU\\Software\\Valve\\Steam"]}
+{"fn":"RegistryKeyPathForAllValuesSpecifier","args":["HKCU\\Software\\Valve\\Steam"]}
+{"fn":"PortTrimTrailingExplicitType","args":["HKCU\\Software\\Valve\\Steam"]}
+{"fn":"PortParseRegistryPath","args":[":x"]}
+{"fn":"RegistryKeyPathForAllValuesSpecifier","args":[":x"]}
+{"fn":"PortTrimTrailingExplicitType","args":[":x"]}
+{"fn":"PortParseRegistryPath","args":[""]}
+{"fn":"RegistryKeyPathForAllValuesSpecifier","args":[""]}
+{"fn":"PortTrimTrailingExplicitType","args":[""]}
+{"fn":"PortParseRegistryPath","args":[" "]}
+{"fn":"RegistryKeyPathForAllValuesSpecifier","args":[" "]}
+{"fn":"PortTrimTrailingExplicitType","args":[" "]}
+{"fn":"PortParseRegistryPath","args":["HKCU:x"]}
+{"fn":"RegistryKeyPathForAllValuesSpecifier","args":["HKCU:x"]}
+{"fn":"PortTrimTrailingExplicitType","args":["HKCU:x"]}
+{"fn":"PortParseRegistryPath","args":["HKCU\\:x"]}
+{"fn":"RegistryKeyPathForAllValuesSpecifier","args":["HKCU\\:x"]}
+{"fn":"PortTrimTrailingExplicitType","args":["HKCU\\:x"]}
+{"fn":"PortParseRegistryPath","args":["  HKCU\\Software\\Valve\\Steam:x  "]}
+{"fn":"RegistryKeyPathForAllValuesSpecifier","args":["  HKCU\\Software\\Valve\\Steam:x  "]}
+{"fn":"PortTrimTrailingExplicitType","args":["  HKCU\\Software\\Valve\\Steam:x  "]}
+{"fn":"PortParseRegistryPath","args":["HKCU\\Software\\Valve\\Steam: x"]}
+{"fn":"RegistryKeyPathForAllValuesSpecifier","args":["HKCU\\Software\\Valve\\Steam: x"]}
+{"fn":"PortTrimTrailingExplicitType","args":["HKCU\\Software\\Valve\\Steam: x"]}
+{"fn":"PortParseRegistryPath","args":["HKCU\\Software\\Valve\\Steam:*"]}
+{"fn":"RegistryKeyPathForAllValuesSpecifier","args":["HKCU\\Software\\Valve\\Steam:*"]}
+{"fn":"PortTrimTrailingExplicitType","args":["HKCU\\Software\\Valve\\Steam:*"]}
+{"fn":"PortParseRegistryPath","args":["HKCU\\Software\\Valve\\Steam:*:REG_SZ"]}
+{"fn":"RegistryKeyPathForAllValuesSpecifier","args":["HKCU\\Software\\Valve\\Steam:*:REG_SZ"]}
+{"fn":"PortTrimTrailingExplicitType","args":["HKCU\\Software\\Valve\\Steam:*:REG_SZ"]}
+{"fn":"PortParseRegistryPath","args":["REG:HKCU\\Software\\Valve\\Steam:*"]}
+{"fn":"RegistryKeyPathForAllValuesSpecifier","args":["REG:HKCU\\Software\\Valve\\Steam:*"]}
+{"fn":"PortTrimTrailingExplicitType","args":["REG:HKCU\\Software\\Valve\\Steam:*"]}
+{"fn":"PortParseRegistryPath","args":["HKCU\\Software\\Valve\\Steam:LastLogin*"]}
+{"fn":"RegistryKeyPathForAllValuesSpecifier","args":["HKCU\\Software\\Valve\\Steam:LastLogin*"]}
+{"fn":"PortTrimTrailingExplicitType","args":["HKCU\\Software\\Valve\\Steam:LastLogin*"]}
+{"fn":"PortParseRegistryPath","args":["HKCU\\Software\\Valve\\Steam:**"]}
+{"fn":"RegistryKeyPathForAllValuesSpecifier","args":["HKCU\\Software\\Valve\\Steam:**"]}
+{"fn":"PortTrimTrailingExplicitType","args":["HKCU\\Software\\Valve\\Steam:**"]}
+{"fn":"PortParseRegistryPath","args":["HKEY_CURRENT_USER\\Software\\Epic Games\\Unreal Engine\\Identifiers:AccountId"]}
+{"fn":"RegistryKeyPathForAllValuesSpecifier","args":["HKEY_CURRENT_USER\\Software\\Epic Games\\Unreal Engine\\Identifiers:AccountId"]}
+{"fn":"PortTrimTrailingExplicitType","args":["HKEY_CURRENT_USER\\Software\\Epic Games\\Unreal Engine\\Identifiers:AccountId"]}
+{"fn":"PortParseRegistryPath","args":["HKLM\\SOFTWARE\\WOW6432Node\\Ubisoft\\Launcher\\Installs\\635:InstallDir"]}
+{"fn":"RegistryKeyPathForAllValuesSpecifier","args":["HKLM\\SOFTWARE\\WOW6432Node\\Ubisoft\\Launcher\\Installs\\635:InstallDir"]}
+{"fn":"PortTrimTrailingExplicitType","args":["HKLM\\SOFTWARE\\WOW6432Node\\Ubisoft\\Launcher\\Installs\\635:InstallDir"]}
+{"fn":"PortParseRegistryPath","args":["HKEY_LOCAL_MACHINE\\a:b"]}
+{"fn":"RegistryKeyPathForAllValuesSpecifier","args":["HKEY_LOCAL_MACHINE\\a:b"]}
+{"fn":"PortTrimTrailingExplicitType","args":["HKEY_LOCAL_MACHINE\\a:b"]}
+{"fn":"PortParseRegistryPath","args":["hkcr\\steam\\Shell:x"]}
+{"fn":"RegistryKeyPathForAllValuesSpecifier","args":["hkcr\\steam\\Shell:x"]}
+{"fn":"PortTrimTrailingExplicitType","args":["hkcr\\steam\\Shell:x"]}
+{"fn":"PortParseRegistryPath","args":["HKEY_CLASSES_ROOT\\a:b"]}
+{"fn":"RegistryKeyPathForAllValuesSpecifier","args":["HKEY_CLASSES_ROOT\\a:b"]}
+{"fn":"PortTrimTrailingExplicitType","args":["HKEY_CLASSES_ROOT\\a:b"]}
+{"fn":"PortParseRegistryPath","args":["HKU\\S-1-5-18\\a:b"]}
+{"fn":"RegistryKeyPathForAllValuesSpecifier","args":["HKU\\S-1-5-18\\a:b"]}
+{"fn":"PortTrimTrailingExplicitType","args":["HKU\\S-1-5-18\\a:b"]}
+{"fn":"PortParseRegistryPath","args":["HKEY_USERS\\a:b"]}
+{"fn":"RegistryKeyPathForAllValuesSpecifier","args":["HKEY_USERS\\a:b"]}
+{"fn":"PortTrimTrailingExplicitType","args":["HKEY_USERS\\a:b"]}
+{"fn":"PortParseRegistryPath","args":["HKCC\\a:b"]}
+{"fn":"RegistryKeyPathForAllValuesSpecifier","args":["HKCC\\a:b"]}
+{"fn":"PortTrimTrailingExplicitType","args":["HKCC\\a:b"]}
+{"fn":"PortParseRegistryPath","args":["hkey_current_config\\a:b"]}
+{"fn":"RegistryKeyPathForAllValuesSpecifier","args":["hkey_current_config\\a:b"]}
+{"fn":"PortTrimTrailingExplicitType","args":["hkey_current_config\\a:b"]}
+{"fn":"PortParseRegistryPath","args":["HKXX\\a:b"]}
+{"fn":"RegistryKeyPathForAllValuesSpecifier","args":["HKXX\\a:b"]}
+{"fn":"PortTrimTrailingExplicitType","args":["HKXX\\a:b"]}
+{"fn":"PortParseRegistryPath","args":["hkxx\\Ä:b"]}
+{"fn":"RegistryKeyPathForAllValuesSpecifier","args":["hkxx\\Ä:b"]}
+{"fn":"PortTrimTrailingExplicitType","args":["hkxx\\Ä:b"]}
+{"fn":"PortParseRegistryPath","args":["HKCU/Software:x"]}
+{"fn":"RegistryKeyPathForAllValuesSpecifier","args":["HKCU/Software:x"]}
+{"fn":"PortTrimTrailingExplicitType","args":["HKCU/Software:x"]}
+{"fn":"PortParseRegistryPath","args":["HKCU\\Software\\Spiele Ä\\ゲーム:Größe"]}
+{"fn":"RegistryKeyPathForAllValuesSpecifier","args":["HKCU\\Software\\Spiele Ä\\ゲーム:Größe"]}
+{"fn":"PortTrimTrailingExplicitType","args":["HKCU\\Software\\Spiele Ä\\ゲーム:Größe"]}
+{"fn":"PortParseRegistryPath","args":["HKCU\\SOFTWARE\\Wizards Of The Coast\\MTGA:LastLoginString_h123"]}
+{"fn":"RegistryKeyPathForAllValuesSpecifier","args":["HKCU\\SOFTWARE\\Wizards Of The Coast\\MTGA:LastLoginString_h123"]}
+{"fn":"PortTrimTrailingExplicitType","args":["HKCU\\SOFTWARE\\Wizards Of The Coast\\MTGA:LastLoginString_h123"]}
+{"fn":"PortParseRegistryPath","args":["HKCU\\SOFTWARE\\Wizards Of The Coast\\MTGA:WAS-*"]}
+{"fn":"RegistryKeyPathForAllValuesSpecifier","args":["HKCU\\SOFTWARE\\Wizards Of The Coast\\MTGA:WAS-*"]}
+{"fn":"PortTrimTrailingExplicitType","args":["HKCU\\SOFTWARE\\Wizards Of The Coast\\MTGA:WAS-*"]}
+{"fn":"PortParseHiveSubKeyPath","args":["HKCU\\Software\\Valve\\Steam"]}
+{"fn":"PortParseHiveSubKeyPath","args":["HKLM\\a"]}
+{"fn":"PortParseHiveSubKeyPath","args":["hkcr\\a\\b"]}
+{"fn":"PortParseHiveSubKeyPath","args":["HKU\\x"]}
+{"fn":"PortParseHiveSubKeyPath","args":["HKEY_CURRENT_CONFIG\\x"]}
+{"fn":"PortParseHiveSubKeyPath","args":["HKCU"]}
+{"fn":"PortParseHiveSubKeyPath","args":["HKCU\\"]}
+{"fn":"PortParseHiveSubKeyPath","args":[""]}
+{"fn":"PortParseHiveSubKeyPath","args":["  HKCU\\a "]}
+{"fn":"PortParseHiveSubKeyPath","args":["HKXX\\a"]}
+{"fn":"PortParseHiveSubKeyPath","args":["\\a"]}
+{"fn":"PortParseHiveSubKeyPath","args":["HKCU/a"]}
+{"fn":"PortRegistryTypeFromName","args":["REG_SZ"]}
+{"fn":"PortRegistryTypeFromName","args":["sz"]}
+{"fn":"PortRegistryTypeFromName","args":[" Reg_Dword "]}
+{"fn":"PortRegistryTypeFromName","args":["QWORD"]}
+{"fn":"PortRegistryTypeFromName","args":["REG_BINARY"]}
+{"fn":"PortRegistryTypeFromName","args":["binary"]}
+{"fn":"PortRegistryTypeFromName","args":["multi_sz"]}
+{"fn":"PortRegistryTypeFromName","args":["REG_MULTI_SZ"]}
+{"fn":"PortRegistryTypeFromName","args":["EXPAND_SZ"]}
+{"fn":"PortRegistryTypeFromName","args":["reg_expand_sz"]}
+{"fn":"PortRegistryTypeFromName","args":["REG_NONE"]}
+{"fn":"PortRegistryTypeFromName","args":[""]}
+{"fn":"PortRegistryTypeFromName","args":["DWORD2"]}
+{"fn":"PortParseHexString","args":[""]}
+{"fn":"PortCoerceToUint32","args":[""]}
+{"fn":"PortCoerceToUint64","args":[""]}
+{"fn":"PortCoerceToBinary","args":[""]}
+{"fn":"PortRegistryRoundTrip","args":[0,""]}
+{"fn":"PortRegistryRoundTrip","args":[1,""]}
+{"fn":"PortRegistryRoundTrip","args":[2,""]}
+{"fn":"PortRegistryRoundTrip","args":[3,""]}
+{"fn":"PortRegistryRoundTrip","args":[4,""]}
+{"fn":"PortRegistryRoundTrip","args":[7,""]}
+{"fn":"PortRegistryRoundTrip","args":[8,""]}
+{"fn":"PortRegistryRoundTrip","args":[11,""]}
+{"fn":"PortParseHexString","args":[" "]}
+{"fn":"PortCoerceToUint32","args":[" "]}
+{"fn":"PortCoerceToUint64","args":[" "]}
+{"fn":"PortCoerceToBinary","args":[" "]}
+{"fn":"PortRegistryRoundTrip","args":[0," "]}
+{"fn":"PortRegistryRoundTrip","args":[1," "]}
+{"fn":"PortRegistryRoundTrip","args":[2," "]}
+{"fn":"PortRegistryRoundTrip","args":[3," "]}
+{"fn":"PortRegistryRoundTrip","args":[4," "]}
+{"fn":"PortRegistryRoundTrip","args":[7," "]}
+{"fn":"PortRegistryRoundTrip","args":[8," "]}
+{"fn":"PortRegistryRoundTrip","args":[11," "]}
+{"fn":"PortParseHexString","args":["1"]}
+{"fn":"PortCoerceToUint32","args":["1"]}
+{"fn":"PortCoerceToUint64","args":["1"]}
+{"fn":"PortCoerceToBinary","args":["1"]}
+{"fn":"PortRegistryRoundTrip","args":[0,"1"]}
+{"fn":"PortRegistryRoundTrip","args":[1,"1"]}
+{"fn":"PortRegistryRoundTrip","args":[2,"1"]}
+{"fn":"PortRegistryRoundTrip","args":[3,"1"]}
+{"fn":"PortRegistryRoundTrip","args":[4,"1"]}
+{"fn":"PortRegistryRoundTrip","args":[7,"1"]}
+{"fn":"PortRegistryRoundTrip","args":[8,"1"]}
+{"fn":"PortRegistryRoundTrip","args":[11,"1"]}
+{"fn":"PortParseHexString","args":[" 42 "]}
+{"fn":"PortCoerceToUint32","args":[" 42 "]}
+{"fn":"PortCoerceToUint64","args":[" 42 "]}
+{"fn":"PortCoerceToBinary","args":[" 42 "]}
+{"fn":"PortRegistryRoundTrip","args":[0," 42 "]}
+{"fn":"PortRegistryRoundTrip","args":[1," 42 "]}
+{"fn":"PortRegistryRoundTrip","args":[2," 42 "]}
+{"fn":"PortRegistryRoundTrip","args":[3," 42 "]}
+{"fn":"PortRegistryRoundTrip","args":[4," 42 "]}
+{"fn":"PortRegistryRoundTrip","args":[7," 42 "]}
+{"fn":"PortRegistryRoundTrip","args":[8," 42 "]}
+{"fn":"PortRegistryRoundTrip","args":[11," 42 "]}
+{"fn":"PortParseHexString","args":["+1"]}
+{"fn":"PortCoerceToUint32","args":["+1"]}
+{"fn":"PortCoerceToUint64","args":["+1"]}
+{"fn":"PortCoerceToBinary","args":["+1"]}
+{"fn":"PortRegistryRoundTrip","args":[0,"+1"]}
+{"fn":"PortRegistryRoundTrip","args":[1,"+1"]}
+{"fn":"PortRegistryRoundTrip","args":[2,"+1"]}
+{"fn":"PortRegistryRoundTrip","args":[3,"+1"]}
+{"fn":"PortRegistryRoundTrip","args":[4,"+1"]}
+{"fn":"PortRegistryRoundTrip","args":[7,"+1"]}
+{"fn":"PortRegistryRoundTrip","args":[8,"+1"]}
+{"fn":"PortRegistryRoundTrip","args":[11,"+1"]}
+{"fn":"PortParseHexString","args":["-1"]}
+{"fn":"PortCoerceToUint32","args":["-1"]}
+{"fn":"PortCoerceToUint64","args":["-1"]}
+{"fn":"PortCoerceToBinary","args":["-1"]}
+{"fn":"PortRegistryRoundTrip","args":[0,"-1"]}
+{"fn":"PortRegistryRoundTrip","args":[1,"-1"]}
+{"fn":"PortRegistryRoundTrip","args":[2,"-1"]}
+{"fn":"PortRegistryRoundTrip","args":[3,"-1"]}
+{"fn":"PortRegistryRoundTrip","args":[4,"-1"]}
+{"fn":"PortRegistryRoundTrip","args":[7,"-1"]}
+{"fn":"PortRegistryRoundTrip","args":[8,"-1"]}
+{"fn":"PortRegistryRoundTrip","args":[11,"-1"]}
+{"fn":"PortParseHexString","args":["007"]}
+{"fn":"PortCoerceToUint32","args":["007"]}
+{"fn":"PortCoerceToUint64","args":["007"]}
+{"fn":"PortCoerceToBinary","args":["007"]}
+{"fn":"PortRegistryRoundTrip","args":[0,"007"]}
+{"fn":"PortRegistryRoundTrip","args":[1,"007"]}
+{"fn":"PortRegistryRoundTrip","args":[2,"007"]}
+{"fn":"PortRegistryRoundTrip","args":[3,"007"]}
+{"fn":"PortRegistryRoundTrip","args":[4,"007"]}
+{"fn":"PortRegistryRoundTrip","args":[7,"007"]}
+{"fn":"PortRegistryRoundTrip","args":[8,"007"]}
+{"fn":"PortRegistryRoundTrip","args":[11,"007"]}
+{"fn":"PortParseHexString","args":["4294967295"]}
+{"fn":"PortCoerceToUint32","args":["4294967295"]}
+{"fn":"PortCoerceToUint64","args":["4294967295"]}
+{"fn":"PortCoerceToBinary","args":["4294967295"]}
+{"fn":"PortRegistryRoundTrip","args":[0,"4294967295"]}
+{"fn":"PortRegistryRoundTrip","args":[1,"4294967295"]}
+{"fn":"PortRegistryRoundTrip","args":[2,"4294967295"]}
+{"fn":"PortRegistryRoundTrip","args":[3,"4294967295"]}
+{"fn":"PortRegistryRoundTrip","args":[4,"4294967295"]}
+{"fn":"PortRegistryRoundTrip","args":[7,"4294967295"]}
+{"fn":"PortRegistryRoundTrip","args":[8,"4294967295"]}
+{"fn":"PortRegistryRoundTrip","args":[11,"4294967295"]}
+{"fn":"PortParseHexString","args":["4294967296"]}
+{"fn":"PortCoerceToUint32","args":["4294967296"]}
+{"fn":"PortCoerceToUint64","args":["4294967296"]}
+{"fn":"PortCoerceToBinary","args":["4294967296"]}
+{"fn":"PortRegistryRoundTrip","args":[0,"4294967296"]}
+{"fn":"PortRegistryRoundTrip","args":[1,"4294967296"]}
+{"fn":"PortRegistryRoundTrip","args":[2,"4294967296"]}
+{"fn":"PortRegistryRoundTrip","args":[3,"4294967296"]}
+{"fn":"PortRegistryRoundTrip","args":[4,"4294967296"]}
+{"fn":"PortRegistryRoundTrip","args":[7,"4294967296"]}
+{"fn":"PortRegistryRoundTrip","args":[8,"4294967296"]}
+{"fn":"PortRegistryRoundTrip","args":[11,"4294967296"]}
+{"fn":"PortParseHexString","args":["18446744073709551615"]}
+{"fn":"PortCoerceToUint32","args":["18446744073709551615"]}
+{"fn":"PortCoerceToUint64","args":["18446744073709551615"]}
+{"fn":"PortCoerceToBinary","args":["18446744073709551615"]}
+{"fn":"PortRegistryRoundTrip","args":[0,"18446744073709551615"]}
+{"fn":"PortRegistryRoundTrip","args":[1,"18446744073709551615"]}
+{"fn":"PortRegistryRoundTrip","args":[2,"18446744073709551615"]}
+{"fn":"PortRegistryRoundTrip","args":[3,"18446744073709551615"]}
+{"fn":"PortRegistryRoundTrip","args":[4,"18446744073709551615"]}
+{"fn":"PortRegistryRoundTrip","args":[7,"18446744073709551615"]}
+{"fn":"PortRegistryRoundTrip","args":[8,"18446744073709551615"]}
+{"fn":"PortRegistryRoundTrip","args":[11,"18446744073709551615"]}
+{"fn":"PortParseHexString","args":["18446744073709551616"]}
+{"fn":"PortCoerceToUint32","args":["18446744073709551616"]}
+{"fn":"PortCoerceToUint64","args":["18446744073709551616"]}
+{"fn":"PortCoerceToBinary","args":["18446744073709551616"]}
+{"fn":"PortRegistryRoundTrip","args":[0,"18446744073709551616"]}
+{"fn":"PortRegistryRoundTrip","args":[1,"18446744073709551616"]}
+{"fn":"PortRegistryRoundTrip","args":[2,"18446744073709551616"]}
+{"fn":"PortRegistryRoundTrip","args":[3,"18446744073709551616"]}
+{"fn":"PortRegistryRoundTrip","args":[4,"18446744073709551616"]}
+{"fn":"PortRegistryRoundTrip","args":[7,"18446744073709551616"]}
+{"fn":"PortRegistryRoundTrip","args":[8,"18446744073709551616"]}
+{"fn":"PortRegistryRoundTrip","args":[11,"18446744073709551616"]}
+{"fn":"PortParseHexString","args":["1_000"]}
+{"fn":"PortCoerceToUint32","args":["1_000"]}
+{"fn":"PortCoerceToUint64","args":["1_000"]}
+{"fn":"PortCoerceToBinary","args":["1_000"]}
+{"fn":"PortRegistryRoundTrip","args":[0,"1_000"]}
+{"fn":"PortRegistryRoundTrip","args":[1,"1_000"]}
+{"fn":"PortRegistryRoundTrip","args":[2,"1_000"]}
+{"fn":"PortRegistryRoundTrip","args":[3,"1_000"]}
+{"fn":"PortRegistryRoundTrip","args":[4,"1_000"]}
+{"fn":"PortRegistryRoundTrip","args":[7,"1_000"]}
+{"fn":"PortRegistryRoundTrip","args":[8,"1_000"]}
+{"fn":"PortRegistryRoundTrip","args":[11,"1_000"]}
+{"fn":"PortParseHexString","args":["0x10"]}
+{"fn":"PortCoerceToUint32","args":["0x10"]}
+{"fn":"PortCoerceToUint64","args":["0x10"]}
+{"fn":"PortCoerceToBinary","args":["0x10"]}
+{"fn":"PortRegistryRoundTrip","args":[0,"0x10"]}
+{"fn":"PortRegistryRoundTrip","args":[1,"0x10"]}
+{"fn":"PortRegistryRoundTrip","args":[2,"0x10"]}
+{"fn":"PortRegistryRoundTrip","args":[3,"0x10"]}
+{"fn":"PortRegistryRoundTrip","args":[4,"0x10"]}
+{"fn":"PortRegistryRoundTrip","args":[7,"0x10"]}
+{"fn":"PortRegistryRoundTrip","args":[8,"0x10"]}
+{"fn":"PortRegistryRoundTrip","args":[11,"0x10"]}
+{"fn":"PortParseHexString","args":["(hex) 01000000"]}
+{"fn":"PortCoerceToUint32","args":["(hex) 01000000"]}
+{"fn":"PortCoerceToUint64","args":["(hex) 01000000"]}
+{"fn":"PortCoerceToBinary","args":["(hex) 01000000"]}
+{"fn":"PortRegistryRoundTrip","args":[0,"(hex) 01000000"]}
+{"fn":"PortRegistryRoundTrip","args":[1,"(hex) 01000000"]}
+{"fn":"PortRegistryRoundTrip","args":[2,"(hex) 01000000"]}
+{"fn":"PortRegistryRoundTrip","args":[3,"(hex) 01000000"]}
+{"fn":"PortRegistryRoundTrip","args":[4,"(hex) 01000000"]}
+{"fn":"PortRegistryRoundTrip","args":[7,"(hex) 01000000"]}
+{"fn":"PortRegistryRoundTrip","args":[8,"(hex) 01000000"]}
+{"fn":"PortRegistryRoundTrip","args":[11,"(hex) 01000000"]}
+{"fn":"PortParseHexString","args":["(HEX) 01 00 00 80"]}
+{"fn":"PortCoerceToUint32","args":["(HEX) 01 00 00 80"]}
+{"fn":"PortCoerceToUint64","args":["(HEX) 01 00 00 80"]}
+{"fn":"PortCoerceToBinary","args":["(HEX) 01 00 00 80"]}
+{"fn":"PortRegistryRoundTrip","args":[0,"(HEX) 01 00 00 80"]}
+{"fn":"PortRegistryRoundTrip","args":[1,"(HEX) 01 00 00 80"]}
+{"fn":"PortRegistryRoundTrip","args":[2,"(HEX) 01 00 00 80"]}
+{"fn":"PortRegistryRoundTrip","args":[3,"(HEX) 01 00 00 80"]}
+{"fn":"PortRegistryRoundTrip","args":[4,"(HEX) 01 00 00 80"]}
+{"fn":"PortRegistryRoundTrip","args":[7,"(HEX) 01 00 00 80"]}
+{"fn":"PortRegistryRoundTrip","args":[8,"(HEX) 01 00 00 80"]}
+{"fn":"PortRegistryRoundTrip","args":[11,"(HEX) 01 00 00 80"]}
+{"fn":"PortParseHexString","args":["(hex)0100"]}
+{"fn":"PortCoerceToUint32","args":["(hex)0100"]}
+{"fn":"PortCoerceToUint64","args":["(hex)0100"]}
+{"fn":"PortCoerceToBinary","args":["(hex)0100"]}
+{"fn":"PortRegistryRoundTrip","args":[0,"(hex)0100"]}
+{"fn":"PortRegistryRoundTrip","args":[1,"(hex)0100"]}
+{"fn":"PortRegistryRoundTrip","args":[2,"(hex)0100"]}
+{"fn":"PortRegistryRoundTrip","args":[3,"(hex)0100"]}
+{"fn":"PortRegistryRoundTrip","args":[4,"(hex)0100"]}
+{"fn":"PortRegistryRoundTrip","args":[7,"(hex)0100"]}
+{"fn":"PortRegistryRoundTrip","args":[8,"(hex)0100"]}
+{"fn":"PortRegistryRoundTrip","args":[11,"(hex)0100"]}
+{"fn":"PortParseHexString","args":["(hex) "]}
+{"fn":"PortCoerceToUint32","args":["(hex) "]}
+{"fn":"PortCoerceToUint64","args":["(hex) "]}
+{"fn":"PortCoerceToBinary","args":["(hex) "]}
+{"fn":"PortRegistryRoundTrip","args":[0,"(hex) "]}
+{"fn":"PortRegistryRoundTrip","args":[1,"(hex) "]}
+{"fn":"PortRegistryRoundTrip","args":[2,"(hex) "]}
+{"fn":"PortRegistryRoundTrip","args":[3,"(hex) "]}
+{"fn":"PortRegistryRoundTrip","args":[4,"(hex) "]}
+{"fn":"PortRegistryRoundTrip","args":[7,"(hex) "]}
+{"fn":"PortRegistryRoundTrip","args":[8,"(hex) "]}
+{"fn":"PortRegistryRoundTrip","args":[11,"(hex) "]}
+{"fn":"PortParseHexString","args":["(hex)"]}
+{"fn":"PortCoerceToUint32","args":["(hex)"]}
+{"fn":"PortCoerceToUint64","args":["(hex)"]}
+{"fn":"PortCoerceToBinary","args":["(hex)"]}
+{"fn":"PortRegistryRoundTrip","args":[0,"(hex)"]}
+{"fn":"PortRegistryRoundTrip","args":[1,"(hex)"]}
+{"fn":"PortRegistryRoundTrip","args":[2,"(hex)"]}
+{"fn":"PortRegistryRoundTrip","args":[3,"(hex)"]}
+{"fn":"PortRegistryRoundTrip","args":[4,"(hex)"]}
+{"fn":"PortRegistryRoundTrip","args":[7,"(hex)"]}
+{"fn":"PortRegistryRoundTrip","args":[8,"(hex)"]}
+{"fn":"PortRegistryRoundTrip","args":[11,"(hex)"]}
+{"fn":"PortParseHexString","args":["(hex) 0"]}
+{"fn":"PortCoerceToUint32","args":["(hex) 0"]}
+{"fn":"PortCoerceToUint64","args":["(hex) 0"]}
+{"fn":"PortCoerceToBinary","args":["(hex) 0"]}
+{"fn":"PortRegistryRoundTrip","args":[0,"(hex) 0"]}
+{"fn":"PortRegistryRoundTrip","args":[1,"(hex) 0"]}
+{"fn":"PortRegistryRoundTrip","args":[2,"(hex) 0"]}
+{"fn":"PortRegistryRoundTrip","args":[3,"(hex) 0"]}
+{"fn":"PortRegistryRoundTrip","args":[4,"(hex) 0"]}
+{"fn":"PortRegistryRoundTrip","args":[7,"(hex) 0"]}
+{"fn":"PortRegistryRoundTrip","args":[8,"(hex) 0"]}
+{"fn":"PortRegistryRoundTrip","args":[11,"(hex) 0"]}
+{"fn":"PortParseHexString","args":["(hex) xy"]}
+{"fn":"PortCoerceToUint32","args":["(hex) xy"]}
+{"fn":"PortCoerceToUint64","args":["(hex) xy"]}
+{"fn":"PortCoerceToBinary","args":["(hex) xy"]}
+{"fn":"PortRegistryRoundTrip","args":[0,"(hex) xy"]}
+{"fn":"PortRegistryRoundTrip","args":[1,"(hex) xy"]}
+{"fn":"PortRegistryRoundTrip","args":[2,"(hex) xy"]}
+{"fn":"PortRegistryRoundTrip","args":[3,"(hex) xy"]}
+{"fn":"PortRegistryRoundTrip","args":[4,"(hex) xy"]}
+{"fn":"PortRegistryRoundTrip","args":[7,"(hex) xy"]}
+{"fn":"PortRegistryRoundTrip","args":[8,"(hex) xy"]}
+{"fn":"PortRegistryRoundTrip","args":[11,"(hex) xy"]}
+{"fn":"PortParseHexString","args":["(hex) 0102030405"]}
+{"fn":"PortCoerceToUint32","args":["(hex) 0102030405"]}
+{"fn":"PortCoerceToUint64","args":["(hex) 0102030405"]}
+{"fn":"PortCoerceToBinary","args":["(hex) 0102030405"]}
+{"fn":"PortRegistryRoundTrip","args":[0,"(hex) 0102030405"]}
+{"fn":"PortRegistryRoundTrip","args":[1,"(hex) 0102030405"]}
+{"fn":"PortRegistryRoundTrip","args":[2,"(hex) 0102030405"]}
+{"fn":"PortRegistryRoundTrip","args":[3,"(hex) 0102030405"]}
+{"fn":"PortRegistryRoundTrip","args":[4,"(hex) 0102030405"]}
+{"fn":"PortRegistryRoundTrip","args":[7,"(hex) 0102030405"]}
+{"fn":"PortRegistryRoundTrip","args":[8,"(hex) 0102030405"]}
+{"fn":"PortRegistryRoundTrip","args":[11,"(hex) 0102030405"]}
+{"fn":"PortParseHexString","args":["(hex) DEADbeef"]}
+{"fn":"PortCoerceToUint32","args":["(hex) DEADbeef"]}
+{"fn":"PortCoerceToUint64","args":["(hex) DEADbeef"]}
+{"fn":"PortCoerceToBinary","args":["(hex) DEADbeef"]}
+{"fn":"PortRegistryRoundTrip","args":[0,"(hex) DEADbeef"]}
+{"fn":"PortRegistryRoundTrip","args":[1,"(hex) DEADbeef"]}
+{"fn":"PortRegistryRoundTrip","args":[2,"(hex) DEADbeef"]}
+{"fn":"PortRegistryRoundTrip","args":[3,"(hex) DEADbeef"]}
+{"fn":"PortRegistryRoundTrip","args":[4,"(hex) DEADbeef"]}
+{"fn":"PortRegistryRoundTrip","args":[7,"(hex) DEADbeef"]}
+{"fn":"PortRegistryRoundTrip","args":[8,"(hex) DEADbeef"]}
+{"fn":"PortRegistryRoundTrip","args":[11,"(hex) DEADbeef"]}
+{"fn":"PortParseHexString","args":["aabb"]}
+{"fn":"PortCoerceToUint32","args":["aabb"]}
+{"fn":"PortCoerceToUint64","args":["aabb"]}
+{"fn":"PortCoerceToBinary","args":["aabb"]}
+{"fn":"PortRegistryRoundTrip","args":[0,"aabb"]}
+{"fn":"PortRegistryRoundTrip","args":[1,"aabb"]}
+{"fn":"PortRegistryRoundTrip","args":[2,"aabb"]}
+{"fn":"PortRegistryRoundTrip","args":[3,"aabb"]}
+{"fn":"PortRegistryRoundTrip","args":[4,"aabb"]}
+{"fn":"PortRegistryRoundTrip","args":[7,"aabb"]}
+{"fn":"PortRegistryRoundTrip","args":[8,"aabb"]}
+{"fn":"PortRegistryRoundTrip","args":[11,"aabb"]}
+{"fn":"PortParseHexString","args":["aa bb"]}
+{"fn":"PortCoerceToUint32","args":["aa bb"]}
+{"fn":"PortCoerceToUint64","args":["aa bb"]}
+{"fn":"PortCoerceToBinary","args":["aa bb"]}
+{"fn":"PortRegistryRoundTrip","args":[0,"aa bb"]}
+{"fn":"PortRegistryRoundTrip","args":[1,"aa bb"]}
+{"fn":"PortRegistryRoundTrip","args":[2,"aa bb"]}
+{"fn":"PortRegistryRoundTrip","args":[3,"aa bb"]}
+{"fn":"PortRegistryRoundTrip","args":[4,"aa bb"]}
+{"fn":"PortRegistryRoundTrip","args":[7,"aa bb"]}
+{"fn":"PortRegistryRoundTrip","args":[8,"aa bb"]}
+{"fn":"PortRegistryRoundTrip","args":[11,"aa bb"]}
+{"fn":"PortParseHexString","args":["aa\tbb"]}
+{"fn":"PortCoerceToUint32","args":["aa\tbb"]}
+{"fn":"PortCoerceToUint64","args":["aa\tbb"]}
+{"fn":"PortCoerceToBinary","args":["aa\tbb"]}
+{"fn":"PortRegistryRoundTrip","args":[0,"aa\tbb"]}
+{"fn":"PortRegistryRoundTrip","args":[1,"aa\tbb"]}
+{"fn":"PortRegistryRoundTrip","args":[2,"aa\tbb"]}
+{"fn":"PortRegistryRoundTrip","args":[3,"aa\tbb"]}
+{"fn":"PortRegistryRoundTrip","args":[4,"aa\tbb"]}
+{"fn":"PortRegistryRoundTrip","args":[7,"aa\tbb"]}
+{"fn":"PortRegistryRoundTrip","args":[8,"aa\tbb"]}
+{"fn":"PortRegistryRoundTrip","args":[11,"aa\tbb"]}
+{"fn":"PortParseHexString","args":["player one"]}
+{"fn":"PortCoerceToUint32","args":["player one"]}
+{"fn":"PortCoerceToUint64","args":["player one"]}
+{"fn":"PortCoerceToBinary","args":["player one"]}
+{"fn":"PortRegistryRoundTrip","args":[0,"player one"]}
+{"fn":"PortRegistryRoundTrip","args":[1,"player one"]}
+{"fn":"PortRegistryRoundTrip","args":[2,"player one"]}
+{"fn":"PortRegistryRoundTrip","args":[3,"player one"]}
+{"fn":"PortRegistryRoundTrip","args":[4,"player one"]}
+{"fn":"PortRegistryRoundTrip","args":[7,"player one"]}
+{"fn":"PortRegistryRoundTrip","args":[8,"player one"]}
+{"fn":"PortRegistryRoundTrip","args":[11,"player one"]}
+{"fn":"PortParseHexString","args":[" player one "]}
+{"fn":"PortCoerceToUint32","args":[" player one "]}
+{"fn":"PortCoerceToUint64","args":[" player one "]}
+{"fn":"PortCoerceToBinary","args":[" player one "]}
+{"fn":"PortRegistryRoundTrip","args":[0," player one "]}
+{"fn":"PortRegistryRoundTrip","args":[1," player one "]}
+{"fn":"PortRegistryRoundTrip","args":[2," player one "]}
+{"fn":"PortRegistryRoundTrip","args":[3," player one "]}
+{"fn":"PortRegistryRoundTrip","args":[4," player one "]}
+{"fn":"PortRegistryRoundTrip","args":[7," player one "]}
+{"fn":"PortRegistryRoundTrip","args":[8," player one "]}
+{"fn":"PortRegistryRoundTrip","args":[11," player one "]}
+{"fn":"PortParseHexString","args":["Größe ゲーム 😀"]}
+{"fn":"PortCoerceToUint32","args":["Größe ゲーム 😀"]}
+{"fn":"PortCoerceToUint64","args":["Größe ゲーム 😀"]}
+{"fn":"PortCoerceToBinary","args":["Größe ゲーム 😀"]}
+{"fn":"PortRegistryRoundTrip","args":[0,"Größe ゲーム 😀"]}
+{"fn":"PortRegistryRoundTrip","args":[1,"Größe ゲーム 😀"]}
+{"fn":"PortRegistryRoundTrip","args":[2,"Größe ゲーム 😀"]}
+{"fn":"PortRegistryRoundTrip","args":[3,"Größe ゲーム 😀"]}
+{"fn":"PortRegistryRoundTrip","args":[4,"Größe ゲーム 😀"]}
+{"fn":"PortRegistryRoundTrip","args":[7,"Größe ゲーム 😀"]}
+{"fn":"PortRegistryRoundTrip","args":[8,"Größe ゲーム 😀"]}
+{"fn":"PortRegistryRoundTrip","args":[11,"Größe ゲーム 😀"]}
+{"fn":"PortParseHexString","args":["%AppData%\\x"]}
+{"fn":"PortCoerceToUint32","args":["%AppData%\\x"]}
+{"fn":"PortCoerceToUint64","args":["%AppData%\\x"]}
+{"fn":"PortCoerceToBinary","args":["%AppData%\\x"]}
+{"fn":"PortRegistryRoundTrip","args":[0,"%AppData%\\x"]}
+{"fn":"PortRegistryRoundTrip","args":[1,"%AppData%\\x"]}
+{"fn":"PortRegistryRoundTrip","args":[2,"%AppData%\\x"]}
+{"fn":"PortRegistryRoundTrip","args":[3,"%AppData%\\x"]}
+{"fn":"PortRegistryRoundTrip","args":[4,"%AppData%\\x"]}
+{"fn":"PortRegistryRoundTrip","args":[7,"%AppData%\\x"]}
+{"fn":"PortRegistryRoundTrip","args":[8,"%AppData%\\x"]}
+{"fn":"PortRegistryRoundTrip","args":[11,"%AppData%\\x"]}
+{"fn":"PortParseHexString","args":["a\u0000b"]}
+{"fn":"PortCoerceToUint32","args":["a\u0000b"]}
+{"fn":"PortCoerceToUint64","args":["a\u0000b"]}
+{"fn":"PortCoerceToBinary","args":["a\u0000b"]}
+{"fn":"PortRegistryRoundTrip","args":[0,"a\u0000b"]}
+{"fn":"PortRegistryRoundTrip","args":[1,"a\u0000b"]}
+{"fn":"PortRegistryRoundTrip","args":[2,"a\u0000b"]}
+{"fn":"PortRegistryRoundTrip","args":[3,"a\u0000b"]}
+{"fn":"PortRegistryRoundTrip","args":[4,"a\u0000b"]}
+{"fn":"PortRegistryRoundTrip","args":[7,"a\u0000b"]}
+{"fn":"PortRegistryRoundTrip","args":[8,"a\u0000b"]}
+{"fn":"PortRegistryRoundTrip","args":[11,"a\u0000b"]}
+{"fn":"PortParseHexString","args":["a\u0000b\u0000"]}
+{"fn":"PortCoerceToUint32","args":["a\u0000b\u0000"]}
+{"fn":"PortCoerceToUint64","args":["a\u0000b\u0000"]}
+{"fn":"PortCoerceToBinary","args":["a\u0000b\u0000"]}
+{"fn":"PortRegistryRoundTrip","args":[0,"a\u0000b\u0000"]}
+{"fn":"PortRegistryRoundTrip","args":[1,"a\u0000b\u0000"]}
+{"fn":"PortRegistryRoundTrip","args":[2,"a\u0000b\u0000"]}
+{"fn":"PortRegistryRoundTrip","args":[3,"a\u0000b\u0000"]}
+{"fn":"PortRegistryRoundTrip","args":[4,"a\u0000b\u0000"]}
+{"fn":"PortRegistryRoundTrip","args":[7,"a\u0000b\u0000"]}
+{"fn":"PortRegistryRoundTrip","args":[8,"a\u0000b\u0000"]}
+{"fn":"PortRegistryRoundTrip","args":[11,"a\u0000b\u0000"]}
+{"fn":"PortParseHexString","args":["a\u0000\u0000b\u0000"]}
+{"fn":"PortCoerceToUint32","args":["a\u0000\u0000b\u0000"]}
+{"fn":"PortCoerceToUint64","args":["a\u0000\u0000b\u0000"]}
+{"fn":"PortCoerceToBinary","args":["a\u0000\u0000b\u0000"]}
+{"fn":"PortRegistryRoundTrip","args":[0,"a\u0000\u0000b\u0000"]}
+{"fn":"PortRegistryRoundTrip","args":[1,"a\u0000\u0000b\u0000"]}
+{"fn":"PortRegistryRoundTrip","args":[2,"a\u0000\u0000b\u0000"]}
+{"fn":"PortRegistryRoundTrip","args":[3,"a\u0000\u0000b\u0000"]}
+{"fn":"PortRegistryRoundTrip","args":[4,"a\u0000\u0000b\u0000"]}
+{"fn":"PortRegistryRoundTrip","args":[7,"a\u0000\u0000b\u0000"]}
+{"fn":"PortRegistryRoundTrip","args":[8,"a\u0000\u0000b\u0000"]}
+{"fn":"PortRegistryRoundTrip","args":[11,"a\u0000\u0000b\u0000"]}
+{"fn":"PortParseHexString","args":["\u0000"]}
+{"fn":"PortCoerceToUint32","args":["\u0000"]}
+{"fn":"PortCoerceToUint64","args":["\u0000"]}
+{"fn":"PortCoerceToBinary","args":["\u0000"]}
+{"fn":"PortRegistryRoundTrip","args":[0,"\u0000"]}
+{"fn":"PortRegistryRoundTrip","args":[1,"\u0000"]}
+{"fn":"PortRegistryRoundTrip","args":[2,"\u0000"]}
+{"fn":"PortRegistryRoundTrip","args":[3,"\u0000"]}
+{"fn":"PortRegistryRoundTrip","args":[4,"\u0000"]}
+{"fn":"PortRegistryRoundTrip","args":[7,"\u0000"]}
+{"fn":"PortRegistryRoundTrip","args":[8,"\u0000"]}
+{"fn":"PortRegistryRoundTrip","args":[11,"\u0000"]}
+{"fn":"PortParseHexString","args":["(hex"]}
+{"fn":"PortCoerceToUint32","args":["(hex"]}
+{"fn":"PortCoerceToUint64","args":["(hex"]}
+{"fn":"PortCoerceToBinary","args":["(hex"]}
+{"fn":"PortRegistryRoundTrip","args":[0,"(hex"]}
+{"fn":"PortRegistryRoundTrip","args":[1,"(hex"]}
+{"fn":"PortRegistryRoundTrip","args":[2,"(hex"]}
+{"fn":"PortRegistryRoundTrip","args":[3,"(hex"]}
+{"fn":"PortRegistryRoundTrip","args":[4,"(hex"]}
+{"fn":"PortRegistryRoundTrip","args":[7,"(hex"]}
+{"fn":"PortRegistryRoundTrip","args":[8,"(hex"]}
+{"fn":"PortRegistryRoundTrip","args":[11,"(hex"]}
+{"fn":"PortParseHexString","args":["(ｈｅｘ) 01"]}
+{"fn":"PortCoerceToUint32","args":["(ｈｅｘ) 01"]}
+{"fn":"PortCoerceToUint64","args":["(ｈｅｘ) 01"]}
+{"fn":"PortCoerceToBinary","args":["(ｈｅｘ) 01"]}
+{"fn":"PortRegistryRoundTrip","args":[0,"(ｈｅｘ) 01"]}
+{"fn":"PortRegistryRoundTrip","args":[1,"(ｈｅｘ) 01"]}
+{"fn":"PortRegistryRoundTrip","args":[2,"(ｈｅｘ) 01"]}
+{"fn":"PortRegistryRoundTrip","args":[3,"(ｈｅｘ) 01"]}
+{"fn":"PortRegistryRoundTrip","args":[4,"(ｈｅｘ) 01"]}
+{"fn":"PortRegistryRoundTrip","args":[7,"(ｈｅｘ) 01"]}
+{"fn":"PortRegistryRoundTrip","args":[8,"(ｈｅｘ) 01"]}
+{"fn":"PortRegistryRoundTrip","args":[11,"(ｈｅｘ) 01"]}
+{"fn":"PortFormatRegistryValue","args":[1,""]}
+{"fn":"PortFormatRegistryValue","args":[1,"player one"]}
+{"fn":"PortFormatRegistryValue","args":[1,"Ä\u0000b"]}
+{"fn":"PortFormatRegistryValue","args":[4,"0"]}
+{"fn":"PortFormatRegistryValue","args":[4,"4294967295"]}
+{"fn":"PortFormatRegistryValue","args":[11,"18446744073709551615"]}
+{"fn":"PortFormatRegistryValue","args":[3,""]}
+{"fn":"PortFormatRegistryValue","args":[3,"00"]}
+{"fn":"PortFormatRegistryValue","args":[3,"deadbeef01"]}
+{"fn":"PortHexEncodeBinary","args":[""]}
+{"fn":"PortHexEncodeBinary","args":["00"]}
+{"fn":"PortHexEncodeBinary","args":["deadbeef01"]}

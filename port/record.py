@@ -61,7 +61,7 @@ def kept_functions(rust_file):
         if not line.startswith("#"):
             go_file, _, name, _, target = line.split("\t")
             if target == rust_file:
-                kept[go_file.rpartition("/")[0]].append(name)
+                kept[go_file.rpartition("/")[0]].append((go_file.rpartition("/")[2], name))
     if not kept:
         sys.exit(f"port/keep.txt has no function for {rust_file}")
     return dict(sorted(kept.items()))
@@ -82,16 +82,20 @@ def read_packages(kept, unit, system):
         public = {name: comment for name, comment in all_functions.items() if name[0].isupper()}
         by_hand = functions(file for file in files if file.name.startswith(f"doors_{unit}"))
         chosen = {}
-        for name in names:
+        # TcNo has another function with the same name for Linux if keep.txt names a file for Windows.
+        # Only a door written by hand can ask for that one.
+        built = {file.name for file in files}
+        absent = {name for file, name in names if file not in built}
+        for _, name in names:
             door = f"Port{name[0].upper()}{name[1:]}"
-            chosen[name] = door if door in public else name if name in public else None
+            found = by_hand if name in absent else public
+            chosen[name] = door if door in found else name if name in found else None
         wanted = {*chosen.values(), *(name for name in by_hand if name.startswith("Port"))} - {None}
-        code = "".join(file.read_text(encoding="utf-8") for file in files)
         packages.append(Package(
             path, system, files[0].name if files else "", chosen, wanted,
             other=[name for name in public if name not in wanted],
             only_inputs={name for name, comment in public.items() if "//port:only-inputs" in comment},
-            absent={name for name in names if not re.search(rf"^func (\([^)]*\) )?{name}[(\[]", code, re.M)},
+            absent=absent,
         ))
     return packages
 

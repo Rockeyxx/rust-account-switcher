@@ -118,6 +118,8 @@ Functions of `keep.txt` that cannot be compared:
 | --- | --- |
 | `copyOpErr` | It is not ported. It puts the name of the launcher into the text of an error. In Rust, the text in `System` already says what was tried |
 | `syncDirBestEffort` | It is a part of `write` in `fsutil.rs`, and it returns nothing |
+| `coerceToString` | It turns a value of any Go type into text. In Rust the value is text already |
+| `isVolumeRoot` | This is compared, but not with `//`. TcNo asks it only about clean paths, and Windows writes that one as `\\` |
 | `isSharingViolationErr` | `Cause::of` takes its place, and it looks at the number. On Linux it also knows error 26, a running program that cannot be written. TcNo does not, and that input was left out |
 
 ## Take over a later version of TcNo
