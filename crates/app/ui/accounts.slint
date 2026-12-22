@@ -1,5 +1,5 @@
 import { Theme } from "theme.slint";
-import { State } from "state.slint";
+import { State, Mode } from "state.slint";
 import { AccountRow, Scroller, QuietButton, MainButton, Glyphs, Words } from "parts.slint";
 
 component Heading inherits Words {
@@ -24,7 +24,7 @@ export component AccountsPage inherits VerticalLayout {
         }
         Rectangle { y: 27px; height: 1px; background: Theme.line; }
     }
-    Scroller {
+    scroller := Scroller {
         vertical-stretch: 1;
         content-height: rows.preferred-height;
         accessible-role: list;
@@ -37,8 +37,12 @@ export component AccountsPage inherits VerticalLayout {
                 picked: account.id == State.picked;
                 place: i;
                 places: State.accounts.length;
-                tab-stop: self.picked || account.active;
+                tab-stop: self.picked || account.active || (State.no-stop && i == 0);
+                locked: State.mode == Mode.job;
                 clicked => { State.pick(account.id); }
+                double-clicked => { State.switch-to(account.id); }
+                edit => { State.edit(account.id); }
+                shown => { scroller.show(self.y, self.height); }
             }
             if State.accounts.length == 0: Rectangle {
                 height: 75px;
@@ -50,9 +54,15 @@ export component AccountsPage inherits VerticalLayout {
 }
 
 export component AccountsFoot inherits HorizontalLayout {
+    property <bool> idle: State.mode == Mode.idle;
     spacing: 8px;
-    QuietButton { text: "Add account"; glyph: Glyphs.plus; }
-    if State.renew != "": QuietButton { text: State.renew; tone: Theme.soon; }
+    QuietButton { text: "Add account"; glyph: Glyphs.plus; enabled: root.idle; clicked => { State.add(); } }
+    if State.renew != "": QuietButton { text: State.renew; tone: Theme.soon; enabled: root.idle; clicked => { State.renew-all(); } }
     Rectangle { horizontal-stretch: 1; }
-    if State.switch != "": MainButton { text: State.switch; glyph: Glyphs.enter; }
+    if State.switch != "": MainButton {
+        text: State.switch;
+        glyph: State.mode == Mode.job ? "" : Glyphs.enter;
+        enabled: root.idle;
+        clicked => { State.switch-to(""); }
+    }
 }

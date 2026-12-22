@@ -15,6 +15,7 @@ component SidebarItem inherits Pressable {
     accessible-item-selectable: true;
     accessible-item-selected: current;
     animate tone { duration: Theme.quick; }
+    changed focused => { State.in-sidebar = self.focused; }
 
     if current: Rectangle {
         border-radius: 5px;

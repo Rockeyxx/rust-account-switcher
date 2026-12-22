@@ -1,49 +1,67 @@
-//! Connects the window to the accounts.
+//! Connects the window to the jobs and paints what the desk says.
 
-use std::{cell::RefCell, rc::Rc};
+use std::{
+    cell::RefCell,
+    rc::Rc,
+    sync::{Arc, mpsc},
+    time::Duration,
+};
 
-use slint::{ComponentHandle, Image, Model, ModelRc, PlatformError, SharedString, VecModel};
+use raswitcher_core::{dates::Ago, os::Clock};
+use slint::{
+    ComponentHandle, Image, Model, ModelRc, PlatformError, SharedString, Timer, TimerMode, VecModel,
+};
+use time::OffsetDateTime;
 
 use crate::{
-    pictures::Place,
-    texts,
-    ui::{AccountItem, App, LauncherItem, Level, Page, State, Status},
-    views::{Account, Content, Kind, Launcher, Life, Moment},
+    desk::{Asking, Desk, Draft, Focus, Mode, Working},
+    pictures::{Gallery, Place},
+    texts::{self, Names, Question, Sign},
+    ui::{self, AccountItem, App, Glyphs, LauncherItem, Level, Page, State, Status},
+    views::{Account, Launcher, Life},
+    worker::{Backend, Report, Wish},
 };
 
 /// Accounts with at most this many days left get a warning.
-const WARN_DAYS: i64 = 20;
+const WARN_DAYS: u32 = 20;
+/// How often the seconds of a running job are painted.
+const TICK: Duration = Duration::from_millis(100);
 
 /// The open window. It closes when this is dropped.
 pub struct Window {
     ui: App,
-    desk: Rc<RefCell<Desk>>,
+    table: Rc<Table>,
 }
 
-/// What the window shows at the moment.
-struct Desk {
-    content: Content,
-    /// Place of the open launcher.
-    open: usize,
-    picked: Option<String>,
-    query: String,
-    page: Page,
+/// Everything that a callback of the window needs.
+struct Table {
+    ui: slint::Weak<App>,
+    backend: Arc<dyn Backend>,
+    desk: RefCell<Desk>,
+    reports: mpsc::Receiver<Report>,
+    gallery: Gallery,
+    /// Runs only during a job.
+    clock: Timer,
 }
 
 impl Window {
-    pub fn new(content: Content) -> Result<Self, PlatformError> {
+    pub fn new(backend: Arc<dyn Backend>) -> Result<Self, PlatformError> {
         let ui = App::new()?;
-        let desk = Desk {
-            picked: content.launchers.first().and_then(Launcher::first_choice),
-            content,
-            open: 0,
-            query: String::new(),
-            page: Page::Accounts,
+        let (sender, reports) = mpsc::channel();
+        let weak = ui.as_weak();
+        let wake = move || {
+            // Without an event loop, as in the tests, somebody else calls `reported`.
+            let _ = weak.upgrade_in_event_loop(|ui| ui.global::<State>().invoke_reported());
         };
-        let window = Self {
-            ui,
-            desk: Rc::new(RefCell::new(desk)),
-        };
+        let table = Rc::new(Table {
+            ui: ui.as_weak(),
+            desk: RefCell::new(Desk::new(Arc::clone(&backend), sender, wake)),
+            backend,
+            reports,
+            gallery: Gallery::default(),
+            clock: Timer::default(),
+        });
+        let window = Self { ui, table };
         window
             .ui
             .global::<State>()
@@ -67,105 +85,387 @@ impl Window {
 
     /// Writes everything that has changed into the window.
     pub fn paint(&self) {
-        self.desk.borrow().paint(&self.ui);
+        self.table.paint(&self.ui);
+    }
+
+    /// A function that changes what the window shows and paints it.
+    pub fn changer(&self) -> impl Fn(&dyn Fn(&mut Desk)) + 'static {
+        let table = Rc::clone(&self.table);
+        move |change| table.change(change)
     }
 
     fn connect(&self) {
         let state = self.ui.global::<State>();
-        state.on_open_launcher(self.with(|desk, id: SharedString| desk.open_launcher(&id)));
-        state.on_open_page(self.with(|desk, page| desk.page = page));
-        state.on_pick(self.with(|desk, id: SharedString| desk.pick(&id)));
-        state.on_search(self.with(|desk, query: SharedString| {
-            desk.query = query.into();
-            desk.page = Page::Accounts;
-        }));
+        macro_rules! connect {
+            ($($on:ident($($value:ident: $kind:ty),*) => $change:expr;)*) => {$({
+                let table = Rc::clone(&self.table);
+                let change = $change;
+                state.$on(move |$($value: $kind),*| table.change(|desk| change(desk $(, $value.clone())*)));
+            })*};
+        }
+        connect! {
+            on_open_launcher(id: SharedString) => |desk: &mut Desk, id: SharedString| desk.open_launcher(&id);
+            on_open_page(page: Page) => Desk::open_page;
+            on_pick(id: SharedString) => |desk: &mut Desk, id: SharedString| desk.pick(&id);
+            on_pick_next(forward: bool) => Desk::pick_next;
+            on_search(text: SharedString) => |desk: &mut Desk, text: SharedString| desk.search(&text);
+            on_switch_to(id: SharedString) => |desk: &mut Desk, id: SharedString| {
+                if id.is_empty() { desk.switch_to_picked() } else { desk.switch(&id) }
+            };
+            on_edit(id: SharedString) => |desk: &mut Desk, id: SharedString| desk.edit(&id);
+            on_add() => Desk::add;
+            on_renew_all() => Desk::renew;
+            on_install_update() => Desk::update;
+            on_cancel_job() => |desk: &mut Desk| desk.wish(Wish::Cancel);
+            on_signed_in() => |desk: &mut Desk| desk.wish(Wish::SignedIn);
+            on_answer(yes: bool) => |desk: &mut Desk, yes| if yes { desk.yes() } else { desk.no() };
+            on_type_label(text: SharedString) => |desk: &mut Desk, text: SharedString| desk.type_label(&text);
+            on_use_own_picture() => Desk::use_launchers_picture;
+            on_remove() => Desk::ask_to_remove;
+            on_save() => Desk::save;
+            on_cancel_edit() => Desk::cancel_edit;
+        }
+        let table = Rc::clone(&self.table);
+        state.on_choose_picture(move || {
+            // The dialog comes first, because the window goes on working behind it.
+            if let Some(file) = table.backend.choose_picture() {
+                table.change(|desk| desk.use_picture(&file));
+            }
+        });
+        let table = Rc::clone(&self.table);
+        state.on_reported(move || {
+            table.change(|desk| {
+                table
+                    .reports
+                    .try_iter()
+                    .for_each(|report| desk.report(report))
+            });
+        });
+    }
+}
+
+impl Table {
+    fn change(self: &Rc<Self>, change: impl FnOnce(&mut Desk)) {
+        change(&mut self.desk.borrow_mut());
+        let Some(ui) = self.ui.upgrade() else {
+            return;
+        };
+        self.paint(&ui);
+        if self.desk.borrow().quits {
+            // The event loop ends with its last window.
+            let _ = ui.hide();
+        }
     }
 
-    /// Makes a callback that changes the desk and then paints the window.
-    fn with<T: 'static>(&self, change: impl Fn(&mut Desk, T) + 'static) -> impl Fn(T) + 'static {
-        let (ui, desk) = (self.ui.as_weak(), Rc::clone(&self.desk));
-        move |value| {
-            change(&mut desk.borrow_mut(), value);
-            if let Some(ui) = ui.upgrade() {
-                desk.borrow().paint(&ui);
-            }
+    fn paint(self: &Rc<Self>, ui: &App) {
+        let painter = Painter {
+            state: ui.global::<State>(),
+            glyphs: ui.global::<Glyphs>(),
+            gallery: &self.gallery,
+            clock: self.backend.clock(),
+            now: self.backend.clock().now(),
+            scale: ui.window().scale_factor(),
+        };
+        let mut desk = self.desk.borrow_mut();
+        let focus = desk.focus.take();
+        painter.paint(&desk);
+        painter.focus(focus);
+        self.keep_time(matches!(desk.mode, Mode::Working(_)));
+    }
+
+    fn keep_time(self: &Rc<Self>, works: bool) {
+        if !works {
+            self.clock.stop();
+        } else if !self.clock.running() {
+            let table = Rc::downgrade(self);
+            self.clock.start(TimerMode::Repeated, TICK, move || {
+                let Some(table) = table.upgrade() else {
+                    return;
+                };
+                if let (Some(ui), Mode::Working(working)) =
+                    (table.ui.upgrade(), &table.desk.borrow().mode)
+                {
+                    ui.global::<State>().set_clock(working.seconds().into());
+                }
+            });
         }
     }
 }
 
-impl Desk {
-    fn launcher(&self) -> Option<&Launcher> {
-        self.content.launchers.get(self.open)
-    }
+/// Writes the desk into the window.
+struct Painter<'a> {
+    state: State<'a>,
+    glyphs: Glyphs<'a>,
+    gallery: &'a Gallery,
+    clock: &'a dyn Clock,
+    now: OffsetDateTime,
+    scale: f32,
+}
 
-    fn open_launcher(&mut self, id: &str) {
-        let Some(place) = self
-            .content
-            .launchers
-            .iter()
-            .position(|launcher| launcher.id == id)
-        else {
-            return;
-        };
-        self.open = place;
-        self.page = Page::Accounts;
-        self.query.clear();
-        self.picked = self.content.launchers[place].first_choice();
-    }
-
-    /// A click on the signed-in account selects nothing, because there is nothing to switch.
-    fn pick(&mut self, id: &str) {
-        let active = self
-            .launcher()
-            .is_some_and(|l| l.signed_in.as_deref() == Some(id));
-        self.picked = (!active).then(|| id.into());
-    }
-
-    fn paint(&self, ui: &App) {
-        let state = ui.global::<State>();
-        let scale = ui.window().scale_factor();
-        let now = Moment::now();
-        state.set_page(self.page);
-        if state.get_query() != self.query {
-            state.set_query(self.query.as_str().into());
+impl Painter<'_> {
+    fn paint(&self, desk: &Desk) {
+        let state = &self.state;
+        state.set_page(desk.page);
+        if state.get_query() != desk.query {
+            state.set_query(desk.query.as_str().into());
         }
-        let update = self.content.update.as_deref().map(texts::update_to);
+        let update = desk.content.update.as_deref().map(texts::update_to);
         state.set_update(update.unwrap_or_default().into());
-        let launchers = self.content.launchers.iter().map(launcher_item).collect();
+        let launchers = desk.content.launchers.iter().map(launcher_item).collect();
         state.set_launchers(updated(&state.get_launchers(), launchers));
 
-        let Some(launcher) = self.launcher() else {
+        let Some(launcher) = desk.launcher() else {
             state.set_status(Status {
                 title: texts::NO_LAUNCHER.into(),
                 text: texts::NO_LAUNCHER_YET.into(),
-                nobody: true,
+                framed: true,
                 ..Status::default()
             });
             return;
         };
         state.set_launcher(launcher.id.as_str().into());
-        let found = launcher.found(&self.query);
-        let rows = found
-            .iter()
-            .map(|a| account_item(launcher, a, now, scale))
-            .collect();
-        state.set_accounts(updated(&state.get_accounts(), rows));
-        state.set_nothing(
-            texts::empty_list(&launcher.name, &self.query, !launcher.accounts.is_empty()).into(),
-        );
-        state.set_has_dates(launcher.kind == Kind::Steam);
-        state.set_status(status(launcher, now, scale));
+        self.list(desk, launcher);
+        self.foot(desk, launcher);
+        self.display(desk, launcher);
+    }
 
-        let due = launcher.renewable(now).len();
-        state.set_renew(if due == 0 {
-            "".into()
-        } else {
-            texts::renew(due).into()
+    fn list(&self, desk: &Desk, launcher: &Launcher) {
+        let state = &self.state;
+        let found = launcher.found(&desk.query);
+        let stop = found.iter().any(|account| {
+            launcher.is_active(account) || desk.picked.as_ref() == Some(&account.id)
         });
-        let picked = self.picked.as_deref().and_then(|id| launcher.account(id));
-        state.set_picked(picked.map(|a| a.id.as_str()).unwrap_or_default().into());
-        let switch = picked.map(|a| texts::switch_to(a.shown_name(), launcher.life(a, now)));
-        state.set_switch(switch.unwrap_or_default().into());
+        let rows = found.iter().map(|a| self.account_item(launcher, a));
+        state.set_accounts(updated(&state.get_accounts(), rows.collect()));
+        state.set_no_stop(!stop);
+        state.set_picked(desk.picked.as_deref().unwrap_or_default().into());
+        let has_accounts = !launcher.accounts.is_empty();
+        state.set_nothing(texts::empty_list(&launcher.name, &desk.query, has_accounts).into());
+        state.set_has_dates(launcher.kind == crate::views::Kind::Steam);
+    }
+
+    fn foot(&self, desk: &Desk, launcher: &Launcher) {
+        let due = launcher.renewable(self.now).len();
+        let renew = if due == 0 {
+            String::new()
+        } else {
+            texts::renew(due)
+        };
+        self.state.set_renew(renew.into());
+        let picked = desk.picked.as_deref().and_then(|id| launcher.account(id));
+        let switch = match &desk.mode {
+            Mode::Working(working) => texts::busy(&working.job.task).into(),
+            _ => picked.map_or_else(String::new, |account| {
+                texts::switch_to(account.shown_name(), launcher.life(account, self.now))
+            }),
+        };
+        self.state.set_switch(switch.into());
+    }
+
+    fn display(&self, desk: &Desk, launcher: &Launcher) {
+        let state = &self.state;
+        let (mode, status) = match &desk.mode {
+            Mode::Idle => (ui::Mode::Idle, self.idle(launcher, desk.note.as_deref())),
+            Mode::Working(working) => (ui::Mode::Job, self.job(launcher, working)),
+            Mode::Asking(asking) => (ui::Mode::Question, self.question(launcher, asking)),
+            Mode::Editing(draft) => (ui::Mode::Edit, self.editor(launcher, draft)),
+        };
+        state.set_status(status);
+        state.set_mode(mode);
+    }
+
+    fn focus(&self, focus: Option<Focus>) {
+        let state = &self.state;
+        let (focus, row) = match focus {
+            None => return,
+            Some(Focus::Window) => (ui::Focus::Window, String::new()),
+            Some(Focus::Row(id)) => (ui::Focus::Row, id),
+            Some(Focus::Label) => (ui::Focus::Label, String::new()),
+            Some(Focus::Answer) => (ui::Focus::Answer, String::new()),
+        };
+        state.set_focus(focus);
+        state.set_focus_row(row.into());
+        state.set_focus_round(state.get_focus_round().wrapping_add(1));
+    }
+
+    fn idle(&self, launcher: &Launcher, note: Option<&str>) -> Status {
+        let Some(account) = launcher.active() else {
+            let text = note.map_or_else(|| texts::no_account(&launcher.name), Into::into);
+            return Status {
+                title: texts::NO_ACCOUNT.into(),
+                text: text.into(),
+                framed: true,
+                icon: logo(launcher),
+                ..Status::default()
+            };
+        };
+        let life = launcher.life(account, self.now);
+        let (number, unit) = match life {
+            Life::Days(1) => ("1".into(), "day left on this login"),
+            Life::Days(days) => (days.to_string(), "days left on this login"),
+            _ => (String::new(), ""),
+        };
+        let text = note.map_or_else(|| texts::signed_in_to(&launcher.name), Into::into);
+        Status {
+            text: text.into(),
+            number: number.into(),
+            unit: unit.into(),
+            level: level(life),
+            ..self.shown(account)
+        }
+    }
+
+    fn job(&self, launcher: &Launcher, working: &Working) -> Status {
+        let state = &self.state;
+        state.set_lit_before(working.lit_before as i32);
+        state.set_lit(working.lit as i32);
+        state.set_clock(working.seconds().into());
+        state.set_waits(working.waits());
+        state.set_asks_for_sign_in(launcher.kind.copies_logins() && working.waits_for_sign_in());
+
+        let target = working.target().and_then(|id| launcher.account(id));
+        let task = &working.job.task;
+        let names = names(launcher, target);
+        let text = match working.step {
+            Some(step) => texts::step(step, task, names),
+            // The second thread has not begun yet. This lasts less than one frame.
+            None => String::new(),
+        };
+        let status = target.map_or_else(
+            || Status {
+                title: texts::NEW_ACCOUNT.into(),
+                framed: true,
+                glyph: self.glyphs.get_plus(),
+                ..Status::default()
+            },
+            |account| self.shown(account),
+        );
+        Status {
+            text: text.into(),
+            ..status
+        }
+    }
+
+    fn question(&self, launcher: &Launcher, asking: &Asking) -> Status {
+        let (question, removed) = match asking {
+            Asking::Remove(id) => {
+                let account = launcher.account(id);
+                let name = account.map(Account::shown_name).unwrap_or_default();
+                (texts::remove(name, launcher), account)
+            }
+            Asking::Stopped(problem, job) => {
+                let target = job.task.account().and_then(|id| launcher.account(id));
+                (texts::problem(problem, names(launcher, target)), None)
+            }
+            Asking::BadPicture(_) => {
+                let problem = raswitcher_core::error::Problem::PictureUnusable;
+                (texts::problem(&problem, names(launcher, None)), None)
+            }
+        };
+        let Question {
+            sign,
+            title,
+            text,
+            no,
+            yes,
+        } = question;
+        self.state.set_no(no.into());
+        self.state.set_yes(yes.unwrap_or_default().into());
+        let status = removed.map_or_else(
+            || Status {
+                framed: true,
+                glyph: match sign {
+                    Sign::Game => self.glyphs.get_game(),
+                    Sign::Warning => self.glyphs.get_warning(),
+                    Sign::Shield => self.glyphs.get_shield(),
+                },
+                ..Status::default()
+            },
+            |account| self.shown(account),
+        );
+        Status {
+            title: title.into(),
+            text: text.into(),
+            ..status
+        }
+    }
+
+    fn editor(&self, launcher: &Launcher, draft: &Draft) -> Status {
+        let state = &self.state;
+        let Some(account) = launcher.account(&draft.account) else {
+            return Status::default();
+        };
+        if state.get_label() != draft.label {
+            state.set_label(draft.label.as_str().into());
+        }
+        state.set_own_name(account.name.as_str().into());
+        let own_picture = match draft.own_picture {
+            Some(_) => texts::own_picture(&launcher.name),
+            None => String::new(),
+        };
+        state.set_own_picture(own_picture.into());
+        state.set_removable(!draft.fresh && !launcher.is_active(account));
+        state.set_fresh(draft.fresh);
+        let text = if draft.fresh {
+            texts::first_label(&launcher.name)
+        } else {
+            texts::own_name(&launcher.name, &account.name)
+        };
+        let edited = Account {
+            own_picture: draft.own_picture.clone(),
+            ..account.clone()
+        };
+        Status {
+            text: text.into(),
+            ..self.shown(&edited)
+        }
+    }
+
+    /// Name and picture of an account on the display.
+    fn shown(&self, account: &Account) -> Status {
+        let (picture, letter) = self.portrait(account, Place::Display);
+        Status {
+            title: account.shown_name().into(),
+            picture,
+            letter,
+            ..Status::default()
+        }
+    }
+
+    fn account_item(&self, launcher: &Launcher, account: &Account) -> AccountItem {
+        let life = launcher.life(account, self.now);
+        let (picture, letter) = self.portrait(account, Place::Row);
+        AccountItem {
+            id: account.id.as_str().into(),
+            name: account.shown_name().into(),
+            detail: account.detail().into(),
+            used: Ago::of(account.last_used, self.clock).to_string().into(),
+            days: texts::days(life).into(),
+            left: life.part_left(),
+            level: level(life),
+            active: launcher.is_active(account),
+            picture,
+            letter,
+        }
+    }
+
+    /// The picture, or the letter in its place.
+    fn portrait(&self, account: &Account, place: Place) -> (Image, SharedString) {
+        match account.shown_picture() {
+            Some(picture) => {
+                let drawn = self.gallery.draw(picture, place, self.scale);
+                (drawn, SharedString::new())
+            }
+            None => (Image::default(), account.letter().into()),
+        }
+    }
+}
+
+fn names<'a>(launcher: &'a Launcher, target: Option<&'a Account>) -> Names<'a> {
+    Names {
+        launcher,
+        active: launcher.active().map(Account::shown_name),
+        target: target.map(Account::shown_name),
     }
 }
 
@@ -180,60 +480,6 @@ fn launcher_item(launcher: &Launcher) -> LauncherItem {
 
 fn logo(launcher: &Launcher) -> Image {
     Image::load_from_svg_data(launcher.icon).unwrap_or_default()
-}
-
-fn account_item(launcher: &Launcher, account: &Account, now: Moment, scale: f32) -> AccountItem {
-    let life = launcher.life(account, now);
-    let (picture, letter) = portrait(account, Place::Row, scale);
-    AccountItem {
-        id: account.id.as_str().into(),
-        name: account.shown_name().into(),
-        detail: account.detail().into(),
-        used: texts::used(account.last_used, now).into(),
-        days: texts::days(life).into(),
-        left: life.part_left(),
-        level: level(life),
-        active: launcher.is_active(account),
-        picture,
-        letter,
-    }
-}
-
-fn status(launcher: &Launcher, now: Moment, scale: f32) -> Status {
-    let Some(account) = launcher.active() else {
-        return Status {
-            title: texts::NO_ACCOUNT.into(),
-            text: texts::no_account(&launcher.name).into(),
-            nobody: true,
-            icon: logo(launcher),
-            ..Status::default()
-        };
-    };
-    let life = launcher.life(account, now);
-    let (picture, letter) = portrait(account, Place::Display, scale);
-    let (number, unit) = match life {
-        Life::Days(1) => ("1".into(), "day left on this login".into()),
-        Life::Days(days) => (days.to_string(), "days left on this login".into()),
-        _ => (String::new(), String::new()),
-    };
-    Status {
-        title: account.shown_name().into(),
-        text: texts::signed_in_to(&launcher.name).into(),
-        picture,
-        letter,
-        number: number.into(),
-        unit: SharedString::from(unit),
-        level: level(life),
-        ..Status::default()
-    }
-}
-
-/// The picture, or the letter in its place.
-fn portrait(account: &Account, place: Place, scale: f32) -> (Image, SharedString) {
-    match account.shown_picture() {
-        Some(picture) => (picture.draw(place, scale), SharedString::new()),
-        None => (Image::default(), account.letter().into()),
-    }
 }
 
 fn level(life: Life) -> Level {

@@ -5,6 +5,12 @@ export enum Level { none, fine, soon, urgent, ended, unknown }
 
 export enum Page { accounts, launchers, stats, settings }
 
+// What the black display is used for.
+export enum Mode { idle, job, question, edit }
+
+// Who gets the keyboard next.
+export enum Focus { window, row, label, answer }
+
 export struct LauncherItem {
     id: string,
     name: string,
@@ -28,15 +34,17 @@ export struct AccountItem {
     letter: string,
 }
 
-// What the black display shows while nothing happens.
+// The account, job or question on the black display.
 export struct Status {
     title: string,
     text: string,
     picture: image,
     letter: string,
-    // Nobody is signed in: an outline with the launcher's icon takes the place of the picture.
-    nobody: bool,
+    // Without an account, a dashed frame with a launcher's icon or one of the symbols takes the
+    // place of the picture.
+    framed: bool,
     icon: image,
+    glyph: string,
     number: string,
     unit: string,
     level: Level,
@@ -50,15 +58,46 @@ export global State {
 
     in property <[AccountItem]> accounts;
     in property <string> picked;
+    // Neither the selected nor the signed-in account is in the list, so Tab stops at the first row.
+    in property <bool> no-stop;
     in property <bool> has-dates;
     // The line in place of an empty list.
     in property <string> nothing;
     in-out property <string> query;
 
+    in property <Mode> mode;
     in property <Status> status;
     in property <string> renew;
     in property <string> switch;
     in property <string> update;
+
+    // A job: seconds, lit dots now and before the last step, and whether it waits for a sign-in.
+    in property <string> clock;
+    in property <int> lit;
+    in property <int> lit-before;
+    in property <bool> waits;
+    in property <bool> asks-for-sign-in;
+
+    // The buttons of a question. A problem that can only be read has no second one.
+    in property <string> no;
+    in property <string> yes;
+
+    // The editor for label and picture.
+    in-out property <string> label;
+    in property <string> own-name;
+    in property <string> own-picture;
+    in property <bool> removable;
+    in property <bool> fresh;
+
+    // With every new round, the part named here takes the keyboard.
+    in property <int> focus-round;
+    in property <Focus> focus;
+    in property <string> focus-row;
+    // Written by the window: the account row that has the keyboard, and whether the sidebar has it.
+    in-out property <string> row;
+    in-out property <bool> in-sidebar;
+    // The user pressed a key last, so the part with the keyboard gets a ring.
+    in-out property <bool> by-keys;
 
     // Windows 11 rounds the corners of the window.
     in property <bool> round;
@@ -66,5 +105,28 @@ export global State {
     callback open-launcher(id: string);
     callback open-page(page: Page);
     callback pick(id: string);
+    callback pick-next(forward: bool);
     callback search(text: string);
+    // Without an ID, the selected account.
+    callback switch-to(id: string);
+    callback edit(id: string);
+
+    callback add;
+    callback renew-all;
+    callback install-update;
+    callback cancel-job;
+    callback signed-in;
+    callback answer(yes: bool);
+
+    callback type-label(text: string);
+    callback choose-picture;
+    callback use-own-picture;
+    callback remove;
+    callback save;
+    callback cancel-edit;
+
+    // The second thread has reported something.
+    callback reported;
+    // Only in the demo: shows the next problem of the design's table.
+    callback example(forward: bool);
 }

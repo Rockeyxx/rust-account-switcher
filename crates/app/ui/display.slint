@@ -1,6 +1,6 @@
 import { Theme } from "theme.slint";
-import { State, Status } from "state.slint";
-import { Portrait, Words } from "parts.slint";
+import { State, Mode, Focus, Status, Level } from "state.slint";
+import { Portrait, Pressable, QuietButton, MainButton, Glyph, Glyphs, Words } from "parts.slint";
 
 // A dashed frame in place of a picture.
 component Outline inherits Rectangle {
@@ -20,18 +20,31 @@ component Outline inherits Rectangle {
 }
 
 // Doto's letters are 0.6 em wide, so long names shrink instead of being cut off.
+global Lettering {
+    public pure function size(text: string, room: float) -> length {
+        return min(Theme.title / 1px, floor(room / max(1, text.character-count))) * 1px;
+    }
+
+    // The same, but never wider than the place there is, and not tiny if there is enough of it.
+    public pure function fitting(text: string, room: float, place: length) -> length {
+        return min(max(self.size(text, room), 16px), floor(place / 0.6px / max(1, text.character-count)) * 1px);
+    }
+}
+
 component Title inherits Rectangle {
     in property <string> text;
-    in property <length> room: 700px;
-    height: 39px;
+    in property <float> room;
+    property <length> size: Lettering.fitting(root.text, root.room, root.width);
+    height: round(self.size * 1.15 / 1px) * 1px;
     Text {
-        y: -1.5px;
+        // With a place of its own, the text does not ask for more width.
+        y: 0;
         width: 100%;
         height: 100%;
         text: root.text;
         font-family: Theme.dots;
         font-weight: 900;
-        font-size: min(Theme.title / 1px, floor(root.room / 1px / max(1, self.text.character-count))) * 1px;
+        font-size: root.size;
         letter-spacing: self.font-size * -0.01;
         color: Theme.lit;
         vertical-alignment: center;
@@ -40,39 +53,244 @@ component Title inherits Rectangle {
     }
 }
 
-component Quiet inherits HorizontalLayout {
+component Line inherits Words {
+    font-size: 14px;
+    color: Theme.unlit;
+    line-height-factor: Theme.line-height;
+    wrap: word-wrap;
+    overflow: clip;
+    accessible-role: none;
+}
+
+component Number inherits VerticalLayout {
+    in property <string> number;
+    in property <string> unit;
+    in property <Level> level;
+    alignment: center;
+    Text {
+        height: 48px;
+        text: root.number;
+        font-family: Theme.dots;
+        font-weight: 900;
+        font-size: Theme.number;
+        letter-spacing: Theme.number * -0.03;
+        horizontal-alignment: right;
+        vertical-alignment: center;
+        color: Theme.warns(root.level) ? Theme.tone(root.level) : Theme.lit;
+        accessible-role: none;
+    }
+    Rectangle { height: 1px; }
+    Line { height: 18px; text: root.unit; font-size: 13.5px; wrap: no-wrap; horizontal-alignment: right; }
+}
+
+component Dots inherits HorizontalLayout {
+    in property <int> lit: State.lit;
+    in property <int> before: State.lit-before;
+    height: 6px;
+    spacing: 5px;
+    for i in 30: Rectangle {
+        horizontal-stretch: 1;
+        border-radius: 1px;
+        background: i < root.lit ? Theme.lit : Theme.unlit-dot;
+        // The dots of a new step light up one after the other.
+        animate background { duration: Theme.dot; delay: max(0, i - root.before) * Theme.dot-step; }
+    }
+}
+
+component Acts inherits VerticalLayout {
+    alignment: center;
+    HorizontalLayout {
+        spacing: 8px;
+        @children
+    }
+}
+
+// The left button changes nothing, so the keyboard starts there.
+component Answer inherits Acts {
+    property <int> round: State.focus-round;
+    changed round => { self.start(); }
+    init => { self.start(); }
+    function start() {
+        if (State.focus == Focus.answer) {
+            if (State.yes == "") { only.take-focus(); } else { no.take-focus(); }
+        }
+    }
+    no := QuietButton {
+        visible: State.yes != "";
+        width: self.visible ? self.preferred-width : 0px;
+        text: State.no;
+        clicked => { State.answer(false); }
+    }
+    only := MainButton {
+        text: State.yes == "" ? State.no : State.yes;
+        clicked => { State.answer(State.yes != ""); }
+    }
+}
+
+// Whoever is signed in, a running job, or a question.
+component Told inherits HorizontalLayout {
     in property <Status> status: State.status;
     spacing: 20px;
     VerticalLayout {
         alignment: center;
-        if !root.status.nobody: Portrait { size: 88px; picture: root.status.picture; letter: root.status.letter; }
-        if root.status.nobody: Outline {
-            Image { width: 28px; height: 28px; source: root.status.icon; colorize: Theme.unlit; opacity: 0.8; }
+        if !root.status.framed: Portrait { size: 88px; picture: root.status.picture; letter: root.status.letter; }
+        if root.status.framed: Outline {
+            if root.status.glyph == "": Image { width: 28px; height: 28px; source: root.status.icon; colorize: Theme.unlit; opacity: 0.8; }
+            if root.status.glyph != "": Glyph {
+                path: root.status.glyph;
+                size: State.mode == Mode.job ? 26px : 30px;
+                weight: 1;
+                tone: Theme.unlit;
+                opacity: 0.8;
+            }
         }
     }
     VerticalLayout {
         alignment: center;
         horizontal-stretch: 1;
-        spacing: 5px;
-        Title { text: root.status.title; }
-        Words { text: root.status.text; font-size: 14px; color: Theme.unlit; wrap: word-wrap; overflow: clip; accessible-role: none; }
+        Title { text: root.status.title; room: State.mode == Mode.question ? 520 : 700; }
+        Rectangle { height: 5px; }
+        Line { text: root.status.text; }
+        if State.mode == Mode.job: VerticalLayout {
+            padding-top: 14px;
+            Dots { }
+        }
     }
-    if root.status.number != "": VerticalLayout {
-        alignment: center;
-        Text {
-            height: 48px;
-            text: root.status.number;
-            font-family: Theme.dots;
-            font-weight: 900;
-            font-size: Theme.number;
-            letter-spacing: Theme.number * -0.03;
-            horizontal-alignment: right;
-            vertical-alignment: center;
-            color: Theme.warns(root.status.level) ? Theme.tone(root.status.level) : Theme.lit;
+    if State.mode == Mode.idle && root.status.number != "": Number {
+        number: root.status.number;
+        unit: root.status.unit;
+        level: root.status.level;
+    }
+    if State.mode == Mode.job && !State.waits: Number { number: State.clock; unit: "seconds"; }
+    if State.mode == Mode.job && State.waits: Acts {
+        QuietButton { text: "Cancel"; clicked => { State.cancel-job(); } }
+        if State.asks-for-sign-in: MainButton { text: "I'm signed in"; clicked => { State.signed-in(); } }
+    }
+    if State.mode == Mode.question: Answer { }
+}
+
+component Link inherits Pressable {
+    in property <string> text;
+    name: text;
+    ring-gap: 2px;
+    ring-radius: 0px;
+    width: words.preferred-width;
+    height: 19px;
+    words := Words { height: 100%; text: root.text; font-size: 14px; color: Theme.lit; overflow: clip; }
+    Rectangle { y: 17px; height: 1px; background: root.hover ? Theme.lit : Theme.lit.with-alpha(0.4); }
+}
+
+// The picture is a button while the account is edited.
+component Swap inherits Pressable {
+    name: "Change picture";
+    width: 88px;
+    height: 88px;
+    border-radius: 6px;
+    ring-gap: 2px;
+    Portrait { size: 88px; picture: State.status.picture; letter: State.status.letter; }
+    Rectangle {
+        y: parent.height - self.height;
+        height: 25px;
+        border-bottom-left-radius: 6px;
+        border-bottom-right-radius: 6px;
+        background: root.hover ? Theme.text : #000000bd;
+        Words {
+            width: 100%;
+            height: 100%;
+            horizontal-alignment: center;
+            text: "Change";
+            font-size: Theme.small;
+            font-weight: Theme.bold;
+            color: root.hover ? Theme.ink : Theme.lit;
             accessible-role: none;
         }
-        Rectangle { height: 1px; }
-        Words { height: 18px; text: root.status.unit; font-size: 13.5px; color: Theme.unlit; horizontal-alignment: right; overflow: clip; accessible-role: none; }
+    }
+}
+
+component Editor inherits HorizontalLayout {
+    property <int> round: State.focus-round;
+    changed round => { self.start(); }
+    init => { self.start(); }
+    function start() {
+        if (State.focus == Focus.label) {
+            field.focus();
+            field.select-all();
+        }
+    }
+    spacing: 20px;
+    VerticalLayout {
+        alignment: center;
+        Swap { clicked => { State.choose-picture(); } }
+    }
+    VerticalLayout {
+        alignment: center;
+        horizontal-stretch: 1;
+        spacing: 5px;
+        Rectangle {
+            height: 42px;
+            property <length> size: Lettering.size(State.label == "" ? State.own-name : State.label, 640);
+            field := TextInput {
+                width: 100%;
+                height: 41px;
+                text <=> State.label;
+                font-family: Theme.dots;
+                font-weight: 900;
+                font-size: parent.size;
+                letter-spacing: self.font-size * -0.01;
+                color: Theme.lit;
+                selection-foreground-color: Theme.ink;
+                selection-background-color: Theme.lit;
+                vertical-alignment: center;
+                accessible-role: text-input;
+                accessible-label: "Label";
+                accessible-placeholder-text: State.own-name;
+                accessible-value <=> self.text;
+                edited => { State.type-label(self.text); }
+                accepted => { State.save(); }
+                key-pressed(event) => {
+                    if (event.text == Key.Escape) {
+                        State.cancel-edit();
+                        return accept;
+                    }
+                    return reject;
+                }
+            }
+            if field.text == "": Text {
+                height: 41px;
+                width: 100%;
+                text: State.own-name;
+                font-family: Theme.dots;
+                font-weight: 900;
+                font-size: parent.size;
+                letter-spacing: self.font-size * -0.01;
+                color: #858b86;
+                vertical-alignment: center;
+                overflow: elide;
+                accessible-role: none;
+            }
+            Rectangle {
+                y: 41px;
+                height: field.has-focus ? 2px : 1px;
+                background: field.has-focus ? Theme.lit : #ffffff57;
+            }
+        }
+        FlexboxLayout {
+            flex-direction: row;
+            flex-wrap: wrap;
+            Line { text: State.status.text; wrap: no-wrap; height: 19px; overflow: elide; }
+            if State.own-picture != "": HorizontalLayout {
+                padding-left: 10px;
+                Link { text: State.own-picture; clicked => { State.use-own-picture(); } }
+            }
+            if State.removable: HorizontalLayout {
+                padding-left: 10px;
+                Link { text: "Remove account"; clicked => { State.remove(); } }
+            }
+        }
+    }
+    Acts {
+        QuietButton { text: State.fresh ? "Skip" : "Cancel"; clicked => { State.cancel-edit(); } }
+        MainButton { text: "Save"; clicked => { State.save(); } }
     }
 }
 
@@ -81,14 +299,15 @@ export component Display inherits Rectangle {
     background: Theme.glass;
     clip: true;
     accessible-role: region;
-    accessible-live-region: polite;
+    accessible-live-region: State.mode == Mode.edit ? off : polite;
     accessible-label: State.status.title + ". " + State.status.text + (State.status.number == "" ? "" : ". " + State.status.number + " " + State.status.unit);
     HorizontalLayout {
         height: 131px;
         y: 0;
         padding-left: 20px;
         padding-right: 22px;
-        Quiet { }
+        if State.mode != Mode.edit: Told { }
+        if State.mode == Mode.edit: Editor { }
     }
     Rectangle { y: 131px; height: 1px; background: #ffffff29; }
 }

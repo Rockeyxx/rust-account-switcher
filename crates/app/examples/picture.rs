@@ -1,19 +1,32 @@
 //! Draws the window into a picture, without a screen:
 //! `cargo run --example picture --features demo -- window.png 2`
+//!
+//! Actions can follow: `mockup` takes the accounts of the mockup instead of the 30 of the demo,
+//! `size:680x480` sets the size, `launcher:epic`, `pick:night`, `edit:garage`, `type:Main`,
+//! `search:pug` and `page:settings` do what the user does, `problem:0` shows the first problem of
+//! the design's table, and `wait:1.2` lets the jobs run for so many seconds.
 
-use i_slint_backend_testing::{TestingBackend, TestingBackendOptions};
-use raswitcher::{demo, window::Window};
+use std::{
+    sync::Arc,
+    time::{Duration, Instant},
+};
+
+use i_slint_backend_testing::{TestingBackend, TestingBackendOptions, mock_elapsed_time};
+use raswitcher::{
+    demo::{self, Demo},
+    desk::Desk,
+    ui::{Page, State},
+    window::Window,
+};
 use slint::{ComponentHandle, LogicalSize, platform::WindowEvent};
 
-fn main() -> Result<(), Box<dyn std::error::Error>> {
+type Error = Box<dyn std::error::Error>;
+
+fn main() -> Result<(), Error> {
     let arguments: Vec<String> = std::env::args().skip(1).collect();
-    let [file, scale, rest @ ..] = arguments.as_slice() else {
-        return Err("usage: picture <file.png> <scale> [scene] [width] [height]".into());
+    let [file, scale, actions @ ..] = arguments.as_slice() else {
+        return Err("usage: picture <file.png> <scale> [action]...".into());
     };
-    let scene = rest.first().map_or("mockup", String::as_str);
-    let side = |place: usize, usual: f32| rest.get(place).map_or(Ok(usual), |side| side.parse());
-    let scale_factor: f32 = scale.parse()?;
-    let size = LogicalSize::new(side(1, 712.0)?, side(2, 632.0)?).to_physical(scale_factor);
     let options = TestingBackendOptions {
         mock_time: true,
         renderer_name: Some("software".into()),
@@ -21,25 +34,85 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     };
     slint::platform::set_platform(Box::new(TestingBackend::new(options)))?;
 
-    let window = Window::new(if scene == "demo" {
-        demo::accounts()
+    let mockup = actions.iter().any(|action| action == "mockup");
+    let demo = if mockup {
+        Demo::mockup()
     } else {
-        demo::mockup()
-    })?;
+        Demo::accounts()
+    };
+    let window = Window::new(Arc::new(demo))?;
     let ui = window.ui();
-    ui.global::<raswitcher::ui::State>().set_round(true);
+    ui.global::<State>().set_round(true);
+    let scale_factor = scale.parse()?;
     ui.window()
         .dispatch_event(WindowEvent::ScaleFactorChanged { scale_factor });
-    ui.window().set_size(size);
+    let size = actions.iter().find_map(|a| a.strip_prefix("size:"));
+    let (width, height) = size
+        .unwrap_or("712x632")
+        .split_once('x')
+        .ok_or("size:<width>x<height>")?;
+    let size = LogicalSize::new(width.parse()?, height.parse()?);
+    ui.window().set_size(size.to_physical(scale_factor));
     ui.show()?;
     window.paint();
+    for action in actions {
+        act(&window, action)?;
+        settle(&window);
+    }
+
     let pixels = ui.window().take_snapshot()?;
-    image::save_buffer(
-        file,
-        pixels.as_bytes(),
-        pixels.width(),
-        pixels.height(),
-        image::ColorType::Rgba8,
-    )?;
+    let (width, height) = (pixels.width(), pixels.height());
+    let color = image::ColorType::Rgba8;
+    image::save_buffer(file, pixels.as_bytes(), width, height, color)?;
     Ok(())
+}
+
+fn act(window: &Window, action: &str) -> Result<(), Error> {
+    let (name, value) = action.split_once(':').unwrap_or((action, ""));
+    let change = window.changer();
+    match name {
+        // These two are done before the window opens.
+        "mockup" | "size" => {}
+        "wait" => {
+            let until = Instant::now() + Duration::from_secs_f32(value.parse()?);
+            while Instant::now() < until {
+                std::thread::sleep(Duration::from_millis(20));
+                settle(window);
+            }
+        }
+        "launcher" => change(&|desk| desk.open_launcher(value)),
+        "page" => change(&|desk| {
+            desk.open_page(match value {
+                "launchers" => Page::Launchers,
+                "stats" => Page::Stats,
+                _ => Page::Settings,
+            });
+        }),
+        "pick" => change(&|desk| desk.pick(value)),
+        "search" => change(&|desk| desk.search(value)),
+        "switch" => change(&Desk::switch_to_picked),
+        "add" => change(&Desk::add),
+        "renew" => change(&Desk::renew),
+        "edit" => change(&|desk| desk.edit(value)),
+        "type" => change(&|desk| desk.type_label(value)),
+        "picture" => window.ui().global::<State>().invoke_choose_picture(),
+        "save" => change(&Desk::save),
+        "remove" => change(&Desk::ask_to_remove),
+        "yes" => change(&Desk::yes),
+        "no" => change(&Desk::no),
+        "problem" => {
+            let problem = demo::problems()[value.parse::<usize>()?].clone();
+            change(&|desk| desk.show(problem.clone()));
+        }
+        _ => return Err(format!("unknown action: {action}").into()),
+    }
+    Ok(())
+}
+
+/// Takes the reports of the jobs and lets the animations end.
+fn settle(window: &Window) {
+    window.ui().global::<State>().invoke_reported();
+    for _ in 0..4 {
+        mock_elapsed_time(Duration::from_millis(500));
+    }
 }

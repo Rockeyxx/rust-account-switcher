@@ -1,11 +1,11 @@
 import { Theme } from "theme.slint";
-import { State, Page } from "state.slint";
-import { Glyph, Glyphs, Pressable, QuietButton, Words } from "parts.slint";
+import { State, Page, Mode, Focus } from "state.slint";
+import { Glyphs, Glyph, Pressable, QuietButton, Words } from "parts.slint";
 import { Display } from "display.slint";
 import { Sidebar } from "sidebar.slint";
 import { AccountsPage, AccountsFoot } from "accounts.slint";
 
-export { State }
+export { State, Glyphs }
 
 component CaptionButton inherits Pressable {
     in property <string> glyph;
@@ -48,13 +48,21 @@ component TitleBar inherits Rectangle {
                 accessible-role: text-input;
                 accessible-label: "Find an account";
                 edited => { State.search(self.text); }
+                accepted => { State.switch-to(""); }
+                key-pressed(event) => {
+                    if (event.text == Key.DownArrow || event.text == Key.UpArrow) {
+                        State.pick-next(event.text == Key.DownArrow);
+                        return accept;
+                    }
+                    return reject;
+                }
             }
             if field.text == "": Words { x: 36px; height: 100%; text: "Find an account"; color: Theme.dim; accessible-role: none; }
         }
         if State.update != "": VerticalLayout {
             alignment: center;
             padding-right: 8px;
-            QuietButton { height: 26px; side: 10px; font-size: 12.5px; text: State.update; }
+            QuietButton { height: 26px; side: 10px; font-size: 12.5px; text: State.update; clicked => { State.install-update(); } }
         }
         CaptionButton { glyph: Glyphs.minimize; name: "Minimize"; clicked => { root.minimize(); } }
         CaptionButton { glyph: Glyphs.maximize; size: 12px; name: root.maximized ? "Restore" : "Maximize"; clicked => { root.maximize(); } }
@@ -63,6 +71,7 @@ component TitleBar inherits Rectangle {
     Words { x: 14px; y: 0; height: 38px; text: State.app-name; font-weight: Theme.bold; }
     Rectangle { y: 39px; height: 1px; background: Theme.line; }
     in property <bool> maximized;
+    out property <bool> searching: field.has-focus;
     callback minimize;
     callback maximize;
     callback close;
@@ -79,6 +88,15 @@ export component App inherits Window {
     background: State.round ? transparent : Theme.ground;
     default-font-family: Theme.letters;
     property <length> rim: self.maximized ? 0px : 1px;
+
+    // Without this, keys would be lost whenever the part that had the keyboard disappears.
+    property <int> round: State.focus-round;
+    changed round => {
+        if (State.focus == Focus.window && !bar.searching && !State.in-sidebar) {
+            keys.focus();
+        }
+    }
+    init => { keys.focus(); }
 
     // The frame. It is lighter at the top left.
     Rectangle {
@@ -97,38 +115,65 @@ export component App inherits Window {
         border-radius: State.round && !root.maximized ? 8px : 0px;
         background: Theme.ground;
 
-        VerticalLayout {
-            TitleBar {
-                maximized: root.maximized;
-                minimize => { root.minimized = true; }
-                maximize => { root.maximized = !root.maximized; }
-                close => { root.close(); }
+        keys := FocusScope {
+            focus-on-tab-navigation: false;
+            capture-key-pressed(event) => {
+                State.by-keys = true;
+                return reject;
             }
-            Display { }
-            HorizontalLayout {
-                height: frame.height - 228px;
-                Sidebar { }
-                Rectangle {
-                    horizontal-stretch: 1;
-                    background: Theme.panel;
-                    if State.page == Page.accounts: AccountsPage { }
+            key-pressed(event) => { return root.key(event); }
+            VerticalLayout {
+                bar := TitleBar {
+                    maximized: root.maximized;
+                    minimize => { root.minimized = true; }
+                    maximize => { root.maximized = !root.maximized; }
+                    close => { root.close(); }
                 }
-            }
-            Rectangle {
-                height: 56px;
-                Rectangle { y: 0; height: 1px; background: Theme.line; }
+                Display { }
                 HorizontalLayout {
-                    y: 1px;
-                    height: 55px;
-                    padding-left: 14px;
-                    padding-right: 12px;
-                    padding-top: 10.5px;
-                    padding-bottom: 10.5px;
-                    if State.page == Page.accounts: AccountsFoot { }
+                    height: frame.height - 228px;
+                    Sidebar { }
+                    Rectangle {
+                        horizontal-stretch: 1;
+                        background: Theme.panel;
+                        if State.page == Page.accounts: AccountsPage { }
+                        if State.page != Page.accounts: Words { x: 16px; y: 0; height: 75px; text: "This page is not built yet."; color: Theme.muted; }
+                    }
+                }
+                Rectangle {
+                    height: 56px;
+                    Rectangle { y: 0; height: 1px; background: Theme.line; }
+                    HorizontalLayout {
+                        y: 1px;
+                        height: 55px;
+                        padding-left: 14px;
+                        padding-right: 12px;
+                        padding-top: 10.5px;
+                        padding-bottom: 10.5px;
+                        if State.page == Page.accounts: AccountsFoot { }
+                    }
                 }
             }
         }
         Seam { x: 181px; y: 169px; }
         Seam { x: 181px; y: parent.height - 58px; }
+    }
+
+    function key(event: KeyEvent) -> EventResult {
+        if (event.text == Key.Escape) {
+            if (State.mode == Mode.question) { State.answer(false); }
+            if (State.mode == Mode.edit) { State.cancel-edit(); }
+        } else if (event.text == Key.Return) {
+            State.switch-to("");
+        } else if (event.text == Key.F2) {
+            State.edit(State.row);
+        } else if (event.text == Key.F9) {
+            State.example(!event.modifiers.shift);
+        } else if (event.text == Key.DownArrow || event.text == Key.UpArrow) {
+            State.pick-next(event.text == Key.DownArrow);
+        } else {
+            return reject;
+        }
+        return accept;
     }
 }
