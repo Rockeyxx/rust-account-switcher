@@ -7,7 +7,7 @@ Status: step 1 of the plan in the design, "Code for any system", has begun.
 | Part of step 1 | State |
 | --- | --- |
 | Repository files and CI | Done |
-| Tools for the port, and `internal/paths` as the first unit | Recording, comparing and the file names of `paths.rs` are done. The cut copy of TcNo and the placeholders follow |
+| Tools for the port, and `paths.rs` as the first unit | Done. `port/record.py <Rust file>` records a unit |
 | The window with made-up accounts, `--demo` | In work |
 | Interfaces: `error.rs`, `launcher.rs`, `os/mod.rs`, and the stand-in `os/fake.rs` | Done |
 | The switch, its note, and the saved data | In work |
@@ -17,7 +17,7 @@ Status: step 1 of the plan in the design, "Code for any system", has begun.
 | TcNo's functions for the import | Open |
 
 - `docs/designs/raswitcher.md` is the design. Read it before you build anything. `docs/designs/mockup.html` shows the screens, and `docs/feasibility.md` holds the measurements.
-- `port/README.md` tells how to port a function and compare it with TcNo. `port/keep.txt` lists the functions to port, and `port/stubs.txt` the ones that get a stand-in.
+- `port/README.md` tells how to port a function and compare it with TcNo. Read it before you port anything. `port/keep.txt` lists the functions to port, and `port/stubs.txt` the ones that get a stand-in.
 - The work happens on a Linux PC. The Windows PC is only for tests, and it is not always on. Do not wait for it. Write down what has to be tried there and go on with the next part.
 - Code that compiles on any system comes first. Only `crates/core/src/os/windows/` and `crates/app/src/os/` may need Windows.
 - Run TcNo's code and Wine only in `port/sandbox.sh`, which has no home folder and no internet. TcNo deletes and replaces login files, and Wine changes the file types of the desktop.
