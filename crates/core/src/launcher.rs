@@ -20,6 +20,41 @@ use crate::accounts::Account;
 use crate::error::{Problem, Result};
 use crate::journal::{Before, Note};
 
+/// The keys of all launchers: Steam and the 27 others as `Platforms.json` names them, Xbox and the
+/// Store.
+pub const KEYS: [&str; 30] = [
+    "Albion Online",
+    "Arena Breakout: Infinite",
+    "BattleNet",
+    "Delta Force",
+    "Discord",
+    "Discord Canary",
+    "Discord PTB",
+    "EA Desktop",
+    "Epic Games",
+    "Epic Games (Legacy)",
+    "Escape from Tarkov",
+    "GOG Galaxy",
+    "GeForce Now",
+    "Jagex",
+    "Magic Arena",
+    "Meta Horizon Link",
+    "OBS Studio",
+    "Oculus",
+    "Origin",
+    "PS Remote Play",
+    "Riot Games",
+    "Roblox",
+    "Rockstar",
+    "Spotify (Windows Store)",
+    "Steam",
+    "Telegram Desktop",
+    "Ubisoft",
+    "WhatsApp (Microsoft Store)",
+    "Xbox",
+    "Microsoft Store",
+];
+
 pub trait Launcher {
     /// The name in `Platforms.json`, or `Xbox` or `Microsoft Store`. The app's files use it.
     fn key(&self) -> &str;
