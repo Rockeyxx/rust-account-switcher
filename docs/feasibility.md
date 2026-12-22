@@ -1,6 +1,6 @@
 # Feasibility: a Windows account switcher with Xbox and lasting Steam logins
 
-Checked on 2026-12-21 and 2026-12-22. The app is feasible. The Xbox switch, which no published tool offers, and the Microsoft Store switch were both tried on a Windows 11 PC and work. The app that follows from these results is described in [its design](designs/atcher.md).
+Checked on 2026-12-21 and 2026-12-22. The app is feasible. The Xbox switch, which no published tool offers, and the Microsoft Store switch were both tried on a Windows 11 PC and work. The app that follows from these results is described in [its design](designs/raswitcher.md).
 
 | Goal | Verdict | Still unproven |
 | --- | --- | --- |
@@ -172,11 +172,23 @@ rust-anything 6.3.0 was tried on the whole app:
 | How much of the port can it compare with the original? | 308 of 651 public functions. The code that switches accounts is only partly covered: 31 of 58 in `internal/steam`, and 6 of 27 in `internal/basic`, which handles the other launchers |
 | Are its generated test inputs enough? | No. In a small trial unit, a wrong port whose `unescape` function did nothing matched all 422 generated cases and passed the final check. After 19 realistic strings were added, it failed 23 of 460 cases. A correct port passed all 460 |
 
-The port therefore needs three rules:
+Most of the code to port does not depend on Windows. TcNo's Linux build contains 404 of the 527 functions, with 8,556 of the 11,114 lines, and only 5 of them check which system they run on. The other 123 exist only in its Windows files.
+
+The Windows side can be compared on Linux too, through Wine 11.23. The tests ran without access to the home folder and the internet:
+
+| What was run as a Windows program on the Linux PC | Result |
+| --- | --- |
+| rust-anything's recording of TcNo's package `internal/paths` | 1,108 calls in 7 seconds, the same number as on Linux |
+| TcNo's own tests for the 14 packages of the port that have tests | 1,020 tests and subtests passed, 5 failed and 6 were skipped, in 25 seconds. Three failures come from Wine, which offers neither files that only their owner may open nor one property of shortcuts. One comes from the way the test folder was connected. The fifth test fails on Linux as well |
+| A Rust test program for the target `x86_64-pc-windows-gnu`, built on Linux | It used Windows paths, and it wrote a registry value and read it back |
+| A window drawn with Slint | It was built, but it stopped at the start, because it found no font in Wine |
+
+The port therefore needs four rules:
 
 1. Every unit gets inputs from TcNo's own tests or from real launcher files with the personal data removed.
-2. Windows-only functions are recorded on a Windows PC.
-3. Closing a launcher, writing the registry and swapping credentials cannot be checked by comparing return values. They are tested with the real launchers.
+2. Functions that give other results on Windows, or exist only there, are recorded as Windows programs. Wine can do that, and GitHub's Windows machines check the Rust functions against the same recordings.
+3. rust-anything calls only public Go functions, and only 121 of the 527 are public. The others need a public function that calls them. Some also need something set up first. All 234 recorded calls of `AccountCacheDir` failed, because nobody had told TcNo where its data folder is.
+4. Closing a launcher, writing the registry and swapping credentials cannot be checked by comparing return values. They are tested with the real launchers.
 
 [accshift][accshift] (MIT license) is useful for comparison. It is a Rust switcher for Steam, Riot, Battle.net, Epic, Ubisoft and Roblox. It does not read `local.vdf` and has no Xbox support.
 
