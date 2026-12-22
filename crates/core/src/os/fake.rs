@@ -5,6 +5,7 @@
 use std::collections::BTreeMap;
 use std::io;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::Duration;
 
@@ -105,7 +106,9 @@ struct State {
     idle_for: Duration,
     elevated: bool,
     can_elevate: bool,
+    /// Whether another copy of the app holds the lock for jobs.
     job_runs_elsewhere: bool,
+    job_runs: Arc<AtomicBool>,
     online: bool,
     free_space: u64,
     variables: BTreeMap<String, String>,
@@ -113,6 +116,7 @@ struct State {
     asked: Vec<String>,
 }
 
+#[derive(Clone)]
 struct RegistryKey {
     path: String,
     values: Vec<(String, Value)>,
@@ -141,6 +145,7 @@ impl Fake {
                 elevated: false,
                 can_elevate: true,
                 job_runs_elsewhere: false,
+                job_runs: Arc::default(),
                 online: true,
                 free_space: 100 << 30,
                 variables: BTreeMap::new(),
@@ -148,6 +153,38 @@ impl Fake {
                 asked: Vec::new(),
             }),
         }
+    }
+
+    /// The same PC with its folders below another root, as if everything had stopped at this moment.
+    /// The copy has none of the steps and events that the test has set up. The test copies the files.
+    pub fn copy_to(&self, root: impl Into<PathBuf>) -> Self {
+        let copy = Self::new(root);
+        let old = self.state();
+        let moved = |path: &Path| match path.strip_prefix(&self.root) {
+            Ok(below) => copy.root.join(below),
+            Err(_) => path.into(),
+        };
+        let mut new = copy.state();
+        new.now = old.now;
+        new.next_id = old.next_id;
+        new.running = old.running.clone();
+        for program in new.running.values_mut() {
+            program.file = moved(&program.file);
+        }
+        new.registry = old.registry.clone();
+        new.services = old.services.clone();
+        new.credentials = old.credentials.clone();
+        new.protection = old.protection;
+        new.packages = old.packages.clone();
+        for folder in new.packages.values_mut() {
+            *folder = moved(folder);
+        }
+        new.elevated = old.elevated;
+        new.can_elevate = old.can_elevate;
+        new.free_space = old.free_space;
+        new.variables = old.variables.clone();
+        drop(new);
+        copy
     }
 
     /// A test that crashes a job on purpose goes on with the same system afterwards.
@@ -659,7 +696,16 @@ impl Packages for Fake {
     }
 }
 
-impl JobGuard for () {}
+/// Gives the lock back when it is dropped.
+struct Lock(Arc<AtomicBool>);
+
+impl JobGuard for Lock {}
+
+impl Drop for Lock {
+    fn drop(&mut self) {
+        self.0.store(false, Ordering::SeqCst);
+    }
+}
 
 impl Session for Fake {
     fn screen(&self) -> Screen {
@@ -692,10 +738,11 @@ impl Session for Fake {
     }
 
     fn begin_job(&self) -> Result<Option<Box<dyn JobGuard>>> {
-        if self.state().job_runs_elsewhere {
+        let state = self.state();
+        if state.job_runs_elsewhere || state.job_runs.swap(true, Ordering::SeqCst) {
             return Ok(None);
         }
-        Ok(Some(Box::new(())))
+        Ok(Some(Box::new(Lock(state.job_runs.clone()))))
     }
 }
 
@@ -1028,6 +1075,33 @@ mod tests {
         assert_eq!(
             fake.utc_to_local(datetime!(2026-08-01 22:30 UTC)),
             datetime!(2026-08-02 01:30)
+        );
+    }
+
+    #[test]
+    fn only_one_job_runs_at_a_time() {
+        let fake = Fake::new("/pc");
+        let first = fake.begin_job().unwrap();
+        assert!(first.is_some());
+        assert!(fake.begin_job().unwrap().is_none());
+        drop(first);
+        assert!(fake.begin_job().unwrap().is_some());
+    }
+
+    #[test]
+    fn a_copy_of_the_pc_goes_its_own_way() {
+        let fake = Fake::new("/pc");
+        let key = Key::new(Hive::CurrentUser, "Software");
+        fake.set_value(&key, "a", &Value::Dword(1)).unwrap();
+        fake.run(Running::new("/pc/launcher/launcher.exe"));
+        fake.before(Call::SetValue, |_| panic!("only on the first PC"));
+        let copy = fake.copy_to("/copy");
+        copy.set_value(&key, "a", &Value::Dword(2)).unwrap();
+        assert_eq!(fake.value(&key, "a").unwrap(), Some(Value::Dword(1)));
+        let program = &copy.programs().unwrap()[0];
+        assert_eq!(
+            copy.program_file(program.id).unwrap(),
+            Path::new("/copy/launcher/launcher.exe")
         );
     }
 
