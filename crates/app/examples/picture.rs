@@ -119,6 +119,9 @@ fn act(window: &Window, action: &str) -> Result<(), Error> {
             desk.clear_stats();
             desk.clear_stats();
         }),
+        "show" => change(&|desk| desk.show_launcher(value, true)),
+        "hide" => change(&|desk| desk.show_launcher(value, false)),
+        "choose" => change(&|desk| desk.choose_launcher_program(value)),
         "launcher" => change(&|desk| desk.open_launcher(value)),
         "page" => change(&|desk| {
             desk.open_page(match value {

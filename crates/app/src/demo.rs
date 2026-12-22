@@ -12,8 +12,9 @@ use std::{
 
 use raswitcher_core::{
     error::{Error, Problem, Result},
-    launcher::{Confirmation, Progress, Step},
+    launcher::{Confirmation, KEYS, Progress, Step},
     os::Clock,
+    recipe::catalog::shown_name,
 };
 use slint::ComponentHandle;
 use time::{Date, Duration as Days, Month, OffsetDateTime};
@@ -22,7 +23,9 @@ use crate::{
     clock::PcClock,
     pictures::Picture,
     ui::State,
-    views::{Account, Content, Kind, LIFE, Launcher, RENEWABLE, Settings},
+    views::{
+        Account, Content, Kind, LIFE, Launcher, LauncherEntry, RENEWABLE, Settings, launcher_icon,
+    },
     window::Window,
     worker::{Address, Backend, Done, Job, Report, Talk, Task, Wish},
 };
@@ -63,8 +66,14 @@ const NEWCOMERS: [(&str, &str, Option<Picture>); 4] = [
 /// What the made-up picture dialog returns, one after the other.
 const FILES: [Picture; 4] = [BEAR, CAMERA, PUG, BLANKET];
 
+struct Store {
+    content: Content,
+    /// Accounts and stats of launchers that are currently turned off.
+    hidden: Vec<Launcher>,
+}
+
 pub struct Demo {
-    content: Mutex<Content>,
+    store: Mutex<Store>,
     clock: PcClock,
     /// How long one second of a job takes.
     second: Duration,
@@ -85,15 +94,18 @@ impl Demo {
     }
 
     pub fn new(content: impl Fn(OffsetDateTime) -> Content) -> Self {
-        let mut demo = Self {
-            content: Mutex::default(),
-            clock: PcClock::new(0),
+        let clock = PcClock::new(0);
+        let content = content(clock.now());
+        Self {
+            store: Mutex::new(Store {
+                content,
+                hidden: Vec::new(),
+            }),
+            clock,
             second: Duration::from_secs(1),
             pause: Duration::ZERO,
             chosen: AtomicUsize::new(0),
-        };
-        demo.content = Mutex::new(content(demo.clock.now()));
-        demo
+        }
     }
 
     /// Reads the two variables that the checks of the design use.
@@ -114,13 +126,17 @@ impl Demo {
         self
     }
 
-    fn lock(&self) -> MutexGuard<'_, Content> {
-        self.content.lock().unwrap_or_else(PoisonError::into_inner)
+    fn store(&self) -> MutexGuard<'_, Store> {
+        self.store.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
     fn change<T>(&self, launcher: &str, change: impl FnOnce(&mut Launcher) -> T) -> Result<T> {
-        let mut content = self.lock();
-        let found = content.launchers.iter_mut().find(|l| l.id == launcher);
+        let mut store = self.store();
+        let found = store
+            .content
+            .launchers
+            .iter_mut()
+            .find(|l| l.id == launcher);
         found.map(change).ok_or(Problem::LauncherNotFound.into())
     }
 
@@ -149,7 +165,12 @@ impl Demo {
         if confirmation != Confirmation::Confirmed || !matches!(task, Task::Switch(_)) {
             return Ok(());
         }
-        if !self.lock().settings.is_none_or(|settings| settings.stats) {
+        if !self
+            .store()
+            .content
+            .settings
+            .is_none_or(|settings| settings.stats)
+        {
             return Ok(());
         }
         let seconds: f64 = launcher
@@ -272,7 +293,7 @@ impl Backend for Demo {
     }
 
     fn content(&self) -> Content {
-        self.lock().clone()
+        self.store().content.clone()
     }
 
     fn relabel(
@@ -294,21 +315,55 @@ impl Backend for Demo {
     }
 
     fn save_settings(&self, settings: Settings) -> Result<()> {
-        self.lock().settings = Some(settings);
+        self.store().content.settings = Some(settings);
         Ok(())
     }
 
     fn clear_stats(&self) -> Result<()> {
-        let mut content = self.lock();
-        for launcher in &mut content.launchers {
+        let mut store = self.store();
+        for launcher in &mut store.content.launchers {
             launcher.switches = 0;
             launcher.switch_seconds = 0.0;
             for account in &mut launcher.accounts {
                 account.uses = 0;
             }
         }
-        content.stats_since = Some(self.clock.now().date());
+        store.content.stats_since = Some(self.clock.now().date());
         Ok(())
+    }
+
+    fn show_launcher(&self, id: &str, shown: bool) -> Result<()> {
+        let mut store = self.store();
+        if !shown && !store.content.can_hide_launcher() {
+            return Ok(());
+        }
+        let Some(entry) = store.content.all_launchers.iter_mut().find(|e| e.id == id) else {
+            return Err(Problem::LauncherNotFound.into());
+        };
+        if !entry.found || entry.shown == shown {
+            return Ok(());
+        }
+        entry.shown = shown;
+        let (name, icon) = (entry.name.clone(), entry.icon);
+        if shown {
+            reveal_launcher(&mut store, id, name, icon);
+        } else if let Some(at) = store.content.launchers.iter().position(|l| l.id == id) {
+            let removed = store.content.launchers.remove(at);
+            store.hidden.push(removed);
+        }
+        Ok(())
+    }
+
+    fn choose_launcher_program(&self, id: &str) -> Result<bool> {
+        let mut store = self.store();
+        let Some(entry) = store.content.all_launchers.iter_mut().find(|e| e.id == id) else {
+            return Err(Problem::LauncherNotFound.into());
+        };
+        entry.found = true;
+        entry.shown = true;
+        let (name, icon) = (entry.name.clone(), entry.icon);
+        reveal_launcher(&mut store, id, name, icon);
+        Ok(true)
     }
 
     fn choose_picture(&self) -> Option<Vec<u8>> {
@@ -535,11 +590,77 @@ fn mockup(now: OffsetDateTime) -> Content {
         launcher.switch_seconds = launcher.switches as f64 * average;
     }
     Content {
+        all_launchers: all_launchers(),
         launchers,
         settings: Some(Settings::default()),
         update: Some("1.1".into()),
         stats_since: Some(Date::from_calendar_date(now.year(), Month::October, 3).unwrap()),
     }
+}
+
+fn reveal_launcher(store: &mut Store, id: &str, name: String, icon: &'static [u8]) {
+    if store.content.launchers.iter().any(|l| l.id == id) {
+        return;
+    }
+    let found = store
+        .hidden
+        .iter()
+        .position(|l| l.id == id)
+        .map(|at| store.hidden.remove(at))
+        .unwrap_or_else(|| launcher(id, &name, Kind::Recipe, icon, vec![]));
+    store.content.launchers.push(found);
+}
+
+/// All 30 launchers in the order of the mockup: 10 found (5 shown) and 20 not found.
+fn all_launchers() -> Vec<LauncherEntry> {
+    let shown = [
+        ("steam", "Steam"),
+        ("epic", "Epic Games"),
+        ("riot", "Riot Games"),
+        ("xbox", "Xbox"),
+        ("store", "Microsoft Store"),
+    ];
+    let hidden = [
+        "BattleNet",
+        "EA Desktop",
+        "Ubisoft",
+        "Discord",
+        "Spotify (Windows Store)",
+    ];
+    let mut entries = Vec::with_capacity(KEYS.len());
+    for (id, key) in shown {
+        entries.push(LauncherEntry {
+            id: id.into(),
+            name: shown_name(key).into(),
+            icon: launcher_icon(key),
+            found: true,
+            shown: true,
+        });
+    }
+    for key in hidden {
+        entries.push(LauncherEntry {
+            id: key.into(),
+            name: shown_name(key).into(),
+            icon: launcher_icon(key),
+            found: true,
+            shown: false,
+        });
+    }
+    let mut missing: Vec<&str> = KEYS
+        .into_iter()
+        .filter(|key| !shown.iter().any(|(_, shown_key)| shown_key == key) && !hidden.contains(key))
+        .collect();
+    missing.sort_by_key(|key| shown_name(key).to_lowercase());
+    for key in missing {
+        entries.push(LauncherEntry {
+            id: key.into(),
+            name: shown_name(key).into(),
+            icon: launcher_icon(key),
+            found: false,
+            shown: false,
+        });
+    }
+    entries
 }
 
 fn step_seconds(step: Step, task: &Task) -> f64 {

@@ -42,6 +42,16 @@ pub trait Backend: Send + Sync {
     /// Clears usage counts and starts counting from today.
     fn clear_stats(&self) -> Result<()>;
 
+    /// Shows or hides a launcher that is already found on this PC.
+    /// The real version updates `settings.json`, refuses to hide the last shown launcher,
+    /// and keeps the launcher's saved accounts.
+    fn show_launcher(&self, id: &str, shown: bool) -> Result<()>;
+
+    /// Lets the user choose the program file for a launcher that was not found.
+    /// The real version saves the chosen path in `settings.json` and shows the launcher.
+    /// Returns `Ok(false)` when the user cancels the dialog.
+    fn choose_launcher_program(&self, id: &str) -> Result<bool>;
+
     /// Lets the user choose a picture file. Nothing means that they chose none.
     fn choose_picture(&self) -> Option<Vec<u8>>;
 
@@ -245,6 +255,14 @@ impl Backend for Nothing {
 
     fn clear_stats(&self) -> Result<()> {
         Err(Problem::LauncherNotFound.into())
+    }
+
+    fn show_launcher(&self, _: &str, _: bool) -> Result<()> {
+        Err(Problem::LauncherNotFound.into())
+    }
+
+    fn choose_launcher_program(&self, _: &str) -> Result<bool> {
+        Ok(false)
     }
 
     fn choose_picture(&self) -> Option<Vec<u8>> {

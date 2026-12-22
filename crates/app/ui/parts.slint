@@ -170,6 +170,7 @@ export component Switch inherits Pressable {
     border-width: 1px;
     border-color: self.on ? Theme.text : #ffffff66;
     background: self.on ? Theme.text : transparent;
+    opacity: self.enabled ? 1 : 0.35;
     ring-gap: 2px;
     animate background, border-color { duration: Theme.quick; }
     Rectangle {
