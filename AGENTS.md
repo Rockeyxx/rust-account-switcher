@@ -14,7 +14,7 @@ Status: step 1 of the plan in the design, "Code for any system", has begun.
 | The other base files of `core` | Done: `fsutil.rs`, `safe_delete.rs`, `registry.rs` and `lnk.rs` |
 | Steam | Open |
 | The 27 recipes | In work: reading them and the launchers' files. `catalog.rs`, `transforms.rs` and `select.rs` are done |
-| TcNo's functions for the import | Open |
+| TcNo's functions for the import | Done: finding TcNo's folder, its account lists, and older Riot logins |
 
 - `docs/designs/raswitcher.md` is the design. Read it before you build anything. `docs/designs/mockup.html` shows the screens, and `docs/feasibility.md` holds the measurements.
 - `port/README.md` tells how to port a function and compare it with TcNo. Read it before you port anything. `port/keep.txt` lists the functions to port, and `port/stubs.txt` the ones that get a stand-in.

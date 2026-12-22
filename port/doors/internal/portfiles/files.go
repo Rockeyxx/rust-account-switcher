@@ -44,7 +44,7 @@ func In(files map[string]string, names []string, call func(paths []string)) map[
 		paths = append(paths, root+string(filepath.Separator)+filepath.FromSlash(name))
 	}
 	call(paths)
-	return read(root)
+	return Read(root)
 }
 
 // Inside cuts the folder of the test off a path.
@@ -54,7 +54,8 @@ func Inside(root, path string) string {
 	return filepath.ToSlash(inside)
 }
 
-func read(root string) map[string]string {
+// Read returns the files of a folder with their contents. Folders end with a slash.
+func Read(root string) map[string]string {
 	found := map[string]string{}
 	must(filepath.WalkDir(root, func(path string, entry fs.DirEntry, err error) error {
 		if err != nil || path == root {

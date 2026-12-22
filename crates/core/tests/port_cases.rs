@@ -31,6 +31,12 @@ mod files;
 mod folder;
 #[path = "port_cases/fsutil.rs"]
 mod fsutil;
+#[path = "port_cases/import_index.rs"]
+mod import_index;
+#[path = "port_cases/import_mod.rs"]
+mod import_mod;
+#[path = "port_cases/import_riot.rs"]
+mod import_riot;
 #[path = "port_cases/lnk.rs"]
 mod lnk;
 #[path = "port_cases/paths.rs"]
@@ -51,6 +57,9 @@ mod vault;
 units! {
     accounts
     fsutil
+    import_index
+    import_mod
+    import_riot
     lnk
     paths
     recipe_catalog

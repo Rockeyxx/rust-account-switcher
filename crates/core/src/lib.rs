@@ -6,6 +6,7 @@ pub mod dates;
 pub mod error;
 pub mod fsutil;
 pub mod games;
+pub mod import;
 pub mod journal;
 pub mod launcher;
 pub mod lnk;
