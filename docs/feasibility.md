@@ -1,12 +1,13 @@
 # Feasibility: a Windows account switcher with Xbox and lasting Steam logins
 
-Checked on 2026-12-21 and 2026-12-22. The app is feasible. The Xbox switch, which no published tool offers, was tried on a Windows 11 PC and works.
+Checked on 2026-12-21 and 2026-12-22. The app is feasible. The Xbox switch, which no published tool offers, and the Microsoft Store switch were both tried on a Windows 11 PC and work.
 
 | Goal | Verdict | Still unproven |
 | --- | --- | --- |
 | Steam logins that last | Yes | Nothing. Steam on Windows gave the same numbers as on Linux |
 | Fast switching | Partly | Steam's own restart takes most of the time |
-| Official Xbox app | Yes, in about 7 seconds | Whether the Microsoft Store account, which holds Game Pass, can be switched too |
+| Official Xbox app | Yes, in about 7 seconds | What a switch does to a running game or installation |
+| Microsoft Store account, which holds Game Pass | Yes, in about 3 seconds | Whether the Xbox app follows it |
 | Epic, Riot, Battle.net and others | Yes | Nothing. TcNo and accshift already switch these |
 | Little RAM and CPU use | Yes | The numbers on Windows. The window was measured on Linux only |
 
@@ -34,11 +35,13 @@ Three renewals on two PCs are too few to call the 60-day limit certain, and Valv
 
 A renewal takes seconds. Steam's `logs/configstore_log.txt` records every time it saves `local.vdf`. In the three renewals that save came 1, 1 and 4 seconds after the logon. On the Linux PC, Steam saved the file within a minute of only 6 of the 439 repeat logons with more than 60 days left. One normal start of Steam should therefore be enough to renew a login, and the log shows when the new token is on disk.
 
+The new expiry date appears in the log only at the next logon of that account. The issue date does not help to calculate it. In both renewals on the Linux PC the new token kept the issue date of the old one.
+
 ## What current switchers do
 
 TcNo v4.0.10 edits `loginusers.vdf` and two registry values, then restarts Steam ([`switcher.go`][tcno-switch]). Its source never mentions `local.vdf`, so it cannot see that a login is about to expire. Its author's answer to a similar report is that staying signed in is up to Steam ([issue 196][tcno196]). It also does not check whether the sign-in worked. It reports the switch as done once it has asked Windows to start Steam.
 
-TcNo also writes `RememberPassword` = 0 for every account except the target. The effect on the other logins is unknown and should be tested on Windows.
+TcNo also writes `RememberPassword` = 0 for every account except the target. Steam itself does not do that. In the Flatpak install on the Linux PC, both accounts have the value 1. The effect on the other logins is unknown, so the new app should leave those values alone.
 
 ## Keeping logins alive
 
@@ -83,21 +86,42 @@ The test script knew the first account by its gamertag in the app's window. It c
 
 If a Microsoft update breaks this method, the official way can be automated: Sign out, Sign in, then pick the account from a list. On this PC that did not ask for a password.
 
-### Game Pass
-
-The Xbox app on a PC uses two accounts ([Xbox Support][xbox-two]):
-
-- The Xbox profile is used for friends, achievements, in-game purchases and game streaming.
-- The Microsoft Store account provides the bought games and Game Pass. It has its own setting in the app: Settings, Account, "Change my Microsoft Store account".
-
-The switch above changes only the profile. Game Pass stays with the Store account, and another profile on the same PC can play with it. The app shows a banner when the two accounts differ. Someone who has a separate Game Pass on each account also needs the Store account to change. Whether that can be done in a similar way has not been tried.
-
 ### What is still unknown
 
 - How long Windows keeps a Microsoft account signed in when nobody uses it.
 - What a restart of `GamingServices` does to a game from the Xbox app that is running or installing. Until that is tested, the app should not switch at such a moment.
 
 GitHub searches for an Xbox account switcher returned no repositories.
+
+## Microsoft Store and Game Pass
+
+The Xbox app on a PC uses two accounts ([Xbox Support][xbox-two]):
+
+- The Xbox profile is used for friends, achievements, in-game purchases and game streaming.
+- The Microsoft Store account provides the bought games and Game Pass. It has its own setting in the app: Settings, Account, "Change my Microsoft Store account".
+
+The Xbox switch above changes only the profile. Game Pass stays with the Store account, and another profile on the same PC can play with it. The app shows a banner when the two accounts differ. Someone who has a separate Game Pass on each account also needs to change the Store account.
+
+That is a single registry value: `PrimaryWebAccountId` in `HKCU\Software\Microsoft\Windows\CurrentVersion\Store`. It holds the ID of the Microsoft account, not a password or a token. A switch has three steps:
+
+1. Close the Microsoft Store.
+2. Write the ID of the other account.
+3. Open the Store.
+
+On the Windows 11 PC, the mail address in the Store's account menu showed which account it used:
+
+| Switch | Result |
+| --- | --- |
+| First account to second account | The Store showed the second account after 3.5 seconds |
+| Second account back to the first | The Store showed the first account after 3.0 seconds |
+
+The Store did not ask for a password, administrator rights were not needed, and none of the other values in that registry key changed.
+
+Windows also lists every Microsoft account it knows, with mail address and ID, in `HKCU\Software\Microsoft\IdentityCRL\UserExtendedProperties`. The app can offer those accounts for the Store without a new sign-in. For the Xbox app this is not enough, because `Xuid` appears only after an account has used the Xbox app once.
+
+The idea comes from [MsStoreAccountSwitcher][msstore] (MIT license), which writes the same value. It also swaps the Store's settings file and token files, which was not needed here. Microsoft has an official call for this, `StoreConfiguration.SetStoreWebAccountId`, but only Microsoft's own apps are allowed to use it ([documentation][storeconfig]).
+
+It has not been checked yet whether the Xbox app uses the Store account that was written this way.
 
 ## A window without a browser
 
@@ -111,7 +135,7 @@ The owner wants as little RAM and CPU use as possible, so the app's window will 
 
 With the shared system libraries and its own program file counted, the total was 32 MB. Starting the program, drawing the window with 7 accounts and saving it as a picture took about 0.09 seconds.
 
-Names with emoji and names in Arabic, Chinese, Japanese, Korean and Russian were drawn correctly. Slint can be used under GPL-3.0, the license this app needs anyway.
+Names with emoji and names in Arabic, Chinese, Japanese, Korean and Russian were drawn correctly. Slint can be used under GPL-3.0, the license this app needs anyway. It can also show an icon next to the clock, so no second library is needed for that.
 
 ## How to build it
 
@@ -119,7 +143,9 @@ The owner chose to port [TcNo][tcno] v4.0.10 to Rust with [rust-anything][rustan
 
 TcNo is licensed under GPL-3.0, so a published port has to use GPL-3.0 too.
 
-TcNo v4.0.10 has about 108,000 lines of Go and 55,000 lines of tests. rust-anything 6.3.0 was tried on it:
+TcNo v4.0.10 has about 108,000 lines of Go and 55,000 lines of tests. Only a part of it switches accounts. Go's `deadcode` tool was run on a Windows build, starting from the functions that list, save, add, switch and forget accounts. Without the extras this app leaves out, about 15,000 of the 57,400 lines of functions remain, in 116 files.
+
+rust-anything 6.3.0 was tried on the whole app:
 
 | Question | Result |
 | --- | --- |
@@ -145,8 +171,10 @@ Three other projects are useful for comparison:
 1. Switch once with TcNo v4.0.10, then check whether the other accounts still have their tokens in `local.vdf`. An older TcNo is installed on the PC checked here, and all three accounts in Steam's list still have theirs.
 2. Measure the RAM and CPU use of the window.
 3. Restart `GamingServices` while a game from the Xbox app is running, and again while one is installing.
+4. Switch the Microsoft Store account, then look at the account page in the Xbox app's settings.
 
 [accshift]: https://github.com/klNuno/accshift
+[msstore]: https://github.com/Mymumu/MsStoreAccountSwitcher
 [pr654]: https://github.com/stardew-valley-dedicated-server/server/pull/654
 [proto]: https://github.com/SteamTracking/Protobufs/blob/master/steam/steammessages_auth.steamclient.proto
 [rustany]: https://github.com/erkamyaman/rust-anything
@@ -155,6 +183,7 @@ Three other projects are useful for comparison:
 [steamroom]: https://github.com/landaire/steamroom
 [steamuser]: https://github.com/DoctorMcKay/node-steam-user#renewrefreshtokens
 [steamvent]: https://codeberg.org/steam-vent/steam-vent
+[storeconfig]: https://learn.microsoft.com/en-us/uwp/api/windows.applicationmodel.store.preview.storeconfiguration
 [swch]: https://github.com/Kabarab/swch/blob/main/src/auto_claim/native_steam.rs
 [tcno]: https://github.com/TCNOco/TcNo-Acc-Switcher
 [tcno-epic]: https://github.com/TCNOco/TcNo-Acc-Switcher/blob/v4.0.10/internal/basic/epic_new_launcher.go
