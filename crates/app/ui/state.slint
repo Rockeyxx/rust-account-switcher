@@ -50,6 +50,25 @@ export struct Status {
     level: Level,
 }
 
+export struct Settings {
+    warn: bool,
+    warn-days: int,
+    renew-away: bool,
+    // Closing the window ends the app. Otherwise its icon stays next to the clock.
+    quit-on-close: bool,
+    start-with-windows: bool,
+    stats: bool,
+}
+
+// A login in its last 60 days, on the line of the warning.
+export struct Pin {
+    // From 0, where the login ends, to 1 at 60 days.
+    at: float,
+    level: Level,
+    picture: image,
+    letter: string,
+}
+
 export global State {
     in property <string> app-name;
     in property <[LauncherItem]> launchers;
@@ -89,6 +108,12 @@ export global State {
     in property <bool> removable;
     in property <bool> fresh;
 
+    in property <bool> has-settings;
+    in-out property <Settings> settings;
+    in property <[Pin]> pins;
+    // Who gets the next warnings, and when.
+    in property <string> warnings;
+
     // With every new round, the part named here takes the keyboard.
     in property <int> focus-round;
     in property <Focus> focus;
@@ -124,6 +149,9 @@ export global State {
     callback remove;
     callback save;
     callback cancel-edit;
+
+    // The window has changed `settings`.
+    callback save-settings;
 
     // The second thread has reported something.
     callback reported;

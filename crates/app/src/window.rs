@@ -17,13 +17,11 @@ use crate::{
     desk::{Asking, Desk, Draft, Focus, Mode, Working},
     pictures::{Gallery, Place},
     texts::{self, Names, Question, Sign},
-    ui::{self, AccountItem, App, Glyphs, LauncherItem, Level, Page, State, Status},
-    views::{Account, Launcher, Life},
+    ui::{self, AccountItem, App, Glyphs, LauncherItem, Level, Page, Pin, State, Status},
+    views::{Account, Kind, Launcher, Life, OnClose, RENEWABLE, Renewal, Settings},
     worker::{Backend, Report, Wish},
 };
 
-/// Accounts with at most this many days left get a warning.
-const WARN_DAYS: u32 = 20;
 /// How often the seconds of a running job are painted.
 const TICK: Duration = Duration::from_millis(100);
 
@@ -78,8 +76,12 @@ impl Window {
     /// Shows the window and returns when the user has closed it.
     pub fn run(&self) -> Result<(), PlatformError> {
         self.ui.show()?;
-        // Only now is the scale of the screen known.
-        self.paint();
+        // Windows has the window only after the event loop has begun.
+        let round = self.ui.as_weak().upgrade_in_event_loop(|ui| {
+            let round = crate::os::round_corners(ui.window());
+            ui.global::<State>().set_round(round);
+        });
+        round.map_err(|error| PlatformError::Other(error.to_string()))?;
         slint::run_event_loop()
     }
 
@@ -122,6 +124,14 @@ impl Window {
             on_type_label(text: SharedString) => |desk: &mut Desk, text: SharedString| desk.type_label(&text);
             on_use_own_picture() => Desk::use_launchers_picture;
             on_remove() => Desk::ask_to_remove;
+            on_save_settings() => {
+                let ui = self.ui.as_weak();
+                move |desk: &mut Desk| {
+                    if let Some(ui) = ui.upgrade() {
+                        desk.change_settings(chosen(&ui.global::<State>().get_settings()));
+                    }
+                }
+            };
             on_save() => Desk::save;
             on_cancel_edit() => Desk::cancel_edit;
         }
@@ -165,6 +175,13 @@ impl Table {
             clock: self.backend.clock(),
             now: self.backend.clock().now(),
             scale: ui.window().scale_factor(),
+            warn_days: self
+                .desk
+                .borrow()
+                .content
+                .settings
+                .unwrap_or_default()
+                .warn_days,
         };
         let mut desk = self.desk.borrow_mut();
         let focus = desk.focus.take();
@@ -197,6 +214,7 @@ struct Painter<'a> {
     state: State<'a>,
     glyphs: Glyphs<'a>,
     gallery: &'a Gallery,
+    warn_days: u32,
     clock: &'a dyn Clock,
     now: OffsetDateTime,
     scale: f32,
@@ -213,6 +231,8 @@ impl Painter<'_> {
         state.set_update(update.unwrap_or_default().into());
         let launchers = desk.content.launchers.iter().map(launcher_item).collect();
         state.set_launchers(updated(&state.get_launchers(), launchers));
+
+        self.settings(desk);
 
         let Some(launcher) = desk.launcher() else {
             state.set_status(Status {
@@ -241,7 +261,7 @@ impl Painter<'_> {
         state.set_picked(desk.picked.as_deref().unwrap_or_default().into());
         let has_accounts = !launcher.accounts.is_empty();
         state.set_nothing(texts::empty_list(&launcher.name, &desk.query, has_accounts).into());
-        state.set_has_dates(launcher.kind == crate::views::Kind::Steam);
+        state.set_has_dates(launcher.kind == Kind::Steam);
     }
 
     fn foot(&self, desk: &Desk, launcher: &Launcher) {
@@ -310,7 +330,7 @@ impl Painter<'_> {
             text: text.into(),
             number: number.into(),
             unit: unit.into(),
-            level: level(life),
+            level: self.level(life),
             ..self.shown(account)
         }
     }
@@ -442,10 +462,57 @@ impl Painter<'_> {
             used: Ago::of(account.last_used, self.clock).to_string().into(),
             days: texts::days(life).into(),
             left: life.part_left(),
-            level: level(life),
+            level: self.level(life),
             active: launcher.is_active(account),
             picture,
             letter,
+        }
+    }
+
+    fn settings(&self, desk: &Desk) {
+        let state = &self.state;
+        state.set_has_settings(desk.content.settings.is_some());
+        let settings = desk.content.settings.unwrap_or_default();
+        state.set_settings(ui::Settings {
+            warn: settings.warn,
+            warn_days: settings.warn_days as i32,
+            renew_away: settings.renew == Renewal::Away,
+            quit_on_close: settings.on_close == OnClose::Quit,
+            start_with_windows: settings.start_with_windows,
+            stats: settings.stats,
+        });
+        let steam = desk
+            .content
+            .launchers
+            .iter()
+            .find(|l| l.kind == Kind::Steam);
+        let ending = steam.map(|l| l.ending(self.now)).unwrap_or_default();
+        let named: Vec<_> = ending
+            .iter()
+            .map(|(a, days)| (a.shown_name(), *days))
+            .collect();
+        state.set_warnings(texts::warnings(&named, settings.warn_days).into());
+        let last = ending.iter().take_while(|(_, days)| *days < RENEWABLE);
+        let pins = last.map(|&(account, days)| {
+            let (picture, letter) = self.portrait(account, Place::Pin);
+            Pin {
+                at: days as f32 / RENEWABLE as f32,
+                level: self.level(Life::Days(days)),
+                picture,
+                letter,
+            }
+        });
+        state.set_pins(updated(&state.get_pins(), pins.collect()));
+    }
+
+    fn level(&self, life: Life) -> Level {
+        match life {
+            Life::None => Level::None,
+            Life::Unknown => Level::Unknown,
+            Life::Ended => Level::Ended,
+            Life::Days(days) if days >= RENEWABLE => Level::Fine,
+            Life::Days(days) if days <= self.warn_days => Level::Urgent,
+            Life::Days(_) => Level::Soon,
         }
     }
 
@@ -482,14 +549,23 @@ fn logo(launcher: &Launcher) -> Image {
     Image::load_from_svg_data(launcher.icon).unwrap_or_default()
 }
 
-fn level(life: Life) -> Level {
-    match life {
-        Life::None => Level::None,
-        Life::Unknown => Level::Unknown,
-        Life::Ended => Level::Ended,
-        Life::Days(days) if !Life::Days(days).renewable() => Level::Fine,
-        Life::Days(days) if days <= WARN_DAYS => Level::Urgent,
-        Life::Days(_) => Level::Soon,
+/// The settings as the window has them.
+fn chosen(settings: &ui::Settings) -> Settings {
+    Settings {
+        warn: settings.warn,
+        warn_days: settings.warn_days.unsigned_abs(),
+        renew: if settings.renew_away {
+            Renewal::Away
+        } else {
+            Renewal::Off
+        },
+        on_close: if settings.quit_on_close {
+            OnClose::Quit
+        } else {
+            OnClose::Icon
+        },
+        start_with_windows: settings.start_with_windows,
+        stats: settings.stats,
     }
 }
 

@@ -2,9 +2,10 @@
 //! `cargo run --example picture --features demo -- window.png 2`
 //!
 //! Actions can follow: `mockup` takes the accounts of the mockup instead of the 30 of the demo,
-//! `size:680x480` sets the size, `launcher:epic`, `pick:night`, `edit:garage`, `type:Main`,
-//! `search:pug` and `page:settings` do what the user does, `problem:0` shows the first problem of
-//! the design's table, and `wait:1.2` lets the jobs run for so many seconds.
+//! `size:680x480` sets the size, and `accounts:1` leaves only so many of the first launcher.
+//! `launcher:epic`, `pick:night`, `edit:garage`, `type:Main`, `search:pug`, `page:settings`,
+//! `scroll:200` and `warn:off` do what the user does. `problem:0` shows the first problem of the
+//! design's table, and `wait:1.2` lets the jobs run for so many seconds.
 
 use std::{
     sync::Arc,
@@ -17,8 +18,9 @@ use raswitcher::{
     desk::Desk,
     ui::{Page, State},
     window::Window,
+    worker::{Address, Backend},
 };
-use slint::{ComponentHandle, LogicalSize, platform::WindowEvent};
+use slint::{ComponentHandle, LogicalPosition, LogicalSize, platform::WindowEvent};
 
 type Error = Box<dyn std::error::Error>;
 
@@ -40,6 +42,9 @@ fn main() -> Result<(), Error> {
     } else {
         Demo::accounts()
     };
+    if let Some(count) = actions.iter().find_map(|a| a.strip_prefix("accounts:")) {
+        leave(&demo, count.parse()?)?;
+    }
     let window = Window::new(Arc::new(demo))?;
     let ui = window.ui();
     ui.global::<State>().set_round(true);
@@ -67,12 +72,22 @@ fn main() -> Result<(), Error> {
     Ok(())
 }
 
+fn leave(demo: &Demo, count: usize) -> Result<(), Error> {
+    let content = demo.content();
+    let launcher = content.launchers.first().ok_or("no launcher")?;
+    for account in launcher.accounts.iter().skip(count) {
+        let (launcher, account) = (launcher.id.clone(), account.id.clone());
+        demo.remove(&Address { launcher, account })?;
+    }
+    Ok(())
+}
+
 fn act(window: &Window, action: &str) -> Result<(), Error> {
     let (name, value) = action.split_once(':').unwrap_or((action, ""));
     let change = window.changer();
     match name {
-        // These two are done before the window opens.
-        "mockup" | "size" => {}
+        // These are done before the window opens.
+        "mockup" | "size" | "accounts" => {}
         "wait" => {
             let until = Instant::now() + Duration::from_secs_f32(value.parse()?);
             while Instant::now() < until {
@@ -80,6 +95,21 @@ fn act(window: &Window, action: &str) -> Result<(), Error> {
                 settle(window);
             }
         }
+        "scroll" => {
+            let position = LogicalPosition::new(400.0, 400.0);
+            let delta_y = -value.parse::<f32>()?;
+            let event = WindowEvent::PointerScrolled {
+                position,
+                delta_x: 0.0,
+                delta_y,
+            };
+            window.ui().window().dispatch_event(event);
+        }
+        "warn" => change(&|desk| {
+            let mut settings = desk.content.settings.unwrap_or_default();
+            settings.warn = value == "on";
+            desk.change_settings(settings);
+        }),
         "launcher" => change(&|desk| desk.open_launcher(value)),
         "page" => change(&|desk| {
             desk.open_page(match value {

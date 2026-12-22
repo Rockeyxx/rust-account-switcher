@@ -4,6 +4,7 @@ import { Glyphs, Glyph, Pressable, QuietButton, Words } from "parts.slint";
 import { Display } from "display.slint";
 import { Sidebar } from "sidebar.slint";
 import { AccountsPage, AccountsFoot } from "accounts.slint";
+import { SettingsPage, SettingsFoot } from "settings.slint";
 
 export { State, Glyphs }
 
@@ -85,9 +86,14 @@ export component App inherits Window {
     preferred-height: 632px;
     min-width: 680px;
     min-height: 480px;
-    background: State.round ? transparent : Theme.ground;
+    icon: @image-url("../assets/raswitcher.svg");
+    background: Theme.ground;
     default-font-family: Theme.letters;
     property <length> rim: self.maximized ? 0px : 1px;
+
+    // Pictures are drawn for one scale, so they are drawn again on another screen.
+    property <length> pixel: 1phx;
+    changed pixel => { State.reported(); }
 
     // Without this, keys would be lost whenever the part that had the keyboard disappears.
     property <int> round: State.focus-round;
@@ -137,7 +143,8 @@ export component App inherits Window {
                         horizontal-stretch: 1;
                         background: Theme.panel;
                         if State.page == Page.accounts: AccountsPage { }
-                        if State.page != Page.accounts: Words { x: 16px; y: 0; height: 75px; text: "This page is not built yet."; color: Theme.muted; }
+                        if State.page == Page.settings: SettingsPage { }
+                        if State.page == Page.launchers || State.page == Page.stats: Words { x: 16px; y: 0; height: 75px; text: "This page is not built yet."; color: Theme.muted; }
                     }
                 }
                 Rectangle {
@@ -151,6 +158,7 @@ export component App inherits Window {
                         padding-top: 10.5px;
                         padding-bottom: 10.5px;
                         if State.page == Page.accounts: AccountsFoot { }
+                        if State.page == Page.settings: SettingsFoot { }
                     }
                 }
             }

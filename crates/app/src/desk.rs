@@ -14,7 +14,7 @@ use crate::{
     pictures::Picture,
     texts,
     ui::Page,
-    views::{Account, Content, Launcher, Life, Stage},
+    views::{Account, Content, Launcher, Life, Settings, Stage},
     worker::{Address, Backend, Done, Job, Report, Talk, Task, Wish, Worker},
 };
 
@@ -203,6 +203,13 @@ impl Desk {
         self.mode = Mode::Idle;
         self.page = page;
         self.focus = Some(Focus::Window);
+    }
+
+    pub fn change_settings(&mut self, settings: Settings) {
+        if self.backend.save_settings(settings).is_err() {
+            self.note = Some(texts::NOT_SAVED.into());
+        }
+        self.content = self.backend.content();
     }
 
     pub fn search(&mut self, query: &str) {
@@ -885,6 +892,9 @@ mod tests {
             Err(Problem::AccountListUnreadable.into())
         }
         fn remove(&self, _: &Address) -> Result<()> {
+            Err(Problem::AccountListUnreadable.into())
+        }
+        fn save_settings(&self, _: Settings) -> Result<()> {
             Err(Problem::AccountListUnreadable.into())
         }
         fn choose_picture(&self) -> Option<Vec<u8>> {

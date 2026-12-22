@@ -1,0 +1,220 @@
+import { Theme } from "theme.slint";
+import { State, Pin } from "state.slint";
+import { Choice, Portrait, Scroller, Slider, Switch, Words } from "parts.slint";
+
+component Name inherits Words {
+    height: 20px;
+    font-size: Theme.name;
+    font-weight: Theme.bold;
+}
+
+component About inherits Words {
+    color: Theme.muted;
+    line-height-factor: Theme.line-height;
+    wrap: word-wrap;
+    overflow: clip;
+}
+
+// One setting: name and explanation at the left, and its switch at the right.
+component Setting inherits Rectangle {
+    in property <string> name;
+    in property <string> about;
+    in property <bool> first;
+    height: rows.preferred-height;
+    rows := HorizontalLayout {
+        padding-left: 16px;
+        padding-right: 16px;
+        padding-top: root.first ? 9px : 10px;
+        padding-bottom: 9px;
+        min-height: 59px;
+        spacing: 24px;
+        VerticalLayout {
+            horizontal-stretch: 1;
+            alignment: center;
+            spacing: 1px;
+            Name { text: root.name; }
+            About { text: root.about; }
+        }
+        @children
+    }
+    if !first: Rectangle { y: 0; height: 1px; background: Theme.thin-line; }
+}
+
+component Turn inherits VerticalLayout {
+    in property <string> name;
+    in property <bool> on;
+    callback turned;
+    alignment: center;
+    Switch { name: root.name; on: root.on; clicked => { root.turned(); } }
+}
+
+// A setting with two ways. The text explains the chosen one.
+component Way inherits Rectangle {
+    in property <string> name;
+    in property <string> about;
+    in property <string> first;
+    in property <string> second;
+    in property <bool> is-second;
+    callback choose(second: bool);
+    height: rows.preferred-height;
+    rows := VerticalLayout {
+        padding-left: 16px;
+        padding-right: 16px;
+        padding-top: 10px;
+        padding-bottom: 14px;
+        Name { text: root.name; }
+        Rectangle { height: 1px; }
+        About { text: root.about; }
+        Rectangle { height: 9px; }
+        HorizontalLayout {
+            alignment: start;
+            Choice {
+                name: root.name;
+                first: root.first;
+                second: root.second;
+                is-second: root.is-second;
+                choose(second) => { root.choose(second); }
+            }
+        }
+    }
+    Rectangle { y: 0; height: 1px; background: Theme.thin-line; }
+}
+
+component PinMark inherits Rectangle {
+    in property <Pin> pin;
+    property <color> tone: Theme.tone(self.pin.level);
+    width: 25px;
+    height: 37.5px;
+    Rectangle { y: 0; width: 25px; height: 25px; border-radius: 5.5px; background: root.tone; }
+    Portrait { y: 1.5px; size: 22px; picture: root.pin.picture; letter: root.pin.letter; }
+    Rectangle { y: 23.5px; width: 1.5px; height: 14px; background: root.tone; }
+}
+
+// The last 60 days of a login. The handle moves where the red part, with its warnings, begins.
+component Early inherits Rectangle {
+    height: rows.preferred-height;
+    opacity: State.settings.warn ? 1 : 0.35;
+    animate opacity { duration: Theme.dot; }
+    rows := VerticalLayout {
+        padding-left: 16px;
+        padding-right: 16px;
+        padding-top: 2px;
+        padding-bottom: 14px;
+        lane := Rectangle {
+            height: 56px;
+            for pin in State.pins: PinMark {
+                x: slider.handle / 2 + pin.at * (lane.width - slider.handle) - self.width / 2;
+                y: -1.5px;
+                pin: pin;
+            }
+            slider := Slider {
+                y: 28px;
+                name: "How early to warn";
+                value-text: State.settings.warn-days + " days before";
+                value: State.settings.warn-days;
+                minimum: 5;
+                maximum: 60;
+                step: 5;
+                enabled: State.settings.warn;
+                before: Theme.urgent;
+                after: Theme.soon;
+                moved(days) => {
+                    State.settings.warn-days = days;
+                    State.save-settings();
+                }
+            }
+        }
+        HorizontalLayout {
+            height: 16px;
+            Words { horizontal-stretch: 1; text: "Login ends"; font-size: Theme.small; color: Theme.dim; }
+            Words { text: "60 days left, Steam can renew from here"; font-size: Theme.small; color: Theme.dim; overflow: clip; }
+        }
+        VerticalLayout {
+            padding-top: 10px;
+            About { min-height: 36px; text: State.warnings; color: Theme.text; }
+        }
+    }
+}
+
+export component SettingsPage inherits Rectangle {
+    accessible-role: main;
+    accessible-label: "Settings";
+    if !State.has-settings: Words {
+        x: 16px;
+        y: 0;
+        height: 75px;
+        text: "There is nothing to set in this early version.";
+        color: Theme.muted;
+    }
+    if State.has-settings: Scroller {
+        content-height: rows.preferred-height;
+        rows := VerticalLayout {
+            y: 0;
+            height: self.preferred-height;
+            Setting {
+                first: true;
+                name: "Warn me " + State.settings.warn-days + " days before a login ends";
+                about: "One Windows notification a day, for all Steam logins that are due.";
+                Turn {
+                    name: "Warn me before a login ends";
+                    on: State.settings.warn;
+                    turned => {
+                        State.settings.warn = !State.settings.warn;
+                        State.save-settings();
+                    }
+                }
+            }
+            Early { }
+            Way {
+                name: "Renew automatically";
+                about: self.is-second ? "The same happens by itself, but only while nobody uses the PC and no game runs." : "You press Renew. Steam opens for about 30 seconds, then goes back.";
+                first: "Off";
+                second: "While you're away";
+                is-second: State.settings.renew-away;
+                choose(away) => {
+                    State.settings.renew-away = away;
+                    State.save-settings();
+                }
+            }
+            Way {
+                name: "When I close this window";
+                about: self.is-second ? "Nothing keeps running. Windows starts the app once a day to check your Steam logins, then it closes again." : "An icon stays next to the clock and opens the window again.";
+                first: "Keep the icon";
+                second: "Quit completely";
+                is-second: State.settings.quit-on-close;
+                choose(quit) => {
+                    State.settings.quit-on-close = quit;
+                    State.save-settings();
+                }
+            }
+            Setting {
+                name: "Start with Windows";
+                about: "Puts the icon next to the clock when you sign in to Windows. Login warnings come without it too.";
+                Turn {
+                    name: "Start with Windows";
+                    on: State.settings.start-with-windows;
+                    turned => {
+                        State.settings.start-with-windows = !State.settings.start-with-windows;
+                        State.save-settings();
+                    }
+                }
+            }
+            Setting {
+                name: "Keep usage stats";
+                about: "Counts your switches on this PC. Nothing is sent anywhere.";
+                Turn {
+                    name: "Keep usage stats";
+                    on: State.settings.stats;
+                    turned => {
+                        State.settings.stats = !State.settings.stats;
+                        State.save-settings();
+                    }
+                }
+            }
+        }
+    }
+}
+
+export component SettingsFoot inherits HorizontalLayout {
+    Words { text: "Based on TcNo Account Switcher. Free software under GPL-3.0."; color: Theme.muted; }
+}

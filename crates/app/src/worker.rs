@@ -14,7 +14,11 @@ use raswitcher_core::{
 };
 use time::OffsetDateTime;
 
-use crate::{clock::PcClock, pictures::Picture, views::Content};
+use crate::{
+    clock::PcClock,
+    pictures::Picture,
+    views::{Content, Settings},
+};
 
 /// What the window needs from the code behind it. The demo is one, the real launchers are another.
 pub trait Backend: Send + Sync {
@@ -32,6 +36,8 @@ pub trait Backend: Send + Sync {
     ) -> Result<()>;
 
     fn remove(&self, account: &Address) -> Result<()>;
+
+    fn save_settings(&self, settings: Settings) -> Result<()>;
 
     /// Lets the user choose a picture file. Nothing means that they chose none.
     fn choose_picture(&self) -> Option<Vec<u8>>;
@@ -227,6 +233,10 @@ impl Backend for Nothing {
     }
 
     fn remove(&self, _: &Address) -> Result<()> {
+        Err(Problem::LauncherNotFound.into())
+    }
+
+    fn save_settings(&self, _: Settings) -> Result<()> {
         Err(Problem::LauncherNotFound.into())
     }
 

@@ -22,7 +22,7 @@ use crate::{
     clock::PcClock,
     pictures::Picture,
     ui::State,
-    views::{Account, Content, Kind, LIFE, Launcher, RENEWABLE},
+    views::{Account, Content, Kind, LIFE, Launcher, RENEWABLE, Settings},
     window::Window,
     worker::{Address, Backend, Done, Job, Report, Talk, Task, Wish},
 };
@@ -274,6 +274,11 @@ impl Backend for Demo {
         })
     }
 
+    fn save_settings(&self, settings: Settings) -> Result<()> {
+        self.lock().settings = Some(settings);
+        Ok(())
+    }
+
     fn choose_picture(&self) -> Option<Vec<u8>> {
         let turn = self.chosen.fetch_add(1, Ordering::Relaxed);
         let pixels = FILES[turn % FILES.len()].plain(264);
@@ -482,6 +487,7 @@ fn mockup(now: OffsetDateTime) -> Content {
     launchers[4].accounts[1].label = Some("Family Game Pass".into());
     Content {
         launchers,
+        settings: Some(Settings::default()),
         update: Some("1.1".into()),
     }
 }

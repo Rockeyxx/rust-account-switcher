@@ -21,7 +21,9 @@ flate2 = "1.1.11"
 getrandom = "0.4.4"
 gjson = "0.8.1"
 i-slint-backend-testing = { version = "=1.19.1", features = ["renderer-software"] }
+i-slint-core = { version = "=1.19.1", default-features = false }
 image = { version = "0.25.10", default-features = false, features = ["bmp", "gif", "jpeg", "png", "webp"] }
+raw-window-handle = "0.6.2"
 regex = "1.13.2"
 rusty-leveldb = { version = "4.0.2", default-features = false }
 serde = { version = "1.0.230", features = ["derive"] }
@@ -34,6 +36,8 @@ tempfile = "3.27.0"
 time = { version = "0.3.55", features = ["formatting", "macros", "parsing", "serde"] }
 # Exactly this version. It has the Unicode 17 tables of Go 1.27, so file names are the same as in TcNo.
 unicode-properties = { version = "=0.1.4", default-features = false, features = ["general-category"] }
+windows = "0.101.0"
+winresource = { version = "0.1.34", default-features = false }
 
 [workspace.lints.rust]
 # Only the folders `os/windows` of core and `os` of the app may allow this again.

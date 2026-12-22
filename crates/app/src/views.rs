@@ -42,10 +42,49 @@ impl Kind {
     }
 }
 
+/// What the user can set. The fields of `settings.json` have the same names.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Settings {
+    pub warn: bool,
+    /// Accounts with at most this many days left get a warning.
+    pub warn_days: u32,
+    pub renew: Renewal,
+    pub on_close: OnClose,
+    pub start_with_windows: bool,
+    pub stats: bool,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Renewal {
+    Off,
+    Away,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum OnClose {
+    Icon,
+    Quit,
+}
+
+impl Default for Settings {
+    fn default() -> Self {
+        Self {
+            warn: true,
+            warn_days: 20,
+            renew: Renewal::Off,
+            on_close: OnClose::Icon,
+            start_with_windows: false,
+            stats: true,
+        }
+    }
+}
+
 /// Everything that the window shows.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Content {
     pub launchers: Vec<Launcher>,
+    /// Nothing as long as no setting has an effect.
+    pub settings: Option<Settings>,
     /// A newer version that can be installed.
     pub update: Option<String>,
 }
@@ -161,6 +200,17 @@ impl Launcher {
             (Kind::Steam, Some(end)) => days_left(end, now).map_or(Life::Ended, Life::Days),
             _ => Life::None,
         }
+    }
+
+    /// The days left on every login that has not ended, the shortest first.
+    pub fn ending(&self, now: OffsetDateTime) -> Vec<(&Account, u32)> {
+        let days = |account| match self.life(account, now) {
+            Life::Days(days) => Some((account, days)),
+            _ => None,
+        };
+        let mut ending: Vec<_> = self.accounts.iter().filter_map(days).collect();
+        ending.sort_by_key(|(_, days)| *days);
+        ending
     }
 
     /// The accounts that fit the search, the one used last first. Accounts that were never used

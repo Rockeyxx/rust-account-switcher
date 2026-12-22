@@ -158,6 +158,163 @@ export component MainButton inherits Pressable {
     }
 }
 
+// Turns something on or off.
+export component Switch inherits Pressable {
+    in property <bool> on;
+    accessible-role: switch;
+    accessible-checkable: true;
+    accessible-checked: on;
+    width: 38px;
+    height: 22px;
+    border-radius: 6px;
+    border-width: 1px;
+    border-color: self.on ? Theme.text : #ffffff66;
+    background: self.on ? Theme.text : transparent;
+    ring-gap: 2px;
+    animate background, border-color { duration: Theme.quick; }
+    Rectangle {
+        x: root.on ? 20px : 4px;
+        y: 4px;
+        width: 14px;
+        height: 14px;
+        border-radius: 3px;
+        background: root.on ? Theme.ink : Theme.muted;
+        animate x { duration: Theme.dot; easing: Theme.settle; }
+        animate background { duration: Theme.quick; }
+    }
+}
+
+component Option inherits Pressable {
+    in property <string> text;
+    in property <bool> chosen;
+    name: text;
+    accessible-role: radio-button;
+    accessible-checkable: true;
+    accessible-checked: chosen;
+    width: words.preferred-width + 24px;
+    height: 28px;
+    border-radius: 4px;
+    background: self.chosen ? Theme.text : transparent;
+    animate background { duration: Theme.quick; }
+    words := Words {
+        x: 12px;
+        height: 100%;
+        text: root.text;
+        color: root.chosen ? Theme.ink : root.hover ? Theme.text : Theme.muted;
+        font-weight: Theme.medium;
+        overflow: clip;
+        accessible-role: none;
+        animate color { duration: Theme.quick; }
+    }
+}
+
+// One of two ways.
+export component Choice inherits Rectangle {
+    in property <string> name;
+    in property <string> first;
+    in property <string> second;
+    in property <bool> is-second;
+    callback choose(second: bool);
+    accessible-role: radio-group;
+    accessible-label: name;
+    width: ways.preferred-width;
+    height: 34px;
+    border-width: 1px;
+    border-color: Theme.edge;
+    border-radius: 6px;
+    ways := HorizontalLayout {
+        padding: 3px;
+        spacing: 2px;
+        Option { text: root.first; chosen: !root.is-second; clicked => { root.choose(false); } }
+        Option { text: root.second; chosen: root.is-second; clicked => { root.choose(true); } }
+    }
+}
+
+// A value on a line in two colors, which meet at the handle.
+export component Slider inherits Rectangle {
+    in property <string> name;
+    in property <string> value-text;
+    in property <int> value;
+    in property <int> minimum;
+    in property <int> maximum;
+    in property <int> step;
+    in property <bool> enabled: true;
+    in property <color> before;
+    in property <color> after;
+    out property <length> handle: 18px;
+    callback moved(value: int);
+
+    function move(to: float) {
+        if (self.enabled) {
+            self.moved(clamp(round(to / self.step) * self.step, self.minimum, self.maximum));
+        }
+    }
+    height: 22px;
+    accessible-role: slider;
+    accessible-label: name;
+    accessible-value: value-text;
+    accessible-enabled: enabled;
+    accessible-value-minimum: minimum;
+    accessible-value-maximum: maximum;
+    accessible-value-step: step;
+    accessible-action-increment => { root.move(root.value + root.step); }
+    accessible-action-decrement => { root.move(root.value - root.step); }
+    accessible-action-set-value(value) => { root.move(value.to-float()); }
+    forward-focus: keys;
+
+    property <length> middle: self.handle / 2 + (self.width - self.handle) * self.value / self.maximum;
+    Rectangle { x: 0; y: 9px; width: root.middle; height: 4px; border-radius: 2px; background: root.before; }
+    Rectangle { x: root.middle; y: 9px; width: parent.width - self.x; height: 4px; border-radius: 2px; background: root.after; }
+    Rectangle {
+        property <length> gap: 3px;
+        x: root.middle - self.width / 2;
+        width: root.handle + 2 * self.gap;
+        height: self.width;
+        border-radius: 8px;
+        background: Theme.panel;
+        Rectangle { width: root.handle; height: root.handle; border-radius: 5px; background: Theme.text; }
+        if keys.has-focus && State.by-keys: Rectangle {
+            width: root.handle + 8px;
+            height: root.handle + 8px;
+            border-width: 2px;
+            border-color: white;
+            border-radius: 9px;
+        }
+    }
+    touch := TouchArea {
+        enabled: root.enabled;
+        function follow() {
+            root.move((self.mouse-x - root.handle / 2) / (root.width - root.handle) * root.maximum);
+        }
+        pointer-event(event) => {
+            if (event.kind == PointerEventKind.down) {
+                State.by-keys = false;
+                keys.focus();
+                self.follow();
+            }
+        }
+        moved => { self.follow(); }
+    }
+    keys := FocusScope {
+        enabled: root.enabled;
+        focus-on-click: false;
+        key-pressed(event) => {
+            if (event.text == Key.LeftArrow || event.text == Key.DownArrow) {
+                root.move(root.value - root.step);
+            } else if (event.text == Key.RightArrow || event.text == Key.UpArrow) {
+                root.move(root.value + root.step);
+            } else if (event.text == Key.Home) {
+                root.move(root.minimum);
+            } else if (event.text == Key.End) {
+                root.move(root.maximum);
+            } else {
+                return reject;
+            }
+            return accept;
+        }
+    }
+}
+
 // An account's picture, or the first letter of its name.
 export component Portrait inherits Rectangle {
     in property <image> picture;
