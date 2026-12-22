@@ -1,29 +1,44 @@
 //! Reads, writes, copies, finds and removes files.
+//!
+//! Copying and removing do not follow links, because a link can lead out of the launcher's folder.
+//! A link in the folders above a path is fine, for example when the user has moved a launcher.
 
 use std::ffi::OsString;
 use std::fs::{self, File, OpenOptions};
 use std::io::{self, Write as _};
 use std::path::{MAIN_SEPARATOR_STR, Path, PathBuf};
 use std::thread;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use crate::error::{Cause, Error, Result};
 use crate::paths;
 
 const WINDOWS: bool = cfg!(windows);
 
-/// Does something with a file, and tries again while another program has it open. A virus scanner
-/// or a sync program often does that for a moment.
-pub fn retry<T>(mut operation: impl FnMut() -> io::Result<T>) -> io::Result<T> {
+/// How long another program may have a file open.
+const LOCKED_AT_MOST: Duration = Duration::from_secs(5);
+
+/// Does something with a file, and tries again for 5 seconds while another program has it open. A
+/// virus scanner or a sync program often does that for a moment.
+pub fn retry<T>(operation: impl FnMut() -> io::Result<T>) -> io::Result<T> {
+    retry_for(LOCKED_AT_MOST, is_temporary, operation)
+}
+
+fn retry_for<T>(
+    at_most: Duration,
+    can_go_away: impl Fn(&io::Error) -> bool,
+    mut operation: impl FnMut() -> io::Result<T>,
+) -> io::Result<T> {
+    const LONGEST_PAUSE: Duration = Duration::from_millis(100);
+    let end = Instant::now() + at_most;
     let mut pause = Duration::from_millis(10);
-    for _ in 1..5 {
+    loop {
         match operation() {
-            Err(error) if is_temporary(&error) => thread::sleep(pause),
+            Err(error) if can_go_away(&error) && Instant::now() < end => thread::sleep(pause),
             result => return result,
         }
-        pause *= 2;
+        pause = LONGEST_PAUSE.min(pause * 2);
     }
-    operation()
 }
 
 /// Whether the error can go away by itself. Windows also denies access while it replaces or deletes
@@ -50,6 +65,7 @@ pub fn write(path: &Path, data: &[u8]) -> Result<()> {
 fn replace(path: &Path, fill: impl FnOnce(&mut File) -> io::Result<()>) -> io::Result<()> {
     let folder = folder_of(path);
     fs::create_dir_all(folder)?;
+    refuse_folder(path)?;
     let (mut file, new) = create_next_to(path)?;
     let result = fill(&mut file)
         .and_then(|()| file.sync_all())
@@ -91,21 +107,21 @@ fn create_next_to(path: &Path) -> io::Result<(File, PathBuf)> {
     }
 }
 
-/// Copies a file. The folder of the copy is created if it is missing.
+/// Copies a file with the time of its last change. The copy replaces an older file only when it is
+/// complete. Its folder is created if it is missing.
 pub fn copy_file(from: &Path, to: &Path) -> Result<()> {
-    let copy = || {
-        let mut source = File::open(from);
-        if from.is_dir() {
-            source = Err(io::ErrorKind::IsADirectory.into());
-        } else if source.is_err() {
-            return source.map(drop);
-        }
-        fs::create_dir_all(folder_of(to))?;
-        refuse_folder(to)?;
-        let mut target = File::create(to)?;
-        io::copy(&mut source?, &mut target).map(drop)
-    };
-    copy().map_err(Error::system(|| {
+    retry(|| {
+        refuse_link(from)?;
+        refuse_link(to)?;
+        refuse_folder(from)?;
+        let mut source = File::open(from)?;
+        let changed = source.metadata()?.modified()?;
+        replace(to, |file| {
+            io::copy(&mut source, file)?;
+            file.set_modified(changed)
+        })
+    })
+    .map_err(Error::system(|| {
         format!("copy {} to {}", from.display(), to.display())
     }))
 }
@@ -115,7 +131,8 @@ pub fn copy_file_into(from: &Path, folder: &Path) -> Result<()> {
     copy_file(from, &folder.join(from.file_name().unwrap_or_default()))
 }
 
-/// Copies a folder with everything in it. Other files in the target stay.
+/// Copies a folder with everything in it. Other files in the target stay. Fails at the first file
+/// that cannot be copied, also at a link.
 pub fn copy_folder(from: &Path, to: &Path) -> Result<()> {
     let tried = || format!("copy {} to {}", from.display(), to.display());
     let kind = fs::symlink_metadata(from).map_err(Error::system(tried))?;
@@ -124,27 +141,46 @@ pub fn copy_folder(from: &Path, to: &Path) -> Result<()> {
     }
     // Before the target exists, because it can be inside of this folder.
     let names = names_in(from).map_err(Error::system(tried))?;
-    fs::create_dir_all(to).map_err(Error::system(tried))?;
+    refuse_link(to)
+        .and_then(|()| fs::create_dir_all(to))
+        .map_err(Error::system(tried))?;
     for name in names {
         copy_folder(&from.join(&name), &to.join(&name))?;
     }
     Ok(())
 }
 
-/// Removes a file, or a folder with everything in it. It is no error if it does not exist.
+/// Removes a file, or a folder with everything in it. It is no error if it does not exist. Of a
+/// link, only the link itself is removed.
 pub fn remove(path: &Path) -> Result<()> {
-    let remove = || {
-        let kind = match path.metadata() {
+    // A program can still write into the folder, or have a file open that is already deleted.
+    let can_go_away =
+        |error: &io::Error| is_temporary(error) || error.kind() == io::ErrorKind::DirectoryNotEmpty;
+    retry_for(LOCKED_AT_MOST, can_go_away, || {
+        let kind = match fs::symlink_metadata(path) {
             Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(()),
-            kind => kind?,
+            kind => kind?.file_type(),
         };
         if kind.is_dir() {
             fs::remove_dir_all(path)
+        } else if is_link_to_folder(kind) {
+            fs::remove_dir(path)
         } else {
             fs::remove_file(path)
         }
-    };
-    remove().map_err(Error::system(|| format!("remove {}", path.display())))
+    })
+    .map_err(Error::system(|| format!("remove {}", path.display())))
+}
+
+/// Linux makes no difference between links to files and to folders.
+#[cfg(not(windows))]
+fn is_link_to_folder(_kind: fs::FileType) -> bool {
+    false
+}
+
+#[cfg(windows)]
+fn is_link_to_folder(kind: fs::FileType) -> bool {
+    std::os::windows::fs::FileTypeExt::is_symlink_dir(&kind)
 }
 
 /// Whether this is a link to another place, and not a file or folder itself.
@@ -152,6 +188,13 @@ pub fn is_link(path: &Path) -> Result<bool> {
     fs::symlink_metadata(path)
         .map(|kind| kind.is_symlink())
         .map_err(Error::system(|| format!("look at {}", path.display())))
+}
+
+fn refuse_link(path: &Path) -> io::Result<()> {
+    if fs::symlink_metadata(path).is_ok_and(|kind| kind.is_symlink()) {
+        return Err(io::Error::other("it is a link"));
+    }
+    Ok(())
 }
 
 /// Windows says "access denied" for a folder, and then it would look as if rights were missing.
@@ -205,7 +248,8 @@ pub fn saved_pattern_folder(account: &str, saved_as: &str) -> String {
 /// The files and folders that fit a pattern, in a fixed order. `*` stands for any text, `?` for one
 /// character and `[a-z]` for one of these. The case of letters counts.
 ///
-/// Folders that cannot be read are left out. Fails if the pattern is not valid.
+/// Folders that cannot be read are left out, and so are folders that a pattern finds and that are
+/// only links. Fails if the pattern is not valid.
 pub fn find(pattern: &str) -> Result<Vec<PathBuf>> {
     let is_plain = |path: &str| {
         let path = &path[paths::volume_len(path)..];
@@ -222,7 +266,9 @@ pub fn find(pattern: &str) -> Result<Vec<PathBuf>> {
     let folders = if is_plain(&folder) {
         vec![PathBuf::from(folder)]
     } else {
-        find(&folder)?
+        let mut folders = find(&folder)?;
+        folders.retain(|folder| refuse_link(folder).is_ok());
+        folders
     };
     let mut found = Vec::new();
     for folder in folders {
@@ -311,4 +357,263 @@ fn fits(pieces: &[Piece], name: &[char]) -> bool {
         Piece::AnyChar | Piece::AnyText => true,
     };
     fits_here && fits(pieces, name)
+}
+
+#[cfg(test)]
+mod tests {
+    use std::time::SystemTime;
+
+    use super::*;
+
+    /// A file that was changed on 2001-09-09.
+    fn old_file(path: &Path, text: &str) -> SystemTime {
+        let time = SystemTime::UNIX_EPOCH + Duration::from_secs(1_000_000_000);
+        write(path, text.as_bytes()).unwrap();
+        let file = OpenOptions::new().write(true).open(path).unwrap();
+        file.set_modified(time).unwrap();
+        time
+    }
+
+    fn changed(path: &Path) -> SystemTime {
+        path.metadata().unwrap().modified().unwrap()
+    }
+
+    fn link(to: &Path, at: &Path) {
+        #[cfg(unix)]
+        std::os::unix::fs::symlink(to, at).unwrap();
+        #[cfg(windows)]
+        if to.is_dir() {
+            std::os::windows::fs::symlink_dir(to, at).unwrap();
+        } else {
+            std::os::windows::fs::symlink_file(to, at).unwrap();
+        }
+    }
+
+    #[test]
+    fn a_copy_keeps_the_time_of_the_file() {
+        let folder = tempfile::tempdir().unwrap();
+        let [saved, live] = ["saved", "live"].map(|name| folder.path().join(name));
+        let time = old_file(&saved.join("a/login"), "old login");
+        write(&live.join("a/login"), b"new login").unwrap();
+
+        copy_folder(&saved, &live).unwrap();
+        assert_eq!(read(&live.join("a/login")).unwrap(), b"old login");
+        assert_eq!(changed(&live.join("a/login")), time);
+
+        copy_file_into(&saved.join("a/login"), &live).unwrap();
+        assert_eq!(changed(&live.join("login")), time);
+    }
+
+    #[test]
+    fn a_failed_copy_changes_nothing() {
+        let folder = tempfile::tempdir().unwrap();
+        let live = folder.path().join("login");
+        write(&live, b"login").unwrap();
+        for source in [folder.path().to_path_buf(), folder.path().join("missing")] {
+            copy_file(&source, &live).unwrap_err();
+        }
+        assert_eq!(read(&live).unwrap(), b"login");
+
+        replace(&live, |file| {
+            file.write_all(b"half")?;
+            Err(io::ErrorKind::StorageFull.into())
+        })
+        .unwrap_err();
+        assert_eq!(names_in(folder.path()).unwrap(), ["login"]);
+        assert_eq!(read(&live).unwrap(), b"login");
+
+        // It cannot take the place of a folder. That does not count as missing rights.
+        copy_file(&live, &folder.path().join("new/file")).unwrap();
+        fs::create_dir(folder.path().join("new/folder")).unwrap();
+        let taken = folder.path().join("new/folder");
+        for result in [copy_file(&live, &taken), write(&taken, b"login")] {
+            assert_eq!(result.unwrap_err().cause(), Some(Cause::Other));
+        }
+        assert_eq!(
+            names_in(&folder.path().join("new")).unwrap(),
+            ["file", "folder"]
+        );
+    }
+
+    #[test]
+    fn links_are_not_copied_and_not_written_through() {
+        let folder = tempfile::tempdir().unwrap();
+        let path = |name: &str| folder.path().join(name);
+        write(&path("outside/file"), b"outside").unwrap();
+        write(&path("saved/sub/file"), b"saved").unwrap();
+        fs::create_dir(path("live")).unwrap();
+        fs::create_dir(path("live2")).unwrap();
+        link(&path("outside"), &path("live/sub"));
+        link(&path("outside/file"), &path("live2/file"));
+
+        assert!(is_link(&path("live/sub")).unwrap() && is_link(&path("live2/file")).unwrap());
+        assert!(!is_link(&path("outside")).unwrap() && !is_link(&path("outside/file")).unwrap());
+        copy_folder(&path("saved"), &path("live")).unwrap_err();
+        copy_file(&path("saved/sub/file"), &path("live2/file")).unwrap_err();
+        copy_folder(&path("live"), &path("copy")).unwrap_err();
+        copy_folder(&path("live2"), &path("copy")).unwrap_err();
+        assert_eq!(read(&path("outside/file")).unwrap(), b"outside");
+        assert!(names_in(&path("copy")).unwrap().is_empty());
+    }
+
+    #[test]
+    fn a_link_above_the_file_is_fine() {
+        let folder = tempfile::tempdir().unwrap();
+        let path = |name: &str| folder.path().join(name);
+        write(&path("other disk/login"), b"login").unwrap();
+        link(&path("other disk"), &path("launcher"));
+        copy_file(&path("launcher/login"), &path("saved")).unwrap();
+        copy_file(&path("saved"), &path("launcher/again")).unwrap();
+        assert_eq!(read(&path("other disk/again")).unwrap(), b"login");
+        let pattern = path("launcher").join("log*");
+        assert_eq!(find(pattern.to_str().unwrap()).unwrap().len(), 1);
+    }
+
+    #[test]
+    fn removing_a_link_leaves_its_target() {
+        let folder = tempfile::tempdir().unwrap();
+        let path = |name: &str| folder.path().join(name);
+        write(&path("outside/file"), b"outside").unwrap();
+        fs::create_dir(path("live")).unwrap();
+        link(&path("outside"), &path("live/folder"));
+        link(&path("outside/file"), &path("live/file"));
+        link(&path("outside"), &path("alone"));
+        link(&path("outside/file"), &path("alone too"));
+
+        for name in ["live", "alone", "alone too"] {
+            remove(&path(name)).unwrap();
+        }
+        assert_eq!(names_in(folder.path()).unwrap(), ["outside"]);
+        assert_eq!(read(&path("outside/file")).unwrap(), b"outside");
+    }
+
+    #[test]
+    fn a_pattern_does_not_lead_through_a_link() {
+        let folder = tempfile::tempdir().unwrap();
+        let path = |name: &str| folder.path().join(name);
+        write(&path("outside/data_1"), b"").unwrap();
+        write(&path("live/real/data_1"), b"").unwrap();
+        link(&path("outside"), &path("live/link"));
+        let pattern = path("live").join("*").join("data_*");
+        let found = find(pattern.to_str().unwrap()).unwrap();
+        assert_eq!(found, [path("live").join("real").join("data_1")]);
+    }
+
+    #[test]
+    fn files_that_are_only_for_reading_are_removed_too() {
+        let folder = tempfile::tempdir().unwrap();
+        for name in ["a/b/file", "c"] {
+            let path = folder.path().join(name);
+            write(&path, b"").unwrap();
+            let mut rights = path.metadata().unwrap().permissions();
+            rights.set_readonly(true);
+            fs::set_permissions(&path, rights).unwrap();
+        }
+        remove(&folder.path().join("a")).unwrap();
+        remove(&folder.path().join("c")).unwrap();
+        assert!(names_in(folder.path()).unwrap().is_empty());
+    }
+
+    #[test]
+    fn a_short_lock_is_waited_for_and_a_long_one_is_not() {
+        let locked = || io::Error::from(io::ErrorKind::ResourceBusy);
+        let attempts = |at_most, needed| {
+            let mut attempts = 0;
+            let result = retry_for(
+                at_most,
+                |_| true,
+                || {
+                    attempts += 1;
+                    if attempts < needed {
+                        Err(locked())
+                    } else {
+                        Ok(())
+                    }
+                },
+            );
+            result.map(|()| attempts)
+        };
+        assert_eq!(attempts(Duration::from_secs(5), 7).unwrap(), 7);
+
+        let start = Instant::now();
+        attempts(Duration::from_millis(200), u32::MAX).unwrap_err();
+        let waited = start.elapsed();
+        assert!(waited >= Duration::from_millis(200) && waited < LOCKED_AT_MOST);
+    }
+
+    #[test]
+    fn other_errors_are_not_repeated() {
+        let mut attempts = 0;
+        let result: io::Result<()> = retry(|| {
+            attempts += 1;
+            Err(io::ErrorKind::NotFound.into())
+        });
+        assert_eq!(result.unwrap_err().kind(), io::ErrorKind::NotFound);
+        assert_eq!(attempts, 1);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn only_the_user_can_read_a_new_file() {
+        use std::os::unix::fs::PermissionsExt as _;
+        let folder = tempfile::tempdir().unwrap();
+        let file = folder.path().join("login");
+        write(&file, b"login").unwrap();
+        assert_eq!(file.metadata().unwrap().permissions().mode() & 0o777, 0o600);
+    }
+
+    /// Opens a file like a program that lets nobody else in.
+    #[cfg(windows)]
+    fn lock(path: &Path) -> File {
+        use std::os::windows::fs::OpenOptionsExt as _;
+        OpenOptions::new()
+            .read(true)
+            .write(true)
+            .share_mode(0)
+            .open(path)
+            .unwrap()
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn a_file_that_another_program_has_open_is_tried_again() {
+        type Step = fn(&Path, &Path) -> Result<()>;
+        let steps: [(&str, Step); 4] = [
+            ("read", |locked, _| read(locked).map(drop)),
+            ("write", |locked, _| write(locked, b"new")),
+            ("copy from", |locked, other| copy_file(locked, other)),
+            ("copy to", |locked, other| copy_file(other, locked)),
+        ];
+        for (name, step) in steps {
+            let folder = tempfile::tempdir().unwrap();
+            let [locked, other] = ["locked", "other"].map(|name| folder.path().join(name));
+            write(&locked, b"locked").unwrap();
+            write(&other, b"other").unwrap();
+            let lock = lock(&locked);
+            let end = thread::spawn(move || {
+                thread::sleep(Duration::from_millis(300));
+                drop(lock);
+            });
+            let start = Instant::now();
+            step(&locked, &other).unwrap_or_else(|error| panic!("{name}: {error}"));
+            assert!(start.elapsed() >= Duration::from_millis(200), "{name}");
+            end.join().unwrap();
+        }
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn a_folder_with_an_open_file_is_removed_later() {
+        let folder = tempfile::tempdir().unwrap();
+        let live = folder.path().join("live");
+        write(&live.join("file"), b"").unwrap();
+        let lock = lock(&live.join("file"));
+        let end = thread::spawn(move || {
+            thread::sleep(Duration::from_millis(300));
+            drop(lock);
+        });
+        remove(&live).unwrap();
+        assert!(!live.exists());
+        end.join().unwrap();
+    }
 }
