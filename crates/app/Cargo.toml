@@ -9,7 +9,7 @@ publish.workspace = true
 
 [features]
 # Adds `--demo`, which opens the window with made-up accounts.
-demo = []
+demo = ["raswitcher-core/demo"]
 
 [lints]
 workspace = true

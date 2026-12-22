@@ -8,6 +8,7 @@ mod clock;
 mod credential;
 mod electron;
 mod folders;
+mod http;
 mod launch;
 mod package;
 mod process;

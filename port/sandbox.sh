@@ -96,14 +96,17 @@ inside() {
     9< <(printf 'root:x:0:0::/root:/bin/bash\ntest:x:%s:%s::/home/test:/bin/bash\n' "$(id -u)" "$(id -g)")
 }
 
-# Several commands may start at the same time in a new work folder. Only one sets up Wine.
-if [ ! -e "$work/wine/ready" ]; then
+# Several commands may start at the same time in a new work folder. Only one sets up Wine. There is no
+# screen, so Wine keeps its windows in memory.
+if [ ! -e "$work/wine/ready-2" ]; then
   (
     flock 8
-    if [ ! -e "$work/wine/ready" ]; then
+    if [ ! -e "$work/wine/ready-2" ]; then
       echo "sandbox.sh: setting up Wine in a new work folder, about 30 seconds" >&2
-      inside --chdir /work bash -c 'wineboot -i 2>/dev/null; wineserver -w; test -s /work/wine/system.reg'
-      touch "$work/wine/ready"
+      inside --chdir /work bash -c 'wineboot -i 2>/dev/null
+        wine reg add "HKCU\Software\Wine\Drivers" /v Graphics /d null /f >/dev/null 2>&1
+        wineserver -w; test -s /work/wine/system.reg'
+      touch "$work/wine/ready-2"
     fi
   ) 8>"$work/wine.lock"
 fi

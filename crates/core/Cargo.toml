@@ -7,6 +7,10 @@ license.workspace = true
 repository.workspace = true
 publish.workspace = true
 
+[features]
+# Also accepts http from this PC, for tests with a server of their own.
+demo = []
+
 [lints]
 workspace = true
 
@@ -32,6 +36,8 @@ unicode-properties.workspace = true
 windows = { workspace = true, features = [
     "Wdk_System_SystemInformation",
     "Wdk_System_Threading",
+    "Win32_Networking_NetworkListManager",
+    "Win32_Networking_WinHttp",
     "Win32_Security_Authorization",
     "Win32_Security_Credentials",
     "Win32_Security_Cryptography",
