@@ -1,10 +1,10 @@
 # Feasibility: a Windows account switcher with Xbox and lasting Steam logins
 
-Checked on 2026-12-21 and 2026-12-22. The app is feasible. The Xbox switch, which no published tool offers, and the Microsoft Store switch were both tried on a Windows 11 PC and work.
+Checked on 2026-12-21 and 2026-12-22. The app is feasible. The Xbox switch, which no published tool offers, and the Microsoft Store switch were both tried on a Windows 11 PC and work. The app that follows from these results is described in [its design](designs/atcher.md).
 
 | Goal | Verdict | Still unproven |
 | --- | --- | --- |
-| Steam logins that last | Yes | Nothing. Steam on Windows gave the same numbers as on Linux |
+| Steam logins that last | Yes. Steam on Windows gave the same numbers as on Linux | Whether Steam also renews a login while the screen is locked |
 | Fast switching | Partly | Steam's own restart takes most of the time |
 | Official Xbox app | Yes, in about 7 seconds | What a switch does to a running game or installation |
 | Microsoft Store account, which holds Game Pass | Yes, in about 3 seconds, or 11 when the Xbox app restarts too | What a switch does to a running game or installation |
@@ -46,9 +46,14 @@ TcNo also writes `RememberPassword` = 0 for every account except the target. Ste
 ## Keeping logins alive
 
 1. Read each account's expiry date and show it in the app.
-2. When an account has less than 60 days left, start Steam once as that account, wait until `local.vdf` is saved, then go back to the account that was signed in before. This is about two extra logons per account per year.
-3. Later, renew in the background without opening Steam. Valve's protocol has a call for it, `GenerateAccessTokenForApp` with renewal allowed ([protocol file][proto]). `swch` already logs on from Rust with the cached token and makes this call with renewal turned off ([`native_steam.rs`][swch]). `SteamDock` writes tokens back into `local.vdf` ([`connect-cache.ts`][steamdock]). None of the six switchers checked combines the two.
-4. Never restore an older copy of a token over a newer one. After a renewal the old token stops working ([steam-user documentation][steamuser]).
+2. When an account has less than 60 days left, start Steam as that account and wait until `local.vdf` is saved. Start it once more, because only then does the log show the new expiry date. Then go back to the account that was signed in before. Each account needs this about twice a year.
+3. Never restore an older copy of a token over a newer one. After a renewal the old token stops working ([steam-user documentation][steamuser]).
+
+The app does not renew a login without opening Steam. Valve's protocol has a call for that, `GenerateAccessTokenForApp` with renewal allowed ([protocol file][proto]), and `swch` already makes this call from Rust with renewal turned off ([`native_steam.rs`][swch]). There are three reasons against it:
+
+- For a login made by the Steam client, Steam accepts the call only over a logged-on connection to its network ([steam-session source][steamsession]). The app would have to decrypt the login and act as a Steam client.
+- [Steam's agreement][ssa] forbids emulating Valve's communication protocols (section 2.G).
+- The old token stops working at once. If the connection or the PC fails before the new one is saved, the login is lost.
 
 A password change or "deauthorize all devices" still ends a login. No switcher can prevent that.
 
@@ -157,7 +162,7 @@ The owner chose to port [TcNo][tcno] v4.0.10 to Rust with [rust-anything][rustan
 
 TcNo is licensed under GPL-3.0, so a published port has to use GPL-3.0 too.
 
-TcNo v4.0.10 has about 108,000 lines of Go and 55,000 lines of tests. Only a part of it switches accounts. Go's `deadcode` tool was run on a Windows build, starting from the functions that list, save, add, switch and forget accounts. Without the extras this app leaves out, about 15,000 of the 57,400 lines of functions remain, in 116 files.
+TcNo v4.0.10 has about 108,000 lines of Go and 55,000 lines of tests. Only a part of it switches accounts. Go's `deadcode` tool was run on a Windows build, starting from the functions that list, save, add, switch and forget accounts. The result was then cut down further, because the app leaves out TcNo's extras and does a few parts in its own way. About 11,000 of the 74,300 lines of functions remain, in 106 files. [`port/keep.txt`](../port/keep.txt) lists them.
 
 rust-anything 6.3.0 was tried on the whole app:
 
@@ -173,17 +178,13 @@ The port therefore needs three rules:
 2. Windows-only functions are recorded on a Windows PC.
 3. Closing a launcher, writing the registry and swapping credentials cannot be checked by comparing return values. They are tested with the real launchers.
 
-Three other projects are useful for comparison:
-
-| Project | License | Use |
-| --- | --- | --- |
-| [accshift][accshift] | MIT | Rust switcher for Steam, Riot, Battle.net, Epic, Ubisoft and Roblox. It does not read `local.vdf` and has no Xbox support |
-| [steamroom][steamroom], [steam-vent][steamvent] | MIT or Apache-2.0, MIT | Rust clients for Steam's network, needed only for background renewal |
+[accshift][accshift] (MIT license) is useful for comparison. It is a Rust switcher for Steam, Riot, Battle.net, Epic, Ubisoft and Roblox. It does not read `local.vdf` and has no Xbox support.
 
 ## Next tests on Windows
 
 1. Measure the RAM and CPU use of the window.
 2. Restart `GamingServices` while a game from the Xbox app is running, and again while one is installing.
+3. Open Steam with an account that has less than 60 days left while the screen is locked, and see whether Steam renews the login.
 
 [accshift]: https://github.com/klNuno/accshift
 [msstore]: https://github.com/Mymumu/MsStoreAccountSwitcher
@@ -191,10 +192,9 @@ Three other projects are useful for comparison:
 [proto]: https://github.com/SteamTracking/Protobufs/blob/master/steam/steammessages_auth.steamclient.proto
 [rustany]: https://github.com/erkamyaman/rust-anything
 [slint]: https://github.com/slint-ui/slint
-[steamdock]: https://github.com/Belagum/SteamDock/blob/main/src/main/steam/connect-cache.ts
-[steamroom]: https://github.com/landaire/steamroom
+[ssa]: https://store.steampowered.com/subscriber_agreement/
+[steamsession]: https://github.com/DoctorMcKay/node-steam-session/blob/master/src/LoginSession.ts
 [steamuser]: https://github.com/DoctorMcKay/node-steam-user#renewrefreshtokens
-[steamvent]: https://codeberg.org/steam-vent/steam-vent
 [storeconfig]: https://learn.microsoft.com/en-us/uwp/api/windows.applicationmodel.store.preview.storeconfiguration
 [swch]: https://github.com/Kabarab/swch/blob/main/src/auto_claim/native_steam.rs
 [tcno]: https://github.com/TCNOco/TcNo-Acc-Switcher
