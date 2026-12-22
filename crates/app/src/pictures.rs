@@ -7,11 +7,8 @@ use std::{
     sync::Arc,
 };
 
-use image::{RgbaImage, imageops::FilterType};
-use raswitcher_core::{
-    error::{Problem, Result},
-    picture,
-};
+use image::imageops::FilterType;
+use raswitcher_core::{error::Result, picture};
 use slint::{Image, Rgba8Pixel, SharedPixelBuffer};
 
 /// Where a picture comes from. The window draws it in the size it needs.
@@ -22,11 +19,12 @@ pub enum Picture {
     File(Arc<Photo>),
 }
 
-/// A picture from a file. Two of them are the same if their files are.
+/// A picture from a file. Two of them are the same if their files are. It stays packed, because the
+/// window needs only the small ones that it has drawn.
 #[derive(Debug)]
 pub struct Photo {
     file: u64,
-    pixels: RgbaImage,
+    png: Vec<u8>,
 }
 
 impl PartialEq for Photo {
@@ -66,13 +64,20 @@ impl Picture {
     /// Reads a file that the user has chosen.
     pub fn from_file(file: &[u8]) -> Result<Self> {
         let square = picture::from_bytes(file)?;
-        let pixels = image::load_from_memory(&square).map_err(|_| Problem::PictureUnusable)?;
         let mut hasher = DefaultHasher::new();
         square.hash(&mut hasher);
         Ok(Self::File(Arc::new(Photo {
             file: hasher.finish(),
-            pixels: pixels.into_rgba8(),
+            png: square,
         })))
+    }
+
+    /// The file for the app's own folder. A drawn picture has none.
+    pub fn png(&self) -> Option<&[u8]> {
+        match self {
+            Self::Drawn(_) => None,
+            Self::File(photo) => Some(&photo.png),
+        }
     }
 
     /// The whole picture as a square, without round corners.
@@ -80,8 +85,10 @@ impl Picture {
         match self {
             Self::Drawn(shapes) => drawn(shapes, side),
             Self::File(photo) => {
+                // `from_file` has written this picture itself, so it can be read.
+                let whole = image::load_from_memory(&photo.png).unwrap_or_default();
                 let small =
-                    image::imageops::resize(&photo.pixels, side, side, FilterType::Lanczos3);
+                    image::imageops::resize(&whole.into_rgba8(), side, side, FilterType::Lanczos3);
                 SharedPixelBuffer::clone_from_slice(&small, side, side)
             }
         }
@@ -144,6 +151,7 @@ fn round_corners(pixels: &mut SharedPixelBuffer<Rgba8Pixel>, radius: f32) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use image::RgbaImage;
     use std::io::Cursor;
 
     const RED: Picture = Picture::Drawn(

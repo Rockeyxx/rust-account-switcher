@@ -138,6 +138,9 @@ fn if_both_are_damaged_the_app_starts_empty() {
     folder.write("settings.json", "{");
     folder.write("settings.last.json", "{");
     assert_eq!(folder.settings().read().unwrap(), Settings::default());
+    // The next change starts anew, but what was there can still be repaired.
+    folder.settings().change(|s| s.warn_days = 30).unwrap();
+    assert_eq!(folder.text("settings.damaged.json"), "{");
 }
 
 #[test]

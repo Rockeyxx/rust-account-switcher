@@ -1,5 +1,7 @@
 //! Does everything in the window that a user can do, once with the mouse and once with the keyboard.
 
+mod shared;
+
 use std::{
     collections::BTreeSet,
     ops::ControlFlow,
@@ -19,7 +21,14 @@ use i_slint_core::{
 use raswitcher::{
     demo::{self, Demo, show_problems_with_f9},
     ui::{Mode, Page, State},
-    window::Window,
+    views::OnClose,
+    window::{Opening, Window},
+    worker::Backend,
+};
+use shared::{
+    PLAIN,
+    made_up::{Scene, World},
+    real,
 };
 use slint::{
     ComponentHandle, LogicalSize, Model, SharedString,
@@ -56,6 +65,15 @@ fn open(hand: Hand) -> Screen {
 }
 
 fn open_with(demo: Demo, hand: Hand, size: LogicalSize) -> Screen {
+    let screen = open_closed(Arc::new(demo), hand, size);
+    show_problems_with_f9(&screen.window);
+    screen.window.ui().show().unwrap();
+    screen.settle();
+    screen
+}
+
+/// The window is there, but nobody has opened it yet.
+fn open_closed(backend: Arc<dyn Backend>, hand: Hand, size: LogicalSize) -> Screen {
     let options = TestingBackendOptions {
         mock_time: true,
         renderer_name: Some("software".into()),
@@ -63,13 +81,9 @@ fn open_with(demo: Demo, hand: Hand, size: LogicalSize) -> Screen {
     };
     // The second window of a test finds the platform already there.
     let _ = slint::platform::set_platform(Box::new(TestingBackend::new(options)));
-    let window = Window::new(Arc::new(demo)).unwrap();
-    show_problems_with_f9(&window);
+    let window = Window::new(backend).unwrap();
     window.ui().window().set_size(size);
-    window.ui().show().unwrap();
-    let screen = Screen { window, hand };
-    screen.settle();
-    screen
+    Screen { window, hand }
 }
 
 /// Does the same with the mouse and with the keyboard.
@@ -674,6 +688,7 @@ fn an_account_is_removed_only_after_the_question() {
         edit_garage_again(screen);
         screen.choose("Remove account");
         screen.choose("Remove");
+        screen.until_idle();
         assert!(screen.row("garage").is_none());
     });
 }
@@ -918,4 +933,73 @@ fn two_paints_without_a_change_keep_every_icon_equal() {
     assert_eq!(missing_before, missing_after);
     assert_eq!(stats_l_before, stats_l_after);
     assert_eq!(stats_a_before, stats_a_after);
+}
+
+// The same window with the real backend and a made-up launcher.
+
+fn open_real(hand: Hand) -> (World, Screen) {
+    let world = World::new(PLAIN);
+    world.scene.open_launcher();
+    let backend = Arc::new(real(&world.scene));
+    let screen = open_closed(backend, hand, LogicalSize::new(712.0, 1000.0));
+    screen.window.begin(Opening::Window).unwrap();
+    screen.settle();
+    (world, screen)
+}
+
+fn add(screen: &Screen, scene: &Scene, user: &str) {
+    screen.choose("Add account");
+    screen.until_sign_in();
+    scene.pc.pass(Duration::from_secs(1));
+    scene.sign_in(user);
+    screen.choose("I'm signed in");
+    screen.until_edit();
+}
+
+#[test]
+fn real_accounts_are_added_switched_and_removed() {
+    for hand in [Mouse, Keyboard] {
+        let (world, screen) = open_real(hand);
+        let scene = &world.scene;
+        assert_eq!(screen.title(), "No account yet");
+        add(&screen, scene, "coyote");
+        screen.write("Main one");
+        screen.choose("Save");
+        add(&screen, scene, "grizzly");
+        screen.choose("Skip");
+        assert_eq!(screen.title(), "Name of grizzly");
+
+        screen.press(Key::DownArrow);
+        screen.choose("Switch to Main one");
+        screen.until_idle();
+        assert_eq!(screen.title(), "Main one", "{}", screen.text());
+        assert_eq!(scene.state(), "coyote");
+
+        screen.press(Key::DownArrow);
+        screen.press(Key::F2);
+        screen.choose("Remove account");
+        screen.choose("Remove");
+        screen.until_idle();
+        assert_eq!(screen.state().get_accounts().row_count(), 1);
+        assert_eq!(scene.state(), "coyote");
+    }
+}
+
+#[test]
+fn the_window_leaves_the_icon_or_ends_the_app() {
+    for on_close in [OnClose::Icon, OnClose::Quit] {
+        let (world, screen) = open_real(Mouse);
+        if on_close == OnClose::Quit {
+            screen.choose("Settings");
+            screen.choose("Quit completely");
+        }
+        screen.choose("Close");
+        assert!(!screen.window.ui().window().is_visible());
+        assert_eq!(screen.window.is_over(), on_close == OnClose::Quit);
+        drop(screen);
+        // The next start opens at the same place.
+        let (id, place) = real(&world.scene).opened_last();
+        assert!(id.is_some());
+        assert_eq!(place.unwrap().height, 1000);
+    }
 }

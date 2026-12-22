@@ -27,17 +27,14 @@ use crate::{
         Account, Content, Kind, LIFE, Launcher, LauncherEntry, RENEWABLE, Settings, launcher_icon,
     },
     window::Window,
-    worker::{Address, Backend, Done, Job, KnownAccount, Report, Talk, Task, Wish},
+    worker::{
+        Address, Backend, Done, Job, KnownAccount, NewLogin, Report, Stopped, Talk, Task, Wish,
+    },
 };
 
 macro_rules! drawn {
     ($name:literal) => {
         Picture::Drawn(include_str!(concat!("../assets/demo/", $name, ".svg")))
-    };
-}
-macro_rules! logo {
-    ($name:literal) => {
-        include_bytes!(concat!("../assets/launchers/", $name, ".svg")).as_slice()
     };
 }
 
@@ -177,6 +174,12 @@ impl Demo {
         })
     }
 
+    pub fn remove(&self, address: &Address) -> Result<()> {
+        self.change(&address.launcher, |launcher| {
+            launcher.accounts.retain(|a| a.id != address.account);
+        })
+    }
+
     /// Waits as long as the step takes in the mockup.
     fn pass(&self, step: Step, task: &Task) {
         thread::sleep(self.second.mul_f64(step_seconds(step, task)));
@@ -263,7 +266,7 @@ impl Demo {
     }
 
     /// Saves the account that has signed in and says which one it is.
-    fn add(&self, launcher: &str) -> Result<String> {
+    fn add(&self, launcher: &str) -> Result<NewLogin> {
         let now = self.clock.now();
         self.change(launcher, |launcher| {
             let mail = launcher.kind.uses_windows_accounts();
@@ -277,6 +280,7 @@ impl Demo {
             let (name, _, picture) = NEWCOMERS[place].clone();
             let ends = (launcher.kind == Kind::Steam).then(|| end_of(LIFE.into(), now));
             let same = |account: &&mut Account| account.login == *login;
+            let is_new = !known(login);
             let id = if let Some(account) = launcher.accounts.iter_mut().find(same) {
                 account.last_used = Some(now);
                 account.ends = ends;
@@ -292,7 +296,11 @@ impl Demo {
                 id
             };
             launcher.signed_in = Some(id.clone());
-            id
+            NewLogin {
+                account: id,
+                is_new,
+                ..NewLogin::default()
+            }
         })
     }
 
@@ -338,33 +346,15 @@ impl Backend for Demo {
         })
     }
 
-    fn remove(&self, address: &Address) -> Result<()> {
-        self.change(&address.launcher, |launcher| {
-            launcher.accounts.retain(|a| a.id != address.account);
-        })
-    }
-
     fn save_settings(&self, settings: Settings) -> Result<()> {
         self.store().content.settings = Some(settings);
         Ok(())
     }
 
     fn clear_stats(&self) -> Result<()> {
-        let mut guard = self.store();
-        let store = &mut *guard;
-        for launcher in store
-            .content
-            .launchers
-            .iter_mut()
-            .chain(store.hidden.iter_mut())
-        {
-            launcher.switches = 0;
-            launcher.switch_seconds = 0.0;
-            for account in &mut launcher.accounts {
-                account.uses = 0;
-            }
-        }
-        store.content.stats_since = Some(self.clock.now().date());
+        let mut store = self.store();
+        store.content.clear_stats(self.clock.now().date());
+        store.hidden.iter_mut().for_each(Launcher::clear_stats);
         Ok(())
     }
 
@@ -458,20 +448,20 @@ impl Backend for Demo {
         Some(file.into_inner())
     }
 
-    fn run(&self, job: &Job, talk: &Talk) -> Result<Done> {
+    fn run(&self, job: &Job, talk: &Talk) -> Result<Done, Stopped> {
         let content = self.content();
         let launcher = content
             .launcher(&job.launcher)
             .ok_or(Problem::LauncherNotFound)?;
         if let Task::Renew(due) = &job.task {
-            return self.renew(launcher, due, talk, &job.task);
+            return Ok(self.renew(launcher, due, talk, &job.task)?);
         }
         for &step in launcher.steps(&job.task) {
             talk.step(step);
             if !matches!(step, Step::WaitingForSignIn | Step::WaitingForSignOut) {
                 self.pass(step, &job.task);
             } else if !self.sign_in(launcher.kind, talk) {
-                return Err(Error::Cancelled);
+                return Err(Error::Cancelled.into());
             }
         }
         match &job.task {
@@ -480,7 +470,16 @@ impl Backend for Demo {
                 self.record_switch(launcher, &job.task, id, Confirmation::Confirmed)?;
                 Ok(Done::Switched(Confirmation::Confirmed))
             }
-            _ => self.add(&launcher.id).map(Done::Added),
+            Task::Remove(id) => {
+                let name = launcher.account(id).map(Account::shown_name);
+                self.remove(&Address {
+                    launcher: launcher.id.clone(),
+                    account: id.clone(),
+                })?;
+                Ok(Done::Removed(name.unwrap_or_default().into()))
+            }
+            Task::Add => Ok(Done::SignedIn(self.add(&launcher.id)?)),
+            _ => Ok(Done::Nothing),
         }
     }
 }
@@ -603,12 +602,18 @@ fn mockup(now: OffsetDateTime) -> Content {
         accounts.iter().map(one).collect::<Vec<_>>()
     };
     let mut launchers = vec![
-        launcher("steam", "Steam", Kind::Steam, logo!("steam"), steam.into()),
+        launcher(
+            "steam",
+            "Steam",
+            Kind::Steam,
+            launcher_icon("Steam"),
+            steam.into(),
+        ),
         launcher(
             "epic",
             "Epic Games",
             Kind::Recipe,
-            logo!("epic-games"),
+            launcher_icon("Epic Games"),
             others(&[
                 ("e1", "Coyote", "coyote_eg", COYOTE, 0),
                 ("e2", "Bulldog", "sunday_bulldog", BULLDOG, 14),
@@ -619,7 +624,7 @@ fn mockup(now: OffsetDateTime) -> Content {
             "riot",
             "Riot Games",
             Kind::Recipe,
-            logo!("riot-games"),
+            launcher_icon("Riot Games"),
             others(&[
                 ("r1", "Macaque", "macaque#EUW", MACAQUE, 1),
                 ("r2", "Vulture", "vulture#EUW", VULTURE, 4),
@@ -630,7 +635,7 @@ fn mockup(now: OffsetDateTime) -> Content {
             "xbox",
             "Xbox",
             Kind::Xbox,
-            logo!("xbox"),
+            launcher_icon("Xbox"),
             others(&[
                 ("x1", "Grizzly", mail, BEAR, 0),
                 ("x2", "Pug", "sunday.pug@example.com", PUG, 7),
@@ -640,7 +645,7 @@ fn mockup(now: OffsetDateTime) -> Content {
             "store",
             "Microsoft Store",
             Kind::Store,
-            logo!("microsoft-store"),
+            launcher_icon("Microsoft Store"),
             others(&[
                 ("m1", "Grizzly", mail, BEAR, 3),
                 ("m2", "home@example.com", "home@example.com", BLANKET, 3),
@@ -670,6 +675,7 @@ fn mockup(now: OffsetDateTime) -> Content {
         launchers,
         settings: Some(Settings::default()),
         update: Some("1.1".into()),
+        renews: true,
         stats_since: Some(Date::from_calendar_date(now.year(), Month::October, 3).unwrap()),
     }
 }

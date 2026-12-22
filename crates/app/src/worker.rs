@@ -8,9 +8,10 @@ use std::{
 };
 
 use raswitcher_core::{
-    error::{Problem, Result},
+    error::{Error, Problem, Result},
     launcher::{Answers, Confirmation, Progress, Step},
     os::Clock,
+    settings::WindowPlace,
 };
 use time::OffsetDateTime;
 
@@ -35,8 +36,6 @@ pub trait Backend: Send + Sync {
         picture: Option<Picture>,
     ) -> Result<()>;
 
-    fn remove(&self, account: &Address) -> Result<()>;
-
     fn save_settings(&self, settings: Settings) -> Result<()>;
 
     /// Clears usage counts, including hidden launchers, and starts counting from today.
@@ -45,26 +44,53 @@ pub trait Backend: Send + Sync {
     /// Shows or hides a launcher that is already found on this PC.
     /// The real version updates `settings.json`, refuses to hide the last shown launcher,
     /// and keeps the launcher's saved accounts.
-    fn show_launcher(&self, id: &str, shown: bool) -> Result<()>;
+    fn show_launcher(&self, _id: &str, _shown: bool) -> Result<()> {
+        Err(Problem::LauncherNotFound.into())
+    }
 
     /// Lets the user choose the program file for a launcher that was not found.
     /// The real version saves the chosen path in `settings.json` and shows the launcher.
-    /// Returns `Ok(false)` when the user cancels the dialog.
-    fn choose_launcher_program(&self, id: &str) -> Result<bool>;
+    /// Returns `Ok(false)` when the user cancels the dialog. The window goes on working behind the
+    /// dialog, so nothing may be borrowed during this call.
+    fn choose_launcher_program(&self, _id: &str) -> Result<bool> {
+        Ok(false)
+    }
 
     /// Lists the Microsoft accounts that Windows already knows, marking those already saved
     /// under Microsoft Store. The real version reads `IdentityCRL\UserExtendedProperties`.
-    fn known_microsoft_accounts(&self) -> Result<Vec<KnownAccount>>;
+    fn known_microsoft_accounts(&self) -> Result<Vec<KnownAccount>> {
+        Ok(Vec::new())
+    }
 
     /// Adds one of the Microsoft accounts that Windows already knows to the Microsoft Store
     /// without signing in again, returning the saved account's ID.
-    fn add_microsoft_account(&self, id: &str) -> Result<String>;
+    fn add_microsoft_account(&self, _id: &str) -> Result<String> {
+        Err(Problem::LauncherNotFound.into())
+    }
 
     /// Lets the user choose a picture file. Nothing means that they chose none.
     fn choose_picture(&self) -> Option<Vec<u8>>;
 
+    /// The first job after the start of the app, if an earlier one was interrupted. The problem says
+    /// that the app cannot work with its own files.
+    fn first_job(&self) -> Result<Option<Job>, Problem> {
+        Ok(None)
+    }
+
+    /// The launcher and the place of the window when it was closed last.
+    fn opened_last(&self) -> (Option<String>, Option<WindowPlace>) {
+        (None, None)
+    }
+
+    /// Keeps these two for the next time. Without a place, the last one stays.
+    fn remember(&self, _launcher: &str, _place: Option<WindowPlace>) {}
+
+    /// Reads the launchers and accounts again. Until then, `content` gives the ones from before.
+    /// Only the second thread calls it.
+    fn read_again(&self) {}
+
     /// Does a job. Only the second thread calls it.
-    fn run(&self, job: &Job, talk: &Talk) -> Result<Done>;
+    fn run(&self, job: &Job, talk: &Talk) -> Result<Done, Stopped>;
 }
 
 /// A Microsoft account that Windows already knows, for the Microsoft Store.
@@ -101,14 +127,24 @@ pub enum Task {
     /// Adds the account that the user signs in to.
     Add,
     Renew(Vec<String>),
+    /// Only starts the launcher. This account is already set.
+    Open(Option<String>),
+    /// Deletes the saved login.
+    Remove(String),
+    /// Puts this account back after a job that was interrupted. Nothing means that nobody was
+    /// signed in.
+    PutBack(Option<String>),
+    /// Leaves everything as the interrupted job has left it.
+    LeaveIt,
 }
 
 impl Task {
     /// The one account that the job is about.
     pub fn account(&self) -> Option<&str> {
         match self {
-            Self::Switch(account) | Self::SignIn(account) => Some(account),
-            Self::Add | Self::Renew(_) => None,
+            Self::Switch(account) | Self::SignIn(account) | Self::Remove(account) => Some(account),
+            Self::Open(account) | Self::PutBack(account) => account.as_deref(),
+            Self::Add | Self::Renew(_) | Self::LeaveIt => None,
         }
     }
 }
@@ -117,14 +153,60 @@ impl Task {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Done {
     Switched(Confirmation),
-    /// The ID of the account that the user has signed in to.
-    Added(String),
+    SignedIn(NewLogin),
     Renewed {
         /// The end of the renewed logins.
         until: OffsetDateTime,
         renewed: Vec<String>,
         failed: Vec<String>,
     },
+    /// The name of the account.
+    Removed(String),
+    /// The ID of the account from before the interrupted job, or nobody.
+    PutBack(Option<String>),
+    /// The launcher is open, or everything was left as it is.
+    Nothing,
+    /// A copy with administrator rights does the job, so this one has to end.
+    HandedOver,
+}
+
+/// The user has signed in to an account, and its login is saved.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct NewLogin {
+    pub account: String,
+    /// It was not in the list before.
+    pub is_new: bool,
+    /// The account that the user was asked for, if this is another one.
+    pub instead_of: Option<String>,
+    /// Steam only: without "Remember me" the login lasts only 30 days.
+    pub not_remembered: bool,
+}
+
+/// Why a job has stopped.
+#[derive(Debug)]
+pub struct Stopped {
+    /// `Error::Cancelled` means that the user pressed Cancel, and the earlier account is back.
+    pub error: Error,
+    /// The name of the account from before the job, if it is known.
+    pub previous: Option<String>,
+    /// What the right button starts. Nothing means the same job.
+    pub again: Option<Box<Job>>,
+}
+
+impl From<Error> for Stopped {
+    fn from(error: Error) -> Self {
+        Self {
+            error,
+            previous: None,
+            again: None,
+        }
+    }
+}
+
+impl From<Problem> for Stopped {
+    fn from(problem: Problem) -> Self {
+        Error::from(problem).into()
+    }
 }
 
 #[derive(Debug)]
@@ -132,15 +214,22 @@ pub enum Report {
     Step(Step),
     /// A renewal has reached this account.
     Account(String),
-    /// `Error::Cancelled` means that the user pressed Cancel, and the earlier account is back.
-    Ended(Result<Done>),
+    Ended(Result<Done, Stopped>),
+    /// The accounts were read again.
+    Read,
 }
 
 /// The jobs of the window. Jobs that arrive during another one wait.
 pub struct Worker {
-    jobs: mpsc::Sender<(Job, Arc<Talk>)>,
+    orders: mpsc::Sender<Order>,
     reports: mpsc::Sender<Report>,
     wake: Arc<dyn Fn() + Send + Sync>,
+}
+
+/// What the second thread has to do.
+enum Order {
+    Job(Box<Job>, Arc<Talk>),
+    ReadAgain(mpsc::Sender<Report>, Arc<dyn Fn() + Send + Sync>),
 }
 
 impl Worker {
@@ -150,17 +239,27 @@ impl Worker {
         reports: mpsc::Sender<Report>,
         wake: impl Fn() + Send + Sync + 'static,
     ) -> Self {
-        let (jobs, waiting) = mpsc::channel::<(Job, Arc<Talk>)>();
+        let (orders, waiting) = mpsc::channel();
         thread::spawn(move || {
-            for (job, talk) in waiting {
-                // A crash must not leave the window in a job that never ends.
-                let ended = catch_unwind(AssertUnwindSafe(|| backend.run(&job, &talk)))
-                    .unwrap_or_else(|_| Err(Problem::SwitchFailed.into()));
-                talk.report(Report::Ended(ended));
+            for order in waiting {
+                match order {
+                    Order::Job(job, talk) => {
+                        // A crash must not leave the window in a job that never ends.
+                        let ended = catch_unwind(AssertUnwindSafe(|| backend.run(&job, &talk)))
+                            .unwrap_or_else(|_| Err(Problem::SwitchFailed.into()));
+                        talk.report(Report::Ended(ended));
+                    }
+                    Order::ReadAgain(reports, wake) => {
+                        let read = catch_unwind(AssertUnwindSafe(|| backend.read_again()));
+                        if read.is_ok() && reports.send(Report::Read).is_ok() {
+                            wake();
+                        }
+                    }
+                }
             }
         });
         Self {
-            jobs,
+            orders,
             reports,
             wake: Arc::new(wake),
         }
@@ -175,8 +274,13 @@ impl Worker {
             wished: Condvar::new(),
         });
         // The thread catches every crash of a job, so it is still there.
-        let _ = self.jobs.send((job, Arc::clone(&talk)));
+        let _ = self.orders.send(Order::Job(job.into(), Arc::clone(&talk)));
         talk
+    }
+
+    pub fn read_again(&self) {
+        let order = Order::ReadAgain(self.reports.clone(), Arc::clone(&self.wake));
+        let _ = self.orders.send(order);
     }
 }
 
@@ -247,7 +351,7 @@ impl Progress for Talk {
     }
 }
 
-/// No launchers at all. Step 2 of the design puts the real ones in its place.
+/// No launchers at all. This is what a system without a layer in `core` shows.
 pub struct Nothing(pub PcClock);
 
 impl Backend for Nothing {
@@ -263,10 +367,6 @@ impl Backend for Nothing {
         Err(Problem::LauncherNotFound.into())
     }
 
-    fn remove(&self, _: &Address) -> Result<()> {
-        Err(Problem::LauncherNotFound.into())
-    }
-
     fn save_settings(&self, _: Settings) -> Result<()> {
         Err(Problem::LauncherNotFound.into())
     }
@@ -275,27 +375,11 @@ impl Backend for Nothing {
         Err(Problem::LauncherNotFound.into())
     }
 
-    fn show_launcher(&self, _: &str, _: bool) -> Result<()> {
-        Err(Problem::LauncherNotFound.into())
-    }
-
-    fn choose_launcher_program(&self, _: &str) -> Result<bool> {
-        Ok(false)
-    }
-
-    fn known_microsoft_accounts(&self) -> Result<Vec<KnownAccount>> {
-        Ok(Vec::new())
-    }
-
-    fn add_microsoft_account(&self, _: &str) -> Result<String> {
-        Err(Problem::LauncherNotFound.into())
-    }
-
     fn choose_picture(&self) -> Option<Vec<u8>> {
         None
     }
 
-    fn run(&self, _: &Job, _: &Talk) -> Result<Done> {
+    fn run(&self, _: &Job, _: &Talk) -> Result<Done, Stopped> {
         Err(Problem::LauncherNotFound.into())
     }
 }

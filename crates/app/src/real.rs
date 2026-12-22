@@ -1,0 +1,663 @@
+//! The real launchers and accounts. This only translates between the window and `core::jobs`. The
+//! rules of a switch are all there.
+
+use std::{
+    collections::HashMap,
+    fs,
+    io::Read,
+    path::{Path, PathBuf},
+    sync::{Arc, Mutex, MutexGuard, PoisonError},
+    time::SystemTime,
+};
+
+use raswitcher_core::{
+    APP_NAME,
+    accounts::{self, Accounts, Row},
+    error::{Error, Problem, Result},
+    fsutil, jobs,
+    jobs::{Jobs, Request},
+    launcher::{Confirmation, Known, Launcher, Picture as Stored, SignedIn},
+    log::Detail,
+    os::{Clock, Folder, System},
+    picture::MAX_BYTES,
+    recipe::catalog::{CATALOG, shown_name},
+    settings::{self, WindowPlace},
+    switch,
+    vault::random_name,
+};
+
+use crate::{
+    os::{self, Wanted, autostart},
+    pictures::Picture,
+    views::{self, Content, Kind, LauncherEntry, OnClose, Renewal, launcher_icon},
+    worker::{Address, Backend, Done, Job, NewLogin, Stopped, Talk, Task},
+};
+
+pub type Launchers = Vec<Box<dyn Launcher>>;
+/// Makes all launchers that the app knows, in the order of the window. Each job and each reading has
+/// its own ones, because a launcher belongs to one thread.
+pub type Make =
+    Box<dyn Fn(&Arc<dyn System>, &Jobs, &settings::Settings) -> Launchers + Send + Sync>;
+
+/// The account that is signed in, but has no ID before the app has saved its login.
+const WITHOUT_ID: &str = "?";
+const STEAM: &str = "Steam";
+
+pub struct Real {
+    system: Arc<dyn System>,
+    jobs: Jobs,
+    make: Make,
+    /// This program, for Start with Windows.
+    program: PathBuf,
+    /// What the window shows. During a job it stays as it was before.
+    content: Mutex<Content>,
+    reading: Mutex<()>,
+    pictures: Mutex<HashMap<PathBuf, (Stamp, Option<Picture>)>>,
+}
+
+/// A picture is read again only if this has changed.
+type Stamp = (Option<SystemTime>, u64);
+
+fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
+    mutex.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
+/// The jobs of this Windows user, in the app's own folder.
+pub fn jobs(system: &Arc<dyn System>) -> Result<Jobs> {
+    let local = system.folder(Folder::Local);
+    let local = local.ok_or_else(|| Error::unexpected("there is no folder for the app"))?;
+    Ok(Jobs::new(local.join(APP_NAME), Arc::clone(system)))
+}
+
+impl Real {
+    pub fn new(system: Arc<dyn System>, make: Make, program: PathBuf) -> Result<Self> {
+        let real = Self {
+            jobs: jobs(&system)?,
+            system,
+            make,
+            program,
+            content: Mutex::default(),
+            reading: Mutex::default(),
+            pictures: Mutex::default(),
+        };
+        let looked = real.look_for_new_launchers();
+        real.note_error("first_look", looked);
+        real.read_again();
+        Ok(real)
+    }
+
+    fn launchers(&self, settings: &settings::Settings) -> Launchers {
+        (self.make)(&self.system, &self.jobs, settings)
+    }
+
+    /// At the first start this is every launcher. Later these are only the ones of an update.
+    fn look_for_new_launchers(&self) -> Result<()> {
+        let settings = self.jobs.settings.read()?;
+        let mut launchers = self.launchers(&settings);
+        launchers.retain(|l| !settings.known.iter().any(|key| key == l.key()));
+        if launchers.is_empty() {
+            return Ok(());
+        }
+        let found: Vec<_> = launchers
+            .iter()
+            .map(|l| (l.key(), l.find().is_some() && !is_hidden_at_first(l.key())))
+            .collect();
+        let now = self.system.now();
+        self.jobs.settings.change(|settings| {
+            for (key, shown) in found {
+                settings.known.push(key.into());
+                if shown {
+                    settings.launchers.entry(key.into()).or_default().shown = true;
+                }
+            }
+            if !settings.launchers.values().any(|l| l.shown) {
+                settings.launchers.entry(STEAM.into()).or_default().shown = true;
+            }
+            settings.stats_since.get_or_insert(now);
+        })
+    }
+
+    fn read(&self, before: &Content) -> Content {
+        let settings = self.jobs.settings.read();
+        let known = settings.as_ref().ok();
+        let launchers = self.launchers(&known.cloned().unwrap_or_default());
+        // The question about an interrupted job needs its launcher, also a hidden one.
+        let noted = self.jobs.interrupted().ok().flatten();
+        let noted = noted.map(|note| note.launcher);
+        let is_shown = |key: &str| {
+            noted.as_deref() == Some(key)
+                || match known {
+                    Some(settings) => settings.launchers.get(key).is_some_and(|l| l.shown),
+                    // The file cannot be read at the moment.
+                    None => before.launcher(key).is_some(),
+                }
+        };
+        let saved = self.jobs.accounts.read();
+        let saved = saved.as_ref().ok();
+        let view = |l: &dyn Launcher| self.launcher(l, saved, before.launcher(l.key()));
+        let mut shown: Vec<_> = launchers
+            .iter()
+            .filter(|l| is_shown(l.key()))
+            .map(|l| view(&**l))
+            .collect();
+        if shown.is_empty() {
+            let steam = launchers.iter().find(|l| l.key() == STEAM);
+            shown.extend(steam.or(launchers.first()).map(|l| view(&**l)));
+        }
+        let all_launchers = launchers.iter().map(|l| LauncherEntry {
+            id: l.key().into(),
+            name: shown_name(l.key()).into(),
+            icon: launcher_icon(l.key()),
+            found: l.find().is_some(),
+            shown: shown.iter().any(|view| view.id == l.key()),
+        });
+        let since = known.and_then(|settings| settings.stats_since);
+        Content {
+            all_launchers: all_launchers.collect(),
+            launchers: shown,
+            settings: known.map(|settings| self.settings(settings)),
+            stats_since: since.map(|since| self.system.utc_to_local(since).date()),
+            update: None,
+            renews: false,
+        }
+    }
+
+    /// If the launcher's files or the app's own cannot be read, the window goes on with what it
+    /// knows, but shows nobody as signed in.
+    fn launcher(
+        &self,
+        launcher: &dyn Launcher,
+        saved: Option<&Accounts>,
+        before: Option<&views::Launcher>,
+    ) -> views::Launcher {
+        let key = launcher.key();
+        let known = launcher.accounts().unwrap_or_default();
+        let rows = self.jobs.list(launcher);
+        let rows = self.note_error("list", rows).or_else(|| {
+            let saved = saved?.of(key);
+            Some(accounts::list(saved, &SignedIn::Nobody))
+        });
+        let (accounts, signed_in) = match rows {
+            Some(rows) => {
+                let current = rows.iter().find(|row| row.signed_in).map(shown_id);
+                let views = rows.iter().map(|row| self.account(key, row, &known));
+                (views.collect(), current)
+            }
+            None => (before.map(|l| l.accounts.clone()).unwrap_or_default(), None),
+        };
+        let counted = saved.and_then(|saved| {
+            let mut launchers = saved.launchers();
+            launchers.find_map(|(name, counted)| (name == key).then_some(counted))
+        });
+        views::Launcher {
+            id: key.into(),
+            name: shown_name(key).into(),
+            kind: kind(key),
+            icon: launcher_icon(key),
+            accounts,
+            signed_in,
+            switches: counted.map_or(0, |saved| saved.switches.into()),
+            switch_seconds: counted.map_or(0.0, |saved| saved.seconds),
+        }
+    }
+
+    fn account(&self, launcher: &str, row: &Row, known: &[Known]) -> views::Account {
+        let account = &row.account;
+        let own = account
+            .picture
+            .then(|| self.stored(launcher, account, true));
+        // Steam keeps its pictures itself, and of the others there is a copy.
+        let theirs = known.iter().find(|known| known.id == account.id);
+        let theirs = match theirs.and_then(|known| known.picture.as_ref()) {
+            Some(Stored::File(file)) => self.picture(file),
+            _ => self.stored(launcher, account, false),
+        };
+        let name = [&account.name, &account.login, &account.id];
+        let name = name.into_iter().find(|name| !name.is_empty());
+        views::Account {
+            id: shown_id(row),
+            name: name.cloned().unwrap_or_default(),
+            login: account.login.clone(),
+            label: (!account.label.is_empty()).then(|| account.label.clone()),
+            picture: theirs,
+            own_picture: own.flatten(),
+            last_used: account.last_used,
+            ends: account.ends,
+            uses: account.uses.into(),
+        }
+    }
+
+    fn stored(&self, launcher: &str, account: &accounts::Account, own: bool) -> Option<Picture> {
+        if account.file.is_empty() {
+            return None;
+        }
+        self.picture(&self.jobs.picture(launcher, &account.file, own))
+    }
+
+    /// Nothing if there is no such file, or if it is not a picture.
+    fn picture(&self, file: &Path) -> Option<Picture> {
+        let about = fs::metadata(file).ok()?;
+        let stamp = (about.modified().ok(), about.len());
+        if let Some((read, picture)) = lock(&self.pictures).get(file)
+            && *read == stamp
+        {
+            return picture.clone();
+        }
+        let picture = read_picture(file).and_then(|bytes| Picture::from_file(&bytes).ok());
+        lock(&self.pictures).insert(file.into(), (stamp, picture.clone()));
+        picture
+    }
+
+    fn settings(&self, settings: &settings::Settings) -> views::Settings {
+        views::Settings {
+            warn: settings.warn,
+            warn_days: settings.warn_days,
+            renew: match settings.renew {
+                settings::Renew::Off => Renewal::Off,
+                settings::Renew::Away => Renewal::Away,
+            },
+            on_close: match settings.on_close {
+                settings::OnClose::Icon => OnClose::Icon,
+                settings::OnClose::Quit => OnClose::Quit,
+            },
+            start_with_windows: autostart::starts_with_windows(&*self.system).unwrap_or(false),
+            stats: settings.stats,
+        }
+    }
+
+    /// Changes only what the window shows, after the same change was saved.
+    fn show(&self, change: impl FnOnce(&mut Content)) {
+        change(&mut lock(&self.content));
+    }
+
+    /// The name for the files of this account. The signed-in account is not in the list before its
+    /// first switch, so it is added here.
+    fn file_of(&self, address: &Address) -> Result<String> {
+        let (key, id) = (address.launcher.as_str(), address.account.as_str());
+        let accounts = self.jobs.accounts.read()?;
+        if let Some(account) = accounts.find(key, id).filter(|a| !a.file.is_empty()) {
+            return Ok(account.file.clone());
+        }
+        let launchers = self.launchers(&self.jobs.settings.read()?);
+        let launcher = launchers.iter().find(|l| l.key() == key);
+        let launcher = launcher.ok_or(Problem::LauncherNotFound)?;
+        match launcher.signed_in()? {
+            SignedIn::Account(known) if known.id == id => {
+                let file = random_name()?;
+                let accounts = &self.jobs.accounts;
+                let account = accounts.change(|a| a.login_saved(key, &known, &file))?;
+                Ok(account.file)
+            }
+            _ => Err(Error::unexpected("this account is not saved yet")),
+        }
+    }
+
+    /// Passes the job on to a copy with administrator rights, if the user has agreed to that.
+    fn hand_over(&self, request: &Request) -> Result<bool> {
+        let rights = [Problem::RunsAsAdministrator, Problem::NeedsAdministrator];
+        let agreed = rights.iter().any(|p| request.answers.agreed(p));
+        if !agreed || self.system.is_elevated() {
+            return Ok(false);
+        }
+        self.jobs.hand_over(request).map(|()| true)
+    }
+
+    /// The job that puts the account of an interrupted job back.
+    fn put_back(&self, instead_of: &Job) -> Job {
+        let note = self.jobs.interrupted().ok().flatten();
+        let previous = note.as_ref().and_then(|note| note.previous.as_ref());
+        let previous = previous.map(|account| account.id.clone());
+        // What the user has agreed to for another job does not count for this one.
+        let answers = match instead_of.task {
+            Task::PutBack(_) => instead_of.answers.clone(),
+            _ => Default::default(),
+        };
+        Job {
+            launcher: note.map_or_else(|| instead_of.launcher.clone(), |note| note.launcher),
+            task: Task::PutBack(previous),
+            answers,
+        }
+    }
+
+    fn stopped(&self, job: &Job, stopped: switch::Stopped) -> Stopped {
+        let previous = stopped.previous.as_deref();
+        let again = match stopped.again {
+            switch::Again::Same => None,
+            switch::Again::Open => Some(Job {
+                task: Task::Open(job.task.account().map(Into::into)),
+                ..job.clone()
+            }),
+            switch::Again::PutBack => Some(self.put_back(job)),
+        };
+        Stopped {
+            error: stopped.error,
+            previous: previous.map(|account| account.shown_name().into()),
+            again: again.map(Box::new),
+        }
+    }
+
+    /// The log gets the kind of the error. Its text can hold a path.
+    fn note_error<T>(&self, doing: &'static str, result: Result<T>) -> Option<T> {
+        match result {
+            Ok(value) => Some(value),
+            Err(error) => {
+                let details = [("doing", Detail::Text(doing)), ("code", (&error).into())];
+                self.jobs.log.write(self.system.now(), "ignored", &details);
+                None
+            }
+        }
+    }
+}
+
+impl Backend for Real {
+    fn clock(&self) -> &dyn Clock {
+        &*self.system
+    }
+
+    fn content(&self) -> Content {
+        lock(&self.content).clone()
+    }
+
+    fn relabel(
+        &self,
+        address: &Address,
+        label: Option<String>,
+        picture: Option<Picture>,
+    ) -> Result<()> {
+        let (key, id) = (&*address.launcher, &*address.account);
+        let file = self.jobs.picture(key, &self.file_of(address)?, true);
+        // The list may name a picture only if it is there.
+        if let Some(png) = picture.as_ref().and_then(Picture::png) {
+            fsutil::write(&file, png)?;
+        }
+        self.jobs.accounts.change(|accounts| {
+            accounts.set_label(key, id, label.as_deref().unwrap_or_default());
+            accounts.set_picture(key, id, picture.is_some());
+        })?;
+        if picture.is_none() {
+            // A picture that stays behind does no harm.
+            let _ = fsutil::remove(&file);
+        }
+        self.show(|content| {
+            let launcher = content.launchers.iter_mut().find(|l| l.id == key);
+            let account = launcher.and_then(|l| l.accounts.iter_mut().find(|a| a.id == id));
+            if let Some(account) = account {
+                account.label = label;
+                account.own_picture = picture;
+            }
+        });
+        Ok(())
+    }
+
+    fn save_settings(&self, new: views::Settings) -> Result<()> {
+        if autostart::starts_with_windows(&*self.system)? != new.start_with_windows {
+            autostart::start_with_windows(&*self.system, &self.program, new.start_with_windows)?;
+        }
+        self.jobs.settings.change(|settings| {
+            settings.warn = new.warn;
+            settings.warn_days = new.warn_days;
+            settings.renew = match new.renew {
+                Renewal::Off => settings::Renew::Off,
+                Renewal::Away => settings::Renew::Away,
+            };
+            settings.on_close = match new.on_close {
+                OnClose::Icon => settings::OnClose::Icon,
+                OnClose::Quit => settings::OnClose::Quit,
+            };
+            settings.stats = new.stats;
+        })?;
+        self.show(|content| content.settings = Some(new));
+        Ok(())
+    }
+
+    fn clear_stats(&self) -> Result<()> {
+        let now = self.system.now();
+        self.jobs.accounts.change(Accounts::clear_stats)?;
+        let since = &self.jobs.settings;
+        since.change(|settings| settings.stats_since = Some(now))?;
+        let today = self.system.utc_to_local(now).date();
+        self.show(|content| content.clear_stats(today));
+        Ok(())
+    }
+
+    fn choose_picture(&self) -> Option<Vec<u8>> {
+        // A file that cannot be read is told as a picture that cannot be used.
+        os::choose(Wanted::Picture).map(|file| read_picture(&file).unwrap_or_default())
+    }
+
+    fn show_launcher(&self, id: &str, shown: bool) -> Result<()> {
+        let is_last = self.jobs.settings.change(|settings| {
+            let mut others = settings.launchers.iter().filter(|(key, _)| *key != id);
+            let is_last = !shown && !others.any(|(_, launcher)| launcher.shown);
+            if !is_last {
+                settings.launchers.entry(id.into()).or_default().shown = shown;
+            }
+            is_last
+        })?;
+        if is_last {
+            return Err(Error::unexpected("the last launcher cannot be hidden"));
+        }
+        self.read_again();
+        Ok(())
+    }
+
+    fn choose_launcher_program(&self, id: &str) -> Result<bool> {
+        let Some(program) = os::choose(Wanted::Program) else {
+            return Ok(false);
+        };
+        self.use_program(id, program)?;
+        Ok(true)
+    }
+
+    // Step 5 of the design lists the Microsoft accounts that Windows knows, and adds them. Until then
+    // there is no launcher for the Microsoft Store.
+
+    fn first_job(&self) -> Result<Option<Job>, Problem> {
+        let settings = self.jobs.settings.read().map(|_| ());
+        let files = settings.and_then(|()| self.jobs.accounts.read().map(|_| ()));
+        if let Err(Error::Problem(problem)) = files {
+            return Err(problem);
+        }
+        // A note that cannot be read counts as well.
+        if !matches!(self.jobs.interrupted(), Ok(None)) {
+            let content = self.content();
+            let first = content.launchers.first();
+            return Ok(Some(self.put_back(&Job {
+                launcher: first.map(|l| l.id.clone()).unwrap_or_default(),
+                task: Task::LeaveIt,
+                answers: Default::default(),
+            })));
+        }
+        files
+            .map(|()| None)
+            .map_err(|_| Problem::AccountListUnreadable)
+    }
+
+    fn opened_last(&self) -> (Option<String>, Option<WindowPlace>) {
+        let settings = self.jobs.settings.read().unwrap_or_default();
+        (settings.last_launcher, settings.window)
+    }
+
+    fn remember(&self, launcher: &str, place: Option<WindowPlace>) {
+        let saved = self.jobs.settings.change(|settings| {
+            settings.last_launcher = Some(launcher.into());
+            settings.window = place.or(settings.window);
+        });
+        self.note_error("remember", saved);
+    }
+
+    fn read_again(&self) {
+        let _one_at_a_time = lock(&self.reading);
+        let before = self.content();
+        let content = self.read(&before);
+        *lock(&self.content) = content;
+    }
+
+    fn run(&self, job: &Job, talk: &Talk) -> Result<Done, Stopped> {
+        let Some(task) = task(job) else {
+            // Step 4 of the design renews logins. Until then the window has no button for it.
+            return Err(Problem::SwitchFailed.into());
+        };
+        let request = Request {
+            task,
+            answers: job.answers.clone(),
+        };
+        if self.hand_over(&request)? {
+            return Ok(Done::HandedOver);
+        }
+        let mut launchers = self.launchers(&self.jobs.settings.read()?);
+        let name = match &job.task {
+            Task::Remove(id) => self.name_of(&job.launcher, id),
+            _ => String::new(),
+        };
+        #[cfg(feature = "demo")]
+        let talk = &Slow(talk);
+        let ended = self.jobs.run(&mut launchers, &request, talk);
+        let ended = ended.map_err(|stopped| self.stopped(job, stopped));
+        self.read_again();
+        Ok(match ended? {
+            switch::Done::Nothing if matches!(job.task, Task::Remove(_)) => Done::Removed(name),
+            done => translated(done),
+        })
+    }
+}
+
+/// For check 2 of the design: with `RASWITCHER_PAUSE` a tester has 30 seconds to end the app between
+/// the new login and the launcher's start.
+#[cfg(feature = "demo")]
+struct Slow<'a>(&'a Talk);
+
+#[cfg(feature = "demo")]
+impl raswitcher_core::launcher::Progress for Slow<'_> {
+    fn step(&self, step: raswitcher_core::launcher::Step) {
+        use raswitcher_core::launcher::Step;
+        if step == Step::Starting && std::env::var_os("RASWITCHER_PAUSE").is_some() {
+            std::thread::sleep(std::time::Duration::from_secs(30));
+        }
+        self.0.step(step);
+    }
+
+    fn cancelled(&self) -> bool {
+        self.0.cancelled()
+    }
+
+    fn says_signed_in(&self) -> bool {
+        self.0.says_signed_in()
+    }
+}
+
+impl Real {
+    /// The job that another copy of the app has left, as the window knows it.
+    pub fn job_of(&self, request: Request) -> Job {
+        let (launcher, task) = match request.task {
+            jobs::Task::Switch { launcher, account } => (launcher, Task::Switch(account)),
+            jobs::Task::SignIn { launcher, account } => (launcher, Task::SignIn(account)),
+            jobs::Task::Remove { launcher, account } => (launcher, Task::Remove(account)),
+            jobs::Task::Add { launcher } => (launcher, Task::Add),
+            jobs::Task::Open { launcher } => (launcher, Task::Open(None)),
+            jobs::Task::PutBack => (String::new(), Task::PutBack(None)),
+            jobs::Task::LeaveIt => (String::new(), Task::LeaveIt),
+        };
+        let job = Job {
+            launcher,
+            task,
+            answers: request.answers,
+        };
+        match job.task {
+            Task::PutBack(_) => self.put_back(&job),
+            _ => job,
+        }
+    }
+
+    /// Keeps the program that the user has chosen for this launcher, and shows the launcher.
+    pub fn use_program(&self, launcher: &str, program: PathBuf) -> Result<()> {
+        self.jobs.settings.change(|settings| {
+            let launcher = settings.launchers.entry(launcher.into()).or_default();
+            launcher.program = Some(program);
+            launcher.shown = true;
+        })?;
+        self.read_again();
+        Ok(())
+    }
+
+    fn name_of(&self, launcher: &str, id: &str) -> String {
+        let content = self.content();
+        let account = content.launcher(launcher).and_then(|l| l.account(id));
+        account.map(|a| a.shown_name().into()).unwrap_or_default()
+    }
+}
+
+/// The job for `core`. Nothing for a renewal.
+fn task(job: &Job) -> Option<jobs::Task> {
+    let launcher = job.launcher.clone();
+    Some(match &job.task {
+        Task::Switch(account) => jobs::Task::Switch {
+            launcher,
+            account: account.clone(),
+        },
+        Task::SignIn(account) => jobs::Task::SignIn {
+            launcher,
+            account: account.clone(),
+        },
+        Task::Remove(account) => jobs::Task::Remove {
+            launcher,
+            account: account.clone(),
+        },
+        Task::Add => jobs::Task::Add { launcher },
+        Task::Open(_) => jobs::Task::Open { launcher },
+        Task::PutBack(_) => jobs::Task::PutBack,
+        Task::LeaveIt => jobs::Task::LeaveIt,
+        Task::Renew(_) => return None,
+    })
+}
+
+fn translated(done: switch::Done) -> Done {
+    match done {
+        switch::Done::Switched { confirmed, .. } => Done::Switched(if confirmed {
+            Confirmation::Confirmed
+        } else {
+            Confirmation::NotConfirmed
+        }),
+        switch::Done::SignedIn {
+            account,
+            was_saved,
+            instead_of,
+            not_remembered,
+        } => Done::SignedIn(NewLogin {
+            account: account.id,
+            is_new: !was_saved,
+            instead_of: instead_of.map(|account| account.id),
+            not_remembered,
+        }),
+        switch::Done::PutBack(account) => Done::PutBack(account.map(|account| account.id)),
+        switch::Done::Nothing => Done::Nothing,
+    }
+}
+
+fn shown_id(row: &Row) -> String {
+    let id = &row.account.id;
+    if id.is_empty() { WITHOUT_ID } else { id }.into()
+}
+
+fn read_picture(file: &Path) -> Option<Vec<u8>> {
+    let mut bytes = vec![];
+    let file = fs::File::open(file).ok()?;
+    // One byte more than allowed, so that a larger file is refused and not cut.
+    file.take(MAX_BYTES + 1).read_to_end(&mut bytes).ok()?;
+    Some(bytes)
+}
+
+fn is_hidden_at_first(key: &str) -> bool {
+    CATALOG
+        .recipe(key)
+        .is_ok_and(|recipe| recipe.disabled_by_default)
+}
+
+fn kind(key: &str) -> Kind {
+    match key {
+        STEAM => Kind::Steam,
+        "Xbox" => Kind::Xbox,
+        "Microsoft Store" => Kind::Store,
+        _ => Kind::Recipe,
+    }
+}
