@@ -1,0 +1,55 @@
+{"fn":"WindowsFileName","args":["Player#1234",200]}
+{"fn":"WindowsFileName","args":["player.one@example.com",200]}
+{"fn":"WindowsFileName","args":["CON",0]}
+{"fn":"WindowsFileName","args":["con.txt",0]}
+{"fn":"WindowsFileName","args":[" aux ",0]}
+{"fn":"WindowsFileName","args":["COM1",0]}
+{"fn":"WindowsFileName","args":["lpt9",0]}
+{"fn":"WindowsFileName","args":["COM10",4]}
+{"fn":"WindowsFileName","args":["COM1_",4]}
+{"fn":"WindowsFileName","args":["NULL",3]}
+{"fn":"WindowsFileName","args":["name. . .",0]}
+{"fn":"WindowsFileName","args":["...hidden",0]}
+{"fn":"WindowsFileName","args":["_._",0]}
+{"fn":"WindowsFileName","args":["_.._",0]}
+{"fn":"WindowsFileName","args":["_..._",0]}
+{"fn":"WindowsFileName","args":["a ._",0]}
+{"fn":"WindowsFileName","args":["a _ _ b",0]}
+{"fn":"WindowsFileName","args":["a  b",0]}
+{"fn":"WindowsFileName","args":["a  _b",0]}
+{"fn":"WindowsFileName","args":["a<b>c:d\"e/f\\g|h?i*j",0]}
+{"fn":"WindowsFileName","args":["tab\there\u0000zero\u007fdel",0]}
+{"fn":"WindowsFileName","args":["Straße Ünïcode",6]}
+{"fn":"WindowsFileName","args":["プレイヤー一号",3]}
+{"fn":"WindowsFileName","args":["e\u0301e\u0301e\u0301",3]}
+{"fn":"WindowsFileName","args":["ab cd",3]}
+{"fn":"WindowsFileName","args":["ab.cd",3]}
+{"fn":"WindowsFileName","args":["🎮 Player 🎮",0]}
+{"fn":"WindowsFileName","args":["👨‍👩‍👧 family",0]}
+{"fn":"WindowsFileName","args":["zero\u200bwidth\u202eright",0]}
+{"fn":"WindowsFileName","args":["\u00a0no-break\u3000",0]}
+{"fn":"WindowsFileName","args":["(a), [b] & 'c' + d-e_f",0]}
+{"fn":"WindowsFileName","args":["price $5 = 100% ~ok;`x`^{y}!",0]}
+{"fn":"WindowsFileName","args":["\u088f new in Unicode 17",0]}
+{"fn":"WindowsFileName","args":["\u20c1 new in Unicode 17",0]}
+{"fn":"WindowsFileName","args":["Ⅷ ½ ² ①",0]}
+{"fn":"WindowsFileName","args":["नमस्ते",4]}
+{"fn":"SanitizePathSegment","args":["Epic Games"]}
+{"fn":"SanitizePathSegment","args":["Spotify (Windows Store)"]}
+{"fn":"SanitizePathSegment","args":["Arena Breakout: Infinite"]}
+{"fn":"SanitizePathSegment","args":["NUL"]}
+{"fn":"SanitizePathSegment","args":["../outside"]}
+{"fn":"PortWindowsReservedFileStem","args":["CON"]}
+{"fn":"PortWindowsReservedFileStem","args":["prn"]}
+{"fn":"PortWindowsReservedFileStem","args":["Aux"]}
+{"fn":"PortWindowsReservedFileStem","args":[" nul "]}
+{"fn":"PortWindowsReservedFileStem","args":["CON.txt"]}
+{"fn":"PortWindowsReservedFileStem","args":["COM0"]}
+{"fn":"PortWindowsReservedFileStem","args":["COM1"]}
+{"fn":"PortWindowsReservedFileStem","args":["lpt9"]}
+{"fn":"PortWindowsReservedFileStem","args":["COM"]}
+{"fn":"PortWindowsReservedFileStem","args":["COM10"]}
+{"fn":"PortWindowsReservedFileStem","args":["COMx"]}
+{"fn":"PortWindowsReservedFileStem","args":["COM¹"]}
+{"fn":"PortWindowsReservedFileStem","args":["LPTé"]}
+{"fn":"PortWindowsReservedFileStem","args":["日1"]}

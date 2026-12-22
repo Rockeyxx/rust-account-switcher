@@ -2,3 +2,8 @@
 # Microsoft.
 [target.x86_64-pc-windows-msvc]
 rustflags = ["-C", "target-feature=+crt-static"]
+
+# On a Linux PC with Wine, every Windows program would run in the real home folder. The sandbox keeps
+# it out. If the sandbox does not work, nothing starts.
+[target.x86_64-pc-windows-gnu]
+runner = ["port/sandbox.sh", "--cargo"]

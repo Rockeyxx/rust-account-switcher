@@ -7,7 +7,7 @@ Status: step 1 of the plan in the design, "Code for any system", has begun.
 | Part of step 1 | State |
 | --- | --- |
 | Repository files and CI | Done |
-| Tools for the port, and `internal/paths` as the first unit | In work |
+| Tools for the port, and `internal/paths` as the first unit | Recording, comparing and the file names of `paths.rs` are done. The cut copy of TcNo and the placeholders follow |
 | The window with made-up accounts, `--demo` | In work |
 | Interfaces: `error.rs`, `launcher.rs`, `os/mod.rs`, and the stand-in `os/fake.rs` | Done |
 | Base files of `core` | Open |
@@ -16,10 +16,10 @@ Status: step 1 of the plan in the design, "Code for any system", has begun.
 | TcNo's functions for the import | Open |
 
 - `docs/designs/raswitcher.md` is the design. Read it before you build anything. `docs/designs/mockup.html` shows the screens, and `docs/feasibility.md` holds the measurements.
-- `port/keep.txt` lists the functions of TcNo to port, and `port/stubs.txt` the ones that get a stand-in.
+- `port/README.md` tells how to port a function and compare it with TcNo. `port/keep.txt` lists the functions to port, and `port/stubs.txt` the ones that get a stand-in.
 - The work happens on a Linux PC. The Windows PC is only for tests, and it is not always on. Do not wait for it. Write down what has to be tried there and go on with the next part.
 - Code that compiles on any system comes first. Only `crates/core/src/os/windows/` and `crates/app/src/os/` may need Windows.
-- Run TcNo's code and Wine only in a sandbox without the home folder. TcNo deletes and replaces login files, and Wine changes the file types of the desktop.
+- Run TcNo's code and Wine only in `port/sandbox.sh`, which has no home folder and no internet. TcNo deletes and replaces login files, and Wine changes the file types of the desktop.
 - This repository will become public. Keep account names, emails, Steam IDs, tokens and home folder paths out of files, tests, recordings, commit messages and pull requests.
 - The code will come from a GPL-3.0 project, so this project is GPL-3.0 as well. Keep TcNo's copyright notices. Do not reuse its name or logo.
 - `reference/tcno` is an ignored clone of TcNo at tag `v4.0.10`. Clone it if it is missing. Read it, and never edit or commit it.
@@ -32,10 +32,11 @@ cargo fmt --all --check
 cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
 cargo clippy --workspace --all-targets --all-features --locked --target x86_64-pc-windows-gnu -- -D warnings
 cargo test --workspace --all-features --locked
+cargo test --workspace --all-features --locked --target x86_64-pc-windows-gnu
 cargo deny check
 ```
 
-On a Linux PC with Wine, a Windows program may start through Wine by itself. So never run `cargo test` or `cargo run` for the Windows target outside a sandbox.
+On a Linux PC with Wine, a Windows program may start through Wine by itself. `cargo test` and `cargo run` for the Windows target are safe, because `.cargo/config.toml` sends them through `port/sandbox.sh`. Never start a built `.exe` directly.
 
 - Versions of all libraries stand in the root `Cargo.toml`, and the design lists which ones to use. Add a library together with the first code that needs it, because Cargo warns about unused ones.
 - Pull requests are squashed. The title is a short conventional message, such as `feat(core): read the shortcuts of the start menu`.
