@@ -83,10 +83,16 @@ Rust functions take folders and variables from `os::Folders`, and never from the
 - In Rust, `Environment::read(&args[0])` from `tests/port_cases/environment.rs` makes a `Folders` with the same values. It names no folders, except for `HOME` on Linux. A function that falls back to the variables, as `folder_placeholders` does for Documents, can still be compared.
 - A function that needs the whole `System` gets `os::fake::Fake`. Set each variable of the call with `set_variable`, because `Fake` knows a value for the common ones.
 
+## The same files on both sides
+
+A function that reads files gets them as a list in the call, such as `["Logs/new.log=text", "Logs/old.log=text", "empty/"]`. The first file is the newest, and each one after it is an hour older. The content `@discord/leveldb` copies a file or folder from `crates/core/tests/files/`. In the other arguments and in the results, `{root}` stands for the test folder. In Go, `platform.NewPortFiles` makes the folder, and in Rust `Files::new` from `tests/port_cases/files.rs`.
+
+If `port/inputs/<unit>.py` exists, it prints `<unit>.jsonl`. Change the script and run it, not the file.
+
 ## Rules for the comparison
 
 - Do not loosen it to make a case pass. There is one exception: the text of an error that comes from Windows itself, because Wine uses other words. Let the door return the number of the error, compare it with `Error::cause()` or the number there, and name the function here.
-- TcNo's own error texts are compared as text. The Rust error carries them in `Unexpected` and in `tried` of `System`.
+- TcNo's own error texts are compared as text. The Rust error carries them in `Unexpected` and in `tried` of `System`. Texts that come from a library of Go, such as its JSON reader, become a fixed word in the door, for example `invalid`.
 - All calls run in one program. A door must not depend on the calls before it.
 - Recordings must be the same each time. Leave times, random names and test folders out of the results.
 
@@ -99,6 +105,8 @@ A direct port comes first and must show no difference. Then the changes from the
 | `paths.rs` | `%Documents%` is the folder that the system names | None. The recorded calls name no such folder, and then the one in the user's folder counts, as in TcNo. The new test is `documents_are_where_the_system_says` |
 | `paths.rs` | `clean` has no copy of a mistake in Go's `filepath.Clean`. On Windows, Go turns `./b:x/../..` into `.\.`, and Rust into `.`, which is the same folder | None are recorded. 3 of 28,494 random cases showed it |
 | `paths.rs` | `recipe_regex` accepts `a**`, which Go refuses | One input was left out. No recipe has such an expression |
+| `recipe/catalog.rs` | A drive such as `C:\` has no program name. Go returns `\` | Two inputs were left out. The new test is `a_folder_has_no_program_name` |
+| `recipe/catalog.rs` | The name of a closing method is ASCII. Go also accepts the Kelvin sign as a K | One input was left out |
 
 ## Take over a later version of TcNo
 
