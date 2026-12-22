@@ -135,6 +135,8 @@ A direct port comes first and must show no difference. Then the changes from the
 | `steam/login_users.rs` | The outer section has to be `users`. TcNo also takes it from inside of another section, and any section whose first entry looks like a Steam ID. No Steam writes such a file | The calls with such lists were left out |
 | `steam/login_users.rs` | An account without a name for the sign-in cannot be selected, also if Steam still lists it | One call of `preflightSwitchTarget`. The new test is `an_account_without_a_name_for_the_sign_in_cannot_be_selected` |
 | `steam/login_users.rs` | A `config.vdf` that is missing or damaged stays as it is, and that is no error. The app always turns the chooser off, so the calls that turn it on were left out | One call of `setShowSteamSwitcher`. The new test is `the_chooser_is_turned_off_where_it_is_on` |
+| `steam/process.rs` | Steam's Windows service is left alone. If Steam does not run, nothing is started to close it. While Steam updates itself, the app waits before it closes Steam | None are recorded, because these functions start and end programs. New tests in `tests/steam.rs`: `a_closed_steam_is_not_closed_again` and `an_update_of_steam_is_not_interrupted` |
+| `steam/process.rs` | A Steam that does not appear after the start is started again after 5 seconds, and the watch begins when it has appeared. TcNo starts it again after two looks | None. The recorded calls compare the watch alone. The new test is `a_slow_steam_that_vanishes_after_it_appeared_is_started_again` |
 | `import/index.rs`, `import/riot.rs` | Nothing is written into TcNo's folder. The files of an older Riot login go to another folder | None. The door returns TcNo's folder afterwards, and the Rust test compares the other folder with it. It also checks that the first one is unchanged. New tests: `crates/core/tests/import.rs` |
 | `import/riot.rs` | `\` separates folders in the path of a recipe on Linux too. In Go, no older Riot login is found there | None. The recorded calls have a path with `/` |
 | `recipe/registry_dump.rs` | An empty registry value comes back empty and with its type. TcNo deletes it. The saved copy marks it with `"empty": true`. Without the mark, an empty text means that there was no value, as in the files of TcNo | None. Restoring an empty text still deletes the value. The new test is `every_value_comes_back_with_its_type_also_an_empty_one` |
@@ -173,6 +175,13 @@ Functions of `keep.txt` that cannot be compared:
 | `defaultSteamExeNameFor` | TcNo needs it only if `Platforms.json` cannot be read. The name for Linux is in `program_name` |
 | The functions of `session_paths.go` that take a private type | `PortSessionPaths` calls them in many orders and compares what is on the disk after each step |
 | `loginUserFromRecord` | It is compared through `knownAccountAsLoginUser` and `writeLoginUsersAndAutoLogin`. TcNo also keeps the time of the last logon and the offline marks of an account that Steam has lost, and RASwitcher does not |
+| `CloseSteam`, `nativeQuitOpts`, `steamNativeQuit` | They are written anew as `close` in `steam/process.rs`. `PortDescriptorQuitArgs` compares the option for Steam |
+| `watchSteamLaunch`, `beginSteamLaunchWatch`, `stopSteamLaunchWatch`, `startIfCurrent` | `PortRelaunchIfSteamVanishes` compares when Steam is started again. In TcNo this runs in the background, so a later switch has to stop it. In Rust the job itself watches, and `close` ends the watch |
+| `resolveSteamRootQuiet`, `steamIsRunning` | `find` in `steam/root.rs` and `is_open` in `steam/process.rs` take their place |
+| `SwapToAccount`, `LaunchSteamOnly` | They are written anew as the steps in `switch.rs`, with the functions of `Steam` in `steam/mod.rs`. `tests/steam.rs` checks them |
+| `buildSteamArgs` | It is not ported, because RASwitcher has no setting for start options |
+| `ForgetSteamAccount` | It is written anew as `forget` in `steam/mod.rs`. It also deletes the saved login. `PortRemoveSteamAccountFromVDF` compares the change of the list |
+| `writeAutoLogin` | `PortWriteLoginUsersAndAutoLogin` compares it |
 | `isSharingViolationErr` | `Cause::of` takes its place, and it looks at the number. On Linux it also knows error 26, a running program that cannot be written. TcNo does not, and that input was left out |
 
 ## Take over a later version of TcNo

@@ -65,6 +65,8 @@ mod registry;
 mod safe_delete;
 #[path = "port_cases/steam_login_users.rs"]
 mod steam_login_users;
+#[path = "port_cases/steam_process.rs"]
+mod steam_process;
 #[path = "port_cases/steam_root.rs"]
 mod steam_root;
 #[path = "port_cases/steam_vdf.rs"]
@@ -92,6 +94,7 @@ units! {
     registry
     safe_delete
     steam_login_users
+    steam_process
     steam_root
     steam_vdf
     vault

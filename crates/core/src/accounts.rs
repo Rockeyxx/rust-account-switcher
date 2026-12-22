@@ -215,7 +215,7 @@ impl Account {
     }
 
     /// An empty text only means that the launcher does not say it at the moment.
-    fn update(&mut self, known: &Known) {
+    pub(crate) fn update(&mut self, known: &Known) {
         let url = match &known.picture {
             Some(Picture::Url(url)) => url,
             _ => "",
