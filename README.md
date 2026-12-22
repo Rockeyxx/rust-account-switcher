@@ -7,7 +7,8 @@ The app is being built and there is no release yet. [The design](docs/designs/ra
 ## What version 1 will do
 
 - Switch accounts in Steam and 27 other launchers, the same ones as [TcNo Account Switcher](https://github.com/TCNOco/TcNo-Acc-Switcher) v4.0.10.
-- Switch the profile in the Xbox app, and the account in the Microsoft Store that holds Game Pass.
+- Switch the profile in the Xbox app. The Microsoft Store account stays as it is.
+- Switch the account in the Microsoft Store, which holds the bought games and Game Pass. The Xbox profile stays as it is.
 - Show how many days each saved Steam login has left, and renew it before it ends.
 - Import the accounts saved in TcNo Account Switcher.
 
@@ -28,6 +29,7 @@ Everything is on your PC, in `%LocalAppData%\RASwitcher`. The saved logins there
 - The app never sees a password and cannot get around a sign-in or a two-factor code.
 - A login ends when you change the password or sign out all devices. No switcher can prevent that.
 - 11 launchers do not show who is signed in: Arena Breakout: Infinite, Delta Force, GeForce NOW, Jagex, Meta Horizon Link, OBS Studio, Oculus, Origin, PS Remote Play, Telegram Desktop and WhatsApp. Change accounts there only through RASwitcher. If you sign in with another account inside such a launcher, the next switch saves it under the wrong name.
+- The Xbox app and the Microsoft Store are two separate launchers with their own accounts. But if the Xbox app is open during a switch in the Store, it closes and opens again. Windows can sign it out otherwise.
 - Use either RASwitcher or TcNo Account Switcher for a launcher. A launcher can replace a login, and the copy in the other app then stops working.
 
 ## Build it
