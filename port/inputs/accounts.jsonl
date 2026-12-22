@@ -1,0 +1,9 @@
+{"fn": "OrderedIDs", "args": [{}, []]}
+{"fn": "OrderedIDs", "args": [{"b2": "", "a1": "", "c3": ""}, []]}
+{"fn": "OrderedIDs", "args": [{"b2": "Coyote", "a1": "Grizzly", "c3": "Jellyfish"}, ["c3", "b2", "a1"]]}
+{"fn": "OrderedIDs", "args": [{"b2": "Coyote", "a1": "Grizzly", "c3": "Jellyfish"}, ["c3"]]}
+{"fn": "OrderedIDs", "args": [{"b2": "Coyote", "a1": "Grizzly"}, ["gone", "b2", "gone too"]]}
+{"fn": "OrderedIDs", "args": [{"b2": "Coyote", "a1": "Grizzly"}, ["b2", "b2"]]}
+{"fn": "OrderedIDs", "args": [{"": "Nobody", "a1": "Grizzly"}, ["", "a1"]]}
+{"fn": "OrderedIDs", "args": [{"Z": "", "a": "", "ä": "", "10": "", "9": "", "É": ""}, ["9"]]}
+{"fn": "OrderedIDs", "args": [{"A1": "", "a1": ""}, ["a1"]]}

@@ -21,6 +21,8 @@ macro_rules! units {
         )*
     };
 }
+#[path = "port_cases/accounts.rs"]
+mod accounts;
 #[path = "port_cases/environment.rs"]
 mod environment;
 #[path = "port_cases/files.rs"]
@@ -47,6 +49,7 @@ mod safe_delete;
 mod vault;
 
 units! {
+    accounts
     fsutil
     lnk
     paths
