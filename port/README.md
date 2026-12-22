@@ -12,6 +12,8 @@ git clone --branch v4.0.10 --depth 1 https://github.com/TCNOco/TcNo-Acc-Switcher
 (cd reference/tcno && go mod download)
 ```
 
+`cut.sh` loads a few more files of Go libraries when it runs for the first time.
+
 ## The sandbox
 
 `sandbox.sh` runs a command without the home folder and without the internet. TcNo's code deletes and replaces login files, and Wine changes the file types of the desktop, so both run only in there.
@@ -20,18 +22,29 @@ git clone --branch v4.0.10 --depth 1 https://github.com/TCNOco/TcNo-Acc-Switcher
 
 Everything the sandbox writes goes to a work folder outside the repository. `work-folder.sh` prints it. Each branch has its own, so several worktrees can record at the same time. The first run in a new work folder takes about 30 seconds longer, because it sets up Wine.
 
+## The cut copy of TcNo
+
+`cut.sh` makes `work/`, a copy of TcNo with only what the port needs. `record.py` calls it when a file in this folder has changed, so you rarely start it yourself. The copy contains:
+
+- The 527 functions of `keep.txt`, and TcNo's Linux versions of them.
+- Stand-ins for the 90 functions of `stubs.txt`, which RASwitcher replaces, such as TcNo's log. They are in `stubs/<Go package>/`, and TcNo's own `Platforms.json` is built into one of them.
+- Doors. rust-anything calls only public functions, so each private function gets a public one that calls it. The door of `windowsReservedFileStem` is `PortWindowsReservedFileStem`.
+- TcNo's tests that need no removed function. `tests.txt` names 13 that cannot pass because of a stand-in, with the reason.
+
+`test-cut.sh` runs these tests on both systems. Two failures are known: `TestReadBytes_truncatedReturnsError` on both, and `TestApplyConfigOverridesLeavesConfiguredFileUntouched` in Wine, because of the way the test folder is connected.
+
 ## Port one Rust file
 
-`keep.txt` names the Go functions for each Rust file. The example is `paths.rs`.
+`keep.txt` names the Go functions for each Rust file. The example is `paths.rs`, which has functions from two Go packages. Files in a folder are written with it, such as `steam/vdf.rs`, and their unit is called `steam_vdf`.
 
-1. Give each private function a public door in `doors/<Go package>/doors.go`, because rust-anything calls only public ones. The door of `windowsReservedFileStem` is called `PortWindowsReservedFileStem`.
-2. Write realistic inputs into `inputs/paths.jsonl`, one call per line. The generated inputs are too weak alone. In a trial, a wrong port passed 422 of them. Use made-up names and `example.com`.
-3. Record on Linux and on Windows at the same time. This takes about 10 seconds. The result is `paths.linux.jsonl` and `paths.windows.jsonl` in `crates/core/tests/cases/`.
+1. Record. One command does all Go packages of the file on both systems, in about 10 seconds. Files whose functions wait for programs, such as `os/windows/process.rs`, take up to 2 minutes. The result is `paths.linux.jsonl` and `paths.windows.jsonl` in `crates/core/tests/cases/`.
 
    ```bash
-   port/record.py paths.rs internal/paths
+   port/record.py paths.rs
    ```
 
+2. Read the lines with `NOT RECORDED`. Each function there needs a door written by hand, see below. A function that exists only on Windows is listed for Linux and needs nothing.
+3. Write realistic inputs into `inputs/paths.jsonl`, one call per line, and record again. The generated inputs are too weak alone. In a trial, a wrong port passed 422 of them. Use made-up names and `example.com`.
 4. Write the Rust functions. Then add `crates/core/tests/port_cases/paths.rs`, which says which Rust function stands for which Go function, and add the unit to `units!` in `crates/core/tests/port_cases.rs`.
 5. Compare on both systems. All cases have to match. A call without a Rust function fails the test too.
 
@@ -44,11 +57,38 @@ Everything the sandbox writes goes to a work folder outside the repository. `wor
 
 `--count 2000` generates ten times as many inputs. Use it to look for differences, and do not commit that recording.
 
+## Doors written by hand
+
+They go into `doors/<Go package>/doors_<unit>.go`, for example `doors/internal/platform/doors_paths.go`. Every function there whose name begins with `Port` is recorded for this unit. If it has the name of a generated door, it takes its place. What several units need goes into `doors/<Go package>/doors.go`, which is not recorded.
+
+rust-anything needs plain types: text, numbers, booleans, lists, maps, and structs with public fields that are declared in the same file. A door has to translate everything else.
+
+| The Go function | What the door does |
+| --- | --- |
+| Returns nothing | Returns what the function has changed |
+| Is a method | Makes the value that the method belongs to, and calls it |
+| Takes or returns a pointer, a function, an interface or a private type | Takes and returns plain values. `PortExpandRegex` returns what the expression finds |
+| Needs files | Takes their contents as a map, writes them into a new `os.MkdirTemp` folder, calls the function and returns the contents afterwards. The path of that folder has a random name, so cut it out of results and error texts |
+| Remembers its first result, or needs TcNo's folders | Resets it first, as `PortAccountCacheDir` does with `ResetForTest` |
+| Needs another answer from a stand-in | Sets it first: `basic.PortLoginFolder`, `platform.PortFolder`, `platform.PortSettings`, `security.PortEncrypted`, `steam.PortSteamFolder`, `accountstore.PortRecords` |
+| Reads variables such as `AppData`, or the home folder | Takes them as its first argument, see below |
+
+Write `//port:only-inputs` above a door if generated inputs make no sense for it, for example because they would be file names that Windows refuses.
+
+## The same folders and variables on both sides
+
+Rust functions take folders and variables from `os::Folders`, and never from the environment. Go functions read the environment. A recorded call therefore carries its variables as the first argument:
+
+- In Go, the door gets `variables map[string]string` and calls `platform.PortEnvironment(variables)`. It sets exactly these and empties all others that TcNo reads. A new variable has to be added to its list.
+- In Rust, `Environment::read(&args[0])` from `tests/port_cases/environment.rs` makes a `Folders` with the same values. It names no folders, except for `HOME` on Linux. A function that falls back to the variables, as `folder_placeholders` does for Documents, can still be compared.
+- A function that needs the whole `System` gets `os::fake::Fake`. Set each variable of the call with `set_variable`, because `Fake` knows a value for the common ones.
+
 ## Rules for the comparison
 
-- Do not loosen it to make a case pass. There is one exception: the text of an error that comes from Windows itself, because Wine uses other words. Compare the number of the error there, and name the function here.
-- A function that returns nothing cannot be compared. Give it a door that returns what it has changed.
-- All calls run in one program, and TcNo remembers many first results. A door has to reset them, for example with `ResetForTest` in `internal/paths`.
+- Do not loosen it to make a case pass. There is one exception: the text of an error that comes from Windows itself, because Wine uses other words. Let the door return the number of the error, compare it with `Error::cause()` or the number there, and name the function here.
+- TcNo's own error texts are compared as text. The Rust error carries them in `Unexpected` and in `tried` of `System`.
+- All calls run in one program. A door must not depend on the calls before it.
+- Recordings must be the same each time. Leave times, random names and test folders out of the results.
 
 ## Intended differences
 
@@ -56,6 +96,18 @@ A direct port comes first and must show no difference. Then the changes from the
 
 | Rust file | What is different | Cases that were replaced |
 | --- | --- | --- |
+| `paths.rs` | `%Documents%` is the folder that the system names | None. The recorded calls name no such folder, and then the one in the user's folder counts, as in TcNo. The new test is `documents_are_where_the_system_says` |
+| `paths.rs` | `clean` has no copy of a mistake in Go's `filepath.Clean`. On Windows, Go turns `./b:x/../..` into `.\.`, and Rust into `.`, which is the same folder | None are recorded. 3 of 28,494 random cases showed it |
+| `paths.rs` | `recipe_regex` accepts `a**`, which Go refuses | One input was left out. No recipe has such an expression |
+
+## Take over a later version of TcNo
+
+This has not been tried yet.
+
+1. Clone the new version next to the old one, and compare the Go files that `keep.txt` names. Compare `Platforms.json` too.
+2. Correct `keep.txt` and `stubs.txt` where functions were added, moved or removed. `cut.sh` stops and names each function that a kept one needs and that is in neither list.
+3. Put the new version in the place of `reference/tcno`, and record all units that have changed functions.
+4. Port the changes until all cases match. The recorded cases of all other units stay as they are.
 
 ## Decisions
 

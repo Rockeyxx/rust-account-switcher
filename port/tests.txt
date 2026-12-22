@@ -1,0 +1,15 @@
+# Tests of TcNo that need no removed function, but cannot pass in the cut copy.
+# Test, reason
+internal/accountindex.TestReadFileMigratesDotNetIndexOnce	the stand-in of backupLegacyIndex makes no backup
+internal/accountindex.TestReadFileResumesOnlyWithMatchingBackup	the stand-in of backupLegacyIndex makes no backup
+internal/accountindex.TestReadFileBackupFailurePreservesLegacyIndex	the stand-in of backupLegacyIndex makes no backup
+internal/basic.TestProtectedJSONUniqueIDLogOmitsValue	reads TcNo's log, which a stand-in drops
+internal/basic.TestSaveReleasesLevelDBBeforeRelaunch	tests the shared databases, which the stand-in of readValue does not use
+internal/basic.TestSavedAccountNameCannotReplaceAnotherIdentity	tests validateAccountSaveName, which has a stand-in
+internal/steam.TestShouldHandOffSwitch	tests a function that has a stand-in
+internal/steam.TestStartsSteamAfterSwap	tests a function that has a stand-in
+internal/steam.TestSetPersonaStateLocalConfig_Leaf	tests a function that has a stand-in
+internal/steam.TestSetPersonaStateLocalConfig_MissingFile	tests a function that has a stand-in
+internal/steam.TestSetPersonaStateLocalConfig_BadSteamID	tests a function that has a stand-in
+internal/steam.TestSwitchDiagnosticIdentifiersIncludeUserdataID	tests steamDiagnosticIDs, which has a stand-in
+internal/steam.TestBuildSteamArgsCarriesConfiguredOfflineFlagThroughSwitchLaunch	tests steamOfflineModeEnabled, which has a stand-in
