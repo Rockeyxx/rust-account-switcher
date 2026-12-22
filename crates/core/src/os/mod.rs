@@ -152,6 +152,17 @@ fn is_below(path: &Path, folder: &Path) -> bool {
     path.len() > folder.len() && path.starts_with(&folder)
 }
 
+/// The running programs of a launcher, for all Windows users.
+pub fn running(
+    system: &(impl Programs + ?Sized),
+    names: &[String],
+    folder: &Path,
+) -> Result<Vec<Program>> {
+    let mut programs = system.programs()?;
+    programs.retain(|p| belongs_to(p, names, folder, || system.program_file(p.id)));
+    Ok(programs)
+}
+
 // Registry
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
@@ -372,6 +383,8 @@ pub trait Clock {
     fn now(&self) -> OffsetDateTime;
     /// Turns a local time from a log into UTC, with the time zone that counted at that moment.
     fn local_to_utc(&self, local: PrimitiveDateTime) -> OffsetDateTime;
+    /// The other way round, for "Today" and "Yesterday".
+    fn utc_to_local(&self, utc: OffsetDateTime) -> PrimitiveDateTime;
     fn sleep(&self, time: Duration);
 }
 

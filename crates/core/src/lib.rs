@@ -3,6 +3,7 @@
 
 pub mod accounts;
 pub mod error;
+pub mod journal;
 pub mod launcher;
 pub mod os;
 pub mod paths;
