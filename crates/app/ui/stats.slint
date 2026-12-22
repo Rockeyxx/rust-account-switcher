@@ -1,0 +1,167 @@
+import { Theme } from "theme.slint";
+import { State, StatsLauncherItem, StatsAccountItem } from "state.slint";
+import { Portrait, QuietButton, Scroller, Words } from "parts.slint";
+
+component ColumnHeading inherits Words {
+    color: Theme.dim;
+    font-size: Theme.small;
+}
+
+component Count inherits Rectangle {
+    in property <int> value;
+    in property <float> part;
+    HorizontalLayout {
+        alignment: start;
+        spacing: root.part > 0 ? 9px : 0px;
+        if root.part > 0: VerticalLayout {
+            alignment: center;
+            Rectangle {
+                width: 164px * clamp(root.part, 0, 1);
+                height: 8px;
+                border-top-right-radius: 4px;
+                border-bottom-right-radius: 4px;
+                background: Theme.bar;
+                animate width { duration: 400ms; easing: Theme.settle; }
+            }
+        }
+        Words {
+            text: root.value;
+            overflow: clip;
+        }
+    }
+}
+
+component TableHead inherits Rectangle {
+    in property <string> first;
+    in property <string> second;
+    in property <string> third;
+    height: 28px;
+    HorizontalLayout {
+        y: 0;
+        height: 27px;
+        Rectangle {
+            horizontal-stretch: 1;
+            ColumnHeading { x: 16px; width: parent.width - 32px; height: parent.height; text: root.first; }
+        }
+        ColumnHeading { width: 222px; text: root.second; }
+        ColumnHeading { width: 112px; text: root.third; overflow: clip; }
+    }
+    Rectangle { y: 27px; height: 1px; background: Theme.line; }
+}
+
+component LauncherStatRow inherits Rectangle {
+    in property <StatsLauncherItem> item;
+    height: 38px;
+    HorizontalLayout {
+        y: 0;
+        height: 37px;
+        who := Rectangle {
+            horizontal-stretch: 1;
+            HorizontalLayout {
+                x: 0;
+                y: 0;
+                width: parent.width;
+                height: parent.height;
+                alignment: start;
+                padding-left: 16px;
+                padding-right: 16px;
+                spacing: 10px;
+                VerticalLayout {
+                    alignment: center;
+                    Image { width: 16px; height: 16px; source: root.item.icon; colorize: Theme.dim; }
+                }
+                Words {
+                    max-width: max(0px, who.width - 58px);
+                    text: root.item.name;
+                    font-size: Theme.name;
+                    font-weight: Theme.bold;
+                }
+            }
+        }
+        Count { width: 222px; value: root.item.switches; part: root.item.bar; }
+        Words { width: 112px; text: root.item.average; color: Theme.muted; overflow: clip; }
+    }
+    Rectangle { y: 37px; height: 1px; background: Theme.thin-line; }
+}
+
+component AccountStatRow inherits Rectangle {
+    in property <StatsAccountItem> item;
+    height: 38px;
+    HorizontalLayout {
+        y: 0;
+        height: 37px;
+        who := Rectangle {
+            horizontal-stretch: 1;
+            HorizontalLayout {
+                x: 0;
+                y: 0;
+                width: parent.width;
+                height: parent.height;
+                alignment: start;
+                padding-left: 16px;
+                padding-right: 16px;
+                spacing: 10px;
+                VerticalLayout {
+                    alignment: center;
+                    Portrait { size: 22px; picture: root.item.picture; letter: root.item.letter; }
+                }
+                Words {
+                    max-width: max(0px, who.width - 86px);
+                    text: root.item.name;
+                    font-size: Theme.name;
+                    font-weight: Theme.bold;
+                }
+                VerticalLayout {
+                    alignment: center;
+                    Image { width: 12px; height: 12px; source: root.item.icon; colorize: Theme.dim; }
+                }
+            }
+        }
+        Count { width: 222px; value: root.item.switches; part: root.item.bar; }
+        Words { width: 112px; text: root.item.last; color: Theme.muted; overflow: clip; }
+    }
+    Rectangle { y: 37px; height: 1px; background: Theme.thin-line; }
+}
+
+export component StatsPage inherits Rectangle {
+    accessible-role: main;
+    accessible-label: "Stats";
+    if !State.stats-enabled: Words {
+        x: 16px;
+        y: 28px;
+        width: parent.width - 32px;
+        text: "Usage stats are off. You can turn them on in Settings.";
+        color: Theme.muted;
+        wrap: word-wrap;
+    }
+    if State.stats-enabled && !State.stats-has-counts: Words {
+        x: 16px;
+        y: 28px;
+        width: parent.width - 32px;
+        text: "No switches counted yet.";
+        color: Theme.muted;
+        wrap: word-wrap;
+    }
+    if State.stats-enabled && State.stats-has-counts: Scroller {
+        y: 0;
+        height: parent.height;
+        content-height: rows.preferred-height;
+        rows := VerticalLayout {
+            y: 0;
+            height: self.preferred-height;
+            TableHead { first: "Launcher"; second: "Switches"; third: "Average switch"; }
+            for item in State.stats-launchers: LauncherStatRow { item: item; }
+            if State.stats-accounts.length > 0: TableHead { first: "Most used accounts"; second: "Switches"; third: "Last used"; }
+            for item in State.stats-accounts: AccountStatRow { item: item; }
+        }
+    }
+}
+
+export component StatsFoot inherits HorizontalLayout {
+    spacing: 8px;
+    Words { horizontal-stretch: 1; text: State.stats-summary; color: Theme.muted; }
+    if State.stats-has-counts: QuietButton {
+        text: State.stats-clear;
+        clicked => { State.clear-stats(); }
+    }
+}

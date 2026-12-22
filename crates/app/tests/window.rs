@@ -255,6 +255,91 @@ fn a_launcher_and_a_page_open_from_the_sidebar() {
 }
 
 #[test]
+fn the_stats_page_shows_rows_and_clear_works_by_mouse_and_keyboard() {
+    with_both(|screen| {
+        let state = screen.state();
+        screen.choose("Stats");
+        assert_eq!(state.get_page(), Page::Stats);
+        assert!(state.get_stats_enabled());
+        assert!(state.get_stats_has_counts());
+        let launchers: Vec<_> = state
+            .get_stats_launchers()
+            .iter()
+            .map(|row| (row.name.to_string(), row.switches))
+            .collect();
+        assert_eq!(
+            launchers,
+            vec![
+                ("Steam".into(), 96),
+                ("Riot Games".into(), 24),
+                ("Epic Games".into(), 21),
+                ("Xbox".into(), 7),
+                ("Microsoft Store".into(), 6),
+            ]
+        );
+        assert_eq!(
+            state.get_stats_launchers().row_data(0).unwrap().average,
+            "11.8 seconds"
+        );
+        let accounts: Vec<_> = state
+            .get_stats_accounts()
+            .iter()
+            .map(|row| (row.name.to_string(), row.switches))
+            .collect();
+        assert_eq!(
+            accounts,
+            vec![
+                ("Grizzly".into(), 41),
+                ("Jellyfish".into(), 33),
+                ("Macaque".into(), 14),
+                ("Nightrun".into(), 12),
+                ("Coyote".into(), 11),
+            ]
+        );
+        assert_eq!(
+            state.get_stats_accounts().row_data(0).unwrap().last,
+            "Signed in now"
+        );
+        assert_eq!(
+            state.get_stats_summary(),
+            "154 switches since 3 October. Counted on this PC and sent nowhere."
+        );
+        // Leaving the page resets the confirmation step.
+        screen.choose("Clear");
+        assert_eq!(state.get_stats_clear(), "Yes, clear all counts");
+        assert!(state.get_stats_has_counts());
+        screen.choose("Settings");
+        screen.choose("Stats");
+        assert_eq!(state.get_stats_clear(), "Clear");
+
+        screen.choose("Clear");
+        assert_eq!(state.get_stats_clear(), "Yes, clear all counts");
+        screen.choose("Yes, clear all counts");
+        assert!(!state.get_stats_has_counts());
+        assert_eq!(
+            state.get_stats_summary(),
+            "0 switches since today. Counted on this PC and sent nowhere."
+        );
+        assert!(screen.find("Clear").is_none());
+    });
+}
+
+#[test]
+fn the_stats_page_explains_when_usage_stats_are_off_and_still_clears() {
+    with_both(|screen| {
+        screen.choose("Settings");
+        screen.choose("Keep usage stats");
+        screen.choose("Stats");
+        assert!(!screen.state().get_stats_enabled());
+        assert!(screen.state().get_stats_has_counts());
+        assert_eq!(screen.state().get_page(), Page::Stats);
+        screen.choose("Clear");
+        screen.choose("Yes, clear all counts");
+        assert!(!screen.state().get_stats_has_counts());
+    });
+}
+
+#[test]
 fn the_buttons_of_the_title_bar_work() {
     with_both(|screen| {
         let window = screen.window.ui().window();
@@ -583,6 +668,21 @@ fn states() -> Vec<(&'static str, Screen)> {
             screen.until_sign_in();
         }),
         in_state("settings", |screen| screen.choose("Settings")),
+        in_state("stats", |screen| screen.choose("Stats")),
+        in_state("stats confirm", |screen| {
+            screen.choose("Stats");
+            screen.choose("Clear");
+        }),
+        in_state("stats off", |screen| {
+            screen.choose("Settings");
+            screen.choose("Keep usage stats");
+            screen.choose("Stats");
+        }),
+        in_state("stats empty", |screen| {
+            screen.choose("Stats");
+            screen.choose("Clear");
+            screen.choose("Yes, clear all counts");
+        }),
         in_state("nothing found", |screen| {
             screen.enter("Find an account");
             screen.write("nobody");

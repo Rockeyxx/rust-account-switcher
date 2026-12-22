@@ -14,6 +14,7 @@ The full text of the numbered checks is in the Verification Plan of [the design]
 | Every action with the keyboard only. F9 shows the next problem of the design's table and Shift+F9 the one before | 2026-12-22 | the same |
 | Narrator reads the name of every button, the accounts with their dates, and the steps of a job | 2026-12-22 | the same |
 | Names in Arabic, Chinese and Japanese, and the emoji, which Windows draws with its own fonts | 2026-12-22 | the same |
+| Stats page: switches per launcher, most used accounts, no switches, stats off, long, Arabic and emoji names, Clear asking first, and scrolling in the smallest window, with keyboard and Narrator | 2026-12-22 | the same |
 | Animations turned off in Windows: the dots and bars jump to their new state | 2026-12-22 | the same |
 | RAM and CPU time of the open window in Task Manager, as in check 10 | 2026-12-22 | the same |
 

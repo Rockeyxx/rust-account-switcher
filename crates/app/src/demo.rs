@@ -16,7 +16,7 @@ use raswitcher_core::{
     os::Clock,
 };
 use slint::ComponentHandle;
-use time::{Duration as Days, OffsetDateTime};
+use time::{Date, Duration as Days, Month, OffsetDateTime};
 
 use crate::{
     clock::PcClock,
@@ -133,18 +133,37 @@ impl Demo {
 
     /// Waits as long as the step takes in the mockup.
     fn pass(&self, step: Step, task: &Task) {
-        let seconds = match (task, step) {
-            (Task::Renew(_), _) => 0.75,
-            (Task::Add, Step::Starting) => 0.7,
-            (_, Step::Closing) => 0.95,
-            (_, Step::Saving | Step::Writing) => 0.45,
-            (_, Step::Starting) => 1.5,
-            _ => 0.7,
-        };
-        thread::sleep(self.second.mul_f64(seconds));
+        thread::sleep(self.second.mul_f64(step_seconds(step, task)));
         if step == Step::Writing {
             thread::sleep(self.pause);
         }
+    }
+
+    fn record_switch(
+        &self,
+        launcher: &Launcher,
+        task: &Task,
+        id: &str,
+        confirmation: Confirmation,
+    ) -> Result<()> {
+        if confirmation != Confirmation::Confirmed || !matches!(task, Task::Switch(_)) {
+            return Ok(());
+        }
+        if !self.lock().settings.is_none_or(|settings| settings.stats) {
+            return Ok(());
+        }
+        let seconds: f64 = launcher
+            .steps(task)
+            .iter()
+            .map(|&step| step_seconds(step, task))
+            .sum();
+        self.change(&launcher.id, |current| {
+            current.switches += 1;
+            current.switch_seconds += seconds;
+            if let Some(account) = current.accounts.iter_mut().find(|a| a.id == id) {
+                account.uses += 1;
+            }
+        })
     }
 
     /// The made-up user needs a while to sign in. Says no if Cancel was pressed.
@@ -279,6 +298,19 @@ impl Backend for Demo {
         Ok(())
     }
 
+    fn clear_stats(&self) -> Result<()> {
+        let mut content = self.lock();
+        for launcher in &mut content.launchers {
+            launcher.switches = 0;
+            launcher.switch_seconds = 0.0;
+            for account in &mut launcher.accounts {
+                account.uses = 0;
+            }
+        }
+        content.stats_since = Some(self.clock.now().date());
+        Ok(())
+    }
+
     fn choose_picture(&self) -> Option<Vec<u8>> {
         let turn = self.chosen.fetch_add(1, Ordering::Relaxed);
         let pixels = FILES[turn % FILES.len()].plain(264);
@@ -314,6 +346,7 @@ impl Backend for Demo {
         match &job.task {
             Task::Switch(id) | Task::SignIn(id) => {
                 self.set_signed_in(&launcher.id, id)?;
+                self.record_switch(launcher, &job.task, id, Confirmation::Confirmed)?;
                 Ok(Done::Switched(Confirmation::Confirmed))
             }
             _ => self.add(&launcher.id).map(Done::Added),
@@ -486,10 +519,37 @@ fn mockup(now: OffsetDateTime) -> Content {
     launchers[0].accounts[4].label = Some("Garage sale".into());
     launchers[0].accounts[5].label = Some("LAN spare".into());
     launchers[4].accounts[1].label = Some("Family Game Pass".into());
+    let uses: [&[u64]; 5] = [
+        &[41, 33, 12, 6, 3, 1, 0],
+        &[11, 6, 4],
+        &[14, 8, 2],
+        &[5, 2],
+        &[3, 3],
+    ];
+    let averages = [11.8, 6.4, 5.1, 8.9, 6.4];
+    for ((launcher, uses), average) in launchers.iter_mut().zip(uses).zip(averages) {
+        for (account, count) in launcher.accounts.iter_mut().zip(uses.iter().copied()) {
+            account.uses = count;
+        }
+        launcher.switches = uses.iter().sum();
+        launcher.switch_seconds = launcher.switches as f64 * average;
+    }
     Content {
         launchers,
         settings: Some(Settings::default()),
         update: Some("1.1".into()),
+        stats_since: Some(Date::from_calendar_date(now.year(), Month::October, 3).unwrap()),
+    }
+}
+
+fn step_seconds(step: Step, task: &Task) -> f64 {
+    match (task, step) {
+        (Task::Renew(_), _) => 0.75,
+        (Task::Add, Step::Starting) => 0.7,
+        (_, Step::Closing) => 0.95,
+        (_, Step::Saving | Step::Writing) => 0.45,
+        (_, Step::Starting) => 1.5,
+        _ => 0.7,
     }
 }
 
@@ -514,6 +574,8 @@ fn launcher(
         icon,
         accounts,
         signed_in,
+        switches: 0,
+        switch_seconds: 0.0,
     }
 }
 
@@ -527,6 +589,7 @@ fn account(id: &str, name: &str, login: &str) -> Account {
         own_picture: None,
         last_used: None,
         ends: None,
+        uses: 0,
     }
 }
 
@@ -539,5 +602,53 @@ mod tests {
         let content = Demo::accounts().content();
         let accounts = content.launchers.iter().map(|l| l.accounts.len());
         assert_eq!(accounts.sum::<usize>(), 30);
+    }
+
+    #[test]
+    fn unconfirmed_switches_and_stats_off_do_not_count() {
+        let demo = Demo::mockup();
+        let content = demo.content();
+        let steam = content.launcher("steam").unwrap();
+        let before = steam.switches;
+        let uses_before = steam.account("jelly").unwrap().uses;
+        let switch = Task::Switch("jelly".into());
+
+        demo.record_switch(steam, &switch, "jelly", Confirmation::NotConfirmed)
+            .unwrap();
+        demo.record_switch(steam, &switch, "jelly", Confirmation::Refused)
+            .unwrap();
+        demo.record_switch(
+            steam,
+            &Task::SignIn("jelly".into()),
+            "jelly",
+            Confirmation::Confirmed,
+        )
+        .unwrap();
+        assert_eq!(demo.content().launcher("steam").unwrap().switches, before);
+        assert_eq!(
+            demo.content()
+                .launcher("steam")
+                .unwrap()
+                .account("jelly")
+                .unwrap()
+                .uses,
+            uses_before
+        );
+
+        let mut settings = content.settings.unwrap();
+        settings.stats = false;
+        demo.save_settings(settings).unwrap();
+        demo.record_switch(steam, &switch, "jelly", Confirmation::Confirmed)
+            .unwrap();
+        assert_eq!(demo.content().launcher("steam").unwrap().switches, before);
+
+        settings.stats = true;
+        demo.save_settings(settings).unwrap();
+        demo.record_switch(steam, &switch, "jelly", Confirmation::Confirmed)
+            .unwrap();
+        let after = demo.content();
+        let steam = after.launcher("steam").unwrap();
+        assert_eq!(steam.switches, before + 1);
+        assert_eq!(steam.account("jelly").unwrap().uses, uses_before + 1);
     }
 }

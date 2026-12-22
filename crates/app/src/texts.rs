@@ -38,6 +38,30 @@ pub fn renew(logins: usize) -> String {
     format!("Renew {}", plural(logins, "login"))
 }
 
+pub const CLEAR: &str = "Clear";
+pub const CLEAR_CONFIRM: &str = "Yes, clear all counts";
+pub const SIGNED_IN_NOW: &str = "Signed in now";
+
+pub fn seconds(value: f64) -> String {
+    format!("{value:.1} seconds")
+}
+
+pub fn stats_summary(
+    total: u64,
+    since: Option<Date>,
+    clock: &dyn raswitcher_core::os::Clock,
+) -> String {
+    let word = if total == 1 { "switch" } else { "switches" };
+    let today = clock.now().date();
+    let when = match since {
+        Some(date) if date != today => date
+            .format(format_description!("[day padding:none] [month repr:long]"))
+            .unwrap_or_default(),
+        _ => "today".into(),
+    };
+    format!("{total} {word} since {when}. Counted on this PC and sent nowhere.")
+}
+
 /// The main button. A login that has ended needs a new sign-in.
 pub fn switch_to(name: &str, life: Life) -> String {
     let action = if life == Life::Ended {
@@ -540,6 +564,8 @@ mod tests {
             icon: b"",
             accounts: vec![],
             signed_in: None,
+            switches: 0,
+            switch_seconds: 0.0,
         }
     }
 
@@ -707,6 +733,25 @@ mod tests {
         assert_eq!(size((2 << 30) + 1), "3 GB");
         assert_eq!(size(5 << 20), "5 MB");
         assert_eq!(size(1), "1 MB");
+    }
+
+    #[test]
+    fn stats_summary_uses_singular_date_and_today() {
+        use raswitcher_core::os::Clock;
+        let clock = crate::clock::PcClock::new(0);
+        let today = clock.now().date();
+        assert_eq!(
+            stats_summary(1, Some(date!(2026 - 10 - 03)), &clock),
+            "1 switch since 3 October. Counted on this PC and sent nowhere."
+        );
+        assert_eq!(
+            stats_summary(0, Some(today), &clock),
+            "0 switches since today. Counted on this PC and sent nowhere."
+        );
+        assert_eq!(
+            stats_summary(2, None, &clock),
+            "2 switches since today. Counted on this PC and sent nowhere."
+        );
     }
 
     #[test]
