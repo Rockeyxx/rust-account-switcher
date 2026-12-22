@@ -325,6 +325,123 @@ fn the_stats_page_shows_rows_and_clear_works_by_mouse_and_keyboard() {
 }
 
 #[test]
+fn the_launchers_page_shows_all_launchers_and_changes_which_are_shown() {
+    with_both(|screen| {
+        let state = screen.state();
+        screen.choose("Add launcher");
+        assert_eq!(state.get_page(), Page::Launchers);
+        assert_eq!(state.get_found_launchers().row_count(), 10);
+        assert_eq!(state.get_missing_launchers().row_count(), 20);
+        assert!(state.get_can_hide_launcher());
+
+        // Turning off the open launcher moves the selection while keeping this page open.
+        assert_eq!(state.get_launcher(), "steam");
+        screen.choose("Show Steam");
+        assert_eq!(state.get_page(), Page::Launchers);
+        assert_eq!(state.get_launcher(), "epic");
+        assert_eq!(state.get_launchers().row_count(), 4);
+
+        // Turning Steam back on keeps its saved accounts.
+        screen.choose("Show Steam");
+        let steam = state
+            .get_launchers()
+            .iter()
+            .find(|item| item.id == "steam")
+            .unwrap();
+        assert_eq!(steam.count, 7);
+
+        screen.choose("Show Battle.net");
+        assert!(
+            state
+                .get_launchers()
+                .iter()
+                .any(|item| item.id == "BattleNet")
+        );
+
+        screen.choose("Choose program for Albion Online");
+        assert_eq!(state.get_found_launchers().row_count(), 11);
+        assert_eq!(state.get_missing_launchers().row_count(), 19);
+        assert!(
+            state
+                .get_launchers()
+                .iter()
+                .any(|item| item.id == "Albion Online")
+        );
+    });
+}
+
+#[test]
+fn the_last_shown_launcher_cannot_be_turned_off() {
+    with_both(|screen| {
+        let state = screen.state();
+        screen.choose("Add launcher");
+        for name in [
+            "Show Epic Games",
+            "Show Riot Games",
+            "Show Xbox",
+            "Show Microsoft Store",
+        ] {
+            screen.choose(name);
+        }
+        assert_eq!(state.get_launchers().row_count(), 1);
+        assert!(!state.get_can_hide_launcher());
+        let steam = screen.find("Show Steam").unwrap();
+        assert_eq!(
+            steam
+                .accessible_string_property(AccessibleStringProperty::Enabled)
+                .as_deref(),
+            Some("false")
+        );
+        if screen.hand == Mouse {
+            screen.click("Show Steam");
+            screen.settle();
+        }
+        assert_eq!(state.get_launchers().row_count(), 1);
+    });
+}
+
+#[test]
+fn the_store_opens_known_accounts_and_xbox_does_not() {
+    with_both(|screen| {
+        let state = screen.state();
+        screen.choose("Xbox");
+        screen.choose("Add account");
+        screen.until_edit();
+        assert_eq!(state.get_page(), Page::Accounts);
+        screen.choose("Skip");
+
+        screen.choose("Microsoft Store");
+        screen.choose("Add account");
+        assert_eq!(state.get_page(), Page::Known);
+        assert_eq!(state.get_known_accounts().row_count(), 3);
+        assert!(state.get_known_accounts().row_data(0).unwrap().here);
+        assert!(state.get_known_accounts().row_data(1).unwrap().here);
+        assert!(!state.get_known_accounts().row_data(2).unwrap().here);
+
+        screen.choose("Cancel");
+        assert_eq!(state.get_page(), Page::Accounts);
+        assert_eq!(state.get_accounts().row_count(), 2);
+
+        screen.choose("Add account");
+        assert_eq!(state.get_page(), Page::Known);
+        screen.choose("Add lioness@example.com");
+        assert_eq!(state.get_page(), Page::Accounts);
+        assert_eq!(state.get_accounts().row_count(), 3);
+        assert_eq!(
+            screen.text(),
+            "lioness@example.com was added. Windows already had its login."
+        );
+
+        screen.choose("Add account");
+        assert!(state.get_known_accounts().row_data(2).unwrap().here);
+        screen.choose("Sign in to another account");
+        screen.until_edit();
+        assert_eq!(state.get_page(), Page::Accounts);
+        screen.choose("Skip");
+    });
+}
+
+#[test]
 fn the_stats_page_explains_when_usage_stats_are_off_and_still_clears() {
     with_both(|screen| {
         screen.choose("Settings");
@@ -669,6 +786,11 @@ fn states() -> Vec<(&'static str, Screen)> {
         }),
         in_state("settings", |screen| screen.choose("Settings")),
         in_state("stats", |screen| screen.choose("Stats")),
+        in_state("launchers", |screen| screen.choose("Add launcher")),
+        in_state("known", |screen| {
+            screen.choose("Microsoft Store");
+            screen.choose("Add account");
+        }),
         in_state("stats confirm", |screen| {
             screen.choose("Stats");
             screen.choose("Clear");
@@ -733,6 +855,13 @@ fn the_smallest_window_scrolls_to_the_part_with_the_keyboard() {
         screen.find("Keep usage stats").is_some(),
         "it is out of sight"
     );
+    screen.choose("Add launcher");
+    assert!(screen.find("Choose program for WhatsApp").is_none());
+    screen.tab_to("Choose program for WhatsApp");
+    assert!(
+        screen.find("Choose program for WhatsApp").is_some(),
+        "it is out of sight"
+    );
 }
 
 #[test]
@@ -751,4 +880,42 @@ fn a_quiet_window_does_nothing() {
     screen.choose("Cancel");
     screen.until_idle();
     assert!(rests());
+}
+
+#[test]
+fn two_paints_without_a_change_keep_every_icon_equal() {
+    let screen = open(Mouse);
+    let state = screen.state();
+    let sidebar_before: Vec<_> = state.get_launchers().iter().map(|i| i.icon).collect();
+    let found_before: Vec<_> = state.get_found_launchers().iter().map(|i| i.icon).collect();
+    let missing_before: Vec<_> = state
+        .get_missing_launchers()
+        .iter()
+        .map(|i| i.icon)
+        .collect();
+    let stats_l_before: Vec<_> = state.get_stats_launchers().iter().map(|i| i.icon).collect();
+    let stats_a_before: Vec<_> = state.get_stats_accounts().iter().map(|i| i.icon).collect();
+
+    // Steam is first in all four lists; cached SVG handles compare equal across lists too.
+    assert_eq!(sidebar_before[0], found_before[0]);
+    assert_eq!(sidebar_before[0], stats_l_before[0]);
+    assert_eq!(sidebar_before[0], stats_a_before[0]);
+
+    screen.window.paint();
+
+    let sidebar_after: Vec<_> = state.get_launchers().iter().map(|i| i.icon).collect();
+    let found_after: Vec<_> = state.get_found_launchers().iter().map(|i| i.icon).collect();
+    let missing_after: Vec<_> = state
+        .get_missing_launchers()
+        .iter()
+        .map(|i| i.icon)
+        .collect();
+    let stats_l_after: Vec<_> = state.get_stats_launchers().iter().map(|i| i.icon).collect();
+    let stats_a_after: Vec<_> = state.get_stats_accounts().iter().map(|i| i.icon).collect();
+
+    assert_eq!(sidebar_before, sidebar_after);
+    assert_eq!(found_before, found_after);
+    assert_eq!(missing_before, missing_after);
+    assert_eq!(stats_l_before, stats_l_after);
+    assert_eq!(stats_a_before, stats_a_after);
 }

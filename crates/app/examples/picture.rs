@@ -42,6 +42,11 @@ fn main() -> Result<(), Error> {
     } else {
         Demo::accounts()
     };
+    let demo = if actions.iter().any(|action| action == "known-edge") {
+        demo.with_edge_known()
+    } else {
+        demo
+    };
     if let Some(count) = actions.iter().find_map(|a| a.strip_prefix("accounts:")) {
         leave(&demo, count.parse()?)?;
     }
@@ -87,7 +92,7 @@ fn act(window: &Window, action: &str) -> Result<(), Error> {
     let change = window.changer();
     match name {
         // These are done before the window opens.
-        "mockup" | "size" | "accounts" => {}
+        "mockup" | "size" | "accounts" | "known-edge" => {}
         "wait" => {
             let until = Instant::now() + Duration::from_secs_f32(value.parse()?);
             while Instant::now() < until {
@@ -119,10 +124,14 @@ fn act(window: &Window, action: &str) -> Result<(), Error> {
             desk.clear_stats();
             desk.clear_stats();
         }),
+        "show" => change(&|desk| desk.show_launcher(value, true)),
+        "hide" => change(&|desk| desk.show_launcher(value, false)),
+        "choose" => change(&|desk| desk.choose_launcher_program(value)),
         "launcher" => change(&|desk| desk.open_launcher(value)),
         "page" => change(&|desk| {
             desk.open_page(match value {
                 "launchers" => Page::Launchers,
+                "known" => Page::Known,
                 "stats" => Page::Stats,
                 _ => Page::Settings,
             });

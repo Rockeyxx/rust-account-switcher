@@ -12,8 +12,9 @@ use std::{
 
 use raswitcher_core::{
     error::{Error, Problem, Result},
-    launcher::{Confirmation, Progress, Step},
+    launcher::{Confirmation, KEYS, Progress, Step},
     os::Clock,
+    recipe::catalog::shown_name,
 };
 use slint::ComponentHandle;
 use time::{Date, Duration as Days, Month, OffsetDateTime};
@@ -22,9 +23,11 @@ use crate::{
     clock::PcClock,
     pictures::Picture,
     ui::State,
-    views::{Account, Content, Kind, LIFE, Launcher, RENEWABLE, Settings},
+    views::{
+        Account, Content, Kind, LIFE, Launcher, LauncherEntry, RENEWABLE, Settings, launcher_icon,
+    },
     window::Window,
-    worker::{Address, Backend, Done, Job, Report, Talk, Task, Wish},
+    worker::{Address, Backend, Done, Job, KnownAccount, Report, Talk, Task, Wish},
 };
 
 macro_rules! drawn {
@@ -63,8 +66,22 @@ const NEWCOMERS: [(&str, &str, Option<Picture>); 4] = [
 /// What the made-up picture dialog returns, one after the other.
 const FILES: [Picture; 4] = [BEAR, CAMERA, PUG, BLANKET];
 
+/// The Microsoft accounts that Windows already knows in the mockup.
+const KNOWN_MAILS: [(&str, &str, Option<Picture>); 3] = [
+    ("puid-grizzly", "grizzly@example.com", None),
+    ("puid-home", "home@example.com", None),
+    ("puid-lioness", "lioness@example.com", Some(LIONESS)),
+];
+
+struct Store {
+    content: Content,
+    /// Accounts and stats of launchers that are currently turned off.
+    hidden: Vec<Launcher>,
+    known: Vec<(String, String, Option<Picture>)>,
+}
+
 pub struct Demo {
-    content: Mutex<Content>,
+    store: Mutex<Store>,
     clock: PcClock,
     /// How long one second of a job takes.
     second: Duration,
@@ -85,15 +102,40 @@ impl Demo {
     }
 
     pub fn new(content: impl Fn(OffsetDateTime) -> Content) -> Self {
-        let mut demo = Self {
-            content: Mutex::default(),
-            clock: PcClock::new(0),
+        let clock = PcClock::new(0);
+        let content = content(clock.now());
+        Self {
+            store: Mutex::new(Store {
+                content,
+                hidden: Vec::new(),
+                known: KNOWN_MAILS
+                    .into_iter()
+                    .map(|(id, mail, pic)| (id.into(), mail.into(), pic))
+                    .collect(),
+            }),
+            clock,
             second: Duration::from_secs(1),
             pause: Duration::ZERO,
             chosen: AtomicUsize::new(0),
-        };
-        demo.content = Mutex::new(content(demo.clock.now()));
-        demo
+        }
+    }
+
+    /// Adds long, Arabic and emoji addresses for screenshot checks.
+    #[must_use]
+    pub fn with_edge_known(self) -> Self {
+        let mut store = self.store();
+        for (id, mail) in [
+            (
+                "puid-long",
+                "a.very.long.microsoft.account.address.for.testing@example.com",
+            ),
+            ("puid-ar", "دب@example.com"),
+            ("puid-emoji", "🐻bear@example.com"),
+        ] {
+            store.known.push((id.into(), mail.into(), None));
+        }
+        drop(store);
+        self
     }
 
     /// Reads the two variables that the checks of the design use.
@@ -114,13 +156,17 @@ impl Demo {
         self
     }
 
-    fn lock(&self) -> MutexGuard<'_, Content> {
-        self.content.lock().unwrap_or_else(PoisonError::into_inner)
+    fn store(&self) -> MutexGuard<'_, Store> {
+        self.store.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
     fn change<T>(&self, launcher: &str, change: impl FnOnce(&mut Launcher) -> T) -> Result<T> {
-        let mut content = self.lock();
-        let found = content.launchers.iter_mut().find(|l| l.id == launcher);
+        let mut store = self.store();
+        let found = store
+            .content
+            .launchers
+            .iter_mut()
+            .find(|l| l.id == launcher);
         found.map(change).ok_or(Problem::LauncherNotFound.into())
     }
 
@@ -149,7 +195,12 @@ impl Demo {
         if confirmation != Confirmation::Confirmed || !matches!(task, Task::Switch(_)) {
             return Ok(());
         }
-        if !self.lock().settings.is_none_or(|settings| settings.stats) {
+        if !self
+            .store()
+            .content
+            .settings
+            .is_none_or(|settings| settings.stats)
+        {
             return Ok(());
         }
         let seconds: f64 = launcher
@@ -272,7 +323,7 @@ impl Backend for Demo {
     }
 
     fn content(&self) -> Content {
-        self.lock().clone()
+        self.store().content.clone()
     }
 
     fn relabel(
@@ -294,21 +345,101 @@ impl Backend for Demo {
     }
 
     fn save_settings(&self, settings: Settings) -> Result<()> {
-        self.lock().settings = Some(settings);
+        self.store().content.settings = Some(settings);
         Ok(())
     }
 
     fn clear_stats(&self) -> Result<()> {
-        let mut content = self.lock();
-        for launcher in &mut content.launchers {
+        let mut guard = self.store();
+        let store = &mut *guard;
+        for launcher in store
+            .content
+            .launchers
+            .iter_mut()
+            .chain(store.hidden.iter_mut())
+        {
             launcher.switches = 0;
             launcher.switch_seconds = 0.0;
             for account in &mut launcher.accounts {
                 account.uses = 0;
             }
         }
-        content.stats_since = Some(self.clock.now().date());
+        store.content.stats_since = Some(self.clock.now().date());
         Ok(())
+    }
+
+    fn show_launcher(&self, id: &str, shown: bool) -> Result<()> {
+        let mut store = self.store();
+        if !shown && !store.content.can_hide_launcher() {
+            return Ok(());
+        }
+        let Some(entry) = store.content.all_launchers.iter_mut().find(|e| e.id == id) else {
+            return Err(Problem::LauncherNotFound.into());
+        };
+        if !entry.found || entry.shown == shown {
+            return Ok(());
+        }
+        entry.shown = shown;
+        let (name, icon) = (entry.name.clone(), entry.icon);
+        if shown {
+            reveal_launcher(&mut store, id, name, icon);
+        } else if let Some(at) = store.content.launchers.iter().position(|l| l.id == id) {
+            let removed = store.content.launchers.remove(at);
+            store.hidden.push(removed);
+        }
+        Ok(())
+    }
+
+    fn choose_launcher_program(&self, id: &str) -> Result<bool> {
+        let mut store = self.store();
+        let Some(entry) = store.content.all_launchers.iter_mut().find(|e| e.id == id) else {
+            return Err(Problem::LauncherNotFound.into());
+        };
+        entry.found = true;
+        entry.shown = true;
+        let (name, icon) = (entry.name.clone(), entry.icon);
+        reveal_launcher(&mut store, id, name, icon);
+        Ok(true)
+    }
+
+    fn known_microsoft_accounts(&self) -> Result<Vec<KnownAccount>> {
+        let store = self.store();
+        let saved = store
+            .content
+            .launcher("store")
+            .or_else(|| store.hidden.iter().find(|l| l.id == "store"));
+        let accounts = store
+            .known
+            .iter()
+            .map(|(id, mail, _)| KnownAccount {
+                id: id.clone(),
+                mail: mail.clone(),
+                here: saved.is_some_and(|l| l.accounts.iter().any(|a| a.login == *mail)),
+            })
+            .collect();
+        Ok(accounts)
+    }
+
+    fn add_microsoft_account(&self, id: &str) -> Result<String> {
+        let mut store = self.store();
+        let Some((_, mail, picture)) = store.known.iter().find(|(k, _, _)| k == id).cloned() else {
+            return Err(Problem::AccountUnknownToWindows.into());
+        };
+        let store_launcher = store
+            .content
+            .launchers
+            .iter_mut()
+            .find(|l| l.id == "store")
+            .ok_or(Problem::LauncherNotFound)?;
+        if let Some(existing) = store_launcher.accounts.iter().find(|a| a.login == mail) {
+            return Ok(existing.id.clone());
+        }
+        let account_id = format!("m{}", store_launcher.accounts.len() + 1);
+        store_launcher.accounts.push(Account {
+            picture,
+            ..account(&account_id, &mail, &mail)
+        });
+        Ok(account_id)
     }
 
     fn choose_picture(&self) -> Option<Vec<u8>> {
@@ -535,11 +666,77 @@ fn mockup(now: OffsetDateTime) -> Content {
         launcher.switch_seconds = launcher.switches as f64 * average;
     }
     Content {
+        all_launchers: all_launchers(),
         launchers,
         settings: Some(Settings::default()),
         update: Some("1.1".into()),
         stats_since: Some(Date::from_calendar_date(now.year(), Month::October, 3).unwrap()),
     }
+}
+
+fn reveal_launcher(store: &mut Store, id: &str, name: String, icon: &'static [u8]) {
+    if store.content.launchers.iter().any(|l| l.id == id) {
+        return;
+    }
+    let found = store
+        .hidden
+        .iter()
+        .position(|l| l.id == id)
+        .map(|at| store.hidden.remove(at))
+        .unwrap_or_else(|| launcher(id, &name, Kind::Recipe, icon, vec![]));
+    store.content.launchers.push(found);
+}
+
+/// All 30 launchers in the order of the mockup: 10 found (5 shown) and 20 not found.
+fn all_launchers() -> Vec<LauncherEntry> {
+    let shown = [
+        ("steam", "Steam"),
+        ("epic", "Epic Games"),
+        ("riot", "Riot Games"),
+        ("xbox", "Xbox"),
+        ("store", "Microsoft Store"),
+    ];
+    let hidden = [
+        "BattleNet",
+        "EA Desktop",
+        "Ubisoft",
+        "Discord",
+        "Spotify (Windows Store)",
+    ];
+    let mut entries = Vec::with_capacity(KEYS.len());
+    for (id, key) in shown {
+        entries.push(LauncherEntry {
+            id: id.into(),
+            name: shown_name(key).into(),
+            icon: launcher_icon(key),
+            found: true,
+            shown: true,
+        });
+    }
+    for key in hidden {
+        entries.push(LauncherEntry {
+            id: key.into(),
+            name: shown_name(key).into(),
+            icon: launcher_icon(key),
+            found: true,
+            shown: false,
+        });
+    }
+    let mut missing: Vec<&str> = KEYS
+        .into_iter()
+        .filter(|key| !shown.iter().any(|(_, shown_key)| shown_key == key) && !hidden.contains(key))
+        .collect();
+    missing.sort_by_key(|key| shown_name(key).to_lowercase());
+    for key in missing {
+        entries.push(LauncherEntry {
+            id: key.into(),
+            name: shown_name(key).into(),
+            icon: launcher_icon(key),
+            found: false,
+            shown: false,
+        });
+    }
+    entries
 }
 
 fn step_seconds(step: Step, task: &Task) -> f64 {
@@ -650,5 +847,20 @@ mod tests {
         let steam = after.launcher("steam").unwrap();
         assert_eq!(steam.switches, before + 1);
         assert_eq!(steam.account("jelly").unwrap().uses, uses_before + 1);
+    }
+
+    #[test]
+    fn clear_stats_also_clears_hidden_launchers() {
+        let demo = Demo::mockup();
+        let before = demo.content().launcher("epic").unwrap().switches;
+        assert!(before > 0);
+        demo.show_launcher("epic", false).unwrap();
+        demo.clear_stats().unwrap();
+        demo.show_launcher("epic", true).unwrap();
+        let after = demo.content();
+        let epic = after.launcher("epic").unwrap();
+        assert_eq!(epic.switches, 0);
+        assert_eq!(epic.switch_seconds, 0.0);
+        assert!(epic.accounts.iter().all(|account| account.uses == 0));
     }
 }

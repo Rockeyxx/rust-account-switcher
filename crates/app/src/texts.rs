@@ -241,6 +241,10 @@ pub fn removed(name: &str) -> String {
     format!("{name} was removed.")
 }
 
+pub fn added_known(mail: &str) -> String {
+    format!("{mail} was added. Windows already had its login.")
+}
+
 /// The line below the label field.
 pub fn own_name(launcher: &str, name: &str) -> String {
     format!("{launcher} calls this account {name}.")

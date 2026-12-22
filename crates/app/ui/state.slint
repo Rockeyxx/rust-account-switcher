@@ -3,7 +3,7 @@
 // How long a login still lasts. `none` is for launchers whose logins have no known end.
 export enum Level { none, fine, soon, urgent, ended, unknown }
 
-export enum Page { accounts, launchers, stats, settings }
+export enum Page { accounts, launchers, known, stats, settings }
 
 // What the black display is used for.
 export enum Mode { idle, job, question, edit }
@@ -16,6 +16,21 @@ export struct LauncherItem {
     name: string,
     icon: image,
     count: int,
+}
+
+export struct LauncherCatalogItem {
+    id: string,
+    name: string,
+    icon: image,
+    found: bool,
+    shown: bool,
+}
+
+export struct KnownAccountItem {
+    id: string,
+    mail: string,
+    letter: string,
+    here: bool,
 }
 
 export struct AccountItem {
@@ -139,6 +154,11 @@ export global State {
     in property <[StatsLauncherItem]> stats-launchers;
     in property <[StatsAccountItem]> stats-accounts;
 
+    in property <[LauncherCatalogItem]> found-launchers;
+    in property <[LauncherCatalogItem]> missing-launchers;
+    in property <bool> can-hide-launcher;
+    in property <[KnownAccountItem]> known-accounts;
+
     // With every new round, the part named here takes the keyboard.
     in property <int> focus-round;
     in property <Focus> focus;
@@ -178,6 +198,10 @@ export global State {
     // The window has changed `settings`.
     callback save-settings;
     callback clear-stats;
+    callback show-launcher(id: string, shown: bool);
+    callback choose-launcher-program(id: string);
+    callback add-known-account(id: string);
+    callback sign-in-another;
 
     // The second thread has reported something.
     callback reported;
