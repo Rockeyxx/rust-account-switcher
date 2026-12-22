@@ -127,6 +127,9 @@ A direct port comes first and must show no difference. Then the changes from the
 | `safe_delete.rs` | A pattern that is not valid is an error. Go finds nothing and goes on. This can only happen on Linux, with a `\` at the end | One call with `[*`, which is valid now. The new test is `a_pattern_finds_what_is_there` |
 | `safe_delete.rs` | Dots at the end of a name do not count, as on Windows | One call of `samePath` |
 | `registry.rs` | A list of texts and a value of a rare type come back as they were. In Go, a list gets one more empty text with each save, and a rare type becomes binary data | Twelve calls of `PortRegistryRoundTrip`. The new test is `a_saved_value_comes_back_as_it_was` |
+| `steam/vdf.rs` | A text that is not UTF-8 can be read, and its bytes stay when something else in the file changes. A mark for UTF-8 at the start of the file is skipped here. In Go, `ParseLoginUsers` does that | One input was left out. The new test is `bytes_that_are_no_text_stay` |
+| `steam/vdf.rs` | The binary form of these files is not read, because the app needs only text files. A zero inside of a file means that it is damaged | None are recorded. The new test is `a_file_of_zeros_is_damaged` |
+| `steam/root.rs` | It also looks in the folder that Steam names in the registry, and it counts only folders with Steam's program. TcNo returns the first folder even if nothing is there | 46 calls of `accountsRoot`, 13 of `SteamExePath`, 3 of `defaultFolderPath` and one of `steamExeBaseName`. The calls with the Linux folder are among them, because it comes last here. The new tests are in `steam/root.rs` |
 | `import/index.rs`, `import/riot.rs` | Nothing is written into TcNo's folder. The files of an older Riot login go to another folder | None. The door returns TcNo's folder afterwards, and the Rust test compares the other folder with it. It also checks that the first one is unchanged. New tests: `crates/core/tests/import.rs` |
 | `import/riot.rs` | `\` separates folders in the path of a recipe on Linux too. In Go, no older Riot login is found there | None. The recorded calls have a path with `/` |
 
@@ -146,6 +149,10 @@ Functions of `keep.txt` that cannot be compared:
 | `Compare`, `Name`, `Separator`, `Successor` of `indexedDBComparer` | They are not ported, because the Rust library does not look at the name of the order. The database `discord/indexeddb` has such a name and is compared |
 | `previewLevelDBValue` | It is not ported. It shortens a value for TcNo's log, and RASwitcher never logs values |
 | `yamlToJSONCompatible` | It is a part of `yaml_to_json` in `recipe/select.rs`, and `PortReadYAMLAsJSON` covers it |
+| `KeyValueToText`, `writeKV`, `LoginUsersToKeyValue` | `PortLoginUsersToText` compares all three. In Rust, `add_section` adds one row to a file, and the comparison begins with a file without rows. A list without rows is not compared, because TcNo writes an empty file then |
+| `unescapeTree` | It is a part of `parse` in `steam/vdf.rs`, and `PortReadBytes` covers it |
+| `defaultFolderPathFor` | It is compared through `defaultFolderPath` |
+| `defaultSteamExeNameFor` | TcNo needs it only if `Platforms.json` cannot be read. The name for Linux is in `program_name` |
 | `isSharingViolationErr` | `Cause::of` takes its place, and it looks at the number. On Linux it also knows error 26, a running program that cannot be written. TcNo does not, and that input was left out |
 
 ## Take over a later version of TcNo

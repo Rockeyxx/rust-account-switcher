@@ -55,6 +55,10 @@ mod recipe_transforms;
 mod registry;
 #[path = "port_cases/safe_delete.rs"]
 mod safe_delete;
+#[path = "port_cases/steam_root.rs"]
+mod steam_root;
+#[path = "port_cases/steam_vdf.rs"]
+mod steam_vdf;
 #[path = "port_cases/vault.rs"]
 mod vault;
 
@@ -73,6 +77,8 @@ units! {
     recipe_transforms
     registry
     safe_delete
+    steam_root
+    steam_vdf
     vault
 }
 

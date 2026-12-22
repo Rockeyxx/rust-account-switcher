@@ -1,0 +1,679 @@
+{"args":["./x/**/*.json"],"fn":"LoginUsersPath","ok":"x/**/*.json/config/loginusers.vdf","post":true}
+{"args":[":"],"fn":"LoginUsersPath","ok":":/config/loginusers.vdf","post":true}
+{"args":["abline1\nline2"],"fn":"LoginUsersPath","ok":"abline1\nline2/config/loginusers.vdf","post":true}
+{"args":["😀{name} has {count} items"],"fn":"LoginUsersPath","ok":"😀{name} has {count} items/config/loginusers.vdf","post":true}
+{"args":["Hello World"],"fn":"LoginUsersPath","ok":"Hello World/config/loginusers.vdf","post":true}
+{"args":["a😀b😀c  padded  "],"fn":"LoginUsersPath","ok":"a😀b😀c  padded  /config/loginusers.vdf","post":true}
+{"args":["trailing.src/a/b.ts"],"fn":"LoginUsersPath","ok":"trailing.src/a/b.ts/config/loginusers.vdf","post":true}
+{"args":["ab"],"fn":"LoginUsersPath","ok":"ab/config/loginusers.vdf","post":true}
+{"args":["ünïcödé"],"fn":"LoginUsersPath","ok":"ünïcödé/config/loginusers.vdf","post":true}
+{"args":["日本語のテキスト"],"fn":"LoginUsersPath","ok":"日本語のテキスト/config/loginusers.vdf","post":true}
+{"args":["{name} has {count} itemsemoji 👍🏽 mix"],"fn":"LoginUsersPath","ok":"{name} has {count} itemsemoji 👍🏽 mix/config/loginusers.vdf","post":true}
+{"args":["key_name-1"],"fn":"LoginUsersPath","ok":"key_name-1/config/loginusers.vdf","post":true}
+{"args":["﻿bom"],"fn":"LoginUsersPath","ok":"﻿bom/config/loginusers.vdf","post":true}
+{"args":["  padded  {name} has {count} items"],"fn":"LoginUsersPath","ok":"  padded  {name} has {count} items/config/loginusers.vdf","post":true}
+{"args":["a..ba"],"fn":"LoginUsersPath","ok":"a..ba/config/loginusers.vdf","post":true}
+{"args":["a😀b😀ckey_name-1"],"fn":"LoginUsersPath","ok":"a😀b😀ckey_name-1/config/loginusers.vdf","post":true}
+{"args":["  padded  ./x/**/*.json"],"fn":"LoginUsersPath","ok":"  padded  ./x/**/*.json/config/loginusers.vdf","post":true}
+{"args":["abc"],"fn":"LoginUsersPath","ok":"abc/config/loginusers.vdf","post":true}
+{"args":["a.b.c"],"fn":"LoginUsersPath","ok":"a.b.c/config/loginusers.vdf","post":true}
+{"args":["ns:key.path"],"fn":"LoginUsersPath","ok":"ns:key.path/config/loginusers.vdf","post":true}
+{"args":["日本語のテキストé"],"fn":"LoginUsersPath","ok":"日本語のテキストé/config/loginusers.vdf","post":true}
+{"args":["tab\tseparated"],"fn":"LoginUsersPath","ok":"tab\tseparated/config/loginusers.vdf","post":true}
+{"args":["trailing.hello world"],"fn":"LoginUsersPath","ok":"trailing.hello world/config/loginusers.vdf","post":true}
+{"args":["😀"],"fn":"LoginUsersPath","ok":"😀/config/loginusers.vdf","post":true}
+{"args":["trailing."],"fn":"LoginUsersPath","ok":"trailing./config/loginusers.vdf","post":true}
+{"args":["a"],"fn":"LoginUsersPath","ok":"a/config/loginusers.vdf","post":true}
+{"args":["src/a/b.tsa"],"fn":"LoginUsersPath","ok":"src/a/b.tsa/config/loginusers.vdf","post":true}
+{"args":["  padded  "],"fn":"LoginUsersPath","ok":"  padded  /config/loginusers.vdf","post":true}
+{"args":["ΣΊΣΥΦΟΣ"],"fn":"LoginUsersPath","ok":"ΣΊΣΥΦΟΣ/config/loginusers.vdf","post":true}
+{"args":["aline1\nline2"],"fn":"LoginUsersPath","ok":"aline1\nline2/config/loginusers.vdf","post":true}
+{"args":["ab  padded  "],"fn":"LoginUsersPath","ok":"ab  padded  /config/loginusers.vdf","post":true}
+{"args":["straße"],"fn":"LoginUsersPath","ok":"straße/config/loginusers.vdf","post":true}
+{"args":["emoji 👍🏽 mix"],"fn":"LoginUsersPath","ok":"emoji 👍🏽 mix/config/loginusers.vdf","post":true}
+{"args":["İstanbul"],"fn":"LoginUsersPath","ok":"İstanbul/config/loginusers.vdf","post":true}
+{"args":["a.b.ca.b.c"],"fn":"LoginUsersPath","ok":"a.b.ca.b.c/config/loginusers.vdf","post":true}
+{"args":["{name} has {count} items{name} has {count} items"],"fn":"LoginUsersPath","ok":"{name} has {count} items{name} has {count} items/config/loginusers.vdf","post":true}
+{"args":["a.b.chello world"],"fn":"LoginUsersPath","ok":"a.b.chello world/config/loginusers.vdf","post":true}
+{"args":[""],"fn":"LoginUsersPath","ok":"config/loginusers.vdf","post":true}
+{"args":[".leading"],"fn":"LoginUsersPath","ok":".leading/config/loginusers.vdf","post":true}
+{"args":["HELLOhello"],"fn":"LoginUsersPath","ok":"HELLOhello/config/loginusers.vdf","post":true}
+{"args":["abemoji 👍🏽 mix"],"fn":"LoginUsersPath","ok":"abemoji 👍🏽 mix/config/loginusers.vdf","post":true}
+{"args":["{name} has {count} items"],"fn":"LoginUsersPath","ok":"{name} has {count} items/config/loginusers.vdf","post":true}
+{"args":["line1\nline2"],"fn":"LoginUsersPath","ok":"line1\nline2/config/loginusers.vdf","post":true}
+{"args":["aΣΊΣΥΦΟΣ"],"fn":"LoginUsersPath","ok":"aΣΊΣΥΦΟΣ/config/loginusers.vdf","post":true}
+{"args":["HELLOtrailing."],"fn":"LoginUsersPath","ok":"HELLOtrailing./config/loginusers.vdf","post":true}
+{"args":["a:b:c﻿bom"],"fn":"LoginUsersPath","ok":"a:b:c﻿bom/config/loginusers.vdf","post":true}
+{"args":["ünïcödé日本語のテキスト"],"fn":"LoginUsersPath","ok":"ünïcödé日本語のテキスト/config/loginusers.vdf","post":true}
+{"args":["Hello Worlda"],"fn":"LoginUsersPath","ok":"Hello Worlda/config/loginusers.vdf","post":true}
+{"args":["trailing.{name} has {count} items"],"fn":"LoginUsersPath","ok":"trailing.{name} has {count} items/config/loginusers.vdf","post":true}
+{"args":["a😀b😀c"],"fn":"LoginUsersPath","ok":"a😀b😀c/config/loginusers.vdf","post":true}
+{"args":["a..b"],"fn":"LoginUsersPath","ok":"a..b/config/loginusers.vdf","post":true}
+{"args":["hello world"],"fn":"LoginUsersPath","ok":"hello world/config/loginusers.vdf","post":true}
+{"args":["ns:key.path./x/**/*.json"],"fn":"LoginUsersPath","ok":"ns:key.path./x/**/*.json/config/loginusers.vdf","post":true}
+{"args":["key_name-1  padded  "],"fn":"LoginUsersPath","ok":"key_name-1  padded  /config/loginusers.vdf","post":true}
+{"args":["hello"],"fn":"LoginUsersPath","ok":"hello/config/loginusers.vdf","post":true}
+{"args":["HELLOstraße"],"fn":"LoginUsersPath","ok":"HELLOstraße/config/loginusers.vdf","post":true}
+{"args":["a:b:c"],"fn":"LoginUsersPath","ok":"a:b:c/config/loginusers.vdf","post":true}
+{"args":["hello./x/**/*.json"],"fn":"LoginUsersPath","ok":"hello./x/**/*.json/config/loginusers.vdf","post":true}
+{"args":["  padded  line1\nline2"],"fn":"LoginUsersPath","ok":"  padded  line1\nline2/config/loginusers.vdf","post":true}
+{"args":["😀.leading"],"fn":"LoginUsersPath","ok":"😀.leading/config/loginusers.vdf","post":true}
+{"args":["😀HELLO"],"fn":"LoginUsersPath","ok":"😀HELLO/config/loginusers.vdf","post":true}
+{"args":["İstanbulline1\nline2"],"fn":"LoginUsersPath","ok":"İstanbulline1\nline2/config/loginusers.vdf","post":true}
+{"args":["line1\nline2  padded  "],"fn":"LoginUsersPath","ok":"line1\nline2  padded  /config/loginusers.vdf","post":true}
+{"args":["a.b.c{name} has {count} items"],"fn":"LoginUsersPath","ok":"a.b.c{name} has {count} items/config/loginusers.vdf","post":true}
+{"args":["é"],"fn":"LoginUsersPath","ok":"é/config/loginusers.vdf","post":true}
+{"args":["ns:key.path:"],"fn":"LoginUsersPath","ok":"ns:key.path:/config/loginusers.vdf","post":true}
+{"args":[".leadinghello"],"fn":"LoginUsersPath","ok":".leadinghello/config/loginusers.vdf","post":true}
+{"args":["src/a/b.tsHELLO"],"fn":"LoginUsersPath","ok":"src/a/b.tsHELLO/config/loginusers.vdf","post":true}
+{"args":["src/a/b.ts"],"fn":"LoginUsersPath","ok":"src/a/b.ts/config/loginusers.vdf","post":true}
+{"args":["a.b.cHELLO"],"fn":"LoginUsersPath","ok":"a.b.cHELLO/config/loginusers.vdf","post":true}
+{"args":["ΣΊΣΥΦΟΣ.leading"],"fn":"LoginUsersPath","ok":"ΣΊΣΥΦΟΣ.leading/config/loginusers.vdf","post":true}
+{"args":["a:b:cünïcödé"],"fn":"LoginUsersPath","ok":"a:b:cünïcödé/config/loginusers.vdf","post":true}
+{"args":["a.b.cΣΊΣΥΦΟΣ"],"fn":"LoginUsersPath","ok":"a.b.cΣΊΣΥΦΟΣ/config/loginusers.vdf","post":true}
+{"args":["./x/**/*.jsonline1\nline2"],"fn":"LoginUsersPath","ok":"x/**/*.jsonline1\nline2/config/loginusers.vdf","post":true}
+{"args":["{name} has {count} itemsa:b:c"],"fn":"LoginUsersPath","ok":"{name} has {count} itemsa:b:c/config/loginusers.vdf","post":true}
+{"args":["{name} has {count} itemsa..b"],"fn":"LoginUsersPath","ok":"{name} has {count} itemsa..b/config/loginusers.vdf","post":true}
+{"args":["HELLO"],"fn":"LoginUsersPath","ok":"HELLO/config/loginusers.vdf","post":true}
+{"args":["src/a/b.ts日本語のテキスト"],"fn":"LoginUsersPath","ok":"src/a/b.ts日本語のテキスト/config/loginusers.vdf","post":true}
+{"args":["helloHello World"],"fn":"LoginUsersPath","ok":"helloHello World/config/loginusers.vdf","post":true}
+{"args":["abİstanbul"],"fn":"LoginUsersPath","ok":"abİstanbul/config/loginusers.vdf","post":true}
+{"args":["src/a/b.tshello world"],"fn":"LoginUsersPath","ok":"src/a/b.tshello world/config/loginusers.vdf","post":true}
+{"args":["abcHELLO"],"fn":"LoginUsersPath","ok":"abcHELLO/config/loginusers.vdf","post":true}
+{"args":["hello worldé"],"fn":"LoginUsersPath","ok":"hello worldé/config/loginusers.vdf","post":true}
+{"args":["emoji 👍🏽 mixİstanbul"],"fn":"LoginUsersPath","ok":"emoji 👍🏽 mixİstanbul/config/loginusers.vdf","post":true}
+{"args":["abc日本語のテキスト"],"fn":"LoginUsersPath","ok":"abc日本語のテキスト/config/loginusers.vdf","post":true}
+{"args":["ünïcödéline1\nline2"],"fn":"LoginUsersPath","ok":"ünïcödéline1\nline2/config/loginusers.vdf","post":true}
+{"args":["İstanbul﻿bom"],"fn":"LoginUsersPath","ok":"İstanbul﻿bom/config/loginusers.vdf","post":true}
+{"args":["emoji 👍🏽 mixns:key.path"],"fn":"LoginUsersPath","ok":"emoji 👍🏽 mixns:key.path/config/loginusers.vdf","post":true}
+{"args":["src/a/b.tsa..b"],"fn":"LoginUsersPath","ok":"src/a/b.tsa..b/config/loginusers.vdf","post":true}
+{"args":["{name} has {count} items﻿bom"],"fn":"LoginUsersPath","ok":"{name} has {count} items﻿bom/config/loginusers.vdf","post":true}
+{"args":["日本語のテキストΣΊΣΥΦΟΣ"],"fn":"LoginUsersPath","ok":"日本語のテキストΣΊΣΥΦΟΣ/config/loginusers.vdf","post":true}
+{"args":["a..bİstanbul"],"fn":"LoginUsersPath","ok":"a..bİstanbul/config/loginusers.vdf","post":true}
+{"args":["./x/**/*.jsonemoji 👍🏽 mix"],"fn":"LoginUsersPath","ok":"x/**/*.jsonemoji 👍🏽 mix/config/loginusers.vdf","post":true}
+{"args":["😀:"],"fn":"LoginUsersPath","ok":"😀:/config/loginusers.vdf","post":true}
+{"args":["straßeHello World"],"fn":"LoginUsersPath","ok":"straßeHello World/config/loginusers.vdf","post":true}
+{"args":["HELLOemoji 👍🏽 mix"],"fn":"LoginUsersPath","ok":"HELLOemoji 👍🏽 mix/config/loginusers.vdf","post":true}
+{"args":[":straße"],"fn":"LoginUsersPath","ok":":straße/config/loginusers.vdf","post":true}
+{"args":["trailing../x/**/*.json"],"fn":"LoginUsersPath","ok":"trailing../x/**/*.json/config/loginusers.vdf","post":true}
+{"args":["key_name-1:"],"fn":"LoginUsersPath","ok":"key_name-1:/config/loginusers.vdf","post":true}
+{"args":["ünïcödéa😀b😀c"],"fn":"LoginUsersPath","ok":"ünïcödéa😀b😀c/config/loginusers.vdf","post":true}
+{"args":["a😀b😀ca😀b😀c"],"fn":"LoginUsersPath","ok":"a😀b😀ca😀b😀c/config/loginusers.vdf","post":true}
+{"args":["emoji 👍🏽 mix日本語のテキスト"],"fn":"LoginUsersPath","ok":"emoji 👍🏽 mix日本語のテキスト/config/loginusers.vdf","post":true}
+{"args":["a😀b😀cHELLO"],"fn":"LoginUsersPath","ok":"a😀b😀cHELLO/config/loginusers.vdf","post":true}
+{"args":["src/a/b.tsa😀b😀c"],"fn":"LoginUsersPath","ok":"src/a/b.tsa😀b😀c/config/loginusers.vdf","post":true}
+{"args":["straßea..b"],"fn":"LoginUsersPath","ok":"straßea..b/config/loginusers.vdf","post":true}
+{"args":["line1\nline2HELLO"],"fn":"LoginUsersPath","ok":"line1\nline2HELLO/config/loginusers.vdf","post":true}
+{"args":["aa..b"],"fn":"LoginUsersPath","ok":"aa..b/config/loginusers.vdf","post":true}
+{"args":["ünïcödésrc/a/b.ts"],"fn":"LoginUsersPath","ok":"ünïcödésrc/a/b.ts/config/loginusers.vdf","post":true}
+{"args":["😀😀"],"fn":"LoginUsersPath","ok":"😀😀/config/loginusers.vdf","post":true}
+{"args":["  padded  ΣΊΣΥΦΟΣ"],"fn":"LoginUsersPath","ok":"  padded  ΣΊΣΥΦΟΣ/config/loginusers.vdf","post":true}
+{"args":["日本語のテキストhello world"],"fn":"LoginUsersPath","ok":"日本語のテキストhello world/config/loginusers.vdf","post":true}
+{"args":["emoji 👍🏽 mixhello"],"fn":"LoginUsersPath","ok":"emoji 👍🏽 mixhello/config/loginusers.vdf","post":true}
+{"args":["aHello World"],"fn":"LoginUsersPath","ok":"aHello World/config/loginusers.vdf","post":true}
+{"args":["tab\tseparatedhello"],"fn":"LoginUsersPath","ok":"tab\tseparatedhello/config/loginusers.vdf","post":true}
+{"args":["line1\nline2trailing."],"fn":"LoginUsersPath","ok":"line1\nline2trailing./config/loginusers.vdf","post":true}
+{"args":["a..b.leading"],"fn":"LoginUsersPath","ok":"a..b.leading/config/loginusers.vdf","post":true}
+{"args":["﻿bomhello world"],"fn":"LoginUsersPath","ok":"﻿bomhello world/config/loginusers.vdf","post":true}
+{"args":["straßeab"],"fn":"LoginUsersPath","ok":"straßeab/config/loginusers.vdf","post":true}
+{"args":["ünïcödé.leading"],"fn":"LoginUsersPath","ok":"ünïcödé.leading/config/loginusers.vdf","post":true}
+{"args":["helloΣΊΣΥΦΟΣ"],"fn":"LoginUsersPath","ok":"helloΣΊΣΥΦΟΣ/config/loginusers.vdf","post":true}
+{"args":["emoji 👍🏽 mixtrailing."],"fn":"LoginUsersPath","ok":"emoji 👍🏽 mixtrailing./config/loginusers.vdf","post":true}
+{"args":["é日本語のテキスト"],"fn":"LoginUsersPath","ok":"é日本語のテキスト/config/loginusers.vdf","post":true}
+{"args":["  padded  .leading"],"fn":"LoginUsersPath","ok":"  padded  .leading/config/loginusers.vdf","post":true}
+{"args":["HELLO日本語のテキスト"],"fn":"LoginUsersPath","ok":"HELLO日本語のテキスト/config/loginusers.vdf","post":true}
+{"args":["ns:key.patha:b:c"],"fn":"LoginUsersPath","ok":"ns:key.patha:b:c/config/loginusers.vdf","post":true}
+{"args":["akey_name-1"],"fn":"LoginUsersPath","ok":"akey_name-1/config/loginusers.vdf","post":true}
+{"args":["hello日本語のテキスト"],"fn":"LoginUsersPath","ok":"hello日本語のテキスト/config/loginusers.vdf","post":true}
+{"args":["a..b  padded  "],"fn":"LoginUsersPath","ok":"a..b  padded  /config/loginusers.vdf","post":true}
+{"args":["src/a/b.tsa.b.c"],"fn":"LoginUsersPath","ok":"src/a/b.tsa.b.c/config/loginusers.vdf","post":true}
+{"args":["straßea😀b😀c"],"fn":"LoginUsersPath","ok":"straßea😀b😀c/config/loginusers.vdf","post":true}
+{"args":["éa..b"],"fn":"LoginUsersPath","ok":"éa..b/config/loginusers.vdf","post":true}
+{"args":["  padded  İstanbul"],"fn":"LoginUsersPath","ok":"  padded  İstanbul/config/loginusers.vdf","post":true}
+{"args":[".leadingHello World"],"fn":"LoginUsersPath","ok":".leadingHello World/config/loginusers.vdf","post":true}
+{"args":["{name} has {count} items😀"],"fn":"LoginUsersPath","ok":"{name} has {count} items😀/config/loginusers.vdf","post":true}
+{"args":["a..bstraße"],"fn":"LoginUsersPath","ok":"a..bstraße/config/loginusers.vdf","post":true}
+{"args":["abcİstanbul"],"fn":"LoginUsersPath","ok":"abcİstanbul/config/loginusers.vdf","post":true}
+{"args":["key_name-1tab\tseparated"],"fn":"LoginUsersPath","ok":"key_name-1tab\tseparated/config/loginusers.vdf","post":true}
+{"args":["line1\nline2﻿bom"],"fn":"LoginUsersPath","ok":"line1\nline2﻿bom/config/loginusers.vdf","post":true}
+{"args":["hello worlda"],"fn":"LoginUsersPath","ok":"hello worlda/config/loginusers.vdf","post":true}
+{"args":["./x/**/*.json😀"],"fn":"LoginUsersPath","ok":"x/**/*.json😀/config/loginusers.vdf","post":true}
+{"args":["hello worldünïcödé"],"fn":"LoginUsersPath","ok":"hello worldünïcödé/config/loginusers.vdf","post":true}
+{"args":["helloa:b:c"],"fn":"LoginUsersPath","ok":"helloa:b:c/config/loginusers.vdf","post":true}
+{"args":["Hello Worldtrailing."],"fn":"LoginUsersPath","ok":"Hello Worldtrailing./config/loginusers.vdf","post":true}
+{"args":["ΣΊΣΥΦΟΣhello world"],"fn":"LoginUsersPath","ok":"ΣΊΣΥΦΟΣhello world/config/loginusers.vdf","post":true}
+{"args":["😀trailing."],"fn":"LoginUsersPath","ok":"😀trailing./config/loginusers.vdf","post":true}
+{"args":["Hello World.leading"],"fn":"LoginUsersPath","ok":"Hello World.leading/config/loginusers.vdf","post":true}
+{"args":["ns:key.path日本語のテキスト"],"fn":"LoginUsersPath","ok":"ns:key.path日本語のテキスト/config/loginusers.vdf","post":true}
+{"args":["İstanbultrailing."],"fn":"LoginUsersPath","ok":"İstanbultrailing./config/loginusers.vdf","post":true}
+{"args":["hello worldns:key.path"],"fn":"LoginUsersPath","ok":"hello worldns:key.path/config/loginusers.vdf","post":true}
+{"args":["aé"],"fn":"LoginUsersPath","ok":"aé/config/loginusers.vdf","post":true}
+{"args":["hello  padded  "],"fn":"LoginUsersPath","ok":"hello  padded  /config/loginusers.vdf","post":true}
+{"args":[".leadingé"],"fn":"LoginUsersPath","ok":".leadingé/config/loginusers.vdf","post":true}
+{"args":[":  padded  "],"fn":"LoginUsersPath","ok":":  padded  /config/loginusers.vdf","post":true}
+{"args":["tab\tseparated./x/**/*.json"],"fn":"LoginUsersPath","ok":"tab\tseparated./x/**/*.json/config/loginusers.vdf","post":true}
+{"args":["ns:key.patha😀b😀c"],"fn":"LoginUsersPath","ok":"ns:key.patha😀b😀c/config/loginusers.vdf","post":true}
+{"args":["ab😀"],"fn":"LoginUsersPath","ok":"ab😀/config/loginusers.vdf","post":true}
+{"args":[".leadingabc"],"fn":"LoginUsersPath","ok":".leadingabc/config/loginusers.vdf","post":true}
+{"args":["./x/**/*.jsona..b"],"fn":"LoginUsersPath","ok":"x/**/*.jsona..b/config/loginusers.vdf","post":true}
+{"args":["straßeünïcödé"],"fn":"LoginUsersPath","ok":"straßeünïcödé/config/loginusers.vdf","post":true}
+{"args":["﻿bomline1\nline2"],"fn":"LoginUsersPath","ok":"﻿bomline1\nline2/config/loginusers.vdf","post":true}
+{"args":["İstanbultab\tseparated"],"fn":"LoginUsersPath","ok":"İstanbultab\tseparated/config/loginusers.vdf","post":true}
+{"args":["İstanbulabc"],"fn":"LoginUsersPath","ok":"İstanbulabc/config/loginusers.vdf","post":true}
+{"args":["{name} has {count} itemstab\tseparated"],"fn":"LoginUsersPath","ok":"{name} has {count} itemstab\tseparated/config/loginusers.vdf","post":true}
+{"args":["Hello Worldünïcödé"],"fn":"LoginUsersPath","ok":"Hello Worldünïcödé/config/loginusers.vdf","post":true}
+{"args":["ünïcödéa.b.c"],"fn":"LoginUsersPath","ok":"ünïcödéa.b.c/config/loginusers.vdf","post":true}
+{"args":["İstanbulsrc/a/b.ts"],"fn":"LoginUsersPath","ok":"İstanbulsrc/a/b.ts/config/loginusers.vdf","post":true}
+{"args":["😀a😀b😀c"],"fn":"LoginUsersPath","ok":"😀a😀b😀c/config/loginusers.vdf","post":true}
+{"args":["a:b:cΣΊΣΥΦΟΣ"],"fn":"LoginUsersPath","ok":"a:b:cΣΊΣΥΦΟΣ/config/loginusers.vdf","post":true}
+{"args":["aabc"],"fn":"LoginUsersPath","ok":"aabc/config/loginusers.vdf","post":true}
+{"args":["日本語のテキスト{name} has {count} items"],"fn":"LoginUsersPath","ok":"日本語のテキスト{name} has {count} items/config/loginusers.vdf","post":true}
+{"args":["key_name-1.leading"],"fn":"LoginUsersPath","ok":"key_name-1.leading/config/loginusers.vdf","post":true}
+{"args":["trailing.İstanbul"],"fn":"LoginUsersPath","ok":"trailing.İstanbul/config/loginusers.vdf","post":true}
+{"args":[":abc"],"fn":"LoginUsersPath","ok":":abc/config/loginusers.vdf","post":true}
+{"args":["éa"],"fn":"LoginUsersPath","ok":"éa/config/loginusers.vdf","post":true}
+{"args":[":emoji 👍🏽 mix"],"fn":"LoginUsersPath","ok":":emoji 👍🏽 mix/config/loginusers.vdf","post":true}
+{"args":["trailing.ab"],"fn":"LoginUsersPath","ok":"trailing.ab/config/loginusers.vdf","post":true}
+{"args":["HELLOa:b:c"],"fn":"LoginUsersPath","ok":"HELLOa:b:c/config/loginusers.vdf","post":true}
+{"args":["a😀b😀cemoji 👍🏽 mix"],"fn":"LoginUsersPath","ok":"a😀b😀cemoji 👍🏽 mix/config/loginusers.vdf","post":true}
+{"args":["hellokey_name-1"],"fn":"LoginUsersPath","ok":"hellokey_name-1/config/loginusers.vdf","post":true}
+{"args":["ünïcödéΣΊΣΥΦΟΣ"],"fn":"LoginUsersPath","ok":"ünïcödéΣΊΣΥΦΟΣ/config/loginusers.vdf","post":true}
+{"args":["a./x/**/*.json"],"fn":"LoginUsersPath","ok":"a./x/**/*.json/config/loginusers.vdf","post":true}
+{"args":["﻿bomstraße"],"fn":"LoginUsersPath","ok":"﻿bomstraße/config/loginusers.vdf","post":true}
+{"args":["abc./x/**/*.json"],"fn":"LoginUsersPath","ok":"abc./x/**/*.json/config/loginusers.vdf","post":true}
+{"args":["{name} has {count} itemsünïcödé"],"fn":"LoginUsersPath","ok":"{name} has {count} itemsünïcödé/config/loginusers.vdf","post":true}
+{"args":["a.b.ca😀b😀c"],"fn":"LoginUsersPath","ok":"a.b.ca😀b😀c/config/loginusers.vdf","post":true}
+{"args":["abhello world"],"fn":"LoginUsersPath","ok":"abhello world/config/loginusers.vdf","post":true}
+{"args":["a.b.ctab\tseparated"],"fn":"LoginUsersPath","ok":"a.b.ctab\tseparated/config/loginusers.vdf","post":true}
+{"args":["ünïcödéemoji 👍🏽 mix"],"fn":"LoginUsersPath","ok":"ünïcödéemoji 👍🏽 mix/config/loginusers.vdf","post":true}
+{"args":["emoji 👍🏽 mix./x/**/*.json"],"fn":"LoginUsersPath","ok":"emoji 👍🏽 mix./x/**/*.json/config/loginusers.vdf","post":true}
+{"args":["a..ba😀b😀c"],"fn":"LoginUsersPath","ok":"a..ba😀b😀c/config/loginusers.vdf","post":true}
+{"args":["éünïcödé"],"fn":"LoginUsersPath","ok":"éünïcödé/config/loginusers.vdf","post":true}
+{"args":["{name} has {count} itemsa😀b😀c"],"fn":"LoginUsersPath","ok":"{name} has {count} itemsa😀b😀c/config/loginusers.vdf","post":true}
+{"args":["ΣΊΣΥΦΟΣa😀b😀c"],"fn":"LoginUsersPath","ok":"ΣΊΣΥΦΟΣa😀b😀c/config/loginusers.vdf","post":true}
+{"args":[".leading日本語のテキスト"],"fn":"LoginUsersPath","ok":".leading日本語のテキスト/config/loginusers.vdf","post":true}
+{"args":["ünïcödéabc"],"fn":"LoginUsersPath","ok":"ünïcödéabc/config/loginusers.vdf","post":true}
+{"args":["hello world日本語のテキスト"],"fn":"LoginUsersPath","ok":"hello world日本語のテキスト/config/loginusers.vdf","post":true}
+{"args":["ΣΊΣΥΦΟΣa"],"fn":"LoginUsersPath","ok":"ΣΊΣΥΦΟΣa/config/loginusers.vdf","post":true}
+{"args":["a:b:c日本語のテキスト"],"fn":"LoginUsersPath","ok":"a:b:c日本語のテキスト/config/loginusers.vdf","post":true}
+{"args":["a:"],"fn":"LoginUsersPath","ok":"a:/config/loginusers.vdf","post":true}
+{"args":["line1\nline2ns:key.path"],"fn":"LoginUsersPath","ok":"line1\nline2ns:key.path/config/loginusers.vdf","post":true}
+{"args":["héllo wörld"],"fn":"LoginUsersPath","ok":"héllo wörld/config/loginusers.vdf","post":true}
+{"args":["👍🏽 thumbs"],"fn":"LoginUsersPath","ok":"👍🏽 thumbs/config/loginusers.vdf","post":true}
+{"args":["日本語"],"fn":"LoginUsersPath","ok":"日本語/config/loginusers.vdf","post":true}
+{"args":["ılık ırmak"],"fn":"LoginUsersPath","ok":"ılık ırmak/config/loginusers.vdf","post":true}
+{"args":["👨‍👩‍👧 family"],"fn":"LoginUsersPath","ok":"👨‍👩‍👧 family/config/loginusers.vdf","post":true}
+{"args":["a b"],"fn":"LoginUsersPath","ok":"a b/config/loginusers.vdf","post":true}
+{"args":["a😀b"],"fn":"LoginUsersPath","ok":"a😀b/config/loginusers.vdf","post":true}
+{"args":["a²b x½ y①"],"fn":"LoginUsersPath","ok":"a²b x½ y①/config/loginusers.vdf","post":true}
+{"args":["aⅠb Ⅻ"],"fn":"LoginUsersPath","ok":"aⅠb Ⅻ/config/loginusers.vdf","post":true}
+{"args":["a𐐀b 𝐀bc"],"fn":"LoginUsersPath","ok":"a𐐀b 𝐀bc/config/loginusers.vdf","post":true}
+{"args":["कि ٣٤"],"fn":"LoginUsersPath","ok":"कि ٣٤/config/loginusers.vdf","post":true}
+{"args":["😀"],"fn":"NormalizeFolderPath","ok":"😀","post":true}
+{"args":["İstanbul"],"fn":"NormalizeFolderPath","ok":"İstanbul","post":true}
+{"args":["abc"],"fn":"NormalizeFolderPath","ok":"abc","post":true}
+{"args":["{name} has {count} items"],"fn":"NormalizeFolderPath","ok":"{name} has {count} items","post":true}
+{"args":["a.b.c"],"fn":"NormalizeFolderPath","ok":"a.b.c","post":true}
+{"args":["trailing."],"fn":"NormalizeFolderPath","ok":"trailing.","post":true}
+{"args":["line1\nline2line1\nline2"],"fn":"NormalizeFolderPath","ok":"line1\nline2line1\nline2","post":true}
+{"args":["a:b:c.leading"],"fn":"NormalizeFolderPath","ok":"a:b:c.leading","post":true}
+{"args":[".leading"],"fn":"NormalizeFolderPath","ok":".leading","post":true}
+{"args":["ans:key.path"],"fn":"NormalizeFolderPath","ok":"ans:key.path","post":true}
+{"args":["src/a/b.ts"],"fn":"NormalizeFolderPath","ok":"src/a/b.ts","post":true}
+{"args":["﻿bom"],"fn":"NormalizeFolderPath","ok":"﻿bom","post":true}
+{"args":["﻿bomünïcödé"],"fn":"NormalizeFolderPath","ok":"﻿bomünïcödé","post":true}
+{"args":["./x/**/*.json"],"fn":"NormalizeFolderPath","ok":"x/**/*.json","post":true}
+{"args":["a😀b😀c😀"],"fn":"NormalizeFolderPath","ok":"a😀b😀c😀","post":true}
+{"args":["hello"],"fn":"NormalizeFolderPath","ok":"hello","post":true}
+{"args":["emoji 👍🏽 mix"],"fn":"NormalizeFolderPath","ok":"emoji 👍🏽 mix","post":true}
+{"args":["日本語のテキスト"],"fn":"NormalizeFolderPath","ok":"日本語のテキスト","post":true}
+{"args":["ünïcödé"],"fn":"NormalizeFolderPath","ok":"ünïcödé","post":true}
+{"args":["tab\tseparatedΣΊΣΥΦΟΣ"],"fn":"NormalizeFolderPath","ok":"tab\tseparatedΣΊΣΥΦΟΣ","post":true}
+{"args":["hello world"],"fn":"NormalizeFolderPath","ok":"hello world","post":true}
+{"args":["a..b"],"fn":"NormalizeFolderPath","ok":"a..b","post":true}
+{"args":["HELLO"],"fn":"NormalizeFolderPath","ok":"HELLO","post":true}
+{"args":["Hello World"],"fn":"NormalizeFolderPath","ok":"Hello World","post":true}
+{"args":["tab\tseparated"],"fn":"NormalizeFolderPath","ok":"tab\tseparated","post":true}
+{"args":["a.b.ca😀b😀c"],"fn":"NormalizeFolderPath","ok":"a.b.ca😀b😀c","post":true}
+{"args":["ns:key.path"],"fn":"NormalizeFolderPath","ok":"ns:key.path","post":true}
+{"args":["ab"],"fn":"NormalizeFolderPath","ok":"ab","post":true}
+{"args":["./x/**/*.jsonΣΊΣΥΦΟΣ"],"fn":"NormalizeFolderPath","ok":"x/**/*.jsonΣΊΣΥΦΟΣ","post":true}
+{"args":["a😀b😀c日本語のテキスト"],"fn":"NormalizeFolderPath","ok":"a😀b😀c日本語のテキスト","post":true}
+{"args":["a..bΣΊΣΥΦΟΣ"],"fn":"NormalizeFolderPath","ok":"a..bΣΊΣΥΦΟΣ","post":true}
+{"args":["key_name-1日本語のテキスト"],"fn":"NormalizeFolderPath","ok":"key_name-1日本語のテキスト","post":true}
+{"args":["  padded  "],"fn":"NormalizeFolderPath","ok":"padded","post":true}
+{"args":["a😀b😀c"],"fn":"NormalizeFolderPath","ok":"a😀b😀c","post":true}
+{"args":["a"],"fn":"NormalizeFolderPath","ok":"a","post":true}
+{"args":["﻿bomhello world"],"fn":"NormalizeFolderPath","ok":"﻿bomhello world","post":true}
+{"args":[":"],"fn":"NormalizeFolderPath","ok":":","post":true}
+{"args":[""],"fn":"NormalizeFolderPath","ok":"","post":true}
+{"args":["ΣΊΣΥΦΟΣ😀"],"fn":"NormalizeFolderPath","ok":"ΣΊΣΥΦΟΣ😀","post":true}
+{"args":["key_name-1line1\nline2"],"fn":"NormalizeFolderPath","ok":"key_name-1line1\nline2","post":true}
+{"args":["straße"],"fn":"NormalizeFolderPath","ok":"straße","post":true}
+{"args":["ΣΊΣΥΦΟΣHello World"],"fn":"NormalizeFolderPath","ok":"ΣΊΣΥΦΟΣHello World","post":true}
+{"args":["ΣΊΣΥΦΟΣ"],"fn":"NormalizeFolderPath","ok":"ΣΊΣΥΦΟΣ","post":true}
+{"args":["line1\nline2"],"fn":"NormalizeFolderPath","ok":"line1\nline2","post":true}
+{"args":["éa😀b😀c"],"fn":"NormalizeFolderPath","ok":"éa😀b😀c","post":true}
+{"args":["Hello Worldtab\tseparated"],"fn":"NormalizeFolderPath","ok":"Hello Worldtab\tseparated","post":true}
+{"args":["a:b:c"],"fn":"NormalizeFolderPath","ok":"a:b:c","post":true}
+{"args":["a:b:ckey_name-1"],"fn":"NormalizeFolderPath","ok":"a:b:ckey_name-1","post":true}
+{"args":["abcHello World"],"fn":"NormalizeFolderPath","ok":"abcHello World","post":true}
+{"args":["key_name-1"],"fn":"NormalizeFolderPath","ok":"key_name-1","post":true}
+{"args":[":a.b.c"],"fn":"NormalizeFolderPath","ok":":a.b.c","post":true}
+{"args":["é"],"fn":"NormalizeFolderPath","ok":"é","post":true}
+{"args":["straße日本語のテキスト"],"fn":"NormalizeFolderPath","ok":"straße日本語のテキスト","post":true}
+{"args":["straßehello world"],"fn":"NormalizeFolderPath","ok":"straßehello world","post":true}
+{"args":["a:b:cline1\nline2"],"fn":"NormalizeFolderPath","ok":"a:b:cline1\nline2","post":true}
+{"args":["emoji 👍🏽 mix  padded  "],"fn":"NormalizeFolderPath","ok":"emoji 👍🏽 mix  padded","post":true}
+{"args":["key_name-1a😀b😀c"],"fn":"NormalizeFolderPath","ok":"key_name-1a😀b😀c","post":true}
+{"args":["abchello world"],"fn":"NormalizeFolderPath","ok":"abchello world","post":true}
+{"args":[":﻿bom"],"fn":"NormalizeFolderPath","ok":":﻿bom","post":true}
+{"args":["ns:key.pathtab\tseparated"],"fn":"NormalizeFolderPath","ok":"ns:key.pathtab\tseparated","post":true}
+{"args":["ünïcödé  padded  "],"fn":"NormalizeFolderPath","ok":"ünïcödé  padded","post":true}
+{"args":["ΣΊΣΥΦΟΣa..b"],"fn":"NormalizeFolderPath","ok":"ΣΊΣΥΦΟΣa..b","post":true}
+{"args":["a:"],"fn":"NormalizeFolderPath","ok":"a:","post":true}
+{"args":["src/a/b.tsemoji 👍🏽 mix"],"fn":"NormalizeFolderPath","ok":"src/a/b.tsemoji 👍🏽 mix","post":true}
+{"args":["﻿boma"],"fn":"NormalizeFolderPath","ok":"﻿boma","post":true}
+{"args":[".leadingab"],"fn":"NormalizeFolderPath","ok":".leadingab","post":true}
+{"args":["line1\nline2straße"],"fn":"NormalizeFolderPath","ok":"line1\nline2straße","post":true}
+{"args":["src/a/b.tsa.b.c"],"fn":"NormalizeFolderPath","ok":"src/a/b.tsa.b.c","post":true}
+{"args":["😀﻿bom"],"fn":"NormalizeFolderPath","ok":"😀﻿bom","post":true}
+{"args":["hello worldsrc/a/b.ts"],"fn":"NormalizeFolderPath","ok":"hello worldsrc/a/b.ts","post":true}
+{"args":["helloHELLO"],"fn":"NormalizeFolderPath","ok":"helloHELLO","post":true}
+{"args":[":ünïcödé"],"fn":"NormalizeFolderPath","ok":":ünïcödé","post":true}
+{"args":["line1\nline2a.b.c"],"fn":"NormalizeFolderPath","ok":"line1\nline2a.b.c","post":true}
+{"args":["a😀b😀ca😀b😀c"],"fn":"NormalizeFolderPath","ok":"a😀b😀ca😀b😀c","post":true}
+{"args":["hello worlda:b:c"],"fn":"NormalizeFolderPath","ok":"hello worlda:b:c","post":true}
+{"args":["./x/**/*.jsonemoji 👍🏽 mix"],"fn":"NormalizeFolderPath","ok":"x/**/*.jsonemoji 👍🏽 mix","post":true}
+{"args":["  padded  straße"],"fn":"NormalizeFolderPath","ok":"padded  straße","post":true}
+{"args":["a..b  padded  "],"fn":"NormalizeFolderPath","ok":"a..b  padded","post":true}
+{"args":["ns:key.path  padded  "],"fn":"NormalizeFolderPath","ok":"ns:key.path  padded","post":true}
+{"args":[".leadingemoji 👍🏽 mix"],"fn":"NormalizeFolderPath","ok":".leadingemoji 👍🏽 mix","post":true}
+{"args":["a😀b😀c﻿bom"],"fn":"NormalizeFolderPath","ok":"a😀b😀c﻿bom","post":true}
+{"args":["İstanbulünïcödé"],"fn":"NormalizeFolderPath","ok":"İstanbulünïcödé","post":true}
+{"args":["./x/**/*.jsonns:key.path"],"fn":"NormalizeFolderPath","ok":"x/**/*.jsonns:key.path","post":true}
+{"args":["atab\tseparated"],"fn":"NormalizeFolderPath","ok":"atab\tseparated","post":true}
+{"args":["ΣΊΣΥΦΟΣkey_name-1"],"fn":"NormalizeFolderPath","ok":"ΣΊΣΥΦΟΣkey_name-1","post":true}
+{"args":[":a😀b😀c"],"fn":"NormalizeFolderPath","ok":":a😀b😀c","post":true}
+{"args":["éa:b:c"],"fn":"NormalizeFolderPath","ok":"éa:b:c","post":true}
+{"args":["😀emoji 👍🏽 mix"],"fn":"NormalizeFolderPath","ok":"😀emoji 👍🏽 mix","post":true}
+{"args":["hello worldé"],"fn":"NormalizeFolderPath","ok":"hello worldé","post":true}
+{"args":["./x/**/*.jsonkey_name-1"],"fn":"NormalizeFolderPath","ok":"x/**/*.jsonkey_name-1","post":true}
+{"args":["hello./x/**/*.json"],"fn":"NormalizeFolderPath","ok":"hello./x/**/*.json","post":true}
+{"args":["{name} has {count} itemsHELLO"],"fn":"NormalizeFolderPath","ok":"{name} has {count} itemsHELLO","post":true}
+{"args":["aba😀b😀c"],"fn":"NormalizeFolderPath","ok":"aba😀b😀c","post":true}
+{"args":["HELLOemoji 👍🏽 mix"],"fn":"NormalizeFolderPath","ok":"HELLOemoji 👍🏽 mix","post":true}
+{"args":["key_name-1.leading"],"fn":"NormalizeFolderPath","ok":"key_name-1.leading","post":true}
+{"args":["abcΣΊΣΥΦΟΣ"],"fn":"NormalizeFolderPath","ok":"abcΣΊΣΥΦΟΣ","post":true}
+{"args":["line1\nline2{name} has {count} items"],"fn":"NormalizeFolderPath","ok":"line1\nline2{name} has {count} items","post":true}
+{"args":["ab:"],"fn":"NormalizeFolderPath","ok":"ab:","post":true}
+{"args":["HELLO﻿bom"],"fn":"NormalizeFolderPath","ok":"HELLO﻿bom","post":true}
+{"args":["trailing.ΣΊΣΥΦΟΣ"],"fn":"NormalizeFolderPath","ok":"trailing.ΣΊΣΥΦΟΣ","post":true}
+{"args":["./x/**/*.jsonabc"],"fn":"NormalizeFolderPath","ok":"x/**/*.jsonabc","post":true}
+{"args":["hello worlda.b.c"],"fn":"NormalizeFolderPath","ok":"hello worlda.b.c","post":true}
+{"args":["{name} has {count} items日本語のテキスト"],"fn":"NormalizeFolderPath","ok":"{name} has {count} items日本語のテキスト","post":true}
+{"args":["emoji 👍🏽 mixhello"],"fn":"NormalizeFolderPath","ok":"emoji 👍🏽 mixhello","post":true}
+{"args":["é{name} has {count} items"],"fn":"NormalizeFolderPath","ok":"é{name} has {count} items","post":true}
+{"args":["{name} has {count} itemsé"],"fn":"NormalizeFolderPath","ok":"{name} has {count} itemsé","post":true}
+{"args":["a😀b😀c{name} has {count} items"],"fn":"NormalizeFolderPath","ok":"a😀b😀c{name} has {count} items","post":true}
+{"args":["😀ünïcödé"],"fn":"NormalizeFolderPath","ok":"😀ünïcödé","post":true}
+{"args":["trailing.hello"],"fn":"NormalizeFolderPath","ok":"trailing.hello","post":true}
+{"args":["key_name-1./x/**/*.json"],"fn":"NormalizeFolderPath","ok":"key_name-1./x/**/*.json","post":true}
+{"args":["ns:key.path😀"],"fn":"NormalizeFolderPath","ok":"ns:key.path😀","post":true}
+{"args":["ΣΊΣΥΦΟΣa.b.c"],"fn":"NormalizeFolderPath","ok":"ΣΊΣΥΦΟΣa.b.c","post":true}
+{"args":["étab\tseparated"],"fn":"NormalizeFolderPath","ok":"étab\tseparated","post":true}
+{"args":["tab\tseparated😀"],"fn":"NormalizeFolderPath","ok":"tab\tseparated😀","post":true}
+{"args":["ΣΊΣΥΦΟΣns:key.path"],"fn":"NormalizeFolderPath","ok":"ΣΊΣΥΦΟΣns:key.path","post":true}
+{"args":["😀key_name-1"],"fn":"NormalizeFolderPath","ok":"😀key_name-1","post":true}
+{"args":["ünïcödé.leading"],"fn":"NormalizeFolderPath","ok":"ünïcödé.leading","post":true}
+{"args":["ns:key.pathHELLO"],"fn":"NormalizeFolderPath","ok":"ns:key.pathHELLO","post":true}
+{"args":["{name} has {count} itemsa..b"],"fn":"NormalizeFolderPath","ok":"{name} has {count} itemsa..b","post":true}
+{"args":["hello worldab"],"fn":"NormalizeFolderPath","ok":"hello worldab","post":true}
+{"args":["İstanbulİstanbul"],"fn":"NormalizeFolderPath","ok":"İstanbulİstanbul","post":true}
+{"args":["ΣΊΣΥΦΟΣline1\nline2"],"fn":"NormalizeFolderPath","ok":"ΣΊΣΥΦΟΣline1\nline2","post":true}
+{"args":["abca..b"],"fn":"NormalizeFolderPath","ok":"abca..b","post":true}
+{"args":["日本語のテキストa:b:c"],"fn":"NormalizeFolderPath","ok":"日本語のテキストa:b:c","post":true}
+{"args":["trailing.ünïcödé"],"fn":"NormalizeFolderPath","ok":"trailing.ünïcödé","post":true}
+{"args":["ΣΊΣΥΦΟΣabc"],"fn":"NormalizeFolderPath","ok":"ΣΊΣΥΦΟΣabc","post":true}
+{"args":["src/a/b.tshello"],"fn":"NormalizeFolderPath","ok":"src/a/b.tshello","post":true}
+{"args":["emoji 👍🏽 mixΣΊΣΥΦΟΣ"],"fn":"NormalizeFolderPath","ok":"emoji 👍🏽 mixΣΊΣΥΦΟΣ","post":true}
+{"args":["İstanbulkey_name-1"],"fn":"NormalizeFolderPath","ok":"İstanbulkey_name-1","post":true}
+{"args":["trailing.a..b"],"fn":"NormalizeFolderPath","ok":"trailing.a..b","post":true}
+{"args":["  padded  hello"],"fn":"NormalizeFolderPath","ok":"padded  hello","post":true}
+{"args":["😀.leading"],"fn":"NormalizeFolderPath","ok":"😀.leading","post":true}
+{"args":[":a..b"],"fn":"NormalizeFolderPath","ok":":a..b","post":true}
+{"args":["hello worldemoji 👍🏽 mix"],"fn":"NormalizeFolderPath","ok":"hello worldemoji 👍🏽 mix","post":true}
+{"args":["a..bİstanbul"],"fn":"NormalizeFolderPath","ok":"a..bİstanbul","post":true}
+{"args":["key_name-1emoji 👍🏽 mix"],"fn":"NormalizeFolderPath","ok":"key_name-1emoji 👍🏽 mix","post":true}
+{"args":["a..bsrc/a/b.ts"],"fn":"NormalizeFolderPath","ok":"a..bsrc/a/b.ts","post":true}
+{"args":["hello worlda..b"],"fn":"NormalizeFolderPath","ok":"hello worlda..b","post":true}
+{"args":["Hello Worldünïcödé"],"fn":"NormalizeFolderPath","ok":"Hello Worldünïcödé","post":true}
+{"args":["HELLO{name} has {count} items"],"fn":"NormalizeFolderPath","ok":"HELLO{name} has {count} items","post":true}
+{"args":["abab"],"fn":"NormalizeFolderPath","ok":"abab","post":true}
+{"args":["key_name-1tab\tseparated"],"fn":"NormalizeFolderPath","ok":"key_name-1tab\tseparated","post":true}
+{"args":["İstanbul./x/**/*.json"],"fn":"NormalizeFolderPath","ok":"İstanbul./x/**/*.json","post":true}
+{"args":[":ΣΊΣΥΦΟΣ"],"fn":"NormalizeFolderPath","ok":":ΣΊΣΥΦΟΣ","post":true}
+{"args":["hellostraße"],"fn":"NormalizeFolderPath","ok":"hellostraße","post":true}
+{"args":["Hello World日本語のテキスト"],"fn":"NormalizeFolderPath","ok":"Hello World日本語のテキスト","post":true}
+{"args":["éstraße"],"fn":"NormalizeFolderPath","ok":"éstraße","post":true}
+{"args":["﻿bomHELLO"],"fn":"NormalizeFolderPath","ok":"﻿bomHELLO","post":true}
+{"args":[":./x/**/*.json"],"fn":"NormalizeFolderPath","ok":":./x/**/*.json","post":true}
+{"args":["abca:b:c"],"fn":"NormalizeFolderPath","ok":"abca:b:c","post":true}
+{"args":["a..bab"],"fn":"NormalizeFolderPath","ok":"a..bab","post":true}
+{"args":["straßeline1\nline2"],"fn":"NormalizeFolderPath","ok":"straßeline1\nline2","post":true}
+{"args":["straße:"],"fn":"NormalizeFolderPath","ok":"straße:","post":true}
+{"args":["src/a/b.tsa😀b😀c"],"fn":"NormalizeFolderPath","ok":"src/a/b.tsa😀b😀c","post":true}
+{"args":["a..ba"],"fn":"NormalizeFolderPath","ok":"a..ba","post":true}
+{"args":["helloΣΊΣΥΦΟΣ"],"fn":"NormalizeFolderPath","ok":"helloΣΊΣΥΦΟΣ","post":true}
+{"args":[".leading😀"],"fn":"NormalizeFolderPath","ok":".leading😀","post":true}
+{"args":["abc./x/**/*.json"],"fn":"NormalizeFolderPath","ok":"abc./x/**/*.json","post":true}
+{"args":["a..b😀"],"fn":"NormalizeFolderPath","ok":"a..b😀","post":true}
+{"args":["  padded  ΣΊΣΥΦΟΣ"],"fn":"NormalizeFolderPath","ok":"padded  ΣΊΣΥΦΟΣ","post":true}
+{"args":["a:b:cé"],"fn":"NormalizeFolderPath","ok":"a:b:cé","post":true}
+{"args":["﻿bom😀"],"fn":"NormalizeFolderPath","ok":"﻿bom😀","post":true}
+{"args":["  padded  hello world"],"fn":"NormalizeFolderPath","ok":"padded  hello world","post":true}
+{"args":["Hello Worldhello world"],"fn":"NormalizeFolderPath","ok":"Hello Worldhello world","post":true}
+{"args":["😀hello"],"fn":"NormalizeFolderPath","ok":"😀hello","post":true}
+{"args":["a😀b😀c.leading"],"fn":"NormalizeFolderPath","ok":"a😀b😀c.leading","post":true}
+{"args":["a{name} has {count} items"],"fn":"NormalizeFolderPath","ok":"a{name} has {count} items","post":true}
+{"args":["hellotab\tseparated"],"fn":"NormalizeFolderPath","ok":"hellotab\tseparated","post":true}
+{"args":["{name} has {count} itemsemoji 👍🏽 mix"],"fn":"NormalizeFolderPath","ok":"{name} has {count} itemsemoji 👍🏽 mix","post":true}
+{"args":["étrailing."],"fn":"NormalizeFolderPath","ok":"étrailing.","post":true}
+{"args":[":Hello World"],"fn":"NormalizeFolderPath","ok":":Hello World","post":true}
+{"args":["hello world😀"],"fn":"NormalizeFolderPath","ok":"hello world😀","post":true}
+{"args":[".leading./x/**/*.json"],"fn":"NormalizeFolderPath","ok":".leading./x/**/*.json","post":true}
+{"args":["hello world{name} has {count} items"],"fn":"NormalizeFolderPath","ok":"hello world{name} has {count} items","post":true}
+{"args":["日本語のテキスト﻿bom"],"fn":"NormalizeFolderPath","ok":"日本語のテキスト﻿bom","post":true}
+{"args":["😀ns:key.path"],"fn":"NormalizeFolderPath","ok":"😀ns:key.path","post":true}
+{"args":["hello world日本語のテキスト"],"fn":"NormalizeFolderPath","ok":"hello world日本語のテキスト","post":true}
+{"args":["straße{name} has {count} items"],"fn":"NormalizeFolderPath","ok":"straße{name} has {count} items","post":true}
+{"args":["  padded  .leading"],"fn":"NormalizeFolderPath","ok":"padded  .leading","post":true}
+{"args":["a😀b😀cé"],"fn":"NormalizeFolderPath","ok":"a😀b😀cé","post":true}
+{"args":["emoji 👍🏽 mixemoji 👍🏽 mix"],"fn":"NormalizeFolderPath","ok":"emoji 👍🏽 mixemoji 👍🏽 mix","post":true}
+{"args":["hello worldhello"],"fn":"NormalizeFolderPath","ok":"hello worldhello","post":true}
+{"args":["Hello WorldΣΊΣΥΦΟΣ"],"fn":"NormalizeFolderPath","ok":"Hello WorldΣΊΣΥΦΟΣ","post":true}
+{"args":["a..bé"],"fn":"NormalizeFolderPath","ok":"a..bé","post":true}
+{"args":["./x/**/*.jsontab\tseparated"],"fn":"NormalizeFolderPath","ok":"x/**/*.jsontab\tseparated","post":true}
+{"args":["hello worldstraße"],"fn":"NormalizeFolderPath","ok":"hello worldstraße","post":true}
+{"args":["ΣΊΣΥΦΟΣa"],"fn":"NormalizeFolderPath","ok":"ΣΊΣΥΦΟΣa","post":true}
+{"args":["ΣΊΣΥΦΟΣHELLO"],"fn":"NormalizeFolderPath","ok":"ΣΊΣΥΦΟΣHELLO","post":true}
+{"args":["  padded  abc"],"fn":"NormalizeFolderPath","ok":"padded  abc","post":true}
+{"args":["日本語のテキストa.b.c"],"fn":"NormalizeFolderPath","ok":"日本語のテキストa.b.c","post":true}
+{"args":["a..bHELLO"],"fn":"NormalizeFolderPath","ok":"a..bHELLO","post":true}
+{"args":[".leading  padded  "],"fn":"NormalizeFolderPath","ok":".leading  padded","post":true}
+{"args":["a..btab\tseparated"],"fn":"NormalizeFolderPath","ok":"a..btab\tseparated","post":true}
+{"args":["trailing.key_name-1"],"fn":"NormalizeFolderPath","ok":"trailing.key_name-1","post":true}
+{"args":[":ns:key.path"],"fn":"NormalizeFolderPath","ok":":ns:key.path","post":true}
+{"args":["İstanbulΣΊΣΥΦΟΣ"],"fn":"NormalizeFolderPath","ok":"İstanbulΣΊΣΥΦΟΣ","post":true}
+{"args":["﻿bomabc"],"fn":"NormalizeFolderPath","ok":"﻿bomabc","post":true}
+{"args":["a😀b😀cHello World"],"fn":"NormalizeFolderPath","ok":"a😀b😀cHello World","post":true}
+{"args":[".leadingtab\tseparated"],"fn":"NormalizeFolderPath","ok":".leadingtab\tseparated","post":true}
+{"args":["ésrc/a/b.ts"],"fn":"NormalizeFolderPath","ok":"ésrc/a/b.ts","post":true}
+{"args":["héllo wörld"],"fn":"NormalizeFolderPath","ok":"héllo wörld","post":true}
+{"args":["👍🏽 thumbs"],"fn":"NormalizeFolderPath","ok":"👍🏽 thumbs","post":true}
+{"args":["日本語"],"fn":"NormalizeFolderPath","ok":"日本語","post":true}
+{"args":["ılık ırmak"],"fn":"NormalizeFolderPath","ok":"ılık ırmak","post":true}
+{"args":["👨‍👩‍👧 family"],"fn":"NormalizeFolderPath","ok":"👨‍👩‍👧 family","post":true}
+{"args":["a b"],"fn":"NormalizeFolderPath","ok":"a b","post":true}
+{"args":["a😀b"],"fn":"NormalizeFolderPath","ok":"a😀b","post":true}
+{"args":["a²b x½ y①"],"fn":"NormalizeFolderPath","ok":"a²b x½ y①","post":true}
+{"args":["aⅠb Ⅻ"],"fn":"NormalizeFolderPath","ok":"aⅠb Ⅻ","post":true}
+{"args":["a𐐀b 𝐀bc"],"fn":"NormalizeFolderPath","ok":"a𐐀b 𝐀bc","post":true}
+{"args":["कि ٣٤"],"fn":"NormalizeFolderPath","ok":"कि ٣٤","post":true}
+{"args":[[],{"ProgramFiles(x86)":"{root}/x86"},""],"fn":"PortResolveInstallFolder","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":1}}
+{"args":[[],{"ProgramFiles(x86)":"{root}/x86"},""],"fn":"PortInstallRoot","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":2}}
+{"args":[[],{"ProgramFiles(x86)":"{root}/x86"},"{root}/games/Steam/steam.exe"],"fn":"PortResolveInstallFolder","ok":"{root}/games/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":3}}
+{"args":[[],{"ProgramFiles(x86)":"{root}/x86"},"{root}/games/Steam/steam.exe"],"fn":"PortInstallRoot","ok":"{root}/games/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":4}}
+{"args":[[],{"ProgramFiles(x86)":"{root}/x86"},"steam.exe"],"fn":"PortResolveInstallFolder","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":5}}
+{"args":[[],{"ProgramFiles(x86)":"{root}/x86"},"steam.exe"],"fn":"PortInstallRoot","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":6}}
+{"args":[["games/Steam/steam.exe=x"],{"ProgramFiles(x86)":"{root}/x86"},""],"fn":"PortResolveInstallFolder","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":7}}
+{"args":[["games/Steam/steam.exe=x"],{"ProgramFiles(x86)":"{root}/x86"},""],"fn":"PortInstallRoot","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":8}}
+{"args":[["games/Steam/steam.exe=x"],{"ProgramFiles(x86)":"{root}/x86"},"{root}/games/Steam/steam.exe"],"fn":"PortResolveInstallFolder","ok":"{root}/games/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":9}}
+{"args":[["games/Steam/steam.exe=x"],{"ProgramFiles(x86)":"{root}/x86"},"{root}/games/Steam/steam.exe"],"fn":"PortInstallRoot","ok":"{root}/games/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":10}}
+{"args":[["games/Steam/steam.exe=x"],{"ProgramFiles(x86)":"{root}/x86"},"{root}/games/Steam/steam.exe"],"fn":"PortAccountsRoot","ok":"{root}/games/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":11}}
+{"args":[["games/Steam/steam.exe=x"],{"ProgramFiles(x86)":"{root}/x86"},"steam.exe"],"fn":"PortResolveInstallFolder","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":12}}
+{"args":[["games/Steam/steam.exe=x"],{"ProgramFiles(x86)":"{root}/x86"},"steam.exe"],"fn":"PortInstallRoot","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":13}}
+{"args":[["games/Steam/config/loginusers.vdf=x"],{"ProgramFiles(x86)":"{root}/x86"},""],"fn":"PortResolveInstallFolder","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":14}}
+{"args":[["games/Steam/config/loginusers.vdf=x"],{"ProgramFiles(x86)":"{root}/x86"},""],"fn":"PortInstallRoot","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":15}}
+{"args":[["games/Steam/config/loginusers.vdf=x"],{"ProgramFiles(x86)":"{root}/x86"},"{root}/games/Steam/steam.exe"],"fn":"PortResolveInstallFolder","ok":"{root}/games/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":16}}
+{"args":[["games/Steam/config/loginusers.vdf=x"],{"ProgramFiles(x86)":"{root}/x86"},"{root}/games/Steam/steam.exe"],"fn":"PortInstallRoot","ok":"{root}/games/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":17}}
+{"args":[["games/Steam/config/loginusers.vdf=x"],{"ProgramFiles(x86)":"{root}/x86"},"steam.exe"],"fn":"PortResolveInstallFolder","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":18}}
+{"args":[["games/Steam/config/loginusers.vdf=x"],{"ProgramFiles(x86)":"{root}/x86"},"steam.exe"],"fn":"PortInstallRoot","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":19}}
+{"args":[["games/Steam/steam.exe=x","games/Steam/config/loginusers.vdf=x"],{"ProgramFiles(x86)":"{root}/x86"},""],"fn":"PortResolveInstallFolder","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":20}}
+{"args":[["games/Steam/steam.exe=x","games/Steam/config/loginusers.vdf=x"],{"ProgramFiles(x86)":"{root}/x86"},""],"fn":"PortInstallRoot","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":21}}
+{"args":[["games/Steam/steam.exe=x","games/Steam/config/loginusers.vdf=x"],{"ProgramFiles(x86)":"{root}/x86"},"{root}/games/Steam/steam.exe"],"fn":"PortResolveInstallFolder","ok":"{root}/games/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":22}}
+{"args":[["games/Steam/steam.exe=x","games/Steam/config/loginusers.vdf=x"],{"ProgramFiles(x86)":"{root}/x86"},"{root}/games/Steam/steam.exe"],"fn":"PortInstallRoot","ok":"{root}/games/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":23}}
+{"args":[["games/Steam/steam.exe=x","games/Steam/config/loginusers.vdf=x"],{"ProgramFiles(x86)":"{root}/x86"},"{root}/games/Steam/steam.exe"],"fn":"PortAccountsRoot","ok":"{root}/games/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":24}}
+{"args":[["games/Steam/steam.exe=x","games/Steam/config/loginusers.vdf=x"],{"ProgramFiles(x86)":"{root}/x86"},"steam.exe"],"fn":"PortResolveInstallFolder","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":25}}
+{"args":[["games/Steam/steam.exe=x","games/Steam/config/loginusers.vdf=x"],{"ProgramFiles(x86)":"{root}/x86"},"steam.exe"],"fn":"PortInstallRoot","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":26}}
+{"args":[["games/Steam/config/loginusers.vdf/"],{"ProgramFiles(x86)":"{root}/x86"},""],"fn":"PortResolveInstallFolder","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":27}}
+{"args":[["games/Steam/config/loginusers.vdf/"],{"ProgramFiles(x86)":"{root}/x86"},""],"fn":"PortInstallRoot","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":28}}
+{"args":[["games/Steam/config/loginusers.vdf/"],{"ProgramFiles(x86)":"{root}/x86"},"{root}/games/Steam/steam.exe"],"fn":"PortResolveInstallFolder","ok":"{root}/games/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":29}}
+{"args":[["games/Steam/config/loginusers.vdf/"],{"ProgramFiles(x86)":"{root}/x86"},"{root}/games/Steam/steam.exe"],"fn":"PortInstallRoot","ok":"{root}/games/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":30}}
+{"args":[["games/Steam/config/loginusers.vdf/"],{"ProgramFiles(x86)":"{root}/x86"},"steam.exe"],"fn":"PortResolveInstallFolder","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":31}}
+{"args":[["games/Steam/config/loginusers.vdf/"],{"ProgramFiles(x86)":"{root}/x86"},"steam.exe"],"fn":"PortInstallRoot","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":32}}
+{"args":[["x86/Steam/steam.exe=x"],{"ProgramFiles(x86)":"{root}/x86"},""],"fn":"PortResolveInstallFolder","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":33}}
+{"args":[["x86/Steam/steam.exe=x"],{"ProgramFiles(x86)":"{root}/x86"},""],"fn":"PortInstallRoot","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":34}}
+{"args":[["x86/Steam/steam.exe=x"],{"ProgramFiles(x86)":"{root}/x86"},""],"fn":"PortAccountsRoot","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":35}}
+{"args":[["x86/Steam/steam.exe=x"],{"ProgramFiles(x86)":"{root}/x86"},"{root}/games/Steam/steam.exe"],"fn":"PortResolveInstallFolder","ok":"{root}/games/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":36}}
+{"args":[["x86/Steam/steam.exe=x"],{"ProgramFiles(x86)":"{root}/x86"},"{root}/games/Steam/steam.exe"],"fn":"PortInstallRoot","ok":"{root}/games/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":37}}
+{"args":[["x86/Steam/steam.exe=x"],{"ProgramFiles(x86)":"{root}/x86"},"steam.exe"],"fn":"PortResolveInstallFolder","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":38}}
+{"args":[["x86/Steam/steam.exe=x"],{"ProgramFiles(x86)":"{root}/x86"},"steam.exe"],"fn":"PortInstallRoot","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":39}}
+{"args":[["x86/Steam/steam.exe=x"],{"ProgramFiles(x86)":"{root}/x86"},"steam.exe"],"fn":"PortAccountsRoot","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":40}}
+{"args":[["x86/Steam/steam.exe=x","games/Steam/steam.exe=x"],{"ProgramFiles(x86)":"{root}/x86"},""],"fn":"PortResolveInstallFolder","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":41}}
+{"args":[["x86/Steam/steam.exe=x","games/Steam/steam.exe=x"],{"ProgramFiles(x86)":"{root}/x86"},""],"fn":"PortInstallRoot","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":42}}
+{"args":[["x86/Steam/steam.exe=x","games/Steam/steam.exe=x"],{"ProgramFiles(x86)":"{root}/x86"},""],"fn":"PortAccountsRoot","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":43}}
+{"args":[["x86/Steam/steam.exe=x","games/Steam/steam.exe=x"],{"ProgramFiles(x86)":"{root}/x86"},"{root}/games/Steam/steam.exe"],"fn":"PortResolveInstallFolder","ok":"{root}/games/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":44}}
+{"args":[["x86/Steam/steam.exe=x","games/Steam/steam.exe=x"],{"ProgramFiles(x86)":"{root}/x86"},"{root}/games/Steam/steam.exe"],"fn":"PortInstallRoot","ok":"{root}/games/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":45}}
+{"args":[["x86/Steam/steam.exe=x","games/Steam/steam.exe=x"],{"ProgramFiles(x86)":"{root}/x86"},"{root}/games/Steam/steam.exe"],"fn":"PortAccountsRoot","ok":"{root}/games/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":46}}
+{"args":[["x86/Steam/steam.exe=x","games/Steam/steam.exe=x"],{"ProgramFiles(x86)":"{root}/x86"},"steam.exe"],"fn":"PortResolveInstallFolder","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":47}}
+{"args":[["x86/Steam/steam.exe=x","games/Steam/steam.exe=x"],{"ProgramFiles(x86)":"{root}/x86"},"steam.exe"],"fn":"PortInstallRoot","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":48}}
+{"args":[["x86/Steam/steam.exe=x","games/Steam/steam.exe=x"],{"ProgramFiles(x86)":"{root}/x86"},"steam.exe"],"fn":"PortAccountsRoot","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":49}}
+{"args":[["x86/Steam/steam.exe=x","games/Steam/config/loginusers.vdf=x"],{"ProgramFiles(x86)":"{root}/x86"},""],"fn":"PortResolveInstallFolder","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":50}}
+{"args":[["x86/Steam/steam.exe=x","games/Steam/config/loginusers.vdf=x"],{"ProgramFiles(x86)":"{root}/x86"},""],"fn":"PortInstallRoot","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":51}}
+{"args":[["x86/Steam/steam.exe=x","games/Steam/config/loginusers.vdf=x"],{"ProgramFiles(x86)":"{root}/x86"},""],"fn":"PortAccountsRoot","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":52}}
+{"args":[["x86/Steam/steam.exe=x","games/Steam/config/loginusers.vdf=x"],{"ProgramFiles(x86)":"{root}/x86"},"{root}/games/Steam/steam.exe"],"fn":"PortResolveInstallFolder","ok":"{root}/games/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":53}}
+{"args":[["x86/Steam/steam.exe=x","games/Steam/config/loginusers.vdf=x"],{"ProgramFiles(x86)":"{root}/x86"},"{root}/games/Steam/steam.exe"],"fn":"PortInstallRoot","ok":"{root}/games/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":54}}
+{"args":[["x86/Steam/steam.exe=x","games/Steam/config/loginusers.vdf=x"],{"ProgramFiles(x86)":"{root}/x86"},"steam.exe"],"fn":"PortResolveInstallFolder","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":55}}
+{"args":[["x86/Steam/steam.exe=x","games/Steam/config/loginusers.vdf=x"],{"ProgramFiles(x86)":"{root}/x86"},"steam.exe"],"fn":"PortInstallRoot","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":56}}
+{"args":[["x86/Steam/steam.exe=x","games/Steam/config/loginusers.vdf=x"],{"ProgramFiles(x86)":"{root}/x86"},"steam.exe"],"fn":"PortAccountsRoot","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":57}}
+{"args":[["x86/Steam/steam.exe=x","games/Steam/steam.exe=x","games/Steam/config/loginusers.vdf=x"],{"ProgramFiles(x86)":"{root}/x86"},""],"fn":"PortResolveInstallFolder","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":58}}
+{"args":[["x86/Steam/steam.exe=x","games/Steam/steam.exe=x","games/Steam/config/loginusers.vdf=x"],{"ProgramFiles(x86)":"{root}/x86"},""],"fn":"PortInstallRoot","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":59}}
+{"args":[["x86/Steam/steam.exe=x","games/Steam/steam.exe=x","games/Steam/config/loginusers.vdf=x"],{"ProgramFiles(x86)":"{root}/x86"},""],"fn":"PortAccountsRoot","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":60}}
+{"args":[["x86/Steam/steam.exe=x","games/Steam/steam.exe=x","games/Steam/config/loginusers.vdf=x"],{"ProgramFiles(x86)":"{root}/x86"},"{root}/games/Steam/steam.exe"],"fn":"PortResolveInstallFolder","ok":"{root}/games/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":61}}
+{"args":[["x86/Steam/steam.exe=x","games/Steam/steam.exe=x","games/Steam/config/loginusers.vdf=x"],{"ProgramFiles(x86)":"{root}/x86"},"{root}/games/Steam/steam.exe"],"fn":"PortInstallRoot","ok":"{root}/games/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":62}}
+{"args":[["x86/Steam/steam.exe=x","games/Steam/steam.exe=x","games/Steam/config/loginusers.vdf=x"],{"ProgramFiles(x86)":"{root}/x86"},"{root}/games/Steam/steam.exe"],"fn":"PortAccountsRoot","ok":"{root}/games/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":63}}
+{"args":[["x86/Steam/steam.exe=x","games/Steam/steam.exe=x","games/Steam/config/loginusers.vdf=x"],{"ProgramFiles(x86)":"{root}/x86"},"steam.exe"],"fn":"PortResolveInstallFolder","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":64}}
+{"args":[["x86/Steam/steam.exe=x","games/Steam/steam.exe=x","games/Steam/config/loginusers.vdf=x"],{"ProgramFiles(x86)":"{root}/x86"},"steam.exe"],"fn":"PortInstallRoot","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":65}}
+{"args":[["x86/Steam/steam.exe=x","games/Steam/steam.exe=x","games/Steam/config/loginusers.vdf=x"],{"ProgramFiles(x86)":"{root}/x86"},"steam.exe"],"fn":"PortAccountsRoot","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":66}}
+{"args":[["x86/Steam/steam.exe=x","games/Steam/config/loginusers.vdf/"],{"ProgramFiles(x86)":"{root}/x86"},""],"fn":"PortResolveInstallFolder","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":67}}
+{"args":[["x86/Steam/steam.exe=x","games/Steam/config/loginusers.vdf/"],{"ProgramFiles(x86)":"{root}/x86"},""],"fn":"PortInstallRoot","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":68}}
+{"args":[["x86/Steam/steam.exe=x","games/Steam/config/loginusers.vdf/"],{"ProgramFiles(x86)":"{root}/x86"},""],"fn":"PortAccountsRoot","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":69}}
+{"args":[["x86/Steam/steam.exe=x","games/Steam/config/loginusers.vdf/"],{"ProgramFiles(x86)":"{root}/x86"},"{root}/games/Steam/steam.exe"],"fn":"PortResolveInstallFolder","ok":"{root}/games/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":70}}
+{"args":[["x86/Steam/steam.exe=x","games/Steam/config/loginusers.vdf/"],{"ProgramFiles(x86)":"{root}/x86"},"{root}/games/Steam/steam.exe"],"fn":"PortInstallRoot","ok":"{root}/games/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":71}}
+{"args":[["x86/Steam/steam.exe=x","games/Steam/config/loginusers.vdf/"],{"ProgramFiles(x86)":"{root}/x86"},"steam.exe"],"fn":"PortResolveInstallFolder","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":72}}
+{"args":[["x86/Steam/steam.exe=x","games/Steam/config/loginusers.vdf/"],{"ProgramFiles(x86)":"{root}/x86"},"steam.exe"],"fn":"PortInstallRoot","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":73}}
+{"args":[["x86/Steam/steam.exe=x","games/Steam/config/loginusers.vdf/"],{"ProgramFiles(x86)":"{root}/x86"},"steam.exe"],"fn":"PortAccountsRoot","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":74}}
+{"args":[["x86/Steam/config/loginusers.vdf=x"],{"ProgramFiles(x86)":"{root}/x86"},""],"fn":"PortResolveInstallFolder","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":75}}
+{"args":[["x86/Steam/config/loginusers.vdf=x"],{"ProgramFiles(x86)":"{root}/x86"},""],"fn":"PortInstallRoot","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":76}}
+{"args":[["x86/Steam/config/loginusers.vdf=x"],{"ProgramFiles(x86)":"{root}/x86"},"{root}/games/Steam/steam.exe"],"fn":"PortResolveInstallFolder","ok":"{root}/games/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":77}}
+{"args":[["x86/Steam/config/loginusers.vdf=x"],{"ProgramFiles(x86)":"{root}/x86"},"{root}/games/Steam/steam.exe"],"fn":"PortInstallRoot","ok":"{root}/games/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":78}}
+{"args":[["x86/Steam/config/loginusers.vdf=x"],{"ProgramFiles(x86)":"{root}/x86"},"steam.exe"],"fn":"PortResolveInstallFolder","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":79}}
+{"args":[["x86/Steam/config/loginusers.vdf=x"],{"ProgramFiles(x86)":"{root}/x86"},"steam.exe"],"fn":"PortInstallRoot","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":80}}
+{"args":[["x86/Steam/config/loginusers.vdf=x","games/Steam/steam.exe=x"],{"ProgramFiles(x86)":"{root}/x86"},""],"fn":"PortResolveInstallFolder","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":81}}
+{"args":[["x86/Steam/config/loginusers.vdf=x","games/Steam/steam.exe=x"],{"ProgramFiles(x86)":"{root}/x86"},""],"fn":"PortInstallRoot","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":82}}
+{"args":[["x86/Steam/config/loginusers.vdf=x","games/Steam/steam.exe=x"],{"ProgramFiles(x86)":"{root}/x86"},"{root}/games/Steam/steam.exe"],"fn":"PortResolveInstallFolder","ok":"{root}/games/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":83}}
+{"args":[["x86/Steam/config/loginusers.vdf=x","games/Steam/steam.exe=x"],{"ProgramFiles(x86)":"{root}/x86"},"{root}/games/Steam/steam.exe"],"fn":"PortInstallRoot","ok":"{root}/games/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":84}}
+{"args":[["x86/Steam/config/loginusers.vdf=x","games/Steam/steam.exe=x"],{"ProgramFiles(x86)":"{root}/x86"},"steam.exe"],"fn":"PortResolveInstallFolder","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":85}}
+{"args":[["x86/Steam/config/loginusers.vdf=x","games/Steam/steam.exe=x"],{"ProgramFiles(x86)":"{root}/x86"},"steam.exe"],"fn":"PortInstallRoot","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":86}}
+{"args":[["x86/Steam/config/loginusers.vdf=x","games/Steam/config/loginusers.vdf=x"],{"ProgramFiles(x86)":"{root}/x86"},""],"fn":"PortResolveInstallFolder","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":87}}
+{"args":[["x86/Steam/config/loginusers.vdf=x","games/Steam/config/loginusers.vdf=x"],{"ProgramFiles(x86)":"{root}/x86"},""],"fn":"PortInstallRoot","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":88}}
+{"args":[["x86/Steam/config/loginusers.vdf=x","games/Steam/config/loginusers.vdf=x"],{"ProgramFiles(x86)":"{root}/x86"},"{root}/games/Steam/steam.exe"],"fn":"PortResolveInstallFolder","ok":"{root}/games/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":89}}
+{"args":[["x86/Steam/config/loginusers.vdf=x","games/Steam/config/loginusers.vdf=x"],{"ProgramFiles(x86)":"{root}/x86"},"{root}/games/Steam/steam.exe"],"fn":"PortInstallRoot","ok":"{root}/games/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":90}}
+{"args":[["x86/Steam/config/loginusers.vdf=x","games/Steam/config/loginusers.vdf=x"],{"ProgramFiles(x86)":"{root}/x86"},"steam.exe"],"fn":"PortResolveInstallFolder","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":91}}
+{"args":[["x86/Steam/config/loginusers.vdf=x","games/Steam/config/loginusers.vdf=x"],{"ProgramFiles(x86)":"{root}/x86"},"steam.exe"],"fn":"PortInstallRoot","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":92}}
+{"args":[["x86/Steam/config/loginusers.vdf=x","games/Steam/steam.exe=x","games/Steam/config/loginusers.vdf=x"],{"ProgramFiles(x86)":"{root}/x86"},""],"fn":"PortResolveInstallFolder","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":93}}
+{"args":[["x86/Steam/config/loginusers.vdf=x","games/Steam/steam.exe=x","games/Steam/config/loginusers.vdf=x"],{"ProgramFiles(x86)":"{root}/x86"},""],"fn":"PortInstallRoot","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":94}}
+{"args":[["x86/Steam/config/loginusers.vdf=x","games/Steam/steam.exe=x","games/Steam/config/loginusers.vdf=x"],{"ProgramFiles(x86)":"{root}/x86"},"{root}/games/Steam/steam.exe"],"fn":"PortResolveInstallFolder","ok":"{root}/games/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":95}}
+{"args":[["x86/Steam/config/loginusers.vdf=x","games/Steam/steam.exe=x","games/Steam/config/loginusers.vdf=x"],{"ProgramFiles(x86)":"{root}/x86"},"{root}/games/Steam/steam.exe"],"fn":"PortInstallRoot","ok":"{root}/games/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":96}}
+{"args":[["x86/Steam/config/loginusers.vdf=x","games/Steam/steam.exe=x","games/Steam/config/loginusers.vdf=x"],{"ProgramFiles(x86)":"{root}/x86"},"{root}/games/Steam/steam.exe"],"fn":"PortAccountsRoot","ok":"{root}/games/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":97}}
+{"args":[["x86/Steam/config/loginusers.vdf=x","games/Steam/steam.exe=x","games/Steam/config/loginusers.vdf=x"],{"ProgramFiles(x86)":"{root}/x86"},"steam.exe"],"fn":"PortResolveInstallFolder","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":98}}
+{"args":[["x86/Steam/config/loginusers.vdf=x","games/Steam/steam.exe=x","games/Steam/config/loginusers.vdf=x"],{"ProgramFiles(x86)":"{root}/x86"},"steam.exe"],"fn":"PortInstallRoot","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":99}}
+{"args":[["x86/Steam/config/loginusers.vdf=x","games/Steam/config/loginusers.vdf/"],{"ProgramFiles(x86)":"{root}/x86"},""],"fn":"PortResolveInstallFolder","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":100}}
+{"args":[["x86/Steam/config/loginusers.vdf=x","games/Steam/config/loginusers.vdf/"],{"ProgramFiles(x86)":"{root}/x86"},""],"fn":"PortInstallRoot","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":101}}
+{"args":[["x86/Steam/config/loginusers.vdf=x","games/Steam/config/loginusers.vdf/"],{"ProgramFiles(x86)":"{root}/x86"},"{root}/games/Steam/steam.exe"],"fn":"PortResolveInstallFolder","ok":"{root}/games/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":102}}
+{"args":[["x86/Steam/config/loginusers.vdf=x","games/Steam/config/loginusers.vdf/"],{"ProgramFiles(x86)":"{root}/x86"},"{root}/games/Steam/steam.exe"],"fn":"PortInstallRoot","ok":"{root}/games/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":103}}
+{"args":[["x86/Steam/config/loginusers.vdf=x","games/Steam/config/loginusers.vdf/"],{"ProgramFiles(x86)":"{root}/x86"},"steam.exe"],"fn":"PortResolveInstallFolder","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":104}}
+{"args":[["x86/Steam/config/loginusers.vdf=x","games/Steam/config/loginusers.vdf/"],{"ProgramFiles(x86)":"{root}/x86"},"steam.exe"],"fn":"PortInstallRoot","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":105}}
+{"args":[["x86/Steam/steam.exe=x","x86/Steam/config/loginusers.vdf=x"],{"ProgramFiles(x86)":"{root}/x86"},""],"fn":"PortResolveInstallFolder","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":106}}
+{"args":[["x86/Steam/steam.exe=x","x86/Steam/config/loginusers.vdf=x"],{"ProgramFiles(x86)":"{root}/x86"},""],"fn":"PortInstallRoot","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":107}}
+{"args":[["x86/Steam/steam.exe=x","x86/Steam/config/loginusers.vdf=x"],{"ProgramFiles(x86)":"{root}/x86"},""],"fn":"PortAccountsRoot","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":108}}
+{"args":[["x86/Steam/steam.exe=x","x86/Steam/config/loginusers.vdf=x"],{"ProgramFiles(x86)":"{root}/x86"},"{root}/games/Steam/steam.exe"],"fn":"PortResolveInstallFolder","ok":"{root}/games/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":109}}
+{"args":[["x86/Steam/steam.exe=x","x86/Steam/config/loginusers.vdf=x"],{"ProgramFiles(x86)":"{root}/x86"},"{root}/games/Steam/steam.exe"],"fn":"PortInstallRoot","ok":"{root}/games/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":110}}
+{"args":[["x86/Steam/steam.exe=x","x86/Steam/config/loginusers.vdf=x"],{"ProgramFiles(x86)":"{root}/x86"},"{root}/games/Steam/steam.exe"],"fn":"PortAccountsRoot","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":111}}
+{"args":[["x86/Steam/steam.exe=x","x86/Steam/config/loginusers.vdf=x"],{"ProgramFiles(x86)":"{root}/x86"},"steam.exe"],"fn":"PortResolveInstallFolder","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":112}}
+{"args":[["x86/Steam/steam.exe=x","x86/Steam/config/loginusers.vdf=x"],{"ProgramFiles(x86)":"{root}/x86"},"steam.exe"],"fn":"PortInstallRoot","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":113}}
+{"args":[["x86/Steam/steam.exe=x","x86/Steam/config/loginusers.vdf=x"],{"ProgramFiles(x86)":"{root}/x86"},"steam.exe"],"fn":"PortAccountsRoot","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":114}}
+{"args":[["x86/Steam/steam.exe=x","x86/Steam/config/loginusers.vdf=x","games/Steam/steam.exe=x"],{"ProgramFiles(x86)":"{root}/x86"},""],"fn":"PortResolveInstallFolder","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":115}}
+{"args":[["x86/Steam/steam.exe=x","x86/Steam/config/loginusers.vdf=x","games/Steam/steam.exe=x"],{"ProgramFiles(x86)":"{root}/x86"},""],"fn":"PortInstallRoot","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":116}}
+{"args":[["x86/Steam/steam.exe=x","x86/Steam/config/loginusers.vdf=x","games/Steam/steam.exe=x"],{"ProgramFiles(x86)":"{root}/x86"},""],"fn":"PortAccountsRoot","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":117}}
+{"args":[["x86/Steam/steam.exe=x","x86/Steam/config/loginusers.vdf=x","games/Steam/steam.exe=x"],{"ProgramFiles(x86)":"{root}/x86"},"{root}/games/Steam/steam.exe"],"fn":"PortResolveInstallFolder","ok":"{root}/games/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":118}}
+{"args":[["x86/Steam/steam.exe=x","x86/Steam/config/loginusers.vdf=x","games/Steam/steam.exe=x"],{"ProgramFiles(x86)":"{root}/x86"},"{root}/games/Steam/steam.exe"],"fn":"PortInstallRoot","ok":"{root}/games/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":119}}
+{"args":[["x86/Steam/steam.exe=x","x86/Steam/config/loginusers.vdf=x","games/Steam/steam.exe=x"],{"ProgramFiles(x86)":"{root}/x86"},"{root}/games/Steam/steam.exe"],"fn":"PortAccountsRoot","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":120}}
+{"args":[["x86/Steam/steam.exe=x","x86/Steam/config/loginusers.vdf=x","games/Steam/steam.exe=x"],{"ProgramFiles(x86)":"{root}/x86"},"steam.exe"],"fn":"PortResolveInstallFolder","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":121}}
+{"args":[["x86/Steam/steam.exe=x","x86/Steam/config/loginusers.vdf=x","games/Steam/steam.exe=x"],{"ProgramFiles(x86)":"{root}/x86"},"steam.exe"],"fn":"PortInstallRoot","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":122}}
+{"args":[["x86/Steam/steam.exe=x","x86/Steam/config/loginusers.vdf=x","games/Steam/steam.exe=x"],{"ProgramFiles(x86)":"{root}/x86"},"steam.exe"],"fn":"PortAccountsRoot","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":123}}
+{"args":[["x86/Steam/steam.exe=x","x86/Steam/config/loginusers.vdf=x","games/Steam/config/loginusers.vdf=x"],{"ProgramFiles(x86)":"{root}/x86"},""],"fn":"PortResolveInstallFolder","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":124}}
+{"args":[["x86/Steam/steam.exe=x","x86/Steam/config/loginusers.vdf=x","games/Steam/config/loginusers.vdf=x"],{"ProgramFiles(x86)":"{root}/x86"},""],"fn":"PortInstallRoot","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":125}}
+{"args":[["x86/Steam/steam.exe=x","x86/Steam/config/loginusers.vdf=x","games/Steam/config/loginusers.vdf=x"],{"ProgramFiles(x86)":"{root}/x86"},""],"fn":"PortAccountsRoot","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":126}}
+{"args":[["x86/Steam/steam.exe=x","x86/Steam/config/loginusers.vdf=x","games/Steam/config/loginusers.vdf=x"],{"ProgramFiles(x86)":"{root}/x86"},"{root}/games/Steam/steam.exe"],"fn":"PortResolveInstallFolder","ok":"{root}/games/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":127}}
+{"args":[["x86/Steam/steam.exe=x","x86/Steam/config/loginusers.vdf=x","games/Steam/config/loginusers.vdf=x"],{"ProgramFiles(x86)":"{root}/x86"},"{root}/games/Steam/steam.exe"],"fn":"PortInstallRoot","ok":"{root}/games/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":128}}
+{"args":[["x86/Steam/steam.exe=x","x86/Steam/config/loginusers.vdf=x","games/Steam/config/loginusers.vdf=x"],{"ProgramFiles(x86)":"{root}/x86"},"steam.exe"],"fn":"PortResolveInstallFolder","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":129}}
+{"args":[["x86/Steam/steam.exe=x","x86/Steam/config/loginusers.vdf=x","games/Steam/config/loginusers.vdf=x"],{"ProgramFiles(x86)":"{root}/x86"},"steam.exe"],"fn":"PortInstallRoot","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":130}}
+{"args":[["x86/Steam/steam.exe=x","x86/Steam/config/loginusers.vdf=x","games/Steam/config/loginusers.vdf=x"],{"ProgramFiles(x86)":"{root}/x86"},"steam.exe"],"fn":"PortAccountsRoot","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":131}}
+{"args":[["x86/Steam/steam.exe=x","x86/Steam/config/loginusers.vdf=x","games/Steam/steam.exe=x","games/Steam/config/loginusers.vdf=x"],{"ProgramFiles(x86)":"{root}/x86"},""],"fn":"PortResolveInstallFolder","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":132}}
+{"args":[["x86/Steam/steam.exe=x","x86/Steam/config/loginusers.vdf=x","games/Steam/steam.exe=x","games/Steam/config/loginusers.vdf=x"],{"ProgramFiles(x86)":"{root}/x86"},""],"fn":"PortInstallRoot","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":133}}
+{"args":[["x86/Steam/steam.exe=x","x86/Steam/config/loginusers.vdf=x","games/Steam/steam.exe=x","games/Steam/config/loginusers.vdf=x"],{"ProgramFiles(x86)":"{root}/x86"},""],"fn":"PortAccountsRoot","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":134}}
+{"args":[["x86/Steam/steam.exe=x","x86/Steam/config/loginusers.vdf=x","games/Steam/steam.exe=x","games/Steam/config/loginusers.vdf=x"],{"ProgramFiles(x86)":"{root}/x86"},"{root}/games/Steam/steam.exe"],"fn":"PortResolveInstallFolder","ok":"{root}/games/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":135}}
+{"args":[["x86/Steam/steam.exe=x","x86/Steam/config/loginusers.vdf=x","games/Steam/steam.exe=x","games/Steam/config/loginusers.vdf=x"],{"ProgramFiles(x86)":"{root}/x86"},"{root}/games/Steam/steam.exe"],"fn":"PortInstallRoot","ok":"{root}/games/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":136}}
+{"args":[["x86/Steam/steam.exe=x","x86/Steam/config/loginusers.vdf=x","games/Steam/steam.exe=x","games/Steam/config/loginusers.vdf=x"],{"ProgramFiles(x86)":"{root}/x86"},"{root}/games/Steam/steam.exe"],"fn":"PortAccountsRoot","ok":"{root}/games/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":137}}
+{"args":[["x86/Steam/steam.exe=x","x86/Steam/config/loginusers.vdf=x","games/Steam/steam.exe=x","games/Steam/config/loginusers.vdf=x"],{"ProgramFiles(x86)":"{root}/x86"},"steam.exe"],"fn":"PortResolveInstallFolder","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":138}}
+{"args":[["x86/Steam/steam.exe=x","x86/Steam/config/loginusers.vdf=x","games/Steam/steam.exe=x","games/Steam/config/loginusers.vdf=x"],{"ProgramFiles(x86)":"{root}/x86"},"steam.exe"],"fn":"PortInstallRoot","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":139}}
+{"args":[["x86/Steam/steam.exe=x","x86/Steam/config/loginusers.vdf=x","games/Steam/steam.exe=x","games/Steam/config/loginusers.vdf=x"],{"ProgramFiles(x86)":"{root}/x86"},"steam.exe"],"fn":"PortAccountsRoot","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":140}}
+{"args":[["x86/Steam/steam.exe=x","x86/Steam/config/loginusers.vdf=x","games/Steam/config/loginusers.vdf/"],{"ProgramFiles(x86)":"{root}/x86"},""],"fn":"PortResolveInstallFolder","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":141}}
+{"args":[["x86/Steam/steam.exe=x","x86/Steam/config/loginusers.vdf=x","games/Steam/config/loginusers.vdf/"],{"ProgramFiles(x86)":"{root}/x86"},""],"fn":"PortInstallRoot","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":142}}
+{"args":[["x86/Steam/steam.exe=x","x86/Steam/config/loginusers.vdf=x","games/Steam/config/loginusers.vdf/"],{"ProgramFiles(x86)":"{root}/x86"},""],"fn":"PortAccountsRoot","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":143}}
+{"args":[["x86/Steam/steam.exe=x","x86/Steam/config/loginusers.vdf=x","games/Steam/config/loginusers.vdf/"],{"ProgramFiles(x86)":"{root}/x86"},"{root}/games/Steam/steam.exe"],"fn":"PortResolveInstallFolder","ok":"{root}/games/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":144}}
+{"args":[["x86/Steam/steam.exe=x","x86/Steam/config/loginusers.vdf=x","games/Steam/config/loginusers.vdf/"],{"ProgramFiles(x86)":"{root}/x86"},"{root}/games/Steam/steam.exe"],"fn":"PortInstallRoot","ok":"{root}/games/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":145}}
+{"args":[["x86/Steam/steam.exe=x","x86/Steam/config/loginusers.vdf=x","games/Steam/config/loginusers.vdf/"],{"ProgramFiles(x86)":"{root}/x86"},"{root}/games/Steam/steam.exe"],"fn":"PortAccountsRoot","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":146}}
+{"args":[["x86/Steam/steam.exe=x","x86/Steam/config/loginusers.vdf=x","games/Steam/config/loginusers.vdf/"],{"ProgramFiles(x86)":"{root}/x86"},"steam.exe"],"fn":"PortResolveInstallFolder","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":147}}
+{"args":[["x86/Steam/steam.exe=x","x86/Steam/config/loginusers.vdf=x","games/Steam/config/loginusers.vdf/"],{"ProgramFiles(x86)":"{root}/x86"},"steam.exe"],"fn":"PortInstallRoot","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":148}}
+{"args":[["x86/Steam/steam.exe=x","x86/Steam/config/loginusers.vdf=x","games/Steam/config/loginusers.vdf/"],{"ProgramFiles(x86)":"{root}/x86"},"steam.exe"],"fn":"PortAccountsRoot","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":149}}
+{"args":[["x86/Steam/config/loginusers.vdf/"],{"ProgramFiles(x86)":"{root}/x86"},""],"fn":"PortResolveInstallFolder","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":150}}
+{"args":[["x86/Steam/config/loginusers.vdf/"],{"ProgramFiles(x86)":"{root}/x86"},""],"fn":"PortInstallRoot","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":151}}
+{"args":[["x86/Steam/config/loginusers.vdf/"],{"ProgramFiles(x86)":"{root}/x86"},"{root}/games/Steam/steam.exe"],"fn":"PortResolveInstallFolder","ok":"{root}/games/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":152}}
+{"args":[["x86/Steam/config/loginusers.vdf/"],{"ProgramFiles(x86)":"{root}/x86"},"{root}/games/Steam/steam.exe"],"fn":"PortInstallRoot","ok":"{root}/games/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":153}}
+{"args":[["x86/Steam/config/loginusers.vdf/"],{"ProgramFiles(x86)":"{root}/x86"},"steam.exe"],"fn":"PortResolveInstallFolder","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":154}}
+{"args":[["x86/Steam/config/loginusers.vdf/"],{"ProgramFiles(x86)":"{root}/x86"},"steam.exe"],"fn":"PortInstallRoot","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":155}}
+{"args":[["x86/Steam/config/loginusers.vdf/","games/Steam/steam.exe=x"],{"ProgramFiles(x86)":"{root}/x86"},""],"fn":"PortResolveInstallFolder","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":156}}
+{"args":[["x86/Steam/config/loginusers.vdf/","games/Steam/steam.exe=x"],{"ProgramFiles(x86)":"{root}/x86"},""],"fn":"PortInstallRoot","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":157}}
+{"args":[["x86/Steam/config/loginusers.vdf/","games/Steam/steam.exe=x"],{"ProgramFiles(x86)":"{root}/x86"},"{root}/games/Steam/steam.exe"],"fn":"PortResolveInstallFolder","ok":"{root}/games/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":158}}
+{"args":[["x86/Steam/config/loginusers.vdf/","games/Steam/steam.exe=x"],{"ProgramFiles(x86)":"{root}/x86"},"{root}/games/Steam/steam.exe"],"fn":"PortInstallRoot","ok":"{root}/games/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":159}}
+{"args":[["x86/Steam/config/loginusers.vdf/","games/Steam/steam.exe=x"],{"ProgramFiles(x86)":"{root}/x86"},"{root}/games/Steam/steam.exe"],"fn":"PortAccountsRoot","ok":"{root}/games/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":160}}
+{"args":[["x86/Steam/config/loginusers.vdf/","games/Steam/steam.exe=x"],{"ProgramFiles(x86)":"{root}/x86"},"steam.exe"],"fn":"PortResolveInstallFolder","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":161}}
+{"args":[["x86/Steam/config/loginusers.vdf/","games/Steam/steam.exe=x"],{"ProgramFiles(x86)":"{root}/x86"},"steam.exe"],"fn":"PortInstallRoot","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":162}}
+{"args":[["x86/Steam/config/loginusers.vdf/","games/Steam/config/loginusers.vdf=x"],{"ProgramFiles(x86)":"{root}/x86"},""],"fn":"PortResolveInstallFolder","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":163}}
+{"args":[["x86/Steam/config/loginusers.vdf/","games/Steam/config/loginusers.vdf=x"],{"ProgramFiles(x86)":"{root}/x86"},""],"fn":"PortInstallRoot","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":164}}
+{"args":[["x86/Steam/config/loginusers.vdf/","games/Steam/config/loginusers.vdf=x"],{"ProgramFiles(x86)":"{root}/x86"},"{root}/games/Steam/steam.exe"],"fn":"PortResolveInstallFolder","ok":"{root}/games/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":165}}
+{"args":[["x86/Steam/config/loginusers.vdf/","games/Steam/config/loginusers.vdf=x"],{"ProgramFiles(x86)":"{root}/x86"},"{root}/games/Steam/steam.exe"],"fn":"PortInstallRoot","ok":"{root}/games/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":166}}
+{"args":[["x86/Steam/config/loginusers.vdf/","games/Steam/config/loginusers.vdf=x"],{"ProgramFiles(x86)":"{root}/x86"},"steam.exe"],"fn":"PortResolveInstallFolder","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":167}}
+{"args":[["x86/Steam/config/loginusers.vdf/","games/Steam/config/loginusers.vdf=x"],{"ProgramFiles(x86)":"{root}/x86"},"steam.exe"],"fn":"PortInstallRoot","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":168}}
+{"args":[["x86/Steam/config/loginusers.vdf/","games/Steam/steam.exe=x","games/Steam/config/loginusers.vdf=x"],{"ProgramFiles(x86)":"{root}/x86"},""],"fn":"PortResolveInstallFolder","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":169}}
+{"args":[["x86/Steam/config/loginusers.vdf/","games/Steam/steam.exe=x","games/Steam/config/loginusers.vdf=x"],{"ProgramFiles(x86)":"{root}/x86"},""],"fn":"PortInstallRoot","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":170}}
+{"args":[["x86/Steam/config/loginusers.vdf/","games/Steam/steam.exe=x","games/Steam/config/loginusers.vdf=x"],{"ProgramFiles(x86)":"{root}/x86"},"{root}/games/Steam/steam.exe"],"fn":"PortResolveInstallFolder","ok":"{root}/games/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":171}}
+{"args":[["x86/Steam/config/loginusers.vdf/","games/Steam/steam.exe=x","games/Steam/config/loginusers.vdf=x"],{"ProgramFiles(x86)":"{root}/x86"},"{root}/games/Steam/steam.exe"],"fn":"PortInstallRoot","ok":"{root}/games/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":172}}
+{"args":[["x86/Steam/config/loginusers.vdf/","games/Steam/steam.exe=x","games/Steam/config/loginusers.vdf=x"],{"ProgramFiles(x86)":"{root}/x86"},"{root}/games/Steam/steam.exe"],"fn":"PortAccountsRoot","ok":"{root}/games/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":173}}
+{"args":[["x86/Steam/config/loginusers.vdf/","games/Steam/steam.exe=x","games/Steam/config/loginusers.vdf=x"],{"ProgramFiles(x86)":"{root}/x86"},"steam.exe"],"fn":"PortResolveInstallFolder","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":174}}
+{"args":[["x86/Steam/config/loginusers.vdf/","games/Steam/steam.exe=x","games/Steam/config/loginusers.vdf=x"],{"ProgramFiles(x86)":"{root}/x86"},"steam.exe"],"fn":"PortInstallRoot","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":175}}
+{"args":[["x86/Steam/config/loginusers.vdf/","games/Steam/config/loginusers.vdf/"],{"ProgramFiles(x86)":"{root}/x86"},""],"fn":"PortResolveInstallFolder","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":176}}
+{"args":[["x86/Steam/config/loginusers.vdf/","games/Steam/config/loginusers.vdf/"],{"ProgramFiles(x86)":"{root}/x86"},""],"fn":"PortInstallRoot","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":177}}
+{"args":[["x86/Steam/config/loginusers.vdf/","games/Steam/config/loginusers.vdf/"],{"ProgramFiles(x86)":"{root}/x86"},"{root}/games/Steam/steam.exe"],"fn":"PortResolveInstallFolder","ok":"{root}/games/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":178}}
+{"args":[["x86/Steam/config/loginusers.vdf/","games/Steam/config/loginusers.vdf/"],{"ProgramFiles(x86)":"{root}/x86"},"{root}/games/Steam/steam.exe"],"fn":"PortInstallRoot","ok":"{root}/games/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":179}}
+{"args":[["x86/Steam/config/loginusers.vdf/","games/Steam/config/loginusers.vdf/"],{"ProgramFiles(x86)":"{root}/x86"},"steam.exe"],"fn":"PortResolveInstallFolder","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":180}}
+{"args":[["x86/Steam/config/loginusers.vdf/","games/Steam/config/loginusers.vdf/"],{"ProgramFiles(x86)":"{root}/x86"},"steam.exe"],"fn":"PortInstallRoot","ok":"{root}/x86/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":181}}
+{"args":[{"ProgramFiles(x86)":"{root}/x86"},""],"fn":"PortSteamRootCandidates","ok":["{root}/x86/Steam"],"post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":182}}
+{"args":[{"ProgramFiles(x86)":"{root}/x86"}," "],"fn":"PortSteamRootCandidates","ok":["{root}/x86/Steam"],"post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":183}}
+{"args":[{"ProgramFiles(x86)":"{root}/x86"},"steam.exe"],"fn":"PortSteamRootCandidates","ok":["{root}/x86/Steam"],"post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":184}}
+{"args":[{"ProgramFiles(x86)":"{root}/x86"},"./steam.exe"],"fn":"PortSteamRootCandidates","ok":["{root}/x86/Steam"],"post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":185}}
+{"args":[{"ProgramFiles(x86)":"{root}/x86"},"{root}/games/Steam/steam.exe"],"fn":"PortSteamRootCandidates","ok":["{root}/games/Steam","{root}/x86/Steam"],"post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":186}}
+{"args":[{"ProgramFiles(x86)":"{root}/x86"},"{root}/x86/Steam/steam.exe"],"fn":"PortSteamRootCandidates","ok":["{root}/x86/Steam"],"post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":187}}
+{"args":[{"ProgramFiles(x86)":"{root}/x86"}," {root}/games//Steam/../Steam/steam.exe "],"fn":"PortSteamRootCandidates","ok":["{root}/games/Steam","{root}/x86/Steam"],"post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":188}}
+{"args":[{"ProgramFiles(x86)":"{root}/x86"},"/steam.exe"],"fn":"PortSteamRootCandidates","ok":["/","{root}/x86/Steam"],"post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":189}}
+{"args":[{},""],"fn":"PortSteamRootCandidates","ok":null,"post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":190}}
+{"args":[[],{"ProgramFiles(x86)":"{root}/x86"}],"fn":"PortSteamExeFromCatalog","ok":"","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":191}}
+{"args":[[],"/steam.exe"],"fn":"PortFileExists","ok":false,"post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":192}}
+{"args":[[],"{root}/games/Steam/steam.exe"],"fn":"PortFileExists","ok":false,"post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":193}}
+{"args":[[],"{root}/x86/Steam/steam.exe"],"fn":"PortFileExists","ok":false,"post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":194}}
+{"args":[["games/Steam/steam.exe=x"],{"ProgramFiles(x86)":"{root}/x86"}],"fn":"PortSteamExeFromCatalog","ok":"","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":195}}
+{"args":[["games/Steam/steam.exe=x"],"/steam.exe"],"fn":"PortFileExists","ok":false,"post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":196}}
+{"args":[["games/Steam/steam.exe=x"],"{root}/games/Steam/steam.exe"],"fn":"PortFileExists","ok":true,"post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":197}}
+{"args":[["games/Steam/steam.exe=x"],{"ProgramFiles(x86)":"{root}/x86"},"{root}/games/Steam"],"fn":"PortSteamExePath","ok":"{root}/games/Steam/steam.exe","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":198}}
+{"args":[["games/Steam/steam.exe=x"],"{root}/x86/Steam/steam.exe"],"fn":"PortFileExists","ok":false,"post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":199}}
+{"args":[["x86/Steam/steam.exe=x"],{"ProgramFiles(x86)":"{root}/x86"}],"fn":"PortSteamExeFromCatalog","ok":"{root}/x86/Steam/steam.exe","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":200}}
+{"args":[["x86/Steam/steam.exe=x"],"/steam.exe"],"fn":"PortFileExists","ok":false,"post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":201}}
+{"args":[["x86/Steam/steam.exe=x"],"{root}/games/Steam/steam.exe"],"fn":"PortFileExists","ok":false,"post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":202}}
+{"args":[["x86/Steam/steam.exe=x"],{"ProgramFiles(x86)":"{root}/x86"},"{root}/games/Steam"],"fn":"PortSteamExePath","ok":"{root}/x86/Steam/steam.exe","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":203}}
+{"args":[["x86/Steam/steam.exe=x"],"{root}/x86/Steam/steam.exe"],"fn":"PortFileExists","ok":true,"post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":204}}
+{"args":[["x86/Steam/steam.exe=x"],{"ProgramFiles(x86)":"{root}/x86"},"{root}/x86/Steam"],"fn":"PortSteamExePath","ok":"{root}/x86/Steam/steam.exe","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":205}}
+{"args":[["games/Steam/steam.exe=x","x86/Steam/steam.exe=x"],{"ProgramFiles(x86)":"{root}/x86"}],"fn":"PortSteamExeFromCatalog","ok":"{root}/x86/Steam/steam.exe","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":206}}
+{"args":[["games/Steam/steam.exe=x","x86/Steam/steam.exe=x"],"/steam.exe"],"fn":"PortFileExists","ok":false,"post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":207}}
+{"args":[["games/Steam/steam.exe=x","x86/Steam/steam.exe=x"],"{root}/games/Steam/steam.exe"],"fn":"PortFileExists","ok":true,"post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":208}}
+{"args":[["games/Steam/steam.exe=x","x86/Steam/steam.exe=x"],{"ProgramFiles(x86)":"{root}/x86"},"{root}/games/Steam"],"fn":"PortSteamExePath","ok":"{root}/games/Steam/steam.exe","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":209}}
+{"args":[["games/Steam/steam.exe=x","x86/Steam/steam.exe=x"],"{root}/x86/Steam/steam.exe"],"fn":"PortFileExists","ok":true,"post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":210}}
+{"args":[["games/Steam/steam.exe=x","x86/Steam/steam.exe=x"],{"ProgramFiles(x86)":"{root}/x86"},"{root}/x86/Steam"],"fn":"PortSteamExePath","ok":"{root}/x86/Steam/steam.exe","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":211}}
+{"args":[["games/Steam/steam.exe/","x86/Steam/steam.exe=x"],{"ProgramFiles(x86)":"{root}/x86"}],"fn":"PortSteamExeFromCatalog","ok":"{root}/x86/Steam/steam.exe","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":212}}
+{"args":[["games/Steam/steam.exe/","x86/Steam/steam.exe=x"],"/steam.exe"],"fn":"PortFileExists","ok":false,"post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":213}}
+{"args":[["games/Steam/steam.exe/","x86/Steam/steam.exe=x"],"{root}/games/Steam/steam.exe"],"fn":"PortFileExists","ok":false,"post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":214}}
+{"args":[["games/Steam/steam.exe/","x86/Steam/steam.exe=x"],{"ProgramFiles(x86)":"{root}/x86"},"{root}/games/Steam"],"fn":"PortSteamExePath","ok":"{root}/x86/Steam/steam.exe","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":215}}
+{"args":[["games/Steam/steam.exe/","x86/Steam/steam.exe=x"],"{root}/x86/Steam/steam.exe"],"fn":"PortFileExists","ok":true,"post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":216}}
+{"args":[["games/Steam/steam.exe/","x86/Steam/steam.exe=x"],{"ProgramFiles(x86)":"{root}/x86"},"{root}/x86/Steam"],"fn":"PortSteamExePath","ok":"{root}/x86/Steam/steam.exe","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":217}}
+{"args":[{"ProgramFiles(x86)":"C:\\Program Files (x86)","HOME":"/home/test"}],"fn":"PortDefaultFolderPath","ok":"/home/test/.local/share/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":218}}
+{"args":[{}],"fn":"PortSteamExeBaseName","ok":"steam.sh","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":219}}
+{"args":[{"HOME":"/home/test"}],"fn":"PortSteamExeBaseName","ok":"steam.sh","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":220}}
+{"args":[{"ProgramFiles(x86)":"C:\\Program Files (x86)"}],"fn":"PortSteamExeBaseName","ok":"steam.exe","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":221}}
+{"args":[""],"fn":"NormalizeFolderPath","ok":"","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":222}}
+{"args":[""],"fn":"LoginUsersPath","ok":"config/loginusers.vdf","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":223}}
+{"args":[" "],"fn":"NormalizeFolderPath","ok":"","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":224}}
+{"args":[" "],"fn":"LoginUsersPath","ok":" /config/loginusers.vdf","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":225}}
+{"args":["c:/program files (x86)/steam"],"fn":"NormalizeFolderPath","ok":"c:/program files (x86)/steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":226}}
+{"args":["c:/program files (x86)/steam"],"fn":"LoginUsersPath","ok":"c:/program files (x86)/steam/config/loginusers.vdf","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":227}}
+{"args":["C:\\Program Files (x86)\\Steam\\steam.exe"],"fn":"NormalizeFolderPath","ok":".","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":228}}
+{"args":["C:\\Program Files (x86)\\Steam\\steam.exe"],"fn":"LoginUsersPath","ok":"C:\\Program Files (x86)\\Steam\\steam.exe/config/loginusers.vdf","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":229}}
+{"args":["C:/Games/Steam/STEAM.EXE"],"fn":"NormalizeFolderPath","ok":"C:/Games/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":230}}
+{"args":["C:/Games/Steam/STEAM.EXE"],"fn":"LoginUsersPath","ok":"C:/Games/Steam/STEAM.EXE/config/loginusers.vdf","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":231}}
+{"args":[" D:\\Steam\\ "],"fn":"NormalizeFolderPath","ok":"D:\\Steam\\","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":232}}
+{"args":[" D:\\Steam\\ "],"fn":"LoginUsersPath","ok":" D:\\Steam\\ /config/loginusers.vdf","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":233}}
+{"args":["D:\\Steam\\\\config\\.."],"fn":"NormalizeFolderPath","ok":"D:\\Steam\\\\config\\..","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":234}}
+{"args":["D:\\Steam\\\\config\\.."],"fn":"LoginUsersPath","ok":"D:\\Steam\\\\config\\../config/loginusers.vdf","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":235}}
+{"args":["/games/Steam"],"fn":"NormalizeFolderPath","ok":"/games/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":236}}
+{"args":["/games/Steam"],"fn":"LoginUsersPath","ok":"/games/Steam/config/loginusers.vdf","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":237}}
+{"args":["/games/Steam/steam.exe"],"fn":"NormalizeFolderPath","ok":"/games/Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":238}}
+{"args":["/games/Steam/steam.exe"],"fn":"LoginUsersPath","ok":"/games/Steam/steam.exe/config/loginusers.vdf","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":239}}
+{"args":["steam.exe"],"fn":"NormalizeFolderPath","ok":".","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":240}}
+{"args":["steam.exe"],"fn":"LoginUsersPath","ok":"steam.exe/config/loginusers.vdf","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":241}}
+{"args":[".exe"],"fn":"NormalizeFolderPath","ok":".","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":242}}
+{"args":[".exe"],"fn":"LoginUsersPath","ok":".exe/config/loginusers.vdf","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":243}}
+{"args":["D:\\steam.exe"],"fn":"NormalizeFolderPath","ok":".","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":244}}
+{"args":["D:\\steam.exe"],"fn":"LoginUsersPath","ok":"D:\\steam.exe/config/loginusers.vdf","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":245}}
+{"args":["\\\\server\\share\\Steam"],"fn":"NormalizeFolderPath","ok":"\\\\server\\share\\Steam","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":246}}
+{"args":["\\\\server\\share\\Steam"],"fn":"LoginUsersPath","ok":"\\\\server\\share\\Steam/config/loginusers.vdf","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":247}}
+{"args":["D:"],"fn":"NormalizeFolderPath","ok":"D:","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":248}}
+{"args":["D:"],"fn":"LoginUsersPath","ok":"D:/config/loginusers.vdf","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":249}}
+{"args":["D:\\"],"fn":"NormalizeFolderPath","ok":"D:\\","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":250}}
+{"args":["D:\\"],"fn":"LoginUsersPath","ok":"D:\\/config/loginusers.vdf","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":251}}
+{"args":["/"],"fn":"NormalizeFolderPath","ok":"/","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":252}}
+{"args":["/"],"fn":"LoginUsersPath","ok":"/config/loginusers.vdf","post":true,"from":{"source":"inputs","file":"steam_root.jsonl","line":253}}
+{"args":["/tmp/TestWriteLoginUsersAndAutoLogin_FieldSwapping2277583758/002"],"fn":"LoginUsersPath","ok":"/tmp/TestWriteLoginUsersAndAutoLogin_FieldSwapping2277583758/002/config/loginusers.vdf","post":true,"from":{"file":"switcher.go","line":239,"source":"tests","test":"TestWriteLoginUsersAndAutoLogin_FieldSwapping"}}
+{"args":["/tmp/TestRemoveSteamAccountFromVDF_PreservesFields3075055394/001"],"fn":"LoginUsersPath","ok":"/tmp/TestRemoveSteamAccountFromVDF_PreservesFields3075055394/001/config/loginusers.vdf","post":true,"from":{"file":"switcher.go","line":353,"source":"tests","test":"TestRemoveSteamAccountFromVDF_PreservesFields"}}
+{"args":["/tmp/TestParseLoginUsersResolvesEscapes218599793/001"],"fn":"LoginUsersPath","ok":"/tmp/TestParseLoginUsersResolvesEscapes218599793/001/config/loginusers.vdf","post":true,"from":{"file":"loginusers_escape_test.go","line":57,"source":"tests","test":"TestParseLoginUsersResolvesEscapes"}}
+{"args":["/tmp/TestLoginUsersRoundTripKeepsEscaping589063931/001"],"fn":"LoginUsersPath","ok":"/tmp/TestLoginUsersRoundTripKeepsEscaping589063931/001/config/loginusers.vdf","post":true,"from":{"file":"loginusers_escape_test.go","line":19,"source":"tests","test":"TestLoginUsersRoundTripKeepsEscaping"}}

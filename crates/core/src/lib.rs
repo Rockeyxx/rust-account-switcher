@@ -19,6 +19,7 @@ pub mod recipe;
 pub mod registry;
 pub mod safe_delete;
 pub mod settings;
+pub mod steam;
 pub mod switch;
 pub mod vault;
 
