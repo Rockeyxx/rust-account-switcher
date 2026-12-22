@@ -172,8 +172,13 @@ public static class UninstallDialogHelper {
                 string txt = TextOf(child);
                 if (cls == "Static" && !string.IsNullOrEmpty(txt)) {
                     texts.Add(txt);
-                } else if (cls == "Button" && GetDlgCtrlID(child) == buttonId) {
-                    candidateButton = child;
+                } else if (cls == "Button") {
+                    int ctrlId = GetDlgCtrlID(child);
+                    string cleanText = txt.Replace("&", "").Trim();
+                    // Windows MB_OK message boxes assign IDCANCEL (2) to the single OK button.
+                    if (ctrlId == buttonId || (buttonId == 1 && ctrlId == 2 && string.Equals(cleanText, "OK", StringComparison.OrdinalIgnoreCase))) {
+                        candidateButton = child;
+                    }
                 }
                 return true;
             }, IntPtr.Zero);
@@ -198,6 +203,22 @@ public static class UninstallDialogHelper {
         SendMessage(targetButton, BM_CLICK, IntPtr.Zero, IntPtr.Zero);
         return dialogText;
     }
+
+    public static string DumpDialogs() {
+        var sb = new StringBuilder();
+        EnumWindows((hWnd, lParam) => {
+            if (!IsWindowVisible(hWnd)) return true;
+            if (ClassOf(hWnd) != "#32770") return true;
+            sb.Append("Dialog '").Append(TextOf(hWnd)).Append("': ");
+            EnumChildWindows(hWnd, (child, cp) => {
+                sb.Append("[").Append(ClassOf(child)).Append(" id=").Append(GetDlgCtrlID(child)).Append(" '").Append(TextOf(child)).Append("'] ");
+                return true;
+            }, IntPtr.Zero);
+            sb.AppendLine();
+            return true;
+        }, IntPtr.Zero);
+        return sb.ToString();
+    }
 }
 '@
     }
@@ -219,6 +240,8 @@ function Wait-AndClickDialog {
         }
         Start-Sleep -Milliseconds 150
     }
+    $dump = [UninstallDialogHelper]::DumpDialogs()
+    if ($dump) { Write-Host "   Visible dialogs on timeout:`n$dump" }
     return $null
 }
 
