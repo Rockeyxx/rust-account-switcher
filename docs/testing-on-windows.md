@@ -8,8 +8,7 @@ The full text of the numbered checks is in the Verification Plan of [the design]
 
 | What to try | Waits since | Needs |
 | --- | --- | --- |
-| Move the window by its title bar, resize it at all edges, snap it with the mouse and with Win+arrow, maximize and restore it. A window without Windows' title bar may not snap | 2026-12-22 | `raswitcher.exe --demo` from the download `raswitcher-demo` |
-| Round corners on Windows 11 and square ones on Windows 10, also after maximize and restore | 2026-12-22 | the same, and the virtual machine |
+| Round corners on Windows 11 and square ones on Windows 10, also after maximize and restore | 2026-12-22 | `raswitcher.exe --demo` from the download `raswitcher-demo`, and the virtual machine |
 | Scales of 100%, 150% and 200%, and moving the window between two screens with different scales. Pictures and text stay sharp | 2026-12-22 | the same, and a second screen |
 | The icon in the taskbar, in Alt+Tab and in Explorer | 2026-12-22 | the same |
 | Every action with the keyboard only. F9 shows the next problem of the design's table and Shift+F9 the one before | 2026-12-22 | the same |
@@ -30,7 +29,7 @@ The full text of the numbered checks is in the Verification Plan of [the design]
 | 6. Import | 6 | | | |
 | 7. Update | 7 | | | |
 | 8. Install and uninstall | 4 | | | |
-| 9. Window | 2, again in every step that adds a page | | | |
+| 9. Window | 2, again in every step that adds a page | 2026-12-22 | 11 | Not complete. With the demo, moving, resizing, snapping and maximizing work. The rest of the check waits in the table above |
 | 10. Speed and RAM | 2 | | | |
 
 ## What the PC needs
