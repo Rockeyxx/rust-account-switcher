@@ -6,7 +6,7 @@ on:
   # Fills the cache that all pull requests read. A change of the code alone does not need that.
   push:
     branches: [main]
-    paths: [Cargo.lock, rust-toolchain.toml, .github/workflows/ci.yml]
+    paths: [Cargo.lock, rust-toolchain.toml]
 
 permissions:
   contents: read
@@ -59,6 +59,7 @@ jobs:
       - uses: taiki-e/install-action@cb21635faa06ceaf680d847699fdb2eecaf38b39 # v2.91.6
         with:
           tool: cargo-llvm-cov@0.9.4
+      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - run: cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
       # The tests write thousands of small files and wait for the disk each time. On drive C:, where the
       # temporary folder is, that takes six times as long as on the drive of the runner.
@@ -67,22 +68,3 @@ jobs:
       # Runs the tests of core and measures them. Files in os/windows need real launchers.
       - run: cargo llvm-cov --package raswitcher-core --all-features --locked --ignore-filename-regex "os.windows" --fail-under-lines 85
       - run: cargo test --package raswitcher --all-features --locked
-      # Both programs come from one target folder, so the libraries are compiled once. The second build
-      # replaces the first program, so that one is copied before.
-      - run: cargo build --release --package raswitcher --locked --features demo
-      - shell: bash
-        run: mkdir demo && cp target/release/raswitcher.exe demo/
-      - run: cargo build --release --package raswitcher --locked
-      - name: raswitcher.exe needs no Visual C++ package
-        shell: bash
-        run: if grep -a -i -q vcruntime target/release/raswitcher.exe; then exit 1; fi
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: raswitcher
-          path: target/release/raswitcher.exe
-          retention-days: 7
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: raswitcher-demo
-          path: demo/raswitcher.exe
-          retention-days: 7

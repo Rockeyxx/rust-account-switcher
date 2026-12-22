@@ -42,6 +42,7 @@ cargo run --all-features --example picture -- window.png 2   # draws the window 
 On a Linux PC with Wine, a Windows program may start through Wine by itself. `cargo test` and `cargo run` for the Windows target are safe, because `.cargo/config.toml` sends them through `port/sandbox.sh`. Never start a built `.exe` directly.
 
 - Versions of all libraries stand in the root `Cargo.toml`, and the design lists which ones to use. Add a library together with the first code that needs it, because Cargo warns about unused ones.
+- GitHub gives a private repository a small amount of free machine time per month, and Windows costs the most. So test everything here first, push once per pull request, and start the workflow Programs (`gh workflow run programs.yml`) only at the end of a step or after a change to the release build. Pull requests do not check the release build.
 - Pull requests are squashed. The title is a short conventional message, such as `feat(core): read the shortcuts of the start menu`.
 
 EGM artifact directory: .egm

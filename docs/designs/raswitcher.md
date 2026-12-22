@@ -586,7 +586,8 @@ Every file below is new, except where the table says Modify or Done. A file with
 | `README.md` | What the app does, how to install it, what Windows' warning means, where the data is, how to build it (with the installer from step 4 on), credits, how to get an account back by hand, that anybody who can use the same Windows account can open the saved logins, and the limits. One limit is the 11 launchers without a readable account ID, see `unique_id.rs` |
 | `SECURITY.md` | How to report a security hole, what the app reads, writes and deletes, among it a leftover game file in Ubisoft's folder, which keys it sends to Discord and Spotify, and every server it contacts |
 | `AGENTS.md` (Modify) | The new status, and the commands for build and tests |
-| `.github/workflows/ci.yml` | For every pull request: format, lints, tests and `cargo deny` on Linux, build, lints, tests and coverage on Windows. It builds `raswitcher.exe` with and without the feature `demo`, and both can be downloaded for 7 days, so the Windows PC needs no build tools. Actions are pinned to full commit IDs |
+| `.github/workflows/ci.yml` | For every pull request: format, lints, tests and `cargo deny` on Linux, build, lints, tests and coverage on Windows. Actions are pinned to full commit IDs |
+| `.github/workflows/programs.yml` | Started by hand: builds `raswitcher.exe` with and without the feature `demo`. Both can be downloaded for 7 days, so the Windows PC needs no build tools |
 | `.github/workflows/release.yml` | For a version tag: builds `raswitcher.exe`, downloads Inno Setup 7.1.1 and checks it against a fixed SHA-256, builds the installer, prints its SHA-256 and puts it into a draft release |
 | `docs/designs/raswitcher.md` (Done) | This design |
 | `docs/designs/mockup.html` (Done) | The approved mockup, so that it is there on every PC. Drawn pictures replace its sample photos |
