@@ -31,7 +31,12 @@ winresource.workspace = true
 
 [dev-dependencies]
 i-slint-backend-testing.workspace = true
+i-slint-core.workspace = true
 
 [[example]]
 name = "picture"
+required-features = ["demo"]
+
+[[test]]
+name = "window"
 required-features = ["demo"]

@@ -8,6 +8,15 @@ The full text of the numbered checks is in the Verification Plan of [the design]
 
 | What to try | Waits since | Needs |
 | --- | --- | --- |
+| Move the window by its title bar, resize it at all edges, snap it with the mouse and with Win+arrow, maximize and restore it. A window without Windows' title bar may not snap | 2026-12-22 | `raswitcher.exe --demo` from the download `raswitcher-demo` |
+| Round corners on Windows 11 and square ones on Windows 10, also after maximize and restore | 2026-12-22 | the same, and the virtual machine |
+| Scales of 100%, 150% and 200%, and moving the window between two screens with different scales. Pictures and text stay sharp | 2026-12-22 | the same, and a second screen |
+| The icon in the taskbar, in Alt+Tab and in Explorer | 2026-12-22 | the same |
+| Every action with the keyboard only. F9 shows the next problem of the design's table and Shift+F9 the one before | 2026-12-22 | the same |
+| Narrator reads the name of every button, the accounts with their dates, and the steps of a job | 2026-12-22 | the same |
+| Names in Arabic, Chinese and Japanese, and the emoji, which Windows draws with its own fonts | 2026-12-22 | the same |
+| Animations turned off in Windows: the dots and bars jump to their new state | 2026-12-22 | the same |
+| RAM and CPU time of the open window in Task Manager, as in check 10 | 2026-12-22 | the same |
 
 ## Results of the numbered checks
 
@@ -28,7 +37,7 @@ The full text of the numbered checks is in the Verification Plan of [the design]
 
 - Windows 11, and Windows 10 version 22H2 in a virtual machine for checks 5 and 9.
 - The launchers under test, with two accounts each.
-- No build tools. Every pull request has the finished programs: open its page, then Checks, CI and Summary. `raswitcher` is the normal app and `raswitcher-demo` the one with made-up accounts. GitHub deletes them after 7 days.
+- No build tools. Every pull request has the finished programs: open its page, then Checks, CI and Summary. `raswitcher` is the normal app and `raswitcher-demo` the one with made-up accounts. GitHub deletes them after 7 days. Both programs are called `raswitcher.exe`, and the demo has to be started with `--demo`.
 
 ## Rules
 

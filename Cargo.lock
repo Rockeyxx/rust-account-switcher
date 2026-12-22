@@ -3621,6 +3621,7 @@ name = "raswitcher"
 version = "0.1.0"
 dependencies = [
  "i-slint-backend-testing",
+ "i-slint-core",
  "image",
  "raswitcher-core",
  "raw-window-handle",

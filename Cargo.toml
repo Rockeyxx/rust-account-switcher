@@ -21,6 +21,7 @@ flate2 = "1.1.11"
 getrandom = "0.4.4"
 gjson = "0.8.1"
 i-slint-backend-testing = { version = "=1.19.1", features = ["renderer-software"] }
+i-slint-core = { version = "=1.19.1", default-features = false }
 image = { version = "0.25.10", default-features = false, features = ["bmp", "gif", "jpeg", "png", "webp"] }
 raw-window-handle = "0.6.2"
 regex = "1.13.2"

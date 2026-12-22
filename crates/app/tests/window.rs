@@ -1,0 +1,631 @@
+//! Does everything in the window that a user can do, once with the mouse and once with the keyboard.
+
+use std::{
+    collections::BTreeSet,
+    ops::ControlFlow,
+    sync::Arc,
+    thread,
+    time::{Duration, Instant},
+};
+
+use i_slint_backend_testing::{TestingBackend, TestingBackendOptions, mock_elapsed_time};
+use i_slint_core::{
+    accessibility::AccessibleStringProperty,
+    item_tree::{ItemRc, ParentItemTraversalMode},
+    items::AccessibleRole,
+    lengths::logical_position_to_api,
+    window::WindowInner,
+};
+use raswitcher::{
+    demo::{self, Demo, show_problems_with_f9},
+    ui::{Mode, Page, State},
+    window::Window,
+};
+use slint::{
+    ComponentHandle, LogicalSize, Model, SharedString,
+    platform::{Key, PointerEventButton, WindowEvent},
+};
+
+/// What the user has in hand.
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Hand {
+    Mouse,
+    Keyboard,
+}
+use Hand::{Keyboard, Mouse};
+
+/// Everything that a user can press or fill in.
+const CONTROLS: [AccessibleRole; 6] = [
+    AccessibleRole::Button,
+    AccessibleRole::Switch,
+    AccessibleRole::RadioButton,
+    AccessibleRole::Slider,
+    AccessibleRole::TextInput,
+    AccessibleRole::ListItem,
+];
+
+struct Screen {
+    window: Window,
+    hand: Hand,
+}
+
+/// The accounts of the mockup in a window that shows everything, and jobs that take no time.
+fn open(hand: Hand) -> Screen {
+    let demo = Demo::mockup().with_second(Duration::ZERO);
+    open_with(demo, hand, LogicalSize::new(712.0, 1000.0))
+}
+
+fn open_with(demo: Demo, hand: Hand, size: LogicalSize) -> Screen {
+    let options = TestingBackendOptions {
+        mock_time: true,
+        renderer_name: Some("software".into()),
+        ..Default::default()
+    };
+    // The second window of a test finds the platform already there.
+    let _ = slint::platform::set_platform(Box::new(TestingBackend::new(options)));
+    let window = Window::new(Arc::new(demo)).unwrap();
+    show_problems_with_f9(&window);
+    window.ui().window().set_size(size);
+    window.ui().show().unwrap();
+    let screen = Screen { window, hand };
+    screen.settle();
+    screen
+}
+
+/// Does the same with the mouse and with the keyboard.
+fn with_both(test: impl Fn(&Screen)) {
+    for hand in [Mouse, Keyboard] {
+        println!("with the {hand:?}");
+        test(&open(hand));
+    }
+}
+
+impl Screen {
+    fn state(&self) -> State<'_> {
+        self.window.ui().global::<State>()
+    }
+
+    /// Takes the reports of the jobs and lets the animations end.
+    fn settle(&self) {
+        self.state().invoke_reported();
+        mock_elapsed_time(Duration::from_millis(500));
+    }
+
+    fn until(&self, reached: impl Fn(&State) -> bool) {
+        let end = Instant::now() + Duration::from_secs(10);
+        while !reached(&self.state()) {
+            assert!(Instant::now() < end, "still {:?}", self.title());
+            thread::sleep(Duration::from_millis(1));
+            self.settle();
+        }
+        self.settle();
+    }
+
+    fn until_idle(&self) {
+        self.until(|state| state.get_mode() == Mode::Idle);
+    }
+
+    fn until_edit(&self) {
+        self.until(|state| state.get_mode() == Mode::Edit);
+    }
+
+    fn until_sign_in(&self) {
+        self.until(|state| state.get_waits());
+    }
+
+    fn title(&self) -> String {
+        self.state().get_status().title.into()
+    }
+
+    fn text(&self) -> String {
+        self.state().get_status().text.into()
+    }
+
+    fn row(&self, id: &str) -> Option<raswitcher::ui::AccountItem> {
+        self.state().get_accounts().iter().find(|row| row.id == id)
+    }
+
+    fn inner(&self) -> &WindowInner {
+        WindowInner::from_pub(self.window.ui().window())
+    }
+
+    fn controls(&self) -> Vec<ItemRc> {
+        let mut controls = vec![];
+        ItemRc::new_root(self.inner().component()).visit_descendants(|part| {
+            if part.is_visible() && CONTROLS.contains(&part.accessible_role()) {
+                controls.push(part.clone());
+            }
+            ControlFlow::<()>::Continue(())
+        });
+        controls
+    }
+
+    fn find(&self, name: &str) -> Option<ItemRc> {
+        let mut found = self.controls();
+        found.retain(|control| name_of(control).as_deref() == Some(name));
+        assert!(found.len() < 2, "{name:?} is there {} times", found.len());
+        found.pop()
+    }
+
+    fn click(&self, name: &str) {
+        let control = self.find(name);
+        let control = control.unwrap_or_else(|| panic!("{name:?} is not in the window"));
+        let middle = control.map_to_native_window(control.geometry().center());
+        let position = logical_position_to_api(middle);
+        let button = PointerEventButton::Left;
+        let window = self.window.ui().window();
+        window.dispatch_event(WindowEvent::PointerMoved { position });
+        window.dispatch_event(WindowEvent::PointerPressed { position, button });
+        window.dispatch_event(WindowEvent::PointerReleased { position, button });
+    }
+
+    /// The name that a screen reader says for the part that has the keyboard.
+    fn focused(&self) -> Option<String> {
+        let mut item = self.inner().focus_item.borrow().upgrade();
+        while let Some(part) = item {
+            if let Some(name) = name_of(&part) {
+                return Some(name);
+            }
+            item = part.parent_item(ParentItemTraversalMode::StopAtPopups);
+        }
+        None
+    }
+
+    fn press(&self, key: impl Into<SharedString>) {
+        let text = key.into();
+        let window = self.window.ui().window();
+        window.dispatch_event(WindowEvent::KeyPressed { text: text.clone() });
+        window.dispatch_event(WindowEvent::KeyReleased { text });
+        self.settle();
+    }
+
+    fn press_with_shift(&self, key: Key) {
+        let shift = SharedString::from(Key::Shift);
+        let window = self.window.ui().window();
+        window.dispatch_event(WindowEvent::KeyPressed {
+            text: shift.clone(),
+        });
+        self.press(key);
+        window.dispatch_event(WindowEvent::KeyReleased { text: shift });
+    }
+
+    fn write(&self, text: &str) {
+        text.chars().for_each(|letter| self.press(letter));
+    }
+
+    fn tab_to(&self, name: &str) {
+        for _ in 0..60 {
+            if self.focused().as_deref() == Some(name) {
+                return;
+            }
+            self.press(Key::Tab);
+        }
+        panic!("Tab does not reach {name:?}");
+    }
+
+    /// Goes to a control and presses it.
+    fn choose(&self, name: &str) {
+        println!("{name}");
+        match self.hand {
+            Mouse => self.click(name),
+            Keyboard => {
+                self.tab_to(name);
+                self.press(' ');
+            }
+        }
+        self.settle();
+    }
+
+    /// Goes to a text field.
+    fn enter(&self, name: &str) {
+        match self.hand {
+            Mouse => self.choose(name),
+            Keyboard => self.tab_to(name),
+        }
+    }
+}
+
+fn name_of(part: &ItemRc) -> Option<String> {
+    part.accessible_string_property(AccessibleStringProperty::Label)
+        .filter(|name| !name.is_empty())
+        .map(Into::into)
+}
+
+// The launchers and pages.
+
+#[test]
+fn a_launcher_and_a_page_open_from_the_sidebar() {
+    with_both(|screen| {
+        let state = screen.state();
+        screen.choose("Epic Games");
+        assert_eq!(state.get_launcher(), "epic");
+        assert_eq!(screen.title(), "Coyote");
+        for (name, page) in [
+            ("Settings", Page::Settings),
+            ("Stats", Page::Stats),
+            ("Add launcher", Page::Launchers),
+        ] {
+            screen.choose(name);
+            assert_eq!(state.get_page(), page);
+        }
+        screen.choose("Steam");
+        assert_eq!(state.get_page(), Page::Accounts);
+        assert_eq!(state.get_launcher(), "steam");
+    });
+}
+
+#[test]
+fn the_buttons_of_the_title_bar_work() {
+    with_both(|screen| {
+        let window = screen.window.ui().window();
+        screen.choose("Maximize");
+        assert!(window.is_maximized());
+        screen.choose("Restore");
+        assert!(!window.is_maximized());
+        screen.choose("Update to 1.1");
+        assert_eq!(
+            screen.text(),
+            "This early version cannot install updates yet."
+        );
+        screen.choose("Minimize");
+        assert!(window.is_minimized());
+        window.set_minimized(false);
+        screen.choose("Close");
+        assert!(!window.is_visible());
+    });
+}
+
+// Finding and selecting.
+
+#[test]
+fn the_search_keeps_what_fits() {
+    with_both(|screen| {
+        screen.enter("Find an account");
+        screen.write("garage");
+        assert_eq!(screen.state().get_accounts().row_count(), 1);
+        screen.write("?");
+        assert_eq!(screen.state().get_accounts().row_count(), 0);
+        assert!(screen.state().get_nothing().contains("garage?"));
+        (0..7).for_each(|_| screen.press(Key::Backspace));
+        assert_eq!(screen.state().get_accounts().row_count(), 7);
+    });
+}
+
+#[test]
+fn an_account_is_selected_and_then_signed_in() {
+    let screen = open(Mouse);
+    screen.choose("tiger.exe");
+    assert_eq!(screen.state().get_picked(), "tiger");
+    screen.choose("Switch to tiger.exe");
+    screen.until_idle();
+    assert_eq!(screen.title(), "tiger.exe");
+
+    let screen = open(Keyboard);
+    (0..2).for_each(|_| screen.press(Key::DownArrow));
+    assert_eq!(screen.state().get_picked(), "tiger");
+    assert_eq!(screen.focused().as_deref(), Some("tiger.exe"));
+    screen.press(Key::UpArrow);
+    screen.press(Key::DownArrow);
+    screen.press(Key::Return);
+    screen.until_idle();
+    assert_eq!(screen.title(), "tiger.exe");
+}
+
+#[test]
+fn a_double_click_switches() {
+    let screen = open(Mouse);
+    screen.choose("Nightrun");
+    screen.settle();
+    (0..2).for_each(|_| screen.click("Nightrun"));
+    screen.until_idle();
+    assert_eq!(screen.title(), "Nightrun");
+}
+
+// The jobs.
+
+#[test]
+fn an_added_account_can_get_a_label_at_once() {
+    with_both(|screen| {
+        screen.choose("Add account");
+        screen.until_edit();
+        assert_eq!(screen.focused().as_deref(), Some("Label"));
+        screen.write("Second home");
+        screen.choose("Save");
+        assert_eq!(screen.title(), "Second home");
+
+        screen.choose("Add account");
+        screen.until_edit();
+        screen.choose("Skip");
+        assert_eq!(screen.title(), "Night owl");
+    });
+}
+
+#[test]
+fn a_sign_in_goes_on_or_is_cancelled() {
+    with_both(|screen| {
+        screen.choose("Riot Games");
+        screen.choose("Add account");
+        screen.until_sign_in();
+        screen.choose("Cancel");
+        screen.until_idle();
+        assert_eq!(screen.state().get_accounts().row_count(), 3);
+
+        screen.choose("Add account");
+        screen.until_sign_in();
+        screen.choose("I'm signed in");
+        screen.until_edit();
+        assert_eq!(screen.state().get_accounts().row_count(), 4);
+    });
+}
+
+#[test]
+fn all_due_logins_are_renewed() {
+    with_both(|screen| {
+        let due = String::from(screen.state().get_renew());
+        screen.choose(&due);
+        screen.until_idle();
+        assert_eq!(screen.state().get_renew(), "");
+        assert_eq!(screen.title(), "Grizzly");
+    });
+}
+
+// The editor.
+
+/// Opens the editor for the garage account.
+fn edit_garage(screen: &Screen) {
+    match screen.hand {
+        Mouse => {
+            screen.choose("Garage sale");
+            screen.choose("Change the label and picture of Garage sale");
+        }
+        Keyboard => {
+            (0..3).for_each(|_| screen.press(Key::DownArrow));
+            screen.press(Key::F2);
+        }
+    }
+    assert_eq!(screen.state().get_label(), "Garage sale");
+    assert_eq!(screen.focused().as_deref(), Some("Label"));
+}
+
+#[test]
+fn a_label_is_changed() {
+    with_both(|screen| {
+        edit_garage(screen);
+        screen.write("Old cars");
+        match screen.hand {
+            Mouse => screen.choose("Save"),
+            Keyboard => screen.press(Key::Return),
+        }
+        assert_eq!(screen.row("garage").unwrap().name, "Old cars");
+        assert_eq!(screen.focused().as_deref(), Some("Old cars"));
+    });
+}
+
+#[test]
+fn cancel_and_esc_forget_the_label() {
+    with_both(|screen| {
+        edit_garage(screen);
+        screen.write("Old cars");
+        match screen.hand {
+            Mouse => screen.choose("Cancel"),
+            Keyboard => screen.press(Key::Escape),
+        }
+        assert_eq!(screen.state().get_mode(), Mode::Idle);
+        assert_eq!(screen.row("garage").unwrap().name, "Garage sale");
+    });
+}
+
+#[test]
+fn the_pen_is_reached_by_keyboard() {
+    let screen = open(Keyboard);
+    screen.tab_to("Jellyfish");
+    screen.choose("Change the label and picture of Jellyfish");
+    assert_eq!(screen.state().get_mode(), Mode::Edit);
+}
+
+#[test]
+fn an_own_picture_comes_and_goes() {
+    with_both(|screen| {
+        edit_garage(screen);
+        assert_eq!(screen.state().get_own_picture(), "");
+        screen.choose("Change picture");
+        let back = String::from(screen.state().get_own_picture());
+        assert!(!back.is_empty());
+        screen.choose(&back);
+        assert_eq!(screen.state().get_own_picture(), "");
+    });
+}
+
+#[test]
+fn an_account_is_removed_only_after_the_question() {
+    with_both(|screen| {
+        edit_garage(screen);
+        screen.choose("Remove account");
+        assert_eq!(screen.title(), "Remove Garage sale?");
+        assert_eq!(screen.focused().as_deref(), Some("Keep it"));
+        screen.choose("Keep it");
+        assert!(screen.row("garage").is_some());
+
+        edit_garage_again(screen);
+        screen.choose("Remove account");
+        screen.choose("Remove");
+        assert!(screen.row("garage").is_none());
+    });
+}
+
+/// The account is still selected.
+fn edit_garage_again(screen: &Screen) {
+    match screen.hand {
+        Mouse => screen.choose("Change the label and picture of Garage sale"),
+        Keyboard => screen.press(Key::F2),
+    }
+}
+
+#[test]
+fn a_question_ends_with_esc() {
+    let screen = open(Keyboard);
+    screen.press(Key::F9);
+    assert_eq!(screen.state().get_mode(), Mode::Question);
+    screen.press(Key::Escape);
+    assert_eq!(screen.state().get_mode(), Mode::Idle);
+}
+
+#[test]
+fn every_problem_can_be_answered_with_each_button() {
+    let screen = open(Keyboard);
+    for problem in demo::problems() {
+        for answer in [State::get_no, State::get_yes] {
+            screen.press(Key::F9);
+            let name = String::from(answer(&screen.state()));
+            if !name.is_empty() {
+                screen.choose(&name);
+                assert_ne!(screen.state().get_mode(), Mode::Question, "{problem:?}");
+                screen.until(|state| state.get_mode() != Mode::Job);
+            }
+            screen.press(Key::Escape);
+            screen.press_with_shift(Key::F9);
+        }
+        screen.press(Key::F9);
+    }
+}
+
+// The settings.
+
+#[test]
+fn every_setting_can_be_changed() {
+    with_both(|screen| {
+        screen.choose("Settings");
+        let before = screen.state().get_settings();
+        for name in [
+            "Warn me before a login ends",
+            "While you're away",
+            "Quit completely",
+            "Start with Windows",
+            "Keep usage stats",
+        ] {
+            screen.choose(name);
+        }
+        let after = screen.state().get_settings();
+        assert_ne!(before.warn, after.warn);
+        assert_ne!(before.start_with_windows, after.start_with_windows);
+        assert_ne!(before.stats, after.stats);
+        assert!(after.renew_away && after.quit_on_close);
+        screen.choose("Off");
+        screen.choose("Keep the icon");
+        let after = screen.state().get_settings();
+        assert!(!after.renew_away && !after.quit_on_close);
+    });
+}
+
+#[test]
+fn the_warning_moves() {
+    with_both(|screen| {
+        screen.choose("Settings");
+        match screen.hand {
+            // The middle of the line, which goes from 0 to 60.
+            Mouse => screen.choose("How early to warn"),
+            Keyboard => {
+                screen.tab_to("How early to warn");
+                screen.press(Key::End);
+                (0..6).for_each(|_| screen.press(Key::LeftArrow));
+            }
+        }
+        assert_eq!(screen.state().get_settings().warn_days, 30);
+    });
+}
+
+// What holds for all of it.
+
+/// Brings the window into each of its states.
+fn states() -> Vec<(&'static str, Screen)> {
+    let in_state = |name, prepare: fn(&Screen)| {
+        let screen = open(Mouse);
+        prepare(&screen);
+        (name, screen)
+    };
+    vec![
+        in_state("quiet", |_| {}),
+        in_state("editor", edit_garage),
+        in_state("own picture", |screen| {
+            edit_garage(screen);
+            screen.choose("Change picture");
+        }),
+        in_state("question", |screen| {
+            edit_garage(screen);
+            screen.choose("Remove account");
+        }),
+        in_state("sign-in", |screen| {
+            screen.choose("Riot Games");
+            screen.choose("Add account");
+            screen.until_sign_in();
+        }),
+        in_state("settings", |screen| screen.choose("Settings")),
+        in_state("nothing found", |screen| {
+            screen.enter("Find an account");
+            screen.write("nobody");
+        }),
+    ]
+}
+
+#[test]
+fn every_control_has_a_name_and_the_keyboard_reaches_it() {
+    for (state, screen) in states() {
+        let is_enabled = |control: &ItemRc| {
+            control
+                .accessible_string_property(AccessibleStringProperty::Enabled)
+                .is_none_or(|enabled| enabled == "true")
+        };
+        let mut names = BTreeSet::new();
+        for control in screen.controls() {
+            let name = name_of(&control);
+            let name = name.unwrap_or_else(|| panic!("{state}: {:?}", control.accessible_role()));
+            // The arrow keys go to the other rows, and their pens follow.
+            let in_row = control.accessible_role() == AccessibleRole::ListItem
+                || name.starts_with("Change the label and picture of");
+            if is_enabled(&control) && !in_row {
+                assert!(names.insert(name.clone()), "{state}: two are named {name}");
+            }
+        }
+        for _ in 0..60 {
+            screen.press(Key::Tab);
+            let name = screen.focused();
+            names.remove(&name.unwrap_or_else(|| panic!("{state}: a stop has no name")));
+        }
+        assert!(names.is_empty(), "{state}: Tab does not reach {names:?}");
+    }
+}
+
+#[test]
+fn the_smallest_window_scrolls_to_the_part_with_the_keyboard() {
+    let demo = Demo::accounts().with_second(Duration::ZERO);
+    let screen = open_with(demo, Keyboard, LogicalSize::new(680.0, 480.0));
+    // The first step up from the signed-in account goes to the last one.
+    screen.press(Key::UpArrow);
+    assert_eq!(screen.focused().as_deref(), Some("Quiet one"));
+    assert!(screen.find("Quiet one").is_some(), "it is out of sight");
+    screen.choose("Settings");
+    assert!(screen.find("Keep usage stats").is_none());
+    screen.tab_to("Keep usage stats");
+    assert!(
+        screen.find("Keep usage stats").is_some(),
+        "it is out of sight"
+    );
+}
+
+#[test]
+fn a_quiet_window_does_nothing() {
+    let screen = open(Mouse);
+    let rests = || {
+        let timer = slint::platform::duration_until_next_timer_update();
+        let window = screen.window.ui().window();
+        timer.is_none() && !window.has_active_animations()
+    };
+    assert!(rests());
+    screen.choose("Riot Games");
+    screen.choose("Add account");
+    screen.until_sign_in();
+    assert!(!rests(), "the seconds of a job run");
+    screen.choose("Cancel");
+    screen.until_idle();
+    assert!(rests());
+}
