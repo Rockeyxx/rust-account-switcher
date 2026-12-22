@@ -746,8 +746,11 @@ fn both_forms_of_a_credential_can_be_put_back() {
 #[test]
 fn a_credential_that_windows_does_not_take_is_an_error() {
     let test = TestCredential::new();
-    let too_long = test.with(&test.0, &[0; 100_000]);
-    assert!(Windows.write_credential(&too_long).is_err());
+    if !on_wine() {
+        // Wine has no limit.
+        let too_long = test.with(&test.0, &[0; 100_000]);
+        assert!(Windows.write_credential(&too_long).is_err());
+    }
     let with_zero = test.with(&format!("{}\0x", test.0), b"x");
     assert!(Windows.write_credential(&with_zero).is_err());
     assert_same(&test.all(), &[]);
