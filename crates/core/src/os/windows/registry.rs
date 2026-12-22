@@ -265,9 +265,10 @@ impl Registry for Windows {
         let name = Wide::new(name)?;
         let (kind, data) = encode(value);
         let key = create(key)?;
+        // The address of an empty list means nothing, and Wine does not take it.
+        let data = (!data.is_empty()).then_some(data.as_slice());
         // SAFETY: the name and the data live until after the call.
-        let result =
-            unsafe { RegSetValueExW(key.0, name.ptr(), None, REG_VALUE_TYPE(kind), Some(&data)) };
+        let result = unsafe { RegSetValueExW(key.0, name.ptr(), None, REG_VALUE_TYPE(kind), data) };
         check(result, "RegSetValue")
     }
 

@@ -5,11 +5,16 @@
 #![allow(unsafe_code)]
 
 mod clock;
+mod credential;
+mod electron;
 mod folders;
 mod launch;
+mod package;
 mod process;
+mod protect;
 mod registry;
 mod restart;
+mod service;
 mod session;
 
 use std::io;
@@ -77,6 +82,14 @@ impl Wide {
     /// For the functions that may write into their input.
     fn ptr_mut(&mut self) -> PWSTR {
         PWSTR(self.0.as_mut_ptr())
+    }
+
+    /// An empty text counts as none.
+    fn ptr_mut_or_null(&mut self) -> PWSTR {
+        match self.0.len() {
+            1 => PWSTR::null(),
+            _ => self.ptr_mut(),
+        }
     }
 }
 

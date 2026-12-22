@@ -11,14 +11,16 @@ use std::time::{Duration, Instant};
 use ::windows::Wdk::System::SystemInformation::{
     NtQuerySystemInformation, SystemProcessInformation,
 };
+use ::windows::Wdk::System::Threading::{NtQueryInformationProcess, ProcessBreakOnTermination};
 use ::windows::Win32::Foundation::{
     ERROR_ACCESS_DENIED, ERROR_INVALID_PARAMETER, FILETIME, HANDLE, HWND, LPARAM,
-    STATUS_INFO_LENGTH_MISMATCH, UNICODE_STRING, WAIT_OBJECT_0, WPARAM,
+    STATUS_INFO_LENGTH_MISMATCH, STATUS_INVALID_INFO_CLASS, STATUS_NOT_IMPLEMENTED, UNICODE_STRING,
+    WAIT_OBJECT_0, WPARAM,
 };
 use ::windows::Win32::System::RemoteDesktop::ProcessIdToSessionId;
 use ::windows::Win32::System::Threading::{
-    GetCurrentProcess, GetProcessTimes, IsProcessCritical, OpenProcess, PROCESS_ACCESS_RIGHTS,
-    PROCESS_NAME_WIN32, PROCESS_QUERY_LIMITED_INFORMATION, PROCESS_SYNCHRONIZE, PROCESS_TERMINATE,
+    GetCurrentProcess, GetProcessTimes, OpenProcess, PROCESS_ACCESS_RIGHTS, PROCESS_NAME_WIN32,
+    PROCESS_QUERY_LIMITED_INFORMATION, PROCESS_SYNCHRONIZE, PROCESS_TERMINATE,
     QueryFullProcessImageNameW, TerminateProcess, WaitForSingleObject,
 };
 use ::windows::Win32::System::WindowsProgramming::SYSTEM_PROCESS_INFORMATION;
@@ -247,10 +249,23 @@ fn has_ended(program: &Handle) -> bool {
 
 /// Windows stops with a blue screen when such a program ends.
 fn is_critical(program: &Handle) -> bool {
-    let mut critical = BOOL::default();
-    // SAFETY: the function writes one value.
-    let asked = unsafe { IsProcessCritical(program.0, &mut critical) };
-    asked.is_err() || critical.as_bool()
+    let mut critical = 0_u32;
+    let mut written = 0;
+    // SAFETY: the function writes one number, and is told its size.
+    let status = unsafe {
+        NtQueryInformationProcess(
+            program.0,
+            ProcessBreakOnTermination,
+            (&raw mut critical).cast(),
+            size_of::<u32>() as u32,
+            &mut written,
+        )
+    };
+    match status {
+        // Wine does not know the question, and has no such programs.
+        STATUS_NOT_IMPLEMENTED | STATUS_INVALID_INFO_CLASS => false,
+        status => status.is_err() || critical != 0,
+    }
 }
 
 // Windows on the screen
@@ -349,7 +364,7 @@ impl<'a> Family<'a> {
     /// Looks for new members. A launcher can start another program while it closes.
     ///
     /// Fails with `RunsAsAdministrator` if there is one that the app may not end.
-    fn update(&mut self) -> Result<()> {
+    pub(super) fn update(&mut self) -> Result<()> {
         let all = look()?;
         // The app may have been started by the launcher, and the desktop by a program of it. What
         // these two have started does not belong to the launcher either.
@@ -382,7 +397,16 @@ impl<'a> Family<'a> {
         parent_of(child, all, self.members.iter().map(|m| &m.seen))
     }
 
-    fn running(&self) -> Vec<u32> {
+    /// The launcher's own programs, without what they have started.
+    pub(super) fn launcher(&self) -> Vec<u32> {
+        let own = self
+            .members
+            .iter()
+            .filter(|m| m.runs() && self.is_named(&m.seen));
+        own.map(|m| m.seen.id).collect()
+    }
+
+    pub(super) fn running(&self) -> Vec<u32> {
         let running = self.members.iter().filter(|m| m.runs());
         running.map(|m| m.seen.id).collect()
     }
@@ -496,9 +520,7 @@ impl Programs for Windows {
                     || ask_twice(&family);
                 asked && family.wait(PATIENCE)?
             }
-            CloseMethod::AltF4 { .. } => {
-                return Err(Error::unexpected("this way to close is not built yet"));
-            }
+            CloseMethod::AltF4 { open } => super::electron::close(&mut family, open)?,
         };
         if ended { Ok(()) } else { family.end() }
     }

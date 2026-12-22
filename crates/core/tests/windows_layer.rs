@@ -56,13 +56,14 @@ impl Stage {
     }
 
     fn copy_to(&mut self, place: &str) -> PathBuf {
+        // Cargo builds the examples next to the tests, together with them.
         let tests = std::env::current_exe().unwrap();
-        let build = tests.parent().unwrap().parent().unwrap();
-        let dummy = build.join("examples").join("dummy_launcher.exe");
-        assert!(
-            dummy.is_file(),
-            "build it first: cargo build --example dummy_launcher"
-        );
+        let mut folders = tests.ancestors();
+        let dummy = folders.find_map(|folder| {
+            let dummy = folder.join("examples").join("dummy_launcher.exe");
+            dummy.is_file().then_some(dummy)
+        });
+        let dummy = dummy.expect("build it first: cargo build --example dummy_launcher");
         let program = self.path(place);
         fs::create_dir_all(program.parent().unwrap()).unwrap();
         fs::copy(dummy, &program).unwrap();

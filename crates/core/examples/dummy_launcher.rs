@@ -91,10 +91,7 @@ mod launcher {
             make_window("RASwitcher-test hidden");
         }
         if let Some(child) = &options.child {
-            Command::new(child)
-                .args(["--close", "never"])
-                .spawn()
-                .unwrap();
+            start(child);
         }
         if let Some(folder) = &options.report {
             report(folder);
@@ -115,6 +112,15 @@ mod launcher {
             }
             thread::sleep(Duration::from_millis(10));
         }
+    }
+
+    #[expect(
+        clippy::zombie_processes,
+        reason = "the launcher ends before its child"
+    )]
+    fn start(child: &Path) {
+        let mut child = Command::new(child);
+        child.args(["--close", "never"]).spawn().unwrap();
     }
 
     /// The last file says that the others are complete.
