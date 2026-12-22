@@ -21,6 +21,8 @@ The full text of the numbered checks is in the Verification Plan of [the design]
 | Check 8: update while the real `raswitcher.exe` runs (`--quit`, wait up to 3 minutes, relaunch after install; busy message if it does not stop) | 2026-12-22 | the same, once `--quit` is implemented (stand-in tested in `check.ps1`) |
 | Check 8: uninstall removes the daily task and Start with Windows entry (`--uninstall`) | 2026-12-22 | the same, once `--uninstall` is implemented (stand-in tested in `check.ps1`) |
 | Check 8: clicking a `raswitcher:` link opens the installed app, and Windows shows notifications under the Start menu entry's app ID `Rockeyxx.RASwitcher` | 2026-12-22 | `raswitcher-installer`, once notifications exist |
+| An empty value in the real registry comes back empty after a switch, and one that did not exist is gone | 2026-12-22 | The code of step 3 that saves and restores a login |
+| The names and pictures from the real files of EA, GeForce NOW, Rockstar, Ubisoft, Battle.net and Discord. The tests use made-up files | 2026-12-22 | the same, and these launchers with an account |
 
 ## Results of the numbered checks
 
