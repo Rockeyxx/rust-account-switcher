@@ -39,8 +39,10 @@ mod recipe_catalog;
 mod registry;
 #[path = "port_cases/safe_delete.rs"]
 mod safe_delete;
+#[path = "port_cases/vault.rs"]
+mod vault;
 
-units! { fsutil lnk paths recipe_catalog registry safe_delete }
+units! { fsutil lnk paths recipe_catalog registry safe_delete vault }
 
 /// What a function returned, or the text of its error.
 type Answer = Result<Value, String>;

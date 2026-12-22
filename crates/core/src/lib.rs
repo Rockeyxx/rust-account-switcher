@@ -16,6 +16,7 @@ pub mod picture;
 pub mod recipe;
 pub mod registry;
 pub mod safe_delete;
+pub mod vault;
 
 /// The name that users see. The app's own folder has it too.
 pub const APP_NAME: &str = "RASwitcher";
