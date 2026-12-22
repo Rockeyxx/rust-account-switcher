@@ -325,6 +325,82 @@ fn the_stats_page_shows_rows_and_clear_works_by_mouse_and_keyboard() {
 }
 
 #[test]
+fn the_launchers_page_shows_all_launchers_and_changes_which_are_shown() {
+    with_both(|screen| {
+        let state = screen.state();
+        screen.choose("Add launcher");
+        assert_eq!(state.get_page(), Page::Launchers);
+        assert_eq!(state.get_found_launchers().row_count(), 10);
+        assert_eq!(state.get_missing_launchers().row_count(), 20);
+        assert!(state.get_can_hide_launcher());
+
+        // Turning off the open launcher moves the selection while keeping this page open.
+        assert_eq!(state.get_launcher(), "steam");
+        screen.choose("Show Steam");
+        assert_eq!(state.get_page(), Page::Launchers);
+        assert_eq!(state.get_launcher(), "epic");
+        assert_eq!(state.get_launchers().row_count(), 4);
+
+        // Turning Steam back on keeps its saved accounts.
+        screen.choose("Show Steam");
+        let steam = state
+            .get_launchers()
+            .iter()
+            .find(|item| item.id == "steam")
+            .unwrap();
+        assert_eq!(steam.count, 7);
+
+        screen.choose("Show Battle.net");
+        assert!(
+            state
+                .get_launchers()
+                .iter()
+                .any(|item| item.id == "BattleNet")
+        );
+
+        screen.choose("Choose program for Albion Online");
+        assert_eq!(state.get_found_launchers().row_count(), 11);
+        assert_eq!(state.get_missing_launchers().row_count(), 19);
+        assert!(
+            state
+                .get_launchers()
+                .iter()
+                .any(|item| item.id == "Albion Online")
+        );
+    });
+}
+
+#[test]
+fn the_last_shown_launcher_cannot_be_turned_off() {
+    with_both(|screen| {
+        let state = screen.state();
+        screen.choose("Add launcher");
+        for name in [
+            "Show Epic Games",
+            "Show Riot Games",
+            "Show Xbox",
+            "Show Microsoft Store",
+        ] {
+            screen.choose(name);
+        }
+        assert_eq!(state.get_launchers().row_count(), 1);
+        assert!(!state.get_can_hide_launcher());
+        let steam = screen.find("Show Steam").unwrap();
+        assert_eq!(
+            steam
+                .accessible_string_property(AccessibleStringProperty::Enabled)
+                .as_deref(),
+            Some("false")
+        );
+        if screen.hand == Mouse {
+            screen.click("Show Steam");
+            screen.settle();
+        }
+        assert_eq!(state.get_launchers().row_count(), 1);
+    });
+}
+
+#[test]
 fn the_stats_page_explains_when_usage_stats_are_off_and_still_clears() {
     with_both(|screen| {
         screen.choose("Settings");
@@ -669,6 +745,7 @@ fn states() -> Vec<(&'static str, Screen)> {
         }),
         in_state("settings", |screen| screen.choose("Settings")),
         in_state("stats", |screen| screen.choose("Stats")),
+        in_state("launchers", |screen| screen.choose("Add launcher")),
         in_state("stats confirm", |screen| {
             screen.choose("Stats");
             screen.choose("Clear");
@@ -731,6 +808,13 @@ fn the_smallest_window_scrolls_to_the_part_with_the_keyboard() {
     screen.tab_to("Keep usage stats");
     assert!(
         screen.find("Keep usage stats").is_some(),
+        "it is out of sight"
+    );
+    screen.choose("Add launcher");
+    assert!(screen.find("Choose program for WhatsApp").is_none());
+    screen.tab_to("Choose program for WhatsApp");
+    assert!(
+        screen.find("Choose program for WhatsApp").is_some(),
         "it is out of sight"
     );
 }

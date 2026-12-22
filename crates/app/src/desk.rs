@@ -229,6 +229,42 @@ impl Desk {
         self.content = self.backend.content();
     }
 
+    pub fn show_launcher(&mut self, id: &str, shown: bool) {
+        if self.working() {
+            return;
+        }
+        if !shown && !self.content.can_hide_launcher() {
+            return;
+        }
+        if self.backend.show_launcher(id, shown).is_err() {
+            self.note = Some(texts::NOT_SAVED.into());
+        }
+        self.content = self.backend.content();
+        if !shown && self.open == id {
+            self.select_first_shown_launcher();
+        }
+    }
+
+    pub fn choose_launcher_program(&mut self, id: &str) {
+        if self.working() {
+            return;
+        }
+        match self.backend.choose_launcher_program(id) {
+            Ok(true) => self.content = self.backend.content(),
+            Ok(false) => {}
+            Err(_) => self.note = Some(texts::NOT_SAVED.into()),
+        }
+    }
+
+    fn select_first_shown_launcher(&mut self) {
+        let first = self.content.launchers.first();
+        self.open = first.map(|l| l.id.clone()).unwrap_or_default();
+        self.query.clear();
+        self.before_search = None;
+        self.note = None;
+        self.picked = first.and_then(Launcher::first_choice);
+    }
+
     pub fn change_settings(&mut self, settings: Settings) {
         if self.backend.save_settings(settings).is_err() {
             self.note = Some(texts::NOT_SAVED.into());
@@ -1062,6 +1098,12 @@ mod tests {
             Err(Problem::AccountListUnreadable.into())
         }
         fn clear_stats(&self) -> Result<()> {
+            Err(Problem::AccountListUnreadable.into())
+        }
+        fn show_launcher(&self, _: &str, _: bool) -> Result<()> {
+            Err(Problem::AccountListUnreadable.into())
+        }
+        fn choose_launcher_program(&self, _: &str) -> Result<bool> {
             Err(Problem::AccountListUnreadable.into())
         }
         fn choose_picture(&self) -> Option<Vec<u8>> {

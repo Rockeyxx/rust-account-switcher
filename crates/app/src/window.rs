@@ -133,6 +133,8 @@ impl Window {
                 }
             };
             on_clear_stats() => Desk::clear_stats;
+            on_show_launcher(id: SharedString, shown: bool) => |desk: &mut Desk, id: SharedString, shown| desk.show_launcher(&id, shown);
+            on_choose_launcher_program(id: SharedString) => |desk: &mut Desk, id: SharedString| desk.choose_launcher_program(&id);
             on_save() => Desk::save;
             on_cancel_edit() => Desk::cancel_edit;
         }
@@ -231,6 +233,7 @@ impl Painter<'_> {
         let update = desk.content.update.as_deref().map(texts::update_to);
         state.set_update(update.unwrap_or_default().into());
         self.stats(desk);
+        self.launcher_catalog(desk);
         let launchers = desk.content.launchers.iter().map(launcher_item).collect();
         state.set_launchers(updated(&state.get_launchers(), launchers));
 
@@ -249,6 +252,28 @@ impl Painter<'_> {
         self.list(desk, launcher);
         self.foot(desk, launcher);
         self.display(desk, launcher);
+    }
+
+    fn launcher_catalog(&self, desk: &Desk) {
+        use crate::ui::LauncherCatalogItem;
+        let to_item = |entry: &crate::views::LauncherEntry| LauncherCatalogItem {
+            id: entry.id.as_str().into(),
+            name: entry.name.as_str().into(),
+            icon: Image::load_from_svg_data(entry.icon).unwrap_or_default(),
+            found: entry.found,
+            shown: entry.shown,
+        };
+        let (found, missing): (Vec<_>, Vec<_>) = desk
+            .content
+            .all_launchers
+            .iter()
+            .partition(|entry| entry.found);
+        let found = found.into_iter().map(to_item).collect();
+        let missing = missing.into_iter().map(to_item).collect();
+        let state = &self.state;
+        state.set_found_launchers(updated(&state.get_found_launchers(), found));
+        state.set_missing_launchers(updated(&state.get_missing_launchers(), missing));
+        state.set_can_hide_launcher(desk.content.can_hide_launcher());
     }
 
     fn stats(&self, desk: &Desk) {

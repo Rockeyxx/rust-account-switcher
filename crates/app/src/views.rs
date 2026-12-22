@@ -84,12 +84,66 @@ impl Default for Settings {
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Content {
     pub launchers: Vec<Launcher>,
+    /// All launchers the app knows, whether shown, hidden or not found yet.
+    pub all_launchers: Vec<LauncherEntry>,
     /// Nothing as long as no setting has an effect.
     pub settings: Option<Settings>,
     /// A newer version that can be installed.
     pub update: Option<String>,
     /// The day the current usage counts began.
     pub stats_since: Option<Date>,
+}
+
+/// One row on the Add launcher page.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct LauncherEntry {
+    pub id: String,
+    pub name: String,
+    /// The logo as SVG.
+    pub icon: &'static [u8],
+    pub found: bool,
+    pub shown: bool,
+}
+
+/// The embedded SVG icon for a launcher key from `raswitcher_core::launcher::KEYS`.
+pub fn launcher_icon(key: &str) -> &'static [u8] {
+    macro_rules! logo {
+        ($name:literal) => {
+            include_bytes!(concat!("../assets/launchers/", $name, ".svg")).as_slice()
+        };
+    }
+    match key {
+        "Albion Online" => logo!("albion-online"),
+        "Arena Breakout: Infinite" => logo!("arena-breakout-infinite"),
+        "BattleNet" => logo!("battlenet"),
+        "Delta Force" => logo!("delta-force"),
+        "Discord" => logo!("discord"),
+        "Discord Canary" => logo!("discord-canary"),
+        "Discord PTB" => logo!("discord-ptb"),
+        "EA Desktop" => logo!("ea-app"),
+        "Epic Games" | "Epic Games (Legacy)" => logo!("epic-games"),
+        "Escape from Tarkov" => logo!("escape-from-tarkov"),
+        "GOG Galaxy" => logo!("gog-galaxy"),
+        "GeForce Now" => logo!("geforce-now"),
+        "Jagex" => logo!("jagex"),
+        "Magic Arena" => logo!("magic-arena"),
+        "Meta Horizon Link" => logo!("meta-horizon-link"),
+        "OBS Studio" => logo!("obs-studio"),
+        "Oculus" => logo!("oculus"),
+        "Origin" => logo!("origin"),
+        "PS Remote Play" => logo!("ps-remote-play"),
+        "Riot Games" => logo!("riot-games"),
+        "Roblox" => logo!("roblox"),
+        "Rockstar" => logo!("rockstar"),
+        "Spotify (Windows Store)" => logo!("spotify"),
+        "Steam" => logo!("steam"),
+        "Telegram Desktop" => logo!("telegram-desktop"),
+        "Ubisoft" => logo!("ubisoft-connect"),
+        "WhatsApp (Microsoft Store)" => logo!("whatsapp"),
+        "Xbox" => logo!("xbox"),
+        "Microsoft Store" => logo!("microsoft-store"),
+        _ => b"",
+    }
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -128,6 +182,15 @@ pub struct Account {
 impl Content {
     pub fn launcher(&self, id: &str) -> Option<&Launcher> {
         self.launchers.iter().find(|launcher| launcher.id == id)
+    }
+
+    /// True when more than one found launcher is shown on the left.
+    pub fn can_hide_launcher(&self) -> bool {
+        self.all_launchers
+            .iter()
+            .filter(|entry| entry.found && entry.shown)
+            .count()
+            > 1
     }
 
     /// Launcher totals sorted by count, with a stable original order for ties.
@@ -554,6 +617,13 @@ mod tests {
         for (name, letter) in [("grizzly", "G"), ("🐻 bear", "B"), ("دب", "د"), ("★", "?")] {
             one.name = name.into();
             assert_eq!(one.letter(), letter);
+        }
+    }
+
+    #[test]
+    fn every_launcher_key_has_an_icon() {
+        for key in raswitcher_core::launcher::KEYS {
+            assert!(!launcher_icon(key).is_empty(), "{key}");
         }
     }
 }

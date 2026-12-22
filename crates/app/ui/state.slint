@@ -18,6 +18,14 @@ export struct LauncherItem {
     count: int,
 }
 
+export struct LauncherCatalogItem {
+    id: string,
+    name: string,
+    icon: image,
+    found: bool,
+    shown: bool,
+}
+
 export struct AccountItem {
     id: string,
     name: string,
@@ -139,6 +147,10 @@ export global State {
     in property <[StatsLauncherItem]> stats-launchers;
     in property <[StatsAccountItem]> stats-accounts;
 
+    in property <[LauncherCatalogItem]> found-launchers;
+    in property <[LauncherCatalogItem]> missing-launchers;
+    in property <bool> can-hide-launcher;
+
     // With every new round, the part named here takes the keyboard.
     in property <int> focus-round;
     in property <Focus> focus;
@@ -178,6 +190,8 @@ export global State {
     // The window has changed `settings`.
     callback save-settings;
     callback clear-stats;
+    callback show-launcher(id: string, shown: bool);
+    callback choose-launcher-program(id: string);
 
     // The second thread has reported something.
     callback reported;
