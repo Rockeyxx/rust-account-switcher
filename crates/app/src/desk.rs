@@ -31,6 +31,8 @@ pub struct Desk {
     open: String,
     pub picked: Option<String>,
     pub query: String,
+    /// What was selected before the search. It comes back if the search has found nothing.
+    before_search: Option<String>,
     pub page: Page,
     pub mode: Mode,
     /// The line on the display that tells how the last job ended.
@@ -147,6 +149,7 @@ impl Desk {
             backend,
             content,
             query: String::new(),
+            before_search: None,
             page: Page::Accounts,
             mode: Mode::Idle,
             note: None,
@@ -190,6 +193,7 @@ impl Desk {
         self.open = id.into();
         self.page = Page::Accounts;
         self.query.clear();
+        self.before_search = None;
         self.note = None;
         self.picked = self.launcher().and_then(Launcher::first_choice);
         self.focus = Some(Focus::Window);
@@ -214,8 +218,59 @@ impl Desk {
 
     pub fn search(&mut self, query: &str) {
         self.store();
+        if !self.searching() {
+            self.before_search = self.picked.clone();
+        }
         self.query = query.into();
         self.page = Page::Accounts;
+        self.pick_visible();
+        if !self.searching() {
+            self.before_search = None;
+        }
+    }
+
+    fn searching(&self) -> bool {
+        !self.query.trim().is_empty()
+    }
+
+    fn is_visible(&self, id: &str) -> bool {
+        let found = self.launcher().map(|l| l.found(&self.query));
+        found.is_some_and(|found| found.iter().any(|a| a.id == id))
+    }
+
+    /// Enter, F2 and the main button must never mean an account that the search hides.
+    fn pick_visible(&mut self) {
+        if let Some(id) = &self.picked
+            && self.is_visible(id)
+        {
+            return;
+        }
+        let Some(launcher) = self.launcher() else {
+            return;
+        };
+        let first = |query| {
+            let mut found = launcher.found(query).into_iter();
+            found.find(|a| !launcher.is_active(a)).map(|a| a.id.clone())
+        };
+        self.picked = if self.searching() {
+            first(&self.query)
+        } else {
+            // A job may have changed the accounts during the search.
+            let before = self.before_search.as_deref();
+            before.and_then(|id| match launcher.account(id) {
+                Some(account) if !launcher.is_active(account) => Some(id.to_owned()),
+                _ => first(""),
+            })
+        };
+    }
+
+    /// Selects an account after a job. If the search hides it, it is there again after the search.
+    fn pick_after_job(&mut self, id: Option<String>) {
+        if self.searching() {
+            self.before_search.clone_from(&id);
+        }
+        self.picked = id;
+        self.pick_visible();
     }
 
     /// A click on the signed-in account selects nothing, because there is nothing to switch.
@@ -374,10 +429,10 @@ impl Desk {
                 let seconds = working.seconds();
                 self.note = Some(texts::switched(launcher, confirmation, &seconds));
                 // Going back to the last account is the most likely next step.
-                self.picked = working.from;
+                self.pick_after_job(working.from);
             }
             Ok(Done::Added(id)) => {
-                self.picked = working.from.filter(|from| *from != id);
+                self.pick_after_job(working.from.filter(|from| *from != id));
                 self.open_draft(&id, true);
             }
             Ok(Done::Renewed {
@@ -465,6 +520,7 @@ impl Desk {
         }
         self.store();
         let signed_in = self.launcher().and_then(|l| l.signed_in.clone());
+        let signed_in = signed_in.filter(|id| self.is_visible(id));
         let given = (!id.is_empty()).then(|| id.to_owned());
         if let Some(id) = given.or_else(|| self.picked.clone()).or(signed_in) {
             if !self.is_active(&id) {
@@ -515,16 +571,27 @@ impl Desk {
 
     pub fn save(&mut self) {
         if let Mode::Editing(draft) = &self.mode {
-            self.focus = Some(Focus::Row(draft.account.clone()));
+            let id = draft.account.clone();
             self.store();
+            self.focus_row(id);
         }
     }
 
     pub fn cancel_edit(&mut self) {
         if let Mode::Editing(draft) = &self.mode {
-            self.focus = Some(Focus::Row(draft.account.clone()));
+            let id = draft.account.clone();
             self.mode = Mode::Idle;
+            self.focus_row(id);
         }
+    }
+
+    /// A row that the search hides cannot take the keyboard.
+    fn focus_row(&mut self, id: String) {
+        self.focus = Some(if self.is_visible(&id) {
+            Focus::Row(id)
+        } else {
+            Focus::Window
+        });
     }
 
     /// Keeps what was typed, the way renaming a file does. Says whether there was something to keep.
@@ -545,6 +612,8 @@ impl Desk {
         if saved.is_err() {
             self.note = Some(texts::NOT_SAVED.into());
         }
+        // With the new label the search may no longer find it.
+        self.pick_visible();
         true
     }
 
@@ -568,7 +637,7 @@ impl Desk {
             Ok(()) => texts::removed(&name),
             Err(_) => texts::NOT_SAVED.into(),
         });
-        self.picked = self.launcher().and_then(Launcher::first_choice);
+        self.pick_after_job(self.launcher().and_then(Launcher::first_choice));
     }
 
     fn address(&self, account: &str) -> Address {
@@ -810,6 +879,80 @@ mod tests {
         test.desk.search("grizzly");
         test.desk.pick_next(true);
         assert_eq!(test.desk.picked.as_deref(), Some("e3"));
+    }
+
+    #[test]
+    fn a_search_that_hides_the_selected_account_selects_its_first_match() {
+        let mut test = quick();
+        let picked = |test: &mut Test, query| {
+            test.desk.search(query);
+            test.desk.picked.clone().unwrap_or_default()
+        };
+        assert_eq!(test.desk.picked.as_deref(), Some("jelly"));
+        // Jellyfish fits as well, so it stays.
+        assert_eq!(picked(&mut test, "l"), "jelly");
+        assert_eq!(picked(&mut test, "la"), "lan");
+        assert_eq!(picked(&mut test, "l"), "lan");
+        assert_eq!(picked(&mut test, ""), "lan");
+        // Nothing fits, so the account from before the search comes back.
+        assert_eq!(picked(&mut test, "t"), "night");
+        assert_eq!(picked(&mut test, "tzz"), "");
+        assert_eq!(picked(&mut test, ""), "lan");
+        // Nobody can switch to the signed-in account.
+        assert_eq!(picked(&mut test, "grizzly"), "");
+        assert_eq!(picked(&mut test, " "), "lan");
+    }
+
+    #[test]
+    fn without_a_match_no_key_means_a_hidden_account() {
+        let mut test = quick();
+        test.desk.search("zzz");
+        test.desk.switch_to_picked();
+        test.desk.pick_next(true);
+        test.desk.edit("");
+        assert!(test.desk.idle());
+        assert_eq!(test.desk.picked, None);
+        // The signed-in account can still be edited when it is there to see.
+        test.desk.search("grizzly");
+        test.desk.edit("");
+        assert_eq!(test.draft().account, "grizzly");
+    }
+
+    #[test]
+    fn nothing_hidden_is_selected_after_a_job_or_an_edit_during_a_search() {
+        let mut test = quick();
+        test.desk.search("tiger");
+        test.desk.switch_to_picked();
+        test.finish();
+        assert_eq!(test.signed_in(), "tiger");
+        assert_eq!(test.desk.picked, None);
+        test.desk.search("");
+        assert_eq!(test.desk.picked.as_deref(), Some("grizzly"));
+
+        test.desk.search("lan");
+        test.desk.edit("");
+        test.desk.type_label("Spare");
+        test.desk.search("walrus");
+        assert_eq!(test.desk.picked.as_deref(), Some("lan"));
+        test.desk.search("spare");
+        test.desk.edit("");
+        test.desk.type_label("Second PC");
+        test.desk.save();
+        // Its login name is still "lanspare".
+        assert_eq!(test.desk.focus, Some(Focus::Row("lan".into())));
+
+        test.desk.search("second");
+        test.desk.edit("");
+        test.desk.type_label("Third PC");
+        test.desk.save();
+        assert_eq!(test.desk.picked, None);
+        assert_eq!(test.desk.focus, Some(Focus::Window));
+
+        test.desk.search("garage");
+        test.desk.edit("");
+        test.desk.ask_to_remove();
+        test.desk.yes();
+        assert_eq!(test.desk.picked, None);
     }
 
     #[test]
