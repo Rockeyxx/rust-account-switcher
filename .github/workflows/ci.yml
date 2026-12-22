@@ -67,7 +67,7 @@ jobs:
       # replaces the first program, so that one is copied before.
       - run: cargo build --release --package raswitcher --locked --features demo
       - shell: bash
-        run: mkdir target/demo && cp target/release/raswitcher.exe target/demo/
+        run: mkdir demo && cp target/release/raswitcher.exe demo/
       - run: cargo build --release --package raswitcher --locked
       - name: raswitcher.exe needs no Visual C++ package
         shell: bash
@@ -80,5 +80,5 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: raswitcher-demo
-          path: target/demo/raswitcher.exe
+          path: demo/raswitcher.exe
           retention-days: 7
