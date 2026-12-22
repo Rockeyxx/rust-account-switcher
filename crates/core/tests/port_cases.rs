@@ -1,0 +1,148 @@
+//! Runs every recorded call of TcNo's functions against the Rust functions.
+//!
+//! `cases/<unit>.linux.jsonl` and `cases/<unit>.windows.jsonl` run only on their own system, and
+//! `cases/<unit>.jsonl` runs on both. `port/README.md` tells how to record and how to add a unit.
+
+use std::collections::BTreeMap;
+use std::io::Write as _;
+use std::path::Path;
+
+use serde_json::Value;
+
+/// Makes one test for each unit.
+macro_rules! units {
+    ($($unit:ident)*) => {
+        const UNITS: &[&str] = &[$(stringify!($unit)),*];
+        $(
+            #[test]
+            fn $unit() {
+                run_unit(stringify!($unit), $unit::call);
+            }
+        )*
+    };
+}
+#[path = "port_cases/paths.rs"]
+mod paths;
+
+units! { paths }
+
+/// What a function returned, or the text of its error.
+type Answer = Result<Value, String>;
+
+/// Calls the Rust function that stands for a function of TcNo. `None` if there is no such function
+/// or the number of arguments is wrong.
+type Call = fn(function: &str, args: &[Value]) -> Option<Answer>;
+
+// Cargo starts tests in the folder of the package. The sandbox does the same, but its absolute path
+// is another one.
+const CASES: &str = "tests/cases";
+
+const SHOWN_DIFFERENCES: usize = 20;
+
+#[test]
+fn every_recording_belongs_to_a_unit() {
+    for entry in std::fs::read_dir(CASES).unwrap() {
+        let name = entry.unwrap().file_name().into_string().unwrap();
+        let unit = name.split('.').next().unwrap();
+        assert!(
+            UNITS.contains(&unit),
+            "{name} is never compared: add `{unit}` to `units!`"
+        );
+    }
+}
+
+fn run_unit(unit: &str, call: Call) {
+    let files = [
+        format!("{unit}.jsonl"),
+        format!("{unit}.{}.jsonl", std::env::consts::OS),
+    ];
+    let files: Vec<_> = files
+        .iter()
+        .filter(|file| Path::new(CASES).join(file).exists())
+        .collect();
+    assert!(
+        !files.is_empty(),
+        "no recording of `{unit}` for this system"
+    );
+    for file in files {
+        run_file(file, call);
+    }
+}
+
+fn run_file(file: &str, call: Call) {
+    let text = std::fs::read_to_string(Path::new(CASES).join(file)).unwrap();
+    let mut counts = BTreeMap::<String, usize>::new();
+    let mut differences = Vec::new();
+    for (index, line) in text.lines().enumerate() {
+        let place = format!("{file}:{}", index + 1);
+        let case = Case::read(line).unwrap_or_else(|problem| panic!("{place}: {problem}"));
+        let answer = call(&case.function, &case.args).unwrap_or_else(|| {
+            panic!(
+                "{place}: no Rust function for this call of {}",
+                case.function
+            )
+        });
+        if answer != case.expected {
+            differences.push(format!(
+                "{place}: {}({})\n    TcNo: {:?}\n    Rust: {answer:?}",
+                case.function,
+                Value::from(case.args),
+                case.expected,
+            ));
+        }
+        *counts.entry(case.function).or_default() += 1;
+    }
+
+    let total: usize = counts.values().sum();
+    assert!(total > 0, "{file} is empty");
+    // Not `eprintln!`, because Cargo hides what a passing test prints with it.
+    let mut terminal = std::io::stderr();
+    writeln!(
+        terminal,
+        "{file}: {} of {total} cases match {counts:?}",
+        total - differences.len()
+    )
+    .unwrap();
+    assert!(
+        differences.is_empty(),
+        "{} of {total} cases differ from TcNo:\n{}",
+        differences.len(),
+        differences[..differences.len().min(SHOWN_DIFFERENCES)].join("\n")
+    );
+}
+
+struct Case {
+    function: String,
+    args: Vec<Value>,
+    expected: Answer,
+}
+
+impl Case {
+    fn read(line: &str) -> Result<Self, String> {
+        let Ok(Value::Object(mut fields)) = serde_json::from_str(line) else {
+            return Err("not a JSON object".into());
+        };
+        let (Some(Value::String(function)), Some(Value::Array(args))) =
+            (fields.remove("fn"), fields.remove("args"))
+        else {
+            return Err("`fn` or `args` is missing".into());
+        };
+        let expected = match (fields.remove("ok"), fields.remove("error")) {
+            (Some(result), None) => Ok(result),
+            (None, Some(Value::String(error))) => Err(error),
+            _ => return Err("needs either `ok` or `error`".into()),
+        };
+        // Where the case comes from, and a mark that rust-anything also looked for changed
+        // arguments and printed text. If there were any, other fields hold them.
+        fields.remove("from");
+        fields.remove("post");
+        if let Some(field) = fields.keys().next() {
+            return Err(format!("this test does not compare `{field}` yet"));
+        }
+        Ok(Self {
+            function,
+            args,
+            expected,
+        })
+    }
+}

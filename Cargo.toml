@@ -18,6 +18,8 @@ serde = { version = "1.0.230", features = ["derive"] }
 serde_json = "1.0.157"
 tempfile = "3.27.0"
 time = { version = "0.3.55", features = ["formatting", "macros", "parsing", "serde"] }
+# Exactly this version. It has the Unicode 17 tables of Go 1.27, so file names are the same as in TcNo.
+unicode-properties = { version = "=0.1.4", default-features = false, features = ["general-category"] }
 
 [workspace.lints.rust]
 # Only the folders `os/windows` of core and `os` of the app may allow this again.
