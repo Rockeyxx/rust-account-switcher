@@ -1,12 +1,13 @@
 use raswitcher_core::error::Error;
 use raswitcher_core::paths::{self, Context};
 use raswitcher_core::safe_delete::{
-    check, fixed_part, has_pattern, has_placeholder, is_root, matches, placeholder_folders,
-    resolve, same_path,
+    check, fixed_part, has_pattern, has_placeholder, is_in, is_root, matches, placeholder_folders,
+    resolve,
 };
 use serde_json::{Value, json};
 
 use super::Answer;
+use super::environment::Environment;
 use super::files::Files;
 
 pub fn call(function: &str, args: &[Value]) -> Option<Answer> {
@@ -17,19 +18,21 @@ pub fn call(function: &str, args: &[Value]) -> Option<Answer> {
         ("PortHasPlaceholderToken", 1) => json!(has_placeholder(text(0)?)),
         ("PortStaticCachePathPrefix", 1) => json!(fixed_part(text(0)?)),
         ("PortIsVolumeRoot", 1) => json!(is_root(text(0)?)),
-        ("PortSamePath", 2) => json!(same_path(text(0)?, text(1)?)),
+        ("PortSamePath", 2) => json!(is_in(text(0)?, text(1)?) && is_in(text(1)?, text(0)?)),
         // `folder_placeholders` does this.
         ("PortChildPathIfBase", 2) => match text(0)?.trim() {
             "" => json!(""),
             base => json!(paths::join(base, text(1)?)),
         },
-        ("ValidateDeleteTargetPath", 1) => match check(text(0)?) {
-            Ok(()) => Value::Null,
-            Err(error) => return Some(Err(error.to_string())),
-        },
+        ("PortValidateDeleteTargetPath", 1) => {
+            match check(text(0)?, &Environment::read(&json!({}))?, "") {
+                Ok(()) => Value::Null,
+                Err(error) => return Some(Err(error.to_string())),
+            }
+        }
         ("PortExpandDeletePatternMatches", 2) => {
             let files = files()?;
-            let found = matches(&files.put_in(text(1)?));
+            let found = matches(&files.put_in(text(1)?)).unwrap();
             let found = found
                 .iter()
                 .map(|path| files.take_out(path.to_str().unwrap()));

@@ -321,7 +321,6 @@
 {"fn":"PortRegistryRoundTrip","args":[3,"(hex) 01000000"]}
 {"fn":"PortRegistryRoundTrip","args":[4,"(hex) 01000000"]}
 {"fn":"PortRegistryRoundTrip","args":[7,"(hex) 01000000"]}
-{"fn":"PortRegistryRoundTrip","args":[8,"(hex) 01000000"]}
 {"fn":"PortRegistryRoundTrip","args":[11,"(hex) 01000000"]}
 {"fn":"PortParseHexString","args":["(HEX) 01 00 00 80"]}
 {"fn":"PortCoerceToUint32","args":["(HEX) 01 00 00 80"]}
@@ -333,7 +332,6 @@
 {"fn":"PortRegistryRoundTrip","args":[3,"(HEX) 01 00 00 80"]}
 {"fn":"PortRegistryRoundTrip","args":[4,"(HEX) 01 00 00 80"]}
 {"fn":"PortRegistryRoundTrip","args":[7,"(HEX) 01 00 00 80"]}
-{"fn":"PortRegistryRoundTrip","args":[8,"(HEX) 01 00 00 80"]}
 {"fn":"PortRegistryRoundTrip","args":[11,"(HEX) 01 00 00 80"]}
 {"fn":"PortParseHexString","args":["(hex)0100"]}
 {"fn":"PortCoerceToUint32","args":["(hex)0100"]}
@@ -345,7 +343,6 @@
 {"fn":"PortRegistryRoundTrip","args":[3,"(hex)0100"]}
 {"fn":"PortRegistryRoundTrip","args":[4,"(hex)0100"]}
 {"fn":"PortRegistryRoundTrip","args":[7,"(hex)0100"]}
-{"fn":"PortRegistryRoundTrip","args":[8,"(hex)0100"]}
 {"fn":"PortRegistryRoundTrip","args":[11,"(hex)0100"]}
 {"fn":"PortParseHexString","args":["(hex) "]}
 {"fn":"PortCoerceToUint32","args":["(hex) "]}
@@ -357,7 +354,6 @@
 {"fn":"PortRegistryRoundTrip","args":[3,"(hex) "]}
 {"fn":"PortRegistryRoundTrip","args":[4,"(hex) "]}
 {"fn":"PortRegistryRoundTrip","args":[7,"(hex) "]}
-{"fn":"PortRegistryRoundTrip","args":[8,"(hex) "]}
 {"fn":"PortRegistryRoundTrip","args":[11,"(hex) "]}
 {"fn":"PortParseHexString","args":["(hex)"]}
 {"fn":"PortCoerceToUint32","args":["(hex)"]}
@@ -369,7 +365,6 @@
 {"fn":"PortRegistryRoundTrip","args":[3,"(hex)"]}
 {"fn":"PortRegistryRoundTrip","args":[4,"(hex)"]}
 {"fn":"PortRegistryRoundTrip","args":[7,"(hex)"]}
-{"fn":"PortRegistryRoundTrip","args":[8,"(hex)"]}
 {"fn":"PortRegistryRoundTrip","args":[11,"(hex)"]}
 {"fn":"PortParseHexString","args":["(hex) 0"]}
 {"fn":"PortCoerceToUint32","args":["(hex) 0"]}
@@ -381,7 +376,6 @@
 {"fn":"PortRegistryRoundTrip","args":[3,"(hex) 0"]}
 {"fn":"PortRegistryRoundTrip","args":[4,"(hex) 0"]}
 {"fn":"PortRegistryRoundTrip","args":[7,"(hex) 0"]}
-{"fn":"PortRegistryRoundTrip","args":[8,"(hex) 0"]}
 {"fn":"PortRegistryRoundTrip","args":[11,"(hex) 0"]}
 {"fn":"PortParseHexString","args":["(hex) xy"]}
 {"fn":"PortCoerceToUint32","args":["(hex) xy"]}
@@ -393,7 +387,6 @@
 {"fn":"PortRegistryRoundTrip","args":[3,"(hex) xy"]}
 {"fn":"PortRegistryRoundTrip","args":[4,"(hex) xy"]}
 {"fn":"PortRegistryRoundTrip","args":[7,"(hex) xy"]}
-{"fn":"PortRegistryRoundTrip","args":[8,"(hex) xy"]}
 {"fn":"PortRegistryRoundTrip","args":[11,"(hex) xy"]}
 {"fn":"PortParseHexString","args":["(hex) 0102030405"]}
 {"fn":"PortCoerceToUint32","args":["(hex) 0102030405"]}
@@ -405,7 +398,6 @@
 {"fn":"PortRegistryRoundTrip","args":[3,"(hex) 0102030405"]}
 {"fn":"PortRegistryRoundTrip","args":[4,"(hex) 0102030405"]}
 {"fn":"PortRegistryRoundTrip","args":[7,"(hex) 0102030405"]}
-{"fn":"PortRegistryRoundTrip","args":[8,"(hex) 0102030405"]}
 {"fn":"PortRegistryRoundTrip","args":[11,"(hex) 0102030405"]}
 {"fn":"PortParseHexString","args":["(hex) DEADbeef"]}
 {"fn":"PortCoerceToUint32","args":["(hex) DEADbeef"]}
@@ -417,7 +409,6 @@
 {"fn":"PortRegistryRoundTrip","args":[3,"(hex) DEADbeef"]}
 {"fn":"PortRegistryRoundTrip","args":[4,"(hex) DEADbeef"]}
 {"fn":"PortRegistryRoundTrip","args":[7,"(hex) DEADbeef"]}
-{"fn":"PortRegistryRoundTrip","args":[8,"(hex) DEADbeef"]}
 {"fn":"PortRegistryRoundTrip","args":[11,"(hex) DEADbeef"]}
 {"fn":"PortParseHexString","args":["aabb"]}
 {"fn":"PortCoerceToUint32","args":["aabb"]}
@@ -524,7 +515,6 @@
 {"fn":"PortRegistryRoundTrip","args":[2,"a\u0000b\u0000"]}
 {"fn":"PortRegistryRoundTrip","args":[3,"a\u0000b\u0000"]}
 {"fn":"PortRegistryRoundTrip","args":[4,"a\u0000b\u0000"]}
-{"fn":"PortRegistryRoundTrip","args":[7,"a\u0000b\u0000"]}
 {"fn":"PortRegistryRoundTrip","args":[8,"a\u0000b\u0000"]}
 {"fn":"PortRegistryRoundTrip","args":[11,"a\u0000b\u0000"]}
 {"fn":"PortParseHexString","args":["a\u0000\u0000b\u0000"]}
@@ -536,7 +526,6 @@
 {"fn":"PortRegistryRoundTrip","args":[2,"a\u0000\u0000b\u0000"]}
 {"fn":"PortRegistryRoundTrip","args":[3,"a\u0000\u0000b\u0000"]}
 {"fn":"PortRegistryRoundTrip","args":[4,"a\u0000\u0000b\u0000"]}
-{"fn":"PortRegistryRoundTrip","args":[7,"a\u0000\u0000b\u0000"]}
 {"fn":"PortRegistryRoundTrip","args":[8,"a\u0000\u0000b\u0000"]}
 {"fn":"PortRegistryRoundTrip","args":[11,"a\u0000\u0000b\u0000"]}
 {"fn":"PortParseHexString","args":["\u0000"]}
@@ -548,7 +537,6 @@
 {"fn":"PortRegistryRoundTrip","args":[2,"\u0000"]}
 {"fn":"PortRegistryRoundTrip","args":[3,"\u0000"]}
 {"fn":"PortRegistryRoundTrip","args":[4,"\u0000"]}
-{"fn":"PortRegistryRoundTrip","args":[7,"\u0000"]}
 {"fn":"PortRegistryRoundTrip","args":[8,"\u0000"]}
 {"fn":"PortRegistryRoundTrip","args":[11,"\u0000"]}
 {"fn":"PortParseHexString","args":["(hex"]}

@@ -112,6 +112,10 @@ A direct port comes first and must show no difference. Then the changes from the
 | `fsutil.rs` | Copying, removing and patterns do not follow links. A link among the files of a login fails the copy | None, because no recorded call has a link. New tests: `links_are_not_copied_and_not_written_through`, `removing_a_link_leaves_its_target` and `a_pattern_does_not_lead_through_a_link` |
 | `fsutil.rs` | A locked file is tried again for 5 seconds. TcNo tries 5 times within 150 ms to read or replace a file, for 2 seconds to remove one, and only once to copy one | Four calls with 5 or more failures. Also twelve that write to a path that is a folder, because Windows denies access there and TcNo tries that again too. In Rust, this fails at once, see `a_failed_copy_changes_nothing`. The other new tests are `a_short_lock_is_waited_for_and_a_long_one_is_not` and, on Windows, `a_file_that_another_program_has_open_is_tried_again` |
 | `vault.rs` | A saved login keeps the exact times of its files. Go rounds them to seconds | None. The recorded calls compare the seconds. The new test is `the_times_come_back_exactly` |
+| `safe_delete.rs` | It also refuses a path that is not complete, a folder that holds one of the user, the system or the launcher, such as `%AppData%\..`, a path that leads out of the folder of its placeholder, and a pattern that comes from an ID. Links, short names and other ways to write a path do not get around this | 20 calls of `ResolveSafeDeletePattern`, and the calls of `ValidateDeleteTargetPath` except for 8. The new tests are in `safe_delete.rs` |
+| `safe_delete.rs` | A pattern that is not valid is an error. Go finds nothing and goes on | One call with `[*`. The new test is `a_pattern_finds_what_is_there` |
+| `safe_delete.rs` | Dots at the end of a name do not count, as on Windows | One call of `samePath` |
+| `registry.rs` | A list of texts and a value of a rare type come back as they were. In Go, a list gets one more empty text with each save, and a rare type becomes binary data | Twelve calls of `PortRegistryRoundTrip`. The new test is `a_saved_value_comes_back_as_it_was` |
 
 Functions of `keep.txt` that cannot be compared:
 

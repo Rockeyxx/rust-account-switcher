@@ -12,9 +12,6 @@
 {"fn":"PortResolveSafeDeletePattern","args":[["Users/test/AppData/Roaming/discord/Cache/data_0=","Users/test/AppData/Roaming/discord/Cache/data_1=","Users/test/AppData/Roaming/discord/Cache/f_1=","Users/test/AppData/Local/Epic/a=","Users/test/Desktop/","Users/test/Documents/","ProgramData/Origin/","Launchers/Telegram/tdata/D877F783D5D3EF8C=","Launchers/Telegram/tdata/key_datas=","a file="],{"USERPROFILE":"{root}/Users/test","AppData":"{root}/Users/test/AppData/Roaming","LocalAppData":"{root}/Users/test/AppData/Local","ProgramData":"{root}/ProgramData"},"%AppData%\\.","{root}/Launchers/Telegram","player-1"]}
 {"fn":"PortResolveSafeDeletePattern","args":[["Users/test/AppData/Roaming/discord/Cache/data_0=","Users/test/AppData/Roaming/discord/Cache/data_1=","Users/test/AppData/Roaming/discord/Cache/f_1=","Users/test/AppData/Local/Epic/a=","Users/test/Desktop/","Users/test/Documents/","ProgramData/Origin/","Launchers/Telegram/tdata/D877F783D5D3EF8C=","Launchers/Telegram/tdata/key_datas=","a file="],{"USERPROFILE":"{root}/Users/test","AppData":"{root}/Users/test/AppData/Roaming","LocalAppData":"{root}/Users/test/AppData/Local","ProgramData":"{root}/ProgramData"},"%AppData%\\discord\\..","{root}/Launchers/Telegram","player-1"]}
 {"fn":"PortResolveSafeDeletePattern","args":[["Users/test/AppData/Roaming/discord/Cache/data_0=","Users/test/AppData/Roaming/discord/Cache/data_1=","Users/test/AppData/Roaming/discord/Cache/f_1=","Users/test/AppData/Local/Epic/a=","Users/test/Desktop/","Users/test/Documents/","ProgramData/Origin/","Launchers/Telegram/tdata/D877F783D5D3EF8C=","Launchers/Telegram/tdata/key_datas=","a file="],{"USERPROFILE":"{root}/Users/test","AppData":"{root}/Users/test/AppData/Roaming","LocalAppData":"{root}/Users/test/AppData/Local","ProgramData":"{root}/ProgramData"},"%AppData%\\d*","{root}/Launchers/Telegram","player-1"]}
-{"fn":"PortResolveSafeDeletePattern","args":[["Users/test/AppData/Roaming/discord/Cache/data_0=","Users/test/AppData/Roaming/discord/Cache/data_1=","Users/test/AppData/Roaming/discord/Cache/f_1=","Users/test/AppData/Local/Epic/a=","Users/test/Desktop/","Users/test/Documents/","ProgramData/Origin/","Launchers/Telegram/tdata/D877F783D5D3EF8C=","Launchers/Telegram/tdata/key_datas=","a file="],{"USERPROFILE":"{root}/Users/test","AppData":"{root}/Users/test/AppData/Roaming","LocalAppData":"{root}/Users/test/AppData/Local","ProgramData":"{root}/ProgramData"},"%AppData%\\..","{root}/Launchers/Telegram","player-1"]}
-{"fn":"PortResolveSafeDeletePattern","args":[["Users/test/AppData/Roaming/discord/Cache/data_0=","Users/test/AppData/Roaming/discord/Cache/data_1=","Users/test/AppData/Roaming/discord/Cache/f_1=","Users/test/AppData/Local/Epic/a=","Users/test/Desktop/","Users/test/Documents/","ProgramData/Origin/","Launchers/Telegram/tdata/D877F783D5D3EF8C=","Launchers/Telegram/tdata/key_datas=","a file="],{"USERPROFILE":"{root}/Users/test","AppData":"{root}/Users/test/AppData/Roaming","LocalAppData":"{root}/Users/test/AppData/Local","ProgramData":"{root}/ProgramData"},"%AppData%\\..\\..","{root}/Launchers/Telegram","player-1"]}
-{"fn":"PortResolveSafeDeletePattern","args":[["Users/test/AppData/Roaming/discord/Cache/data_0=","Users/test/AppData/Roaming/discord/Cache/data_1=","Users/test/AppData/Roaming/discord/Cache/f_1=","Users/test/AppData/Local/Epic/a=","Users/test/Desktop/","Users/test/Documents/","ProgramData/Origin/","Launchers/Telegram/tdata/D877F783D5D3EF8C=","Launchers/Telegram/tdata/key_datas=","a file="],{"USERPROFILE":"{root}/Users/test","AppData":"{root}/Users/test/AppData/Roaming","LocalAppData":"{root}/Users/test/AppData/Local","ProgramData":"{root}/ProgramData"},"%AppData%\\..\\Local","{root}/Launchers/Telegram","player-1"]}
 {"fn":"PortResolveSafeDeletePattern","args":[["Users/test/AppData/Roaming/discord/Cache/data_0=","Users/test/AppData/Roaming/discord/Cache/data_1=","Users/test/AppData/Roaming/discord/Cache/f_1=","Users/test/AppData/Local/Epic/a=","Users/test/Desktop/","Users/test/Documents/","ProgramData/Origin/","Launchers/Telegram/tdata/D877F783D5D3EF8C=","Launchers/Telegram/tdata/key_datas=","a file="],{"USERPROFILE":"{root}/Users/test","AppData":"{root}/Users/test/AppData/Roaming","LocalAppData":"{root}/Users/test/AppData/Local","ProgramData":"{root}/ProgramData"},"%appdata%\\discord","{root}/Launchers/Telegram","player-1"]}
 {"fn":"PortResolveSafeDeletePattern","args":[["Users/test/AppData/Roaming/discord/Cache/data_0=","Users/test/AppData/Roaming/discord/Cache/data_1=","Users/test/AppData/Roaming/discord/Cache/f_1=","Users/test/AppData/Local/Epic/a=","Users/test/Desktop/","Users/test/Documents/","ProgramData/Origin/","Launchers/Telegram/tdata/D877F783D5D3EF8C=","Launchers/Telegram/tdata/key_datas=","a file="],{"USERPROFILE":"{root}/Users/test","AppData":"{root}/Users/test/AppData/Roaming","LocalAppData":"{root}/Users/test/AppData/Local","ProgramData":"{root}/ProgramData"},"%Missing%\\cache","{root}/Launchers/Telegram","player-1"]}
 {"fn":"PortResolveSafeDeletePattern","args":[["Users/test/AppData/Roaming/discord/Cache/data_0=","Users/test/AppData/Roaming/discord/Cache/data_1=","Users/test/AppData/Roaming/discord/Cache/f_1=","Users/test/AppData/Local/Epic/a=","Users/test/Desktop/","Users/test/Documents/","ProgramData/Origin/","Launchers/Telegram/tdata/D877F783D5D3EF8C=","Launchers/Telegram/tdata/key_datas=","a file="],{"USERPROFILE":"{root}/Users/test","AppData":"{root}/Users/test/AppData/Roaming","LocalAppData":"{root}/Users/test/AppData/Local","ProgramData":"{root}/ProgramData"},"%AppData%\\%UniqueId%","{root}/Launchers/Telegram","player-1"]}
@@ -47,25 +44,10 @@
 {"fn":"PortResolveSafeDeletePattern","args":[["Users/test/AppData/Roaming/discord/Cache/data_0=","Users/test/AppData/Roaming/discord/Cache/data_1=","Users/test/AppData/Roaming/discord/Cache/f_1=","Users/test/AppData/Local/Epic/a=","Users/test/Desktop/","Users/test/Documents/","ProgramData/Origin/","Launchers/Telegram/tdata/D877F783D5D3EF8C=","Launchers/Telegram/tdata/key_datas=","a file="],{"USERPROFILE":"{root}/Users/test","AppData":"{root}/Users/test/AppData/Roaming","LocalAppData":"{root}/Users/test/AppData/Local","ProgramData":"{root}/ProgramData"},"%Platform_Folder%\\..","{root}/Launchers/Telegram","player-1"]}
 {"fn":"PortResolveSafeDeletePattern","args":[["Users/test/AppData/Roaming/discord/Cache/data_0=","Users/test/AppData/Roaming/discord/Cache/data_1=","Users/test/AppData/Roaming/discord/Cache/f_1=","Users/test/AppData/Local/Epic/a=","Users/test/Desktop/","Users/test/Documents/","ProgramData/Origin/","Launchers/Telegram/tdata/D877F783D5D3EF8C=","Launchers/Telegram/tdata/key_datas=","a file="],{"USERPROFILE":"{root}/Users/test","AppData":"{root}/Users/test/AppData/Roaming","LocalAppData":"{root}/Users/test/AppData/Local","ProgramData":"{root}/ProgramData"},"%Platform_Folder%\\?????","{root}/Launchers/Telegram","player-1"]}
 {"fn":"PortResolveSafeDeletePattern","args":[["Users/test/AppData/Roaming/discord/Cache/data_0=","Users/test/AppData/Roaming/discord/Cache/data_1=","Users/test/AppData/Roaming/discord/Cache/f_1=","Users/test/AppData/Local/Epic/a=","Users/test/Desktop/","Users/test/Documents/","ProgramData/Origin/","Launchers/Telegram/tdata/D877F783D5D3EF8C=","Launchers/Telegram/tdata/key_datas=","a file="],{"USERPROFILE":"{root}/Users/test","AppData":"{root}/Users/test/AppData/Roaming","LocalAppData":"{root}/Users/test/AppData/Local","ProgramData":"{root}/ProgramData"},"/","{root}/Launchers/Telegram","player-1"]}
-{"fn":"PortResolveSafeDeletePattern","args":[["Users/test/AppData/Roaming/discord/Cache/data_0=","Users/test/AppData/Roaming/discord/Cache/data_1=","Users/test/AppData/Roaming/discord/Cache/f_1=","Users/test/AppData/Local/Epic/a=","Users/test/Desktop/","Users/test/Documents/","ProgramData/Origin/","Launchers/Telegram/tdata/D877F783D5D3EF8C=","Launchers/Telegram/tdata/key_datas=","a file="],{"USERPROFILE":"{root}/Users/test","AppData":"{root}/Users/test/AppData/Roaming","LocalAppData":"{root}/Users/test/AppData/Local","ProgramData":"{root}/ProgramData"},"\\","{root}/Launchers/Telegram","player-1"]}
 {"fn":"PortResolveSafeDeletePattern","args":[["Users/test/AppData/Roaming/discord/Cache/data_0=","Users/test/AppData/Roaming/discord/Cache/data_1=","Users/test/AppData/Roaming/discord/Cache/f_1=","Users/test/AppData/Local/Epic/a=","Users/test/Desktop/","Users/test/Documents/","ProgramData/Origin/","Launchers/Telegram/tdata/D877F783D5D3EF8C=","Launchers/Telegram/tdata/key_datas=","a file="],{"USERPROFILE":"{root}/Users/test","AppData":"{root}/Users/test/AppData/Roaming","LocalAppData":"{root}/Users/test/AppData/Local","ProgramData":"{root}/ProgramData"},".","{root}/Launchers/Telegram","player-1"]}
-{"fn":"PortResolveSafeDeletePattern","args":[["Users/test/AppData/Roaming/discord/Cache/data_0=","Users/test/AppData/Roaming/discord/Cache/data_1=","Users/test/AppData/Roaming/discord/Cache/f_1=","Users/test/AppData/Local/Epic/a=","Users/test/Desktop/","Users/test/Documents/","ProgramData/Origin/","Launchers/Telegram/tdata/D877F783D5D3EF8C=","Launchers/Telegram/tdata/key_datas=","a file="],{"USERPROFILE":"{root}/Users/test","AppData":"{root}/Users/test/AppData/Roaming","LocalAppData":"{root}/Users/test/AppData/Local","ProgramData":"{root}/ProgramData"},"..","{root}/Launchers/Telegram","player-1"]}
-{"fn":"PortResolveSafeDeletePattern","args":[["Users/test/AppData/Roaming/discord/Cache/data_0=","Users/test/AppData/Roaming/discord/Cache/data_1=","Users/test/AppData/Roaming/discord/Cache/f_1=","Users/test/AppData/Local/Epic/a=","Users/test/Desktop/","Users/test/Documents/","ProgramData/Origin/","Launchers/Telegram/tdata/D877F783D5D3EF8C=","Launchers/Telegram/tdata/key_datas=","a file="],{"USERPROFILE":"{root}/Users/test","AppData":"{root}/Users/test/AppData/Roaming","LocalAppData":"{root}/Users/test/AppData/Local","ProgramData":"{root}/ProgramData"},"*","{root}/Launchers/Telegram","player-1"]}
-{"fn":"PortResolveSafeDeletePattern","args":[["Users/test/AppData/Roaming/discord/Cache/data_0=","Users/test/AppData/Roaming/discord/Cache/data_1=","Users/test/AppData/Roaming/discord/Cache/f_1=","Users/test/AppData/Local/Epic/a=","Users/test/Desktop/","Users/test/Documents/","ProgramData/Origin/","Launchers/Telegram/tdata/D877F783D5D3EF8C=","Launchers/Telegram/tdata/key_datas=","a file="],{"USERPROFILE":"{root}/Users/test","AppData":"{root}/Users/test/AppData/Roaming","LocalAppData":"{root}/Users/test/AppData/Local","ProgramData":"{root}/ProgramData"},"C:\\","{root}/Launchers/Telegram","player-1"]}
-{"fn":"PortResolveSafeDeletePattern","args":[["Users/test/AppData/Roaming/discord/Cache/data_0=","Users/test/AppData/Roaming/discord/Cache/data_1=","Users/test/AppData/Roaming/discord/Cache/f_1=","Users/test/AppData/Local/Epic/a=","Users/test/Desktop/","Users/test/Documents/","ProgramData/Origin/","Launchers/Telegram/tdata/D877F783D5D3EF8C=","Launchers/Telegram/tdata/key_datas=","a file="],{"USERPROFILE":"{root}/Users/test","AppData":"{root}/Users/test/AppData/Roaming","LocalAppData":"{root}/Users/test/AppData/Local","ProgramData":"{root}/ProgramData"},"C:","{root}/Launchers/Telegram","player-1"]}
-{"fn":"PortResolveSafeDeletePattern","args":[["Users/test/AppData/Roaming/discord/Cache/data_0=","Users/test/AppData/Roaming/discord/Cache/data_1=","Users/test/AppData/Roaming/discord/Cache/f_1=","Users/test/AppData/Local/Epic/a=","Users/test/Desktop/","Users/test/Documents/","ProgramData/Origin/","Launchers/Telegram/tdata/D877F783D5D3EF8C=","Launchers/Telegram/tdata/key_datas=","a file="],{"USERPROFILE":"{root}/Users/test","AppData":"{root}/Users/test/AppData/Roaming","LocalAppData":"{root}/Users/test/AppData/Local","ProgramData":"{root}/ProgramData"},"C:\\*","{root}/Launchers/Telegram","player-1"]}
-{"fn":"PortResolveSafeDeletePattern","args":[["Users/test/AppData/Roaming/discord/Cache/data_0=","Users/test/AppData/Roaming/discord/Cache/data_1=","Users/test/AppData/Roaming/discord/Cache/f_1=","Users/test/AppData/Local/Epic/a=","Users/test/Desktop/","Users/test/Documents/","ProgramData/Origin/","Launchers/Telegram/tdata/D877F783D5D3EF8C=","Launchers/Telegram/tdata/key_datas=","a file="],{"USERPROFILE":"{root}/Users/test","AppData":"{root}/Users/test/AppData/Roaming","LocalAppData":"{root}/Users/test/AppData/Local","ProgramData":"{root}/ProgramData"},"c:/","{root}/Launchers/Telegram","player-1"]}
-{"fn":"PortResolveSafeDeletePattern","args":[["Users/test/AppData/Roaming/discord/Cache/data_0=","Users/test/AppData/Roaming/discord/Cache/data_1=","Users/test/AppData/Roaming/discord/Cache/f_1=","Users/test/AppData/Local/Epic/a=","Users/test/Desktop/","Users/test/Documents/","ProgramData/Origin/","Launchers/Telegram/tdata/D877F783D5D3EF8C=","Launchers/Telegram/tdata/key_datas=","a file="],{"USERPROFILE":"{root}/Users/test","AppData":"{root}/Users/test/AppData/Roaming","LocalAppData":"{root}/Users/test/AppData/Local","ProgramData":"{root}/ProgramData"},"relative","{root}/Launchers/Telegram","player-1"]}
-{"fn":"PortResolveSafeDeletePattern","args":[["Users/test/AppData/Roaming/discord/Cache/data_0=","Users/test/AppData/Roaming/discord/Cache/data_1=","Users/test/AppData/Roaming/discord/Cache/f_1=","Users/test/AppData/Local/Epic/a=","Users/test/Desktop/","Users/test/Documents/","ProgramData/Origin/","Launchers/Telegram/tdata/D877F783D5D3EF8C=","Launchers/Telegram/tdata/key_datas=","a file="],{"USERPROFILE":"{root}/Users/test","AppData":"{root}/Users/test/AppData/Roaming","LocalAppData":"{root}/Users/test/AppData/Local","ProgramData":"{root}/ProgramData"},"relative\\*","{root}/Launchers/Telegram","player-1"]}
-{"fn":"PortResolveSafeDeletePattern","args":[["Users/test/AppData/Roaming/discord/Cache/data_0=","Users/test/AppData/Roaming/discord/Cache/data_1=","Users/test/AppData/Roaming/discord/Cache/f_1=","Users/test/AppData/Local/Epic/a=","Users/test/Desktop/","Users/test/Documents/","ProgramData/Origin/","Launchers/Telegram/tdata/D877F783D5D3EF8C=","Launchers/Telegram/tdata/key_datas=","a file="],{"USERPROFILE":"{root}/Users/test","AppData":"{root}/Users/test/AppData/Roaming","LocalAppData":"{root}/Users/test/AppData/Local","ProgramData":"{root}/ProgramData"},"\\\\server\\share","{root}/Launchers/Telegram","player-1"]}
-{"fn":"PortResolveSafeDeletePattern","args":[["Users/test/AppData/Roaming/discord/Cache/data_0=","Users/test/AppData/Roaming/discord/Cache/data_1=","Users/test/AppData/Roaming/discord/Cache/f_1=","Users/test/AppData/Local/Epic/a=","Users/test/Desktop/","Users/test/Documents/","ProgramData/Origin/","Launchers/Telegram/tdata/D877F783D5D3EF8C=","Launchers/Telegram/tdata/key_datas=","a file="],{"USERPROFILE":"{root}/Users/test","AppData":"{root}/Users/test/AppData/Roaming","LocalAppData":"{root}/Users/test/AppData/Local","ProgramData":"{root}/ProgramData"},"\\\\server\\share\\x","{root}/Launchers/Telegram","player-1"]}
-{"fn":"PortResolveSafeDeletePattern","args":[["Users/test/AppData/Roaming/discord/Cache/data_0=","Users/test/AppData/Roaming/discord/Cache/data_1=","Users/test/AppData/Roaming/discord/Cache/f_1=","Users/test/AppData/Local/Epic/a=","Users/test/Desktop/","Users/test/Documents/","ProgramData/Origin/","Launchers/Telegram/tdata/D877F783D5D3EF8C=","Launchers/Telegram/tdata/key_datas=","a file="],{"USERPROFILE":"{root}/Users/test","AppData":"{root}/Users/test/AppData/Roaming","LocalAppData":"{root}/Users/test/AppData/Local","ProgramData":"{root}/ProgramData"},"{root}","{root}/Launchers/Telegram","player-1"]}
 {"fn":"PortResolveSafeDeletePattern","args":[["Users/test/AppData/Roaming/discord/Cache/data_0=","Users/test/AppData/Roaming/discord/Cache/data_1=","Users/test/AppData/Roaming/discord/Cache/f_1=","Users/test/AppData/Local/Epic/a=","Users/test/Desktop/","Users/test/Documents/","ProgramData/Origin/","Launchers/Telegram/tdata/D877F783D5D3EF8C=","Launchers/Telegram/tdata/key_datas=","a file="],{"USERPROFILE":"{root}/Users/test","AppData":"{root}/Users/test/AppData/Roaming","LocalAppData":"{root}/Users/test/AppData/Local","ProgramData":"{root}/ProgramData"},"{root}/x","{root}/Launchers/Telegram","player-1"]}
-{"fn":"PortResolveSafeDeletePattern","args":[["Users/test/AppData/Roaming/discord/Cache/data_0=","Users/test/AppData/Roaming/discord/Cache/data_1=","Users/test/AppData/Roaming/discord/Cache/f_1=","Users/test/AppData/Local/Epic/a=","Users/test/Desktop/","Users/test/Documents/","ProgramData/Origin/","Launchers/Telegram/tdata/D877F783D5D3EF8C=","Launchers/Telegram/tdata/key_datas=","a file="],{"USERPROFILE":"{root}/Users/test","AppData":"{root}/Users/test/AppData/Roaming","LocalAppData":"{root}/Users/test/AppData/Local","ProgramData":"{root}/ProgramData"},"{root}/*","{root}/Launchers/Telegram","player-1"]}
 {"fn":"PortResolveSafeDeletePattern","args":[["Users/test/AppData/Roaming/discord/Cache/data_0=","Users/test/AppData/Roaming/discord/Cache/data_1=","Users/test/AppData/Roaming/discord/Cache/f_1=","Users/test/AppData/Local/Epic/a=","Users/test/Desktop/","Users/test/Documents/","ProgramData/Origin/","Launchers/Telegram/tdata/D877F783D5D3EF8C=","Launchers/Telegram/tdata/key_datas=","a file="],{"USERPROFILE":"{root}/Users/test","AppData":"{root}/Users/test/AppData/Roaming","LocalAppData":"{root}/Users/test/AppData/Local","ProgramData":"{root}/ProgramData"},"%AppData%\\%UniqueId%","{root}/Launchers/Telegram",""]}
 {"fn":"PortResolveSafeDeletePattern","args":[["Users/test/AppData/Roaming/discord/Cache/data_0=","Users/test/AppData/Roaming/discord/Cache/data_1=","Users/test/AppData/Roaming/discord/Cache/f_1=","Users/test/AppData/Local/Epic/a=","Users/test/Desktop/","Users/test/Documents/","ProgramData/Origin/","Launchers/Telegram/tdata/D877F783D5D3EF8C=","Launchers/Telegram/tdata/key_datas=","a file="],{"USERPROFILE":"{root}/Users/test","AppData":"{root}/Users/test/AppData/Roaming","LocalAppData":"{root}/Users/test/AppData/Local","ProgramData":"{root}/ProgramData"},"%AppData%\\%UniqueId%","{root}/Launchers/Telegram","."]}
-{"fn":"PortResolveSafeDeletePattern","args":[["Users/test/AppData/Roaming/discord/Cache/data_0=","Users/test/AppData/Roaming/discord/Cache/data_1=","Users/test/AppData/Roaming/discord/Cache/f_1=","Users/test/AppData/Local/Epic/a=","Users/test/Desktop/","Users/test/Documents/","ProgramData/Origin/","Launchers/Telegram/tdata/D877F783D5D3EF8C=","Launchers/Telegram/tdata/key_datas=","a file="],{"USERPROFILE":"{root}/Users/test","AppData":"{root}/Users/test/AppData/Roaming","LocalAppData":"{root}/Users/test/AppData/Local","ProgramData":"{root}/ProgramData"},"%AppData%\\%UniqueId%","{root}/Launchers/Telegram",".."]}
-{"fn":"PortResolveSafeDeletePattern","args":[["Users/test/AppData/Roaming/discord/Cache/data_0=","Users/test/AppData/Roaming/discord/Cache/data_1=","Users/test/AppData/Roaming/discord/Cache/f_1=","Users/test/AppData/Local/Epic/a=","Users/test/Desktop/","Users/test/Documents/","ProgramData/Origin/","Launchers/Telegram/tdata/D877F783D5D3EF8C=","Launchers/Telegram/tdata/key_datas=","a file="],{"USERPROFILE":"{root}/Users/test","AppData":"{root}/Users/test/AppData/Roaming","LocalAppData":"{root}/Users/test/AppData/Local","ProgramData":"{root}/ProgramData"},"%AppData%\\%UniqueId%","{root}/Launchers/Telegram","..\\.."]}
 {"fn":"PortResolveSafeDeletePattern","args":[["Users/test/AppData/Roaming/discord/Cache/data_0=","Users/test/AppData/Roaming/discord/Cache/data_1=","Users/test/AppData/Roaming/discord/Cache/f_1=","Users/test/AppData/Local/Epic/a=","Users/test/Desktop/","Users/test/Documents/","ProgramData/Origin/","Launchers/Telegram/tdata/D877F783D5D3EF8C=","Launchers/Telegram/tdata/key_datas=","a file="],{"USERPROFILE":"{root}/Users/test","AppData":"{root}/Users/test/AppData/Roaming","LocalAppData":"{root}/Users/test/AppData/Local","ProgramData":"{root}/ProgramData"},"%AppData%\\%UniqueId%","{root}/Launchers/Telegram","a\\.."]}
 {"fn":"PortResolveSafeDeletePattern","args":[["Users/test/AppData/Roaming/discord/Cache/data_0=","Users/test/AppData/Roaming/discord/Cache/data_1=","Users/test/AppData/Roaming/discord/Cache/f_1=","Users/test/AppData/Local/Epic/a=","Users/test/Desktop/","Users/test/Documents/","ProgramData/Origin/","Launchers/Telegram/tdata/D877F783D5D3EF8C=","Launchers/Telegram/tdata/key_datas=","a file="],{"USERPROFILE":"{root}/Users/test","AppData":"{root}/Users/test/AppData/Roaming","LocalAppData":"{root}/Users/test/AppData/Local","ProgramData":"{root}/ProgramData"},"%AppData%\\%UniqueId%","{root}/Launchers/Telegram","*"]}
 {"fn":"PortResolveSafeDeletePattern","args":[["Users/test/AppData/Roaming/discord/Cache/data_0=","Users/test/AppData/Roaming/discord/Cache/data_1=","Users/test/AppData/Roaming/discord/Cache/f_1=","Users/test/AppData/Local/Epic/a=","Users/test/Desktop/","Users/test/Documents/","ProgramData/Origin/","Launchers/Telegram/tdata/D877F783D5D3EF8C=","Launchers/Telegram/tdata/key_datas=","a file="],{"USERPROFILE":"{root}/Users/test","AppData":"{root}/Users/test/AppData/Roaming","LocalAppData":"{root}/Users/test/AppData/Local","ProgramData":"{root}/ProgramData"},"%Platform_Folder%","",""]}
@@ -76,8 +58,6 @@
 {"fn":"PortResolveSafeDeletePattern","args":[["Users/test/AppData/Roaming/discord/Cache/data_0=","Users/test/AppData/Roaming/discord/Cache/data_1=","Users/test/AppData/Roaming/discord/Cache/f_1=","Users/test/AppData/Local/Epic/a=","Users/test/Desktop/","Users/test/Documents/","ProgramData/Origin/","Launchers/Telegram/tdata/D877F783D5D3EF8C=","Launchers/Telegram/tdata/key_datas=","a file="],{"USERPROFILE":"{root}/Users/test","AppData":"{root}/Users/test/AppData/Roaming","LocalAppData":"{root}/Users/test/AppData/Local","ProgramData":"{root}/ProgramData"},"%Platform_Folder%\\tdata","{root}/a file",""]}
 {"fn":"PortResolveSafeDeletePattern","args":[["Users/test/AppData/Roaming/discord/Cache/data_0=","Users/test/AppData/Roaming/discord/Cache/data_1=","Users/test/AppData/Roaming/discord/Cache/f_1=","Users/test/AppData/Local/Epic/a=","Users/test/Desktop/","Users/test/Documents/","ProgramData/Origin/","Launchers/Telegram/tdata/D877F783D5D3EF8C=","Launchers/Telegram/tdata/key_datas=","a file="],{"USERPROFILE":"{root}/Users/test","AppData":"{root}/Users/test/AppData/Roaming","LocalAppData":"{root}/Users/test/AppData/Local","ProgramData":"{root}/ProgramData"},"%Platform_Folder%","/",""]}
 {"fn":"PortResolveSafeDeletePattern","args":[["Users/test/AppData/Roaming/discord/Cache/data_0=","Users/test/AppData/Roaming/discord/Cache/data_1=","Users/test/AppData/Roaming/discord/Cache/f_1=","Users/test/AppData/Local/Epic/a=","Users/test/Desktop/","Users/test/Documents/","ProgramData/Origin/","Launchers/Telegram/tdata/D877F783D5D3EF8C=","Launchers/Telegram/tdata/key_datas=","a file="],{"USERPROFILE":"{root}/Users/test","AppData":"{root}/Users/test/AppData/Roaming","LocalAppData":"{root}/Users/test/AppData/Local","ProgramData":"{root}/ProgramData"},"%Platform_Folder%\\tdata","/",""]}
-{"fn":"PortResolveSafeDeletePattern","args":[["Users/test/AppData/Roaming/discord/Cache/data_0=","Users/test/AppData/Roaming/discord/Cache/data_1=","Users/test/AppData/Roaming/discord/Cache/f_1=","Users/test/AppData/Local/Epic/a=","Users/test/Desktop/","Users/test/Documents/","ProgramData/Origin/","Launchers/Telegram/tdata/D877F783D5D3EF8C=","Launchers/Telegram/tdata/key_datas=","a file="],{"USERPROFILE":"{root}/Users/test","AppData":"{root}/Users/test/AppData/Roaming","LocalAppData":"{root}/Users/test/AppData/Local","ProgramData":"{root}/ProgramData"},"%Platform_Folder%","C:\\",""]}
-{"fn":"PortResolveSafeDeletePattern","args":[["Users/test/AppData/Roaming/discord/Cache/data_0=","Users/test/AppData/Roaming/discord/Cache/data_1=","Users/test/AppData/Roaming/discord/Cache/f_1=","Users/test/AppData/Local/Epic/a=","Users/test/Desktop/","Users/test/Documents/","ProgramData/Origin/","Launchers/Telegram/tdata/D877F783D5D3EF8C=","Launchers/Telegram/tdata/key_datas=","a file="],{"USERPROFILE":"{root}/Users/test","AppData":"{root}/Users/test/AppData/Roaming","LocalAppData":"{root}/Users/test/AppData/Local","ProgramData":"{root}/ProgramData"},"%Platform_Folder%\\tdata","C:\\",""]}
 {"fn":"PortResolveSafeDeletePattern","args":[["Users/test/AppData/Roaming/discord/Cache/data_0=","Users/test/AppData/Roaming/discord/Cache/data_1=","Users/test/AppData/Roaming/discord/Cache/f_1=","Users/test/AppData/Local/Epic/a=","Users/test/Desktop/","Users/test/Documents/","ProgramData/Origin/","Launchers/Telegram/tdata/D877F783D5D3EF8C=","Launchers/Telegram/tdata/key_datas=","a file="],{"USERPROFILE":"{root}/Users/test","AppData":"{root}/Users/test/AppData/Roaming","LocalAppData":"{root}/Users/test/AppData/Local","ProgramData":"{root}/ProgramData"},"%Platform_Folder%",".",""]}
 {"fn":"PortResolveSafeDeletePattern","args":[["Users/test/AppData/Roaming/discord/Cache/data_0=","Users/test/AppData/Roaming/discord/Cache/data_1=","Users/test/AppData/Roaming/discord/Cache/f_1=","Users/test/AppData/Local/Epic/a=","Users/test/Desktop/","Users/test/Documents/","ProgramData/Origin/","Launchers/Telegram/tdata/D877F783D5D3EF8C=","Launchers/Telegram/tdata/key_datas=","a file="],{"USERPROFILE":"{root}/Users/test","AppData":"{root}/Users/test/AppData/Roaming","LocalAppData":"{root}/Users/test/AppData/Local","ProgramData":"{root}/ProgramData"},"%Platform_Folder%\\tdata",".",""]}
 {"fn":"PortResolveSafeDeletePattern","args":[["Users/test/AppData/Roaming/discord/Cache/data_0=","Users/test/AppData/Roaming/discord/Cache/data_1=","Users/test/AppData/Roaming/discord/Cache/f_1=","Users/test/AppData/Local/Epic/a=","Users/test/Desktop/","Users/test/Documents/","ProgramData/Origin/","Launchers/Telegram/tdata/D877F783D5D3EF8C=","Launchers/Telegram/tdata/key_datas=","a file="],{"USERPROFILE":"{root}/Users/test","AppData":"{root}/Users/test/AppData/Roaming","LocalAppData":"{root}/Users/test/AppData/Local","ProgramData":"{root}/ProgramData"},"%Platform_Folder%","  {root}/Launchers/Telegram  ",""]}
@@ -116,207 +96,173 @@
 {"fn":"PortExpandDeletePatternMatches","args":[["Users/test/AppData/Roaming/discord/Cache/data_0=","Users/test/AppData/Roaming/discord/Cache/data_1=","Users/test/AppData/Roaming/discord/Cache/f_1=","Users/test/AppData/Local/Epic/a=","Users/test/Desktop/","Users/test/Documents/","ProgramData/Origin/","Launchers/Telegram/tdata/D877F783D5D3EF8C=","Launchers/Telegram/tdata/key_datas=","a file="],"{root}/Users/test/AppData/Roaming/discord/Cache/[a]*"]}
 {"fn":"PortExpandDeletePatternMatches","args":[["Users/test/AppData/Roaming/discord/Cache/data_0=","Users/test/AppData/Roaming/discord/Cache/data_1=","Users/test/AppData/Roaming/discord/Cache/f_1=","Users/test/AppData/Local/Epic/a=","Users/test/Desktop/","Users/test/Documents/","ProgramData/Origin/","Launchers/Telegram/tdata/D877F783D5D3EF8C=","Launchers/Telegram/tdata/key_datas=","a file="]," {root}/Users/test/AppData/Roaming/discord/Cache/data_? "]}
 {"fn":"PortExpandDeletePatternMatches","args":[["Users/test/AppData/Roaming/discord/Cache/data_0=","Users/test/AppData/Roaming/discord/Cache/data_1=","Users/test/AppData/Roaming/discord/Cache/f_1=","Users/test/AppData/Local/Epic/a=","Users/test/Desktop/","Users/test/Documents/","ProgramData/Origin/","Launchers/Telegram/tdata/D877F783D5D3EF8C=","Launchers/Telegram/tdata/key_datas=","a file="],"{root}/Launchers/Telegram/tdata/????????????????"]}
-{"fn":"PortExpandDeletePatternMatches","args":[["Users/test/AppData/Roaming/discord/Cache/data_0=","Users/test/AppData/Roaming/discord/Cache/data_1=","Users/test/AppData/Roaming/discord/Cache/f_1=","Users/test/AppData/Local/Epic/a=","Users/test/Desktop/","Users/test/Documents/","ProgramData/Origin/","Launchers/Telegram/tdata/D877F783D5D3EF8C=","Launchers/Telegram/tdata/key_datas=","a file="],"{root}/Users/test/AppData/Roaming/[*"]}
-{"fn":"ValidateDeleteTargetPath","args":[""]}
+{"fn":"PortValidateDeleteTargetPath","args":[""]}
+{"fn":"PortValidateDeleteTargetPath","args":[" "]}
+{"fn":"PortValidateDeleteTargetPath","args":["."]}
+{"fn":"PortValidateDeleteTargetPath","args":["/"]}
+{"fn":"PortValidateDeleteTargetPath","args":["//"]}
+{"fn":"PortValidateDeleteTargetPath","args":["/.."]}
+{"fn":"PortValidateDeleteTargetPath","args":["/x/.."]}
+{"fn":"PortValidateDeleteTargetPath","args":[" / "]}
 {"fn":"PortIsVolumeRoot","args":[""]}
 {"fn":"PortHasGlobMeta","args":[""]}
 {"fn":"PortHasPlaceholderToken","args":[""]}
 {"fn":"PortStaticCachePathPrefix","args":[""]}
-{"fn":"ValidateDeleteTargetPath","args":["."]}
 {"fn":"PortIsVolumeRoot","args":["."]}
 {"fn":"PortHasGlobMeta","args":["."]}
 {"fn":"PortHasPlaceholderToken","args":["."]}
 {"fn":"PortStaticCachePathPrefix","args":["."]}
-{"fn":"ValidateDeleteTargetPath","args":[".."]}
 {"fn":"PortIsVolumeRoot","args":[".."]}
 {"fn":"PortHasGlobMeta","args":[".."]}
 {"fn":"PortHasPlaceholderToken","args":[".."]}
 {"fn":"PortStaticCachePathPrefix","args":[".."]}
-{"fn":"ValidateDeleteTargetPath","args":["/"]}
 {"fn":"PortIsVolumeRoot","args":["/"]}
 {"fn":"PortHasGlobMeta","args":["/"]}
 {"fn":"PortHasPlaceholderToken","args":["/"]}
 {"fn":"PortStaticCachePathPrefix","args":["/"]}
-{"fn":"ValidateDeleteTargetPath","args":["\\"]}
 {"fn":"PortIsVolumeRoot","args":["\\"]}
 {"fn":"PortHasGlobMeta","args":["\\"]}
 {"fn":"PortHasPlaceholderToken","args":["\\"]}
 {"fn":"PortStaticCachePathPrefix","args":["\\"]}
-{"fn":"ValidateDeleteTargetPath","args":["//"]}
 {"fn":"PortHasGlobMeta","args":["//"]}
 {"fn":"PortHasPlaceholderToken","args":["//"]}
 {"fn":"PortStaticCachePathPrefix","args":["//"]}
-{"fn":"ValidateDeleteTargetPath","args":["C:"]}
 {"fn":"PortIsVolumeRoot","args":["C:"]}
 {"fn":"PortHasGlobMeta","args":["C:"]}
 {"fn":"PortHasPlaceholderToken","args":["C:"]}
 {"fn":"PortStaticCachePathPrefix","args":["C:"]}
-{"fn":"ValidateDeleteTargetPath","args":["C:\\"]}
 {"fn":"PortIsVolumeRoot","args":["C:\\"]}
 {"fn":"PortHasGlobMeta","args":["C:\\"]}
 {"fn":"PortHasPlaceholderToken","args":["C:\\"]}
 {"fn":"PortStaticCachePathPrefix","args":["C:\\"]}
-{"fn":"ValidateDeleteTargetPath","args":["c:/"]}
 {"fn":"PortIsVolumeRoot","args":["c:/"]}
 {"fn":"PortHasGlobMeta","args":["c:/"]}
 {"fn":"PortHasPlaceholderToken","args":["c:/"]}
 {"fn":"PortStaticCachePathPrefix","args":["c:/"]}
-{"fn":"ValidateDeleteTargetPath","args":["C:\\."]}
 {"fn":"PortIsVolumeRoot","args":["C:\\."]}
 {"fn":"PortHasGlobMeta","args":["C:\\."]}
 {"fn":"PortHasPlaceholderToken","args":["C:\\."]}
 {"fn":"PortStaticCachePathPrefix","args":["C:\\."]}
-{"fn":"ValidateDeleteTargetPath","args":["C:\\.."]}
 {"fn":"PortIsVolumeRoot","args":["C:\\.."]}
 {"fn":"PortHasGlobMeta","args":["C:\\.."]}
 {"fn":"PortHasPlaceholderToken","args":["C:\\.."]}
 {"fn":"PortStaticCachePathPrefix","args":["C:\\.."]}
-{"fn":"ValidateDeleteTargetPath","args":["C:\\x\\.."]}
 {"fn":"PortIsVolumeRoot","args":["C:\\x\\.."]}
 {"fn":"PortHasGlobMeta","args":["C:\\x\\.."]}
 {"fn":"PortHasPlaceholderToken","args":["C:\\x\\.."]}
 {"fn":"PortStaticCachePathPrefix","args":["C:\\x\\.."]}
-{"fn":"ValidateDeleteTargetPath","args":["C:."]}
 {"fn":"PortIsVolumeRoot","args":["C:."]}
 {"fn":"PortHasGlobMeta","args":["C:."]}
 {"fn":"PortHasPlaceholderToken","args":["C:."]}
 {"fn":"PortStaticCachePathPrefix","args":["C:."]}
-{"fn":"ValidateDeleteTargetPath","args":["C:x"]}
 {"fn":"PortIsVolumeRoot","args":["C:x"]}
 {"fn":"PortHasGlobMeta","args":["C:x"]}
 {"fn":"PortHasPlaceholderToken","args":["C:x"]}
 {"fn":"PortStaticCachePathPrefix","args":["C:x"]}
-{"fn":"ValidateDeleteTargetPath","args":["C:\\x"]}
 {"fn":"PortIsVolumeRoot","args":["C:\\x"]}
 {"fn":"PortHasGlobMeta","args":["C:\\x"]}
 {"fn":"PortHasPlaceholderToken","args":["C:\\x"]}
 {"fn":"PortStaticCachePathPrefix","args":["C:\\x"]}
-{"fn":"ValidateDeleteTargetPath","args":["  C:\\  "]}
 {"fn":"PortIsVolumeRoot","args":["  C:\\  "]}
 {"fn":"PortHasGlobMeta","args":["  C:\\  "]}
 {"fn":"PortHasPlaceholderToken","args":["  C:\\  "]}
 {"fn":"PortStaticCachePathPrefix","args":["  C:\\  "]}
-{"fn":"ValidateDeleteTargetPath","args":["\\\\server\\share"]}
 {"fn":"PortIsVolumeRoot","args":["\\\\server\\share"]}
 {"fn":"PortHasGlobMeta","args":["\\\\server\\share"]}
 {"fn":"PortHasPlaceholderToken","args":["\\\\server\\share"]}
 {"fn":"PortStaticCachePathPrefix","args":["\\\\server\\share"]}
-{"fn":"ValidateDeleteTargetPath","args":["\\\\server\\share\\"]}
 {"fn":"PortIsVolumeRoot","args":["\\\\server\\share\\"]}
 {"fn":"PortHasGlobMeta","args":["\\\\server\\share\\"]}
 {"fn":"PortHasPlaceholderToken","args":["\\\\server\\share\\"]}
 {"fn":"PortStaticCachePathPrefix","args":["\\\\server\\share\\"]}
-{"fn":"ValidateDeleteTargetPath","args":["\\\\server\\share\\x"]}
 {"fn":"PortIsVolumeRoot","args":["\\\\server\\share\\x"]}
 {"fn":"PortHasGlobMeta","args":["\\\\server\\share\\x"]}
 {"fn":"PortHasPlaceholderToken","args":["\\\\server\\share\\x"]}
 {"fn":"PortStaticCachePathPrefix","args":["\\\\server\\share\\x"]}
-{"fn":"ValidateDeleteTargetPath","args":["\\\\server"]}
 {"fn":"PortIsVolumeRoot","args":["\\\\server"]}
 {"fn":"PortHasGlobMeta","args":["\\\\server"]}
 {"fn":"PortHasPlaceholderToken","args":["\\\\server"]}
 {"fn":"PortStaticCachePathPrefix","args":["\\\\server"]}
-{"fn":"ValidateDeleteTargetPath","args":["\\\\?\\C:"]}
 {"fn":"PortIsVolumeRoot","args":["\\\\?\\C:"]}
 {"fn":"PortHasGlobMeta","args":["\\\\?\\C:"]}
 {"fn":"PortHasPlaceholderToken","args":["\\\\?\\C:"]}
 {"fn":"PortStaticCachePathPrefix","args":["\\\\?\\C:"]}
-{"fn":"ValidateDeleteTargetPath","args":["\\\\?\\C:\\"]}
 {"fn":"PortIsVolumeRoot","args":["\\\\?\\C:\\"]}
 {"fn":"PortHasGlobMeta","args":["\\\\?\\C:\\"]}
 {"fn":"PortHasPlaceholderToken","args":["\\\\?\\C:\\"]}
 {"fn":"PortStaticCachePathPrefix","args":["\\\\?\\C:\\"]}
-{"fn":"ValidateDeleteTargetPath","args":["\\\\?\\C:\\x"]}
 {"fn":"PortIsVolumeRoot","args":["\\\\?\\C:\\x"]}
 {"fn":"PortHasGlobMeta","args":["\\\\?\\C:\\x"]}
 {"fn":"PortHasPlaceholderToken","args":["\\\\?\\C:\\x"]}
 {"fn":"PortStaticCachePathPrefix","args":["\\\\?\\C:\\x"]}
-{"fn":"ValidateDeleteTargetPath","args":["\\\\.\\C:\\"]}
 {"fn":"PortIsVolumeRoot","args":["\\\\.\\C:\\"]}
 {"fn":"PortHasGlobMeta","args":["\\\\.\\C:\\"]}
 {"fn":"PortHasPlaceholderToken","args":["\\\\.\\C:\\"]}
 {"fn":"PortStaticCachePathPrefix","args":["\\\\.\\C:\\"]}
-{"fn":"ValidateDeleteTargetPath","args":["/home/test"]}
 {"fn":"PortIsVolumeRoot","args":["/home/test"]}
 {"fn":"PortHasGlobMeta","args":["/home/test"]}
 {"fn":"PortHasPlaceholderToken","args":["/home/test"]}
 {"fn":"PortStaticCachePathPrefix","args":["/home/test"]}
-{"fn":"ValidateDeleteTargetPath","args":["/home/.."]}
 {"fn":"PortIsVolumeRoot","args":["/home/.."]}
 {"fn":"PortHasGlobMeta","args":["/home/.."]}
 {"fn":"PortHasPlaceholderToken","args":["/home/.."]}
 {"fn":"PortStaticCachePathPrefix","args":["/home/.."]}
-{"fn":"ValidateDeleteTargetPath","args":["/ "]}
 {"fn":"PortIsVolumeRoot","args":["/ "]}
 {"fn":"PortHasGlobMeta","args":["/ "]}
 {"fn":"PortHasPlaceholderToken","args":["/ "]}
 {"fn":"PortStaticCachePathPrefix","args":["/ "]}
-{"fn":"ValidateDeleteTargetPath","args":["x"]}
 {"fn":"PortIsVolumeRoot","args":["x"]}
 {"fn":"PortHasGlobMeta","args":["x"]}
 {"fn":"PortHasPlaceholderToken","args":["x"]}
 {"fn":"PortStaticCachePathPrefix","args":["x"]}
-{"fn":"ValidateDeleteTargetPath","args":["x/.."]}
 {"fn":"PortIsVolumeRoot","args":["x/.."]}
 {"fn":"PortHasGlobMeta","args":["x/.."]}
 {"fn":"PortHasPlaceholderToken","args":["x/.."]}
 {"fn":"PortStaticCachePathPrefix","args":["x/.."]}
-{"fn":"ValidateDeleteTargetPath","args":["C:\\Users\\test"]}
 {"fn":"PortIsVolumeRoot","args":["C:\\Users\\test"]}
 {"fn":"PortHasGlobMeta","args":["C:\\Users\\test"]}
 {"fn":"PortHasPlaceholderToken","args":["C:\\Users\\test"]}
 {"fn":"PortStaticCachePathPrefix","args":["C:\\Users\\test"]}
-{"fn":"ValidateDeleteTargetPath","args":["C:\\Users\\test\\"]}
 {"fn":"PortIsVolumeRoot","args":["C:\\Users\\test\\"]}
 {"fn":"PortHasGlobMeta","args":["C:\\Users\\test\\"]}
 {"fn":"PortHasPlaceholderToken","args":["C:\\Users\\test\\"]}
 {"fn":"PortStaticCachePathPrefix","args":["C:\\Users\\test\\"]}
-{"fn":"ValidateDeleteTargetPath","args":["C:\\Users\\Test."]}
 {"fn":"PortIsVolumeRoot","args":["C:\\Users\\Test."]}
 {"fn":"PortHasGlobMeta","args":["C:\\Users\\Test."]}
 {"fn":"PortHasPlaceholderToken","args":["C:\\Users\\Test."]}
 {"fn":"PortStaticCachePathPrefix","args":["C:\\Users\\Test."]}
-{"fn":"ValidateDeleteTargetPath","args":["C:\\ÄÖ"]}
 {"fn":"PortIsVolumeRoot","args":["C:\\ÄÖ"]}
 {"fn":"PortHasGlobMeta","args":["C:\\ÄÖ"]}
 {"fn":"PortHasPlaceholderToken","args":["C:\\ÄÖ"]}
 {"fn":"PortStaticCachePathPrefix","args":["C:\\ÄÖ"]}
-{"fn":"ValidateDeleteTargetPath","args":["C:\\a*\\b"]}
 {"fn":"PortIsVolumeRoot","args":["C:\\a*\\b"]}
 {"fn":"PortHasGlobMeta","args":["C:\\a*\\b"]}
 {"fn":"PortHasPlaceholderToken","args":["C:\\a*\\b"]}
 {"fn":"PortStaticCachePathPrefix","args":["C:\\a*\\b"]}
-{"fn":"ValidateDeleteTargetPath","args":["C:/a/b?"]}
 {"fn":"PortIsVolumeRoot","args":["C:/a/b?"]}
 {"fn":"PortHasGlobMeta","args":["C:/a/b?"]}
 {"fn":"PortHasPlaceholderToken","args":["C:/a/b?"]}
 {"fn":"PortStaticCachePathPrefix","args":["C:/a/b?"]}
-{"fn":"ValidateDeleteTargetPath","args":["*"]}
 {"fn":"PortIsVolumeRoot","args":["*"]}
 {"fn":"PortHasGlobMeta","args":["*"]}
 {"fn":"PortHasPlaceholderToken","args":["*"]}
 {"fn":"PortStaticCachePathPrefix","args":["*"]}
-{"fn":"ValidateDeleteTargetPath","args":["a%b"]}
 {"fn":"PortIsVolumeRoot","args":["a%b"]}
 {"fn":"PortHasGlobMeta","args":["a%b"]}
 {"fn":"PortHasPlaceholderToken","args":["a%b"]}
 {"fn":"PortStaticCachePathPrefix","args":["a%b"]}
-{"fn":"ValidateDeleteTargetPath","args":["%a%"]}
 {"fn":"PortIsVolumeRoot","args":["%a%"]}
 {"fn":"PortHasGlobMeta","args":["%a%"]}
 {"fn":"PortHasPlaceholderToken","args":["%a%"]}
 {"fn":"PortStaticCachePathPrefix","args":["%a%"]}
-{"fn":"ValidateDeleteTargetPath","args":["%%"]}
 {"fn":"PortIsVolumeRoot","args":["%%"]}
 {"fn":"PortHasGlobMeta","args":["%%"]}
 {"fn":"PortHasPlaceholderToken","args":["%%"]}
 {"fn":"PortStaticCachePathPrefix","args":["%%"]}
-{"fn":"ValidateDeleteTargetPath","args":["%"]}
 {"fn":"PortIsVolumeRoot","args":["%"]}
 {"fn":"PortHasGlobMeta","args":["%"]}
 {"fn":"PortHasPlaceholderToken","args":["%"]}
 {"fn":"PortStaticCachePathPrefix","args":["%"]}
-{"fn":"ValidateDeleteTargetPath","args":["100% %x"]}
 {"fn":"PortIsVolumeRoot","args":["100% %x"]}
 {"fn":"PortHasGlobMeta","args":["100% %x"]}
 {"fn":"PortHasPlaceholderToken","args":["100% %x"]}
@@ -333,7 +279,6 @@
 {"fn":"PortSamePath","args":["/a/ſ","/a/S"]}
 {"fn":"PortSamePath","args":["/a/İ","/a/i"]}
 {"fn":"PortSamePath","args":["/a/Ǆ","/a/ǅ"]}
-{"fn":"PortSamePath","args":["C:\\a.","C:\\a"]}
 {"fn":"PortChildPathIfBase","args":["","Desktop"]}
 {"fn":"PortChildPathIfBase","args":[" ","Desktop"]}
 {"fn":"PortChildPathIfBase","args":["C:\\Users\\test","Desktop"]}

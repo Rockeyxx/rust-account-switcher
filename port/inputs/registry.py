@@ -37,6 +37,9 @@ for text in texts:
     for function in ["PortParseHexString", "PortCoerceToUint32", "PortCoerceToUint64", "PortCoerceToBinary"]:
         call(function, text)
     for kind in [0, 1, 2, 3, 4, 7, 8, 11]:
+        # RASwitcher keeps these as they are, see the intended differences in port/README.md.
+        if (kind == 7 and text.endswith("\0")) or (kind == 8 and text.lower().startswith("(hex)")):
+            continue
         call("PortRegistryRoundTrip", kind, text)
 for kind, data in [(1, ""), (1, "player one"), (1, "Ä\0b"), (4, "0"), (4, "4294967295"), (11, "18446744073709551615"), (3, ""), (3, "00"), (3, "deadbeef01")]:
     call("PortFormatRegistryValue", kind, data)

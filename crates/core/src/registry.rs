@@ -135,7 +135,8 @@ pub fn to_text(value: &Value) -> String {
 
 /// The value that a saved text stands for. Nothing means that the value has to be deleted.
 ///
-/// Without a known type, `(hex) 01ff` is binary data, and everything else is text.
+/// Type 0 means that the type was not saved. Then `(hex) 01ff` is binary data, and everything else
+/// is text.
 pub fn from_text(kind: u32, text: &str) -> Result<Option<Value>> {
     let value = match kind {
         DWORD => Value::Dword(dword(text)?),
@@ -147,10 +148,16 @@ pub fn from_text(kind: u32, text: &str) -> Result<Option<Value>> {
         TEXT | EXPAND_TEXT | TEXTS if text.is_empty() => return Ok(None),
         TEXT => Value::Text(without_zero(text)?),
         EXPAND_TEXT => Value::ExpandText(without_zero(text)?),
-        TEXTS => Value::Texts(text.split('\0').map(str::to_owned).collect()),
+        TEXTS => {
+            let texts = text.strip_suffix('\0').unwrap_or(text).split('\0');
+            Value::Texts(texts.map(str::to_owned).collect())
+        }
         _ => match text.trim() {
             "" => return Ok(None),
-            text if after_hex(text).is_some() => Value::Binary(parse_hex(text)?),
+            text if after_hex(text).is_some() => match (kind, parse_hex(text)?) {
+                (0, data) => Value::Binary(data),
+                (kind, data) => Value::Other { kind, data },
+            },
             text => Value::Text(without_zero(text)?),
         },
     };
@@ -226,4 +233,43 @@ fn invalid_hex() -> Error {
 fn after_hex(text: &str) -> Option<&str> {
     let (start, rest) = text.split_at_checked(HEX.len())?;
     start.eq_ignore_ascii_case(HEX).then_some(rest)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_saved_value_comes_back_as_it_was() {
+        for value in [
+            Value::Text(" player one ".into()),
+            Value::ExpandText(r"%AppData%\Example".into()),
+            Value::Texts(vec!["one".into(), "two".into()]),
+            Value::Texts(vec!["one".into()]),
+            Value::Binary(vec![0, 1, 0xff]),
+            Value::Binary(b"(hex)".to_vec()),
+            Value::Dword(u32::MAX),
+            Value::Qword(u64::MAX),
+            Value::Other {
+                kind: 8,
+                data: vec![1, 2],
+            },
+        ] {
+            let back = from_text(kind(&value), &to_text(&value)).unwrap();
+            assert_eq!(back, Some(value));
+        }
+    }
+
+    #[test]
+    fn an_unknown_type_is_binary_data_or_text() {
+        assert_eq!(
+            from_text(0, "(hex) 01").unwrap(),
+            Some(Value::Binary(vec![1]))
+        );
+        assert_eq!(
+            from_text(0, "player one").unwrap(),
+            Some(Value::Text("player one".into()))
+        );
+        assert_eq!(from_text(0, "").unwrap(), None);
+    }
 }
