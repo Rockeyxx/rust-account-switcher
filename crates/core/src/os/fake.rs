@@ -794,6 +794,11 @@ impl Clock for Fake {
         local.assume_offset(LOCAL_OFFSET).to_offset(UtcOffset::UTC)
     }
 
+    fn utc_to_local(&self, utc: OffsetDateTime) -> PrimitiveDateTime {
+        let local = utc.to_offset(LOCAL_OFFSET);
+        PrimitiveDateTime::new(local.date(), local.time())
+    }
+
     fn sleep(&self, time: Duration) {
         self.pass(time);
     }
@@ -1020,6 +1025,23 @@ mod tests {
             fake.local_to_utc(datetime!(2026-08-01 18:00:05)),
             datetime!(2026-08-01 15:00:05 UTC)
         );
+        assert_eq!(
+            fake.utc_to_local(datetime!(2026-08-01 22:30 UTC)),
+            datetime!(2026-08-02 01:30)
+        );
+    }
+
+    #[test]
+    fn a_launcher_that_runs_for_another_user_is_found() {
+        let fake = Fake::new("/pc");
+        fake.run(Running {
+            owner: Owner::OtherUser,
+            ..Running::new("/steam/steam.exe")
+        });
+        fake.run(Running::new("/other/other.exe"));
+        let found = running(&fake, &["Steam.exe".into()], Path::new("/steam")).unwrap();
+        assert_eq!(found.len(), 1);
+        assert_eq!(found[0].owner, Owner::OtherUser);
     }
 
     #[test]

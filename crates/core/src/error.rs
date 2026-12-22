@@ -3,12 +3,16 @@
 use std::fmt;
 use std::io;
 
+use serde::{Deserialize, Serialize};
+
 pub type Result<T, E = Error> = std::result::Result<T, E>;
 
 #[derive(Debug)]
 pub enum Error {
     /// The job stops, and the display shows the title, sentence and buttons of this problem.
     Problem(Problem),
+    /// The user has pressed Cancel.
+    Cancelled,
     /// Windows or Linux refused something. The text says what was tried and can contain a path, so
     /// it never goes into the log.
     System { tried: String, source: io::Error },
@@ -17,7 +21,7 @@ pub enum Error {
 }
 
 /// What stops a job. `texts.rs` of the app holds the title, the sentence and the buttons of each.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Problem {
     GameRuns,
     /// The launcher has started this program, and it has a window open.
@@ -97,14 +101,14 @@ impl Error {
     pub fn os_code(&self) -> Option<i32> {
         match self {
             Self::System { source, .. } => source.raw_os_error(),
-            Self::Problem(_) | Self::Unexpected(_) => None,
+            Self::Problem(_) | Self::Cancelled | Self::Unexpected(_) => None,
         }
     }
 
     pub fn cause(&self) -> Option<Cause> {
         match self {
             Self::System { source, .. } => Some(Cause::of(source)),
-            Self::Problem(_) | Self::Unexpected(_) => None,
+            Self::Problem(_) | Self::Cancelled | Self::Unexpected(_) => None,
         }
     }
 
@@ -174,6 +178,7 @@ impl fmt::Display for Error {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::Problem(problem) => write!(f, "{problem:?}"),
+            Self::Cancelled => f.write_str("cancelled"),
             Self::System { tried, source } => write!(f, "{tried}: {source}"),
             Self::Unexpected(what) => f.write_str(what),
         }
@@ -184,7 +189,7 @@ impl std::error::Error for Error {
     fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
         match self {
             Self::System { source, .. } => Some(source),
-            Self::Problem(_) | Self::Unexpected(_) => None,
+            Self::Problem(_) | Self::Cancelled | Self::Unexpected(_) => None,
         }
     }
 }

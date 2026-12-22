@@ -10,7 +10,8 @@ Status: step 1 of the plan in the design, "Code for any system", has begun.
 | Tools for the port, and `internal/paths` as the first unit | Recording, comparing and the file names of `paths.rs` are done. The cut copy of TcNo and the placeholders follow |
 | The window with made-up accounts, `--demo` | In work |
 | Interfaces: `error.rs`, `launcher.rs`, `os/mod.rs`, and the stand-in `os/fake.rs` | Done |
-| Base files of `core` | Open |
+| The switch, its note, and the saved data | In work |
+| The other base files of `core` | Open |
 | Steam | Open |
 | The 27 recipes | Open |
 | TcNo's functions for the import | Open |

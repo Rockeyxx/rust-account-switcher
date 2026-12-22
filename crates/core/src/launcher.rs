@@ -1,12 +1,24 @@
 //! What every launcher can do. `Steam`, `Recipe`, `Xbox` and `Store` are the four kinds, and
 //! `switch.rs` calls these functions in the order of the six steps.
+//!
+//! What `switch.rs` relies on:
+//!
+//! - Only `write` and `finish` change the login. `close` only ends programs, so a service such as
+//!   `GamingServices` is stopped in `write`, when the note of the job is already on the disk.
+//! - `write` with an account always leads to a complete login, whatever is there before: another
+//!   login, half of one, or nothing. `write(None)` does the same for an empty login.
+//! - After an error or a crash in one function, every other one can still be called.
+//! - `switch.rs` itself checks with `is_open` that the launcher stays closed while it writes, asks
+//!   about `SignedInUnreadable`, and puts the previous account back.
 
 use std::path::PathBuf;
 
+use serde::{Deserialize, Serialize};
 use time::OffsetDateTime;
 
 use crate::accounts::Account;
 use crate::error::{Problem, Result};
+use crate::journal::{Before, Note};
 
 pub trait Launcher {
     /// The name in `Platforms.json`, or `Xbox` or `Microsoft Store`. The app's files use it.
@@ -20,18 +32,51 @@ pub trait Launcher {
 
     fn signed_in(&self) -> Result<SignedIn>;
 
-    /// Step 1. Fails with the problem that would stop the job later, while nothing has changed yet.
-    /// Without a target the job adds a new account.
+    /// Whether one of its programs runs for this Windows user.
+    fn is_open(&self) -> Result<bool>;
+
+    /// Whether the app can write an empty login. It cannot for the Xbox app and the Store, so the
+    /// user signs out there by hand.
+    fn can_sign_out(&self) -> bool {
+        true
+    }
+
+    /// Whether the launcher has to be closed before its new login can be saved after "I'm signed
+    /// in".
+    fn closes_before_save(&self) -> bool {
+        false
+    }
+
+    /// Steam only: brings the end dates of the saved accounts up to date.
+    fn refresh(&self, _saved: &mut Vec<Account>) -> Result<()> {
+        Ok(())
+    }
+
+    /// Step 1. Fails with the problem that would stop the job later, while nothing has changed yet:
+    /// a running game, a launcher that is open for another Windows user, a full disk, or a saved
+    /// login of the target that cannot be used. Without a target the job writes an empty login.
     fn check(&mut self, target: Option<&Account>, job: &Job<'_>) -> Result<()>;
 
     /// Step 2. Ends the launcher's programs.
     fn close(&mut self, job: &Job<'_>) -> Result<()>;
 
-    /// Step 3. Copies the login of the signed-in account into `Vault` under the name `file`, and
-    /// says whose login it is. Steam, Xbox and the Store copy nothing.
-    fn save_current(&mut self, file: &str, job: &Job<'_>) -> Result<Known>;
+    /// Step 3, and again after a sign-in. Copies the login of the signed-in account into `Vault`
+    /// under the name `into.file`, and says whose login it is. Steam, Xbox and the Store copy
+    /// nothing.
+    ///
+    /// `into.id` is the ID that `signed_in` has just named. If the login turns out to belong to
+    /// another ID, this fails before it replaces the saved copy. For a launcher whose ID the app
+    /// makes itself, `into.id` can be the ID of the saved account that the user was asked to sign in
+    /// to. It is written before the login is saved. An empty ID means that the launcher has to make
+    /// a new one.
+    fn save_current(&mut self, into: &Account, saving: Saving, job: &Job<'_>) -> Result<Known>;
 
-    /// Step 4. Writes the login of the target, or an empty one if there is none.
+    /// What the note of the job keeps of the state before the first change, such as registry
+    /// values. Called right before `write`, while the launcher is closed.
+    fn before(&self) -> Result<Before>;
+
+    /// Step 4. Writes the login of the target, or an empty one if there is none. Also puts the
+    /// previous account back.
     fn write(&mut self, target: Option<&Account>, job: &Job<'_>) -> Result<()>;
 
     /// Step 5. `quietly` means without Steam's window, for a renewal.
@@ -43,6 +88,18 @@ pub trait Launcher {
 
     /// Step 6. Waits until the launcher shows the account, but no longer than its limit.
     fn confirm(&mut self, target: &Account, job: &Job<'_>) -> Result<Confirmation>;
+
+    /// Ends the job, however it went: starts a service that is still stopped, and deletes files that
+    /// were moved aside. The next start of the app calls it as well if the app was ended in between.
+    /// It is no error if there is nothing to do.
+    fn finish(&mut self) -> Result<()> {
+        Ok(())
+    }
+
+    /// Whether somebody may have used the launcher since this note was written: it is open, one of
+    /// its login files is newer than the note, or a registry value is neither the old nor the new
+    /// one. What `write` itself has changed for `note.target` does not count.
+    fn used_since(&self, note: &Note) -> Result<bool>;
 
     /// Deletes the saved login of a removed account.
     fn forget(&mut self, account: &Account) -> Result<()>;
@@ -63,6 +120,8 @@ pub struct Known {
     pub login: String,
     pub name: String,
     pub picture: Option<Picture>,
+    /// Steam only: the user has signed in without "Remember me", so the login lasts only 30 days.
+    pub not_remembered: bool,
 }
 
 /// Where the launcher keeps the picture of an account.
@@ -83,6 +142,15 @@ pub enum SignedIn {
     Unreadable,
 }
 
+/// When a login is saved.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Saving {
+    /// Step 3. Every file that the saved copy of this account has is required.
+    BeforeSwitch,
+    /// The user has just signed in. A file that only the older copy has may be missing.
+    AfterSignIn,
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Confirmation {
     Confirmed,
@@ -99,10 +167,14 @@ pub struct Job<'a> {
     pub progress: &'a dyn Progress,
 }
 
-/// What the display shows, and whether the user has pressed Cancel.
+/// What the display shows, and what the user has pressed on it.
 pub trait Progress {
     fn step(&self, step: Step);
+    /// Whether the user has pressed Cancel. Only `WaitingForUpdate` and the steps that wait for a
+    /// sign-in ask for it. `close` then fails with [`Error::Cancelled`](crate::error::Error).
     fn cancelled(&self) -> bool;
+    /// Whether the user has pressed "I'm signed in" since the last call.
+    fn says_signed_in(&self) -> bool;
 }
 
 /// The step on the display. `texts.rs` of the app holds the words.
@@ -116,12 +188,16 @@ pub enum Step {
     Starting,
     Confirming,
     WaitingForSignIn,
+    /// The same step, after the user has said that they are signed in, but there is no login.
+    NoLoginYet,
+    /// The user has to sign out in the launcher first, because the app cannot do it.
+    WaitingForSignOut,
     /// The previous account is put back after a failure, a renewal or Cancel.
     GoingBack,
 }
 
 /// The problems that the user has seen and wants to go on with.
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Answers(Vec<Problem>);
 
 impl Answers {
@@ -131,9 +207,13 @@ impl Answers {
         }
     }
 
+    pub fn agreed(&self, problem: &Problem) -> bool {
+        self.0.contains(problem)
+    }
+
     /// Goes on if the user has agreed to exactly this problem, and otherwise stops with it.
     pub fn ask(&self, problem: Problem) -> Result<()> {
-        if self.0.contains(&problem) {
+        if self.agreed(&problem) {
             Ok(())
         } else {
             Err(problem.into())
