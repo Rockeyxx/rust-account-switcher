@@ -29,12 +29,18 @@ mod files;
 mod folder;
 #[path = "port_cases/fsutil.rs"]
 mod fsutil;
+#[path = "port_cases/lnk.rs"]
+mod lnk;
 #[path = "port_cases/paths.rs"]
 mod paths;
 #[path = "port_cases/recipe_catalog.rs"]
 mod recipe_catalog;
+#[path = "port_cases/registry.rs"]
+mod registry;
+#[path = "port_cases/safe_delete.rs"]
+mod safe_delete;
 
-units! { fsutil paths recipe_catalog }
+units! { fsutil lnk paths recipe_catalog registry safe_delete }
 
 /// What a function returned, or the text of its error.
 type Answer = Result<Value, String>;

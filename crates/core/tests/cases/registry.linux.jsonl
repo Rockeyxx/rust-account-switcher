@@ -1,0 +1,3 @@
+{"args":[""],"fn":"PortHexEncodeBinary","ok":"","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":587}}
+{"args":["00"],"fn":"PortHexEncodeBinary","ok":"(hex) 00","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":588}}
+{"args":["deadbeef01"],"fn":"PortHexEncodeBinary","ok":"(hex) deadbeef01","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":589}}
