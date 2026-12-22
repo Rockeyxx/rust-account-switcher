@@ -2,19 +2,33 @@
 //! themselves. Their names begin with `RASwitcher-test`, and they are gone afterwards.
 #![cfg(windows)]
 
+#[path = "windows_layer/real_files.rs"]
+mod real_files;
+
+use std::cell::RefCell;
 use std::fs;
+use std::io::{BufRead, BufReader};
+use std::net::TcpListener;
+use std::os::windows::fs::OpenOptionsExt;
 use std::path::{Path, PathBuf};
-use std::process::Command;
+use std::process::{Child, Command, Stdio};
+use std::sync::Arc;
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::time::{Duration, Instant};
 
 use raswitcher_core::error::{Cause, Error};
 use raswitcher_core::fsutil;
+use raswitcher_core::jobs::{Jobs, Request, Task};
+use raswitcher_core::launcher::{Launcher, Step};
 use raswitcher_core::os::windows::{Windows, wait_for_end};
 use raswitcher_core::os::{
-    Clock, Close, CloseMethod, Folder, Folders, Hive, Key, Owner, Programs, Registry, Session,
-    Start, Value, running,
+    Clock, Close, CloseMethod, Credential, Credentials, Folder, Folders, Hive, Key, Network, Owner,
+    Packages, Programs, Protection, Registry, ServiceState, Services, Session, Start, Value,
+    running,
 };
+use raswitcher_core::switch::Done;
+use raswitcher_core::vault::Vault;
+use real_files::{OnStep, RealFiles};
 use time::macros::datetime;
 
 const SECOND: Duration = Duration::from_secs(1);
@@ -405,6 +419,29 @@ fn sleep() {
     std::thread::sleep(3 * SECOND);
 }
 
+#[test]
+fn a_program_that_is_closed_with_keys_closes_by_itself() {
+    let mut stage = Stage::new();
+    let program = stage.program();
+    // The program brings its own window up, or it is not there any more.
+    let front = start(&program, &["--front", "RASwitcher-test"]);
+    let missing = start(&stage.path("no.exe"), &[]);
+    for open in [front, missing] {
+        stage.run(&program, &["--window", "RASwitcher-test"]);
+        stage.close(&program, CloseMethod::AltF4 { open });
+        assert!(stage.closed_by_itself(&program));
+        assert!(!runs(&program));
+        fs::remove_file(stage.report(&program).join("closed")).unwrap();
+    }
+    // It is not opened only to be closed.
+    let open = start(
+        &program,
+        &["--make", stage.path("opened").to_str().unwrap()],
+    );
+    stage.close(&program, CloseMethod::AltF4 { open });
+    assert!(!stage.path("opened").exists());
+}
+
 // Registry
 
 /// A key that is deleted at the end.
@@ -539,7 +576,6 @@ fn a_key_that_nobody_may_read_is_an_error_and_not_missing() {
 
 #[test]
 fn a_file_that_another_program_keeps_open_is_locked() {
-    use std::os::windows::fs::OpenOptionsExt;
     let folder = tempfile::tempdir().unwrap();
     let [file, copy] = ["login.dat", "copy.dat"].map(|name| folder.path().join(name));
     fs::write(&file, "login").unwrap();
@@ -614,4 +650,420 @@ fn a_time_zone_changes_only_the_offset() {
     }
     let age = time::OffsetDateTime::now_utc() - Windows.now();
     assert!(age.unsigned_abs() < SECOND);
+}
+
+// Credentials and protected data
+
+/// Deletes the credentials of this target at the end.
+struct TestCredential(String);
+
+impl TestCredential {
+    fn new() -> Self {
+        Self(new_name())
+    }
+
+    fn with(&self, target: &str, secret: &[u8]) -> Credential {
+        Credential {
+            target: target.into(),
+            user: "coyote@example.com".into(),
+            alias: String::new(),
+            comment: "a test, ünï".into(),
+            persist: 2,
+            secret: secret.into(),
+        }
+    }
+
+    fn all(&self) -> Vec<Credential> {
+        Windows.credentials(&self.0).unwrap()
+    }
+
+    fn delete(&self) {
+        for credential in self.all() {
+            Windows.delete_credential(&credential.target).unwrap();
+        }
+    }
+}
+
+impl Drop for TestCredential {
+    fn drop(&mut self) {
+        for front in ["", "LegacyGeneric:target="] {
+            let _ = Windows.delete_credential(&format!("{front}{}", self.0));
+        }
+    }
+}
+
+/// `assert_eq!` would only say that they are hidden.
+fn assert_same(one: &[Credential], other: &[Credential]) {
+    let parts = |all: &[Credential]| -> Vec<_> {
+        let mut all: Vec<_> = all
+            .iter()
+            .cloned()
+            .map(|c| (c.target, c.user, c.alias, c.comment, c.persist, c.secret))
+            .collect();
+        all.sort();
+        all
+    };
+    assert_eq!(parts(one), parts(other));
+}
+
+#[test]
+fn a_credential_comes_back_as_it_was() {
+    let test = TestCredential::new();
+    assert_same(&test.all(), &[]);
+    for secret in [&b"\0\xff secret"[..], &[], &[7; 2560]] {
+        let written = test.with(&test.0, secret);
+        Windows.write_credential(&written).unwrap();
+        assert_same(&test.all(), &[written]);
+    }
+    test.delete();
+    assert_same(&test.all(), &[]);
+    Windows.delete_credential(&test.0).unwrap();
+}
+
+#[test]
+fn both_forms_of_a_credential_can_be_put_back() {
+    let test = TestCredential::new();
+    let older = format!("LegacyGeneric:target={}", test.0);
+    for forms in [vec![&older], vec![&test.0, &older]] {
+        for target in forms {
+            let secret = target.as_bytes();
+            Windows
+                .write_credential(&test.with(target, secret))
+                .unwrap();
+        }
+        let saved = test.all();
+        assert!(!saved.is_empty());
+        test.delete();
+        assert_same(&test.all(), &[]);
+        for credential in &saved {
+            Windows.write_credential(credential).unwrap();
+        }
+        assert_same(&test.all(), &saved);
+        test.delete();
+    }
+}
+
+#[test]
+fn a_credential_that_windows_does_not_take_is_an_error() {
+    let test = TestCredential::new();
+    let too_long = test.with(&test.0, &[0; 100_000]);
+    assert!(Windows.write_credential(&too_long).is_err());
+    let with_zero = test.with(&format!("{}\0x", test.0), b"x");
+    assert!(Windows.write_credential(&with_zero).is_err());
+    assert_same(&test.all(), &[]);
+}
+
+#[test]
+fn protected_data_can_be_opened_again_and_not_when_it_is_damaged() {
+    for plain in [&b"a key"[..], &[], &[7; 100_000]] {
+        let protected = Windows.protect(plain).unwrap();
+        assert!(plain.is_empty() || !protected.windows(plain.len()).any(|part| part == plain));
+        assert_eq!(Windows.unprotect(&protected).unwrap(), plain);
+    }
+    let mut damaged = Windows.protect(b"a key").unwrap();
+    let last = damaged.len() - 1;
+    damaged[last] ^= 1;
+    assert!(Windows.unprotect(&damaged).is_err());
+    assert!(Windows.unprotect(b"never protected").is_err());
+    assert!(Windows.unprotect(&[]).is_err());
+}
+
+// Services and Store packages
+
+#[test]
+fn a_service_is_missing_or_has_a_state() {
+    let missing = new_name();
+    assert_eq!(Windows.service(&missing).unwrap(), ServiceState::Missing);
+    for error in [
+        Windows.stop_service(&missing),
+        Windows.start_service(&missing),
+    ] {
+        assert_eq!(error.unwrap_err().cause(), Some(Cause::NotFound));
+    }
+    if !on_wine() {
+        // Windows cannot run without it.
+        assert_eq!(Windows.service("RpcSs").unwrap(), ServiceState::Running);
+    }
+}
+
+#[test]
+fn a_store_package_is_missing_or_has_a_folder() {
+    let missing = "RASwitcher-test_8wekyb3d8bbwe";
+    assert_eq!(Windows.package_folder(missing), None);
+    let error = Windows.open_package(missing).unwrap_err();
+    assert_eq!(error.cause(), Some(Cause::NotFound));
+    assert_eq!(Windows.package_of(std::process::id()), None);
+    if on_wine() {
+        return; // It has no packages.
+    }
+    // The folders of Windows' own packages have the family as their name.
+    let windows = PathBuf::from(Windows.variable("SystemRoot").unwrap());
+    let families = fs::read_dir(windows.join("SystemApps")).unwrap();
+    let mut families = families.map(|entry| entry.unwrap().file_name().into_string().unwrap());
+    let found = families.find_map(|family| Windows.package_folder(&family));
+    assert!(found.is_some_and(|folder| folder.is_dir()));
+}
+
+// Network
+
+/// Answers requests from this PC until the test ends. Returns its port.
+#[cfg(feature = "demo")]
+fn server() -> u16 {
+    use std::io::Write;
+    use std::net::TcpStream;
+
+    fn answer(mut client: TcpStream) -> std::io::Result<()> {
+        let mut request = String::new();
+        BufReader::new(&client).read_line(&mut request)?;
+        let path = request.split(' ').nth(1).unwrap_or_default().to_owned();
+        let status = |status: &str, more: &str, body: &str| {
+            let length = body.len();
+            format!(
+                "HTTP/1.1 {status}\r\nConnection: close\r\n{more}Content-Length: {length}\r\n\r\n{body}"
+            )
+        };
+        let moved = |to: &str| status("302 Found", &format!("Location: {to}\r\n"), "moved");
+        match path.as_str() {
+            "/slow" => std::thread::sleep(5 * SECOND),
+            "/drops" => {
+                client.write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 1000\r\n\r\n")?;
+                for _ in 0..50 {
+                    client.write_all(b".")?;
+                    std::thread::sleep(SECOND / 10);
+                }
+            }
+            _ => {}
+        }
+        let answer = match path.as_str() {
+            "/file" | "/slow" => status("200 OK", "", "hello"),
+            "/large" => status("200 OK", "", &"x".repeat(100_000)),
+            "/moved" => moved("/file"),
+            "/circle" => moved("/circle"),
+            "/away" => moved("https://evil.example/file"),
+            _ => status("404 Not Found", "", "nothing here"),
+        };
+        client.write_all(answer.as_bytes())
+    }
+    let listener = TcpListener::bind(("127.0.0.1", 0)).unwrap();
+    let port = listener.local_addr().unwrap().port();
+    std::thread::spawn(move || {
+        for client in listener.incoming().flatten() {
+            std::thread::spawn(|| answer(client));
+        }
+    });
+    port
+}
+
+#[cfg(feature = "demo")]
+#[test]
+fn a_file_is_loaded_within_its_limits() {
+    let port = server();
+    let get = |path: &str, max_bytes, max_time| {
+        Windows.get(&raswitcher_core::os::Request {
+            url: &format!("http://127.0.0.1:{port}{path}"),
+            hosts: &["127.0.0.1"],
+            max_bytes,
+            max_time,
+        })
+    };
+    let limit = 20 * SECOND;
+    assert_eq!(get("/file", 5, limit).unwrap(), b"hello");
+    assert_eq!(get("/moved", 5, limit).unwrap(), b"hello");
+    assert_eq!(get("/large", 100_000, limit).unwrap().len(), 100_000);
+    for (path, max_bytes, reason) in [
+        ("/file", 4, "the answer is too long"),
+        ("/large", 99_999, "the answer is too long"),
+        ("/missing", 1000, "the server answered with 404"),
+        ("/circle", 1000, "too many redirects"),
+        ("/away", 1000, "this server is not allowed"),
+    ] {
+        let error = get(path, max_bytes, limit).unwrap_err();
+        assert_eq!(error.to_string(), reason, "{path}");
+    }
+    for path in ["/slow", "/drops"] {
+        let begin = Instant::now();
+        assert!(get(path, 1000, SECOND).is_err(), "{path}");
+        assert!(begin.elapsed() < 3 * SECOND, "{path}");
+    }
+}
+
+/// A server for https with a certificate that nobody trusts, as the Riot Client has one. It answers
+/// with the login that it was asked with.
+struct Untrusted {
+    server: Child,
+    port: u16,
+}
+
+impl Untrusted {
+    fn new() -> Self {
+        const SCRIPT: &str = r#"
+$ErrorActionPreference = 'Stop'
+$crypto = 'System.Security.Cryptography'
+$key = [Security.Cryptography.RSA]::Create(2048)
+$request = New-Object "$crypto.X509Certificates.CertificateRequest" 'CN=RASwitcher-test', $key,
+    ([Security.Cryptography.HashAlgorithmName]::SHA256),
+    ([Security.Cryptography.RSASignaturePadding]::Pkcs1)
+$now = [DateTimeOffset]::UtcNow
+$made = $request.CreateSelfSigned($now.AddDays(-3), $now.AddDays(-1))
+$file = $made.Export('Pfx', 'test')
+$certificate = New-Object "$crypto.X509Certificates.X509Certificate2" $file, 'test'
+$listener = New-Object Net.Sockets.TcpListener ([Net.IPAddress]::Loopback), 0
+$listener.Start()
+[Console]::Out.WriteLine($listener.LocalEndpoint.Port)
+while ($true) {
+    $client = $listener.AcceptTcpClient()
+    try {
+        $stream = New-Object Net.Security.SslStream $client.GetStream()
+        $stream.AuthenticateAsServer($certificate)
+        $reader = New-Object IO.StreamReader $stream
+        $body = $reader.ReadLine()
+        while ($line = $reader.ReadLine()) {
+            if ($line -like 'Authorization:*') { $body += '|' + $line }
+        }
+        $answer = "HTTP/1.1 200 OK`r`nConnection: close`r`nContent-Length: $($body.Length)`r`n`r`n$body"
+        $bytes = [Text.Encoding]::ASCII.GetBytes($answer)
+        $stream.Write($bytes, 0, $bytes.Length)
+        $stream.Flush()
+    } catch {} finally { $client.Close() }
+}"#;
+        let mut server = Command::new("powershell")
+            .args(["-NoProfile", "-NonInteractive", "-Command", SCRIPT])
+            .stdin(Stdio::null())
+            .stdout(Stdio::piped())
+            .spawn()
+            .unwrap();
+        let mut port = String::new();
+        let mut output = BufReader::new(server.stdout.take().unwrap());
+        output.read_line(&mut port).unwrap();
+        let port = port.trim().parse();
+        let mut server = Self { server, port: 0 };
+        server.port = port.expect("the server did not start");
+        server
+    }
+}
+
+impl Drop for Untrusted {
+    fn drop(&mut self) {
+        let _ = self.server.kill();
+        let _ = self.server.wait();
+    }
+}
+
+#[test]
+fn a_certificate_that_nobody_trusts_is_good_only_for_a_program_on_this_pc() {
+    if on_wine() {
+        return; // It has no PowerShell.
+    }
+    let server = Untrusted::new();
+    let local = |port, path| Windows.get_local(port, path, "riot", "secret", 20 * SECOND);
+    assert_eq!(
+        String::from_utf8(local(server.port, "/a/b?c").unwrap()).unwrap(),
+        "GET /a/b?c HTTP/1.1|Authorization: Basic cmlvdDpzZWNyZXQ="
+    );
+    let error = Windows.get(&raswitcher_core::os::Request {
+        url: &format!("https://127.0.0.1:{}/", server.port),
+        hosts: &["127.0.0.1"],
+        max_bytes: 1000,
+        max_time: 20 * SECOND,
+    });
+    // ERROR_WINHTTP_SECURE_FAILURE
+    assert_eq!(error.unwrap_err().os_code(), Some(12175));
+}
+
+#[test]
+fn a_program_that_does_not_listen_is_an_error() {
+    let listener = TcpListener::bind(("127.0.0.1", 0)).unwrap();
+    let port = listener.local_addr().unwrap().port();
+    drop(listener);
+    let begin = Instant::now();
+    assert!(Windows.get_local(port, "/", "a", "b", 10 * SECOND).is_err());
+    assert!(begin.elapsed() < 11 * SECOND);
+}
+
+// A whole switch
+
+/// The launcher, its login, its registry key, the app's folder and the encryption are all real.
+#[test]
+fn a_whole_switch_keeps_every_login() {
+    let mut stage = Stage::new();
+    let program = stage.program();
+    let key = TestKey::new();
+    let data = stage.path("data");
+    fs::create_dir_all(&data).unwrap();
+    let app = stage.path("app");
+    let system = Arc::new(Windows);
+    let jobs = Jobs::new(&app, system.clone());
+    let mut launchers: Vec<Box<dyn Launcher>> = vec![Box::new(RealFiles {
+        program: program.clone(),
+        data: data.clone(),
+        key: key.0.clone(),
+        vault: Vault::new(app.join("Vault"), system),
+    })];
+    let types = |user: &str| fs::write(data.join("password"), user).unwrap();
+    let launcher = real_files::KEY.to_owned();
+    let mut run = |task, on_step: &dyn Fn(Step)| {
+        jobs.run(&mut launchers, &Request::new(task), &OnStep(on_step))
+    };
+
+    // Coyote is signed in and the launcher is open. Then the user adds Grizzly.
+    let args = ["--login", data.to_str().unwrap(), "--key", &key.0.path];
+    stage.run(&program, &args);
+    types("coyote");
+    assert!(within(10 * SECOND, || data.join("login.dat").exists()));
+    let added = run(
+        Task::Add {
+            launcher: launcher.clone(),
+        },
+        &|step| {
+            if step == Step::WaitingForSignIn {
+                types("grizzly");
+            }
+        },
+    );
+    assert!(matches!(added, Ok(Done::SignedIn { account, .. }) if account.id == "grizzly"));
+
+    let switch = |account: &str| Task::Switch {
+        launcher: launcher.clone(),
+        account: account.into(),
+    };
+    // Each start uses the login up, so the second round needs what the first one has saved.
+    for user in ["coyote", "grizzly", "coyote", "grizzly"] {
+        let done = run(switch(user), &|_| {}).unwrap();
+        assert!(
+            matches!(&done, Done::Switched { account, confirmed: true } if account.id == user),
+            "{done:?}"
+        );
+    }
+
+    // Another program has a file of the login open, so the switch fails and Grizzly comes back.
+    let locked = RefCell::new(None);
+    let stopped = run(switch("coyote"), &|step| match step {
+        Step::Writing => {
+            let mut options = fs::File::options();
+            let file = options.read(true).share_mode(0);
+            *locked.borrow_mut() = Some(file.open(data.join("settings.ini")).unwrap());
+        }
+        Step::GoingBack => *locked.borrow_mut() = None,
+        _ => {}
+    });
+    let stopped = stopped.unwrap_err();
+    assert_eq!(stopped.previous.unwrap().id, "grizzly");
+    assert_eq!(jobs.interrupted().unwrap(), None);
+    let id = |title: &str| {
+        let all = Windows.programs().unwrap();
+        let mut ours = all.iter().filter(|p| p.name == name_of(&program));
+        ours.any(|p| Windows.window_title(p.id).as_deref() == Some(title))
+    };
+    assert!(within(10 * SECOND, || id("grizzly")));
+    let done = run(switch("coyote"), &|_| {});
+    assert!(
+        matches!(
+            done,
+            Ok(Done::Switched {
+                confirmed: true,
+                ..
+            })
+        ),
+        "{done:?}"
+    );
 }

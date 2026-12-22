@@ -385,6 +385,11 @@ mod tests {
     }
 
     #[test]
+    fn windows_says_whether_the_pc_is_online() {
+        ask_windows().unwrap();
+    }
+
+    #[test]
     fn an_address_has_a_server_a_port_and_a_path() {
         let parsed = address("https://Example.com/a/b?c=d#e");
         assert_eq!(

@@ -3,6 +3,9 @@
 //!
 //! ```text
 //! --window <title>    has a minimized window with this title
+//! --front <title>     has a normal window with this title, which wants to be in front
+//! --login <folder>    signs in with the login in this folder, see `Login`
+//! --key <path>        the registry key of the login, below HKEY_CURRENT_USER
 //! --tray              has only a hidden window, as a program next to the clock does
 //! --close <time>      closes so many milliseconds after it was asked, or `never`. Otherwise at once
 //! --child <program>   starts another copy that never closes by itself
@@ -24,18 +27,20 @@ fn main() {}
 
 #[cfg(windows)]
 mod launcher {
+    use std::fs::File;
+    use std::os::windows::fs::OpenOptionsExt;
     use std::path::{Path, PathBuf};
     use std::process::Command;
     use std::time::{Duration, Instant};
     use std::{env, fs, thread};
 
-    use raswitcher_core::os::Session;
     use raswitcher_core::os::windows::Windows;
+    use raswitcher_core::os::{Hive, Key, Registry, Session, Value};
     use windows::Win32::Foundation::HWND;
     use windows::Win32::UI::WindowsAndMessaging::{
         CreateWindowExW, DispatchMessageW, MSG, PM_REMOVE, PeekMessageW, SC_CLOSE,
-        SW_SHOWMINNOACTIVE, ShowWindow, WINDOW_EX_STYLE, WM_CLOSE, WM_SYSCOMMAND,
-        WS_OVERLAPPEDWINDOW,
+        SW_SHOWMINNOACTIVE, SW_SHOWNORMAL, SetWindowTextW, ShowWindow, WINDOW_EX_STYLE, WM_CLOSE,
+        WM_SYSCOMMAND, WS_OVERLAPPEDWINDOW,
     };
     use windows::core::{HSTRING, w};
 
@@ -44,6 +49,9 @@ mod launcher {
     #[derive(Default)]
     struct Options {
         window: Option<String>,
+        front: Option<String>,
+        login: Option<PathBuf>,
+        key: String,
         tray: bool,
         /// Nothing means never.
         close: Option<Duration>,
@@ -63,6 +71,9 @@ mod launcher {
             let mut next = || args.next().expect("the option needs a value");
             match arg.as_str() {
                 "--window" => options.window = Some(next()),
+                "--front" => options.front = Some(next()),
+                "--login" => options.login = Some(next().into()),
+                "--key" => options.key = next(),
                 "--tray" => options.tray = true,
                 "--close" => options.close = next().parse().ok().map(Duration::from_millis),
                 "--child" => options.child = Some(next().into()),
@@ -87,6 +98,17 @@ mod launcher {
             // SAFETY: the window was just made by this thread.
             let _ = unsafe { ShowWindow(window, SW_SHOWMINNOACTIVE) };
         }
+        if let Some(title) = &options.front {
+            let window = make_window(title);
+            // SAFETY: as above.
+            let _ = unsafe { ShowWindow(window, SW_SHOWNORMAL) };
+        }
+        let mut login = options.login.as_deref().map(|folder| {
+            let window = make_window("nobody");
+            // SAFETY: as above.
+            let _ = unsafe { ShowWindow(window, SW_SHOWMINNOACTIVE) };
+            Login::new(folder, &options.key, window)
+        });
         if options.tray {
             make_window("RASwitcher-test hidden");
         }
@@ -99,6 +121,9 @@ mod launcher {
         let end = Instant::now() + LIFE;
         let mut asked: Option<Instant> = None;
         while Instant::now() < end {
+            if let Some(login) = &mut login {
+                login.take_password();
+            }
             if close_was_asked() || options.quits_for.as_deref().is_some_and(Path::exists) {
                 asked.get_or_insert_with(Instant::now);
             }
@@ -111,6 +136,83 @@ mod launcher {
                 return;
             }
             thread::sleep(Duration::from_millis(10));
+        }
+    }
+
+    /// A login as real launchers have it. `login.dat` holds a name and a number, the registry and
+    /// `settings.ini` hold the name again, and `server` stands for the launcher's server, which knows
+    /// the newest number of each account. Every start uses the login up and gets the next number. So a
+    /// copy that was not taken at the end, or that is not complete, does not work any more.
+    struct Login {
+        folder: PathBuf,
+        key: Key,
+        window: HWND,
+        /// Nobody else can write the file while the launcher runs.
+        open: Option<File>,
+    }
+
+    impl Login {
+        fn new(folder: &Path, key: &str, window: HWND) -> Self {
+            let mut login = Self {
+                folder: folder.into(),
+                key: Key::new(Hive::CurrentUser, key),
+                window,
+                open: None,
+            };
+            if let Some((user, number)) = login.accepted() {
+                login.sign_in(&user, number + 1);
+            }
+            login
+        }
+
+        /// The account and its number, if the login is complete and the newest one.
+        fn accepted(&self) -> Option<(String, u32)> {
+            let read = |name: &str| fs::read_to_string(self.folder.join(name)).ok();
+            let login = read("login.dat")?;
+            let (user, number) = login.split_once(' ')?;
+            let registry = Windows.value(&self.key, "User").unwrap();
+            let newest = read(&format!("server/{user}"));
+            let good = registry == Some(Value::Text(user.into()))
+                && read("settings.ini").as_deref() == Some(user)
+                && newest.as_deref() == Some(number);
+            good.then(|| (user.into(), number.parse().unwrap()))
+        }
+
+        /// The file `password` is what the user types into the window.
+        fn take_password(&mut self) {
+            let typed = self.folder.join("password");
+            if let Ok(user) = fs::read_to_string(&typed)
+                && !user.is_empty()
+            {
+                let newest = fs::read_to_string(self.folder.join("server").join(&user));
+                let number = newest.map_or(0, |number| number.parse().unwrap());
+                self.sign_in(&user, number + 1);
+                fs::remove_file(typed).unwrap();
+            }
+        }
+
+        fn sign_in(&mut self, user: &str, number: u32) {
+            self.open = None;
+            let file = self.folder.join("login.dat");
+            let new = self.folder.join("login.new");
+            fs::create_dir_all(self.folder.join("server")).unwrap();
+            fs::write(self.folder.join("server").join(user), number.to_string()).unwrap();
+            fs::write(self.folder.join("settings.ini"), user).unwrap();
+            let name = Value::Text(user.into());
+            Windows.set_value(&self.key, "User", &name).unwrap();
+            fs::write(&new, format!("{user} {number}")).unwrap();
+            fs::rename(&new, &file).unwrap();
+            const FILE_SHARE_READ: u32 = 1;
+            let mut options = File::options();
+            self.open = Some(
+                options
+                    .read(true)
+                    .share_mode(FILE_SHARE_READ)
+                    .open(file)
+                    .unwrap(),
+            );
+            // SAFETY: the window belongs to this thread, and the text lives until after the call.
+            unsafe { SetWindowTextW(self.window, &HSTRING::from(user)) }.unwrap();
         }
     }
 
