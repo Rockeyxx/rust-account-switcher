@@ -70,6 +70,43 @@ pub enum Problem {
     DataFromNewerVersion,
 }
 
+impl Problem {
+    /// The word for the log. It leaves out the name of a program.
+    pub fn code(&self) -> &'static str {
+        match self {
+            Self::GameRuns => "GameRuns",
+            Self::ProgramOpen(_) => "ProgramOpen",
+            Self::FullScreen => "FullScreen",
+            Self::GameNoticesKeys => "GameNoticesKeys",
+            Self::XboxGameRuns => "XboxGameRuns",
+            Self::DidNotClose => "DidNotClose",
+            Self::RunsAsAdministrator => "RunsAsAdministrator",
+            Self::NeedsAdministrator => "NeedsAdministrator",
+            Self::AdministratorRefused => "AdministratorRefused",
+            Self::NotAnAdministrator => "NotAnAdministrator",
+            Self::LauncherNotFound => "LauncherNotFound",
+            Self::LoginUnusable => "LoginUnusable",
+            Self::AccountUnknownToWindows => "AccountUnknownToWindows",
+            Self::AccountListUnreadable => "AccountListUnreadable",
+            Self::DiskFull { .. } => "DiskFull",
+            Self::SwitchFailed => "SwitchFailed",
+            Self::PreviousNotPutBack => "PreviousNotPutBack",
+            Self::DidNotStart => "DidNotStart",
+            Self::ServiceDidNotStart => "ServiceDidNotStart",
+            Self::Interrupted => "Interrupted",
+            Self::OpenForOtherUser => "OpenForOtherUser",
+            Self::BusyForOtherUser => "BusyForOtherUser",
+            Self::SignedInUnreadable => "SignedInUnreadable",
+            Self::TcnoNotFound => "TcnoNotFound",
+            Self::TcnoEncrypted => "TcnoEncrypted",
+            Self::UpdateNotDownloaded => "UpdateNotDownloaded",
+            Self::UpdateNotGenuine => "UpdateNotGenuine",
+            Self::PictureUnusable => "PictureUnusable",
+            Self::DataFromNewerVersion => "DataFromNewerVersion",
+        }
+    }
+}
+
 /// What an error of the system means, whatever its text says. Windows writes its texts in the
 /// language of the user.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

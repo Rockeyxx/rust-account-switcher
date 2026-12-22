@@ -2,9 +2,11 @@
 //! settings and the system layer.
 
 pub mod accounts;
+pub mod dates;
 pub mod error;
 pub mod journal;
 pub mod launcher;
+pub mod log;
 pub mod os;
 pub mod paths;
 
