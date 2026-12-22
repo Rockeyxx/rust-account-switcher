@@ -969,8 +969,9 @@ fn a_certificate_that_nobody_trusts_is_good_only_for_a_program_on_this_pc() {
         max_bytes: 1000,
         max_time: 20 * SECOND,
     });
-    // ERROR_WINHTTP_SECURE_FAILURE
-    assert_eq!(error.unwrap_err().os_code(), Some(12175));
+    // ERROR_WINHTTP_SECURE_FAILURE and ERROR_WINHTTP_SECURE_CHANNEL_ERROR
+    let code = error.unwrap_err().os_code();
+    assert!(matches!(code, Some(12175 | 12157)), "{code:?}");
 }
 
 #[test]
