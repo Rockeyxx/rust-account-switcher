@@ -4,6 +4,7 @@
 pub mod accounts;
 pub mod dates;
 pub mod error;
+pub mod fsutil;
 pub mod games;
 pub mod journal;
 pub mod launcher;

@@ -1,0 +1,314 @@
+//! Reads, writes, copies, finds and removes files.
+
+use std::ffi::OsString;
+use std::fs::{self, File, OpenOptions};
+use std::io::{self, Write as _};
+use std::path::{MAIN_SEPARATOR_STR, Path, PathBuf};
+use std::thread;
+use std::time::Duration;
+
+use crate::error::{Cause, Error, Result};
+use crate::paths;
+
+const WINDOWS: bool = cfg!(windows);
+
+/// Does something with a file, and tries again while another program has it open. A virus scanner
+/// or a sync program often does that for a moment.
+pub fn retry<T>(mut operation: impl FnMut() -> io::Result<T>) -> io::Result<T> {
+    let mut pause = Duration::from_millis(10);
+    for _ in 1..5 {
+        match operation() {
+            Err(error) if is_temporary(&error) => thread::sleep(pause),
+            result => return result,
+        }
+        pause *= 2;
+    }
+    operation()
+}
+
+/// Whether the error can go away by itself. Windows also denies access while it replaces or deletes
+/// a file that another program has open. On Linux, a program does not lock its files.
+pub fn is_temporary(error: &io::Error) -> bool {
+    WINDOWS && matches!(Cause::of(error), Cause::Locked | Cause::AccessDenied)
+}
+
+pub fn read(path: &Path) -> Result<Vec<u8>> {
+    retry(|| {
+        refuse_folder(path)?;
+        fs::read(path)
+    })
+    .map_err(Error::system(|| format!("read {}", path.display())))
+}
+
+/// Replaces a file, or creates it together with its folder. The new version is on the disk
+/// completely before it takes the place of the old one.
+pub fn write(path: &Path, data: &[u8]) -> Result<()> {
+    replace(path, |file| file.write_all(data))
+        .map_err(Error::system(|| format!("write {}", path.display())))
+}
+
+fn replace(path: &Path, fill: impl FnOnce(&mut File) -> io::Result<()>) -> io::Result<()> {
+    let folder = folder_of(path);
+    fs::create_dir_all(folder)?;
+    let (mut file, new) = create_next_to(path)?;
+    let result = fill(&mut file)
+        .and_then(|()| file.sync_all())
+        .and_then(|()| {
+            drop(file);
+            retry(|| fs::rename(&new, path))
+        });
+    if result.is_err() {
+        // The first error is the one that counts.
+        let _ = fs::remove_file(&new);
+    } else if let Ok(folder) = File::open(folder) {
+        // Linux writes the new name to the disk with this. Windows cannot open a folder so.
+        let _ = folder.sync_all();
+    }
+    result
+}
+
+fn folder_of(path: &Path) -> &Path {
+    match path.parent() {
+        Some(folder) if !folder.as_os_str().is_empty() => folder,
+        _ => Path::new("."),
+    }
+}
+
+/// A new file in the same folder. On Linux, only the user can read it.
+fn create_next_to(path: &Path) -> io::Result<(File, PathBuf)> {
+    let mut options = OpenOptions::new();
+    options.write(true).create_new(true);
+    #[cfg(unix)]
+    std::os::unix::fs::OpenOptionsExt::mode(&mut options, 0o600);
+    let mut number = 0;
+    loop {
+        let name = format!(".raswitcher-{}-{number}.tmp", std::process::id());
+        let new = path.with_file_name(name);
+        match options.open(&new) {
+            Err(error) if error.kind() == io::ErrorKind::AlreadyExists => number += 1,
+            result => return result.map(|file| (file, new)),
+        }
+    }
+}
+
+/// Copies a file. The folder of the copy is created if it is missing.
+pub fn copy_file(from: &Path, to: &Path) -> Result<()> {
+    let copy = || {
+        let mut source = File::open(from);
+        if from.is_dir() {
+            source = Err(io::ErrorKind::IsADirectory.into());
+        } else if source.is_err() {
+            return source.map(drop);
+        }
+        fs::create_dir_all(folder_of(to))?;
+        refuse_folder(to)?;
+        let mut target = File::create(to)?;
+        io::copy(&mut source?, &mut target).map(drop)
+    };
+    copy().map_err(Error::system(|| {
+        format!("copy {} to {}", from.display(), to.display())
+    }))
+}
+
+/// Copies a file into a folder and keeps its name.
+pub fn copy_file_into(from: &Path, folder: &Path) -> Result<()> {
+    copy_file(from, &folder.join(from.file_name().unwrap_or_default()))
+}
+
+/// Copies a folder with everything in it. Other files in the target stay.
+pub fn copy_folder(from: &Path, to: &Path) -> Result<()> {
+    let tried = || format!("copy {} to {}", from.display(), to.display());
+    let kind = fs::symlink_metadata(from).map_err(Error::system(tried))?;
+    if !kind.is_dir() {
+        return copy_file(from, to);
+    }
+    // Before the target exists, because it can be inside of this folder.
+    let names = names_in(from).map_err(Error::system(tried))?;
+    fs::create_dir_all(to).map_err(Error::system(tried))?;
+    for name in names {
+        copy_folder(&from.join(&name), &to.join(&name))?;
+    }
+    Ok(())
+}
+
+/// Removes a file, or a folder with everything in it. It is no error if it does not exist.
+pub fn remove(path: &Path) -> Result<()> {
+    let remove = || {
+        let kind = match path.metadata() {
+            Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(()),
+            kind => kind?,
+        };
+        if kind.is_dir() {
+            fs::remove_dir_all(path)
+        } else {
+            fs::remove_file(path)
+        }
+    };
+    remove().map_err(Error::system(|| format!("remove {}", path.display())))
+}
+
+/// Whether this is a link to another place, and not a file or folder itself.
+pub fn is_link(path: &Path) -> Result<bool> {
+    fs::symlink_metadata(path)
+        .map(|kind| kind.is_symlink())
+        .map_err(Error::system(|| format!("look at {}", path.display())))
+}
+
+/// Windows says "access denied" for a folder, and then it would look as if rights were missing.
+fn refuse_folder(path: &Path) -> io::Result<()> {
+    if path.is_dir() {
+        return Err(io::ErrorKind::IsADirectory.into());
+    }
+    Ok(())
+}
+
+/// In a fixed order.
+fn names_in(folder: &Path) -> io::Result<Vec<OsString>> {
+    let mut names = fs::read_dir(folder)?
+        .map(|entry| entry.map(|entry| entry.file_name()))
+        .collect::<io::Result<Vec<_>>>()?;
+    names.sort();
+    Ok(names)
+}
+
+// Patterns
+
+/// Whether a path of a recipe stands for several files.
+pub fn has_pattern(path: &str) -> bool {
+    path.contains(['*', '?', '['])
+}
+
+/// The folder that the files of a pattern are restored to.
+pub fn pattern_folder(path: &str) -> String {
+    let path = path.trim();
+    let before = path.find(['*', '?', '[']).map_or(path, |at| &path[..at]);
+    // Not `is_separator`: both count on Linux too, as in TcNo.
+    if before.len() < path.len() && before.ends_with(['/', '\\']) {
+        paths::clean(before)
+    } else {
+        paths::split(before).0
+    }
+}
+
+/// The folder that the files of a pattern are saved in. `saved_as` comes from the recipe, such as
+/// `Cache\`, and `account` is the folder of the saved account.
+pub fn saved_pattern_folder(account: &str, saved_as: &str) -> String {
+    let saved_as = saved_as.trim();
+    let path = paths::join(account, &saved_as.replace('/', MAIN_SEPARATOR_STR));
+    if saved_as.ends_with(['/', '\\']) {
+        path
+    } else {
+        paths::split(&path).0
+    }
+}
+
+/// The files and folders that fit a pattern, in a fixed order. `*` stands for any text, `?` for one
+/// character and `[a-z]` for one of these. The case of letters counts.
+///
+/// Folders that cannot be read are left out. Fails if the pattern is not valid.
+pub fn find(pattern: &str) -> Result<Vec<PathBuf>> {
+    let is_plain = |path: &str| {
+        let path = &path[paths::volume_len(path)..];
+        !has_pattern(path) && (WINDOWS || !path.contains('\\'))
+    };
+    if is_plain(pattern) {
+        let path = PathBuf::from(pattern);
+        let exists = fs::symlink_metadata(&path).is_ok();
+        return Ok(if exists { vec![path] } else { Vec::new() });
+    }
+    let (folder, name) = paths::split(pattern);
+    let name = NamePattern::parse(name)
+        .ok_or_else(|| Error::unexpected(format!("not a valid pattern: {pattern}")))?;
+    let folders = if is_plain(&folder) {
+        vec![PathBuf::from(folder)]
+    } else {
+        find(&folder)?
+    };
+    let mut found = Vec::new();
+    for folder in folders {
+        let names = names_in(&folder).unwrap_or_default();
+        let fitting = names.iter().filter(|n| name.fits(&n.to_string_lossy()));
+        found.extend(fitting.map(|name| {
+            // `./a` is `a`.
+            folder.strip_prefix(".").unwrap_or(&folder).join(name)
+        }));
+    }
+    Ok(found)
+}
+
+struct NamePattern(Vec<Piece>);
+
+enum Piece {
+    Char(char),
+    AnyChar,
+    AnyText,
+    /// One character from these ranges, or with `not` one from none of them.
+    Range {
+        not: bool,
+        ranges: Vec<(char, char)>,
+    },
+}
+
+impl NamePattern {
+    fn parse(pattern: &str) -> Option<Self> {
+        let mut chars = pattern.chars().peekable();
+        let mut pieces = Vec::new();
+        while let Some(c) = chars.next() {
+            pieces.push(match c {
+                '*' => Piece::AnyText,
+                '?' => Piece::AnyChar,
+                '\\' if !WINDOWS => Piece::Char(chars.next()?),
+                '[' => {
+                    let not = chars.next_if_eq(&'^').is_some();
+                    let mut ranges = Vec::new();
+                    while ranges.is_empty() || chars.next_if_eq(&']').is_none() {
+                        let first = char_of_range(&mut chars)?;
+                        let last = match chars.next_if_eq(&'-') {
+                            Some(_) => char_of_range(&mut chars)?,
+                            None => first,
+                        };
+                        ranges.push((first, last));
+                    }
+                    Piece::Range { not, ranges }
+                }
+                c => Piece::Char(c),
+            });
+        }
+        Some(Self(pieces))
+    }
+
+    fn fits(&self, name: &str) -> bool {
+        fits(&self.0, &name.chars().collect::<Vec<_>>())
+    }
+}
+
+fn char_of_range(chars: &mut impl Iterator<Item = char>) -> Option<char> {
+    match chars.next()? {
+        '-' | ']' => None,
+        '\\' if !WINDOWS => chars.next(),
+        c => Some(c),
+    }
+}
+
+fn fits(pieces: &[Piece], name: &[char]) -> bool {
+    let Some((piece, pieces)) = pieces.split_first() else {
+        return name.is_empty();
+    };
+    if matches!(piece, Piece::AnyText) {
+        return (0..=name.len()).any(|skipped| fits(pieces, &name[skipped..]));
+    }
+    let Some((&c, name)) = name.split_first() else {
+        return false;
+    };
+    let fits_here = match piece {
+        Piece::Char(wanted) => c == *wanted,
+        Piece::Range { not, ranges } => {
+            ranges
+                .iter()
+                .any(|(first, last)| (first..=last).contains(&&c))
+                != *not
+        }
+        Piece::AnyChar | Piece::AnyText => true,
+    };
+    fits_here && fits(pieces, name)
+}
