@@ -1,0 +1,92 @@
+# Functions of TcNo v4.0.10 that the kept code calls, but Atcher replaces.
+# Function, what its stand-in returns, where the kept code calls it
+accountindex.backupLegacyIndex	nothing happens, no error	legacy.go:ReadFile
+actionlog.Account	nothing happens	switcher.go:SwapToAccount
+actionlog.BeginSwitch	an empty attempt	switcher.go:SwapToAccount
+actionlog.Finish	nothing happens	switcher.go:SwapToAccount
+actionlog.Next	nothing happens	switcher.go:SwapToAccount
+actionlog.Note	nothing happens	switcher.go:SwapToAccount
+actionlog.Record	nothing happens	atomic.go:WriteFileAtomic, flow_fileops.go:copyFile, launch_watch.go:watchSteamLaunch, process_launch.go:Start, process_launch.go:startAsDesktopUser, registry_windows.go:RegistryDelete, registry_windows.go:RegistryRead, registry_windows.go:RegistryWriteHint, remove.go:RemoveAllWithRetry
+actionlog.Warning	nothing happens	switcher.go:SwapToAccount
+basic.ForgetAccountTagAssignments	nothing happens, no error	service.go:ForgetSteamAccount
+basic.accountCacheDir	a test folder named after the launcher and the account	epic_new_launcher.go:prepareCredentialSessionRestore, flow.go:Login, flow.go:saveCurrentAfterKill, legacy_layout_migration.go:migrateLegacyRiotAccount, login_session.go:validateSavedLoginSession, profile_pic_platforms.go:platformProfileImageSourceFromSavedAccount, service.go:ForgetAccount
+basic.closeSharedLevelDBHandles	nothing happens	flow.go:AddNew, flow.go:Login, flow.go:SaveCurrent, flow.go:SwapTo, flow_completion.go:runSaveWithRelaunch, service.go:suggestedSaveAccountName
+basic.deps	an empty FlowDeps, whose PS points to a PlatformService without a window	service.go:suggestedSaveAccountName
+basic.descriptorVarsLog	a log that drops everything	descriptor_variables.go:resolveDescriptorValue, descriptor_variables.go:resolveDescriptorVariables
+basic.emitUpdatingFileStatus	nothing happens	add_new.go:clearLoginForAddNew, flow.go:ClearCurrentLogin, flow.go:restoreFileLoginEntry, flow.go:restoreJSONSelectLoginEntry, flow.go:saveFileLoginEntry, flow.go:saveJSONSelectLoginEntry, switch_cleanup.go:clearSwitchFiles
+basic.finishActionBarStatus	nothing happens	flow.go:AddNew, flow.go:SaveCurrent, flow.go:SwapTo
+basic.logFlow	a log that drops everything	config_overrides.go:applyConfigOverrides, epic_new_launcher.go:changeCredentialSessionState, flow.go:AddNew, flow.go:ClearCurrentLogin, flow.go:SaveCurrent, flow.go:SwapTo, flow.go:restoreFileLoginEntry, flow.go:restoreJSONSelectLoginEntry, flow.go:saveFileLoginEntry, flow.go:saveJSONSelectLoginEntry, flow.go:saveRegistryLoginEntry, flow.go:saveUniqueIDRegistry, flow.go:writeRegistryDump, flow_completion.go:launchAfterCompletedOperation, flow_fileops.go:copyDir, flow_fileops.go:copyFile, flow_launch.go:electronBeforeKillSynth, flow_launch.go:launchBasicNoStatusAs, switch_cleanup.go:clearSwitchFiles, switch_cleanup.go:resolveRegistryDirSwitchFile
+basic.logLoginFilesOrder	nothing happens	flow.go:Login, flow.go:saveCurrentAfterKill
+basic.logUniqueIDResult	nothing happens	unique_id.go:ReadUniqueID
+basic.migrateLegacyAccountLayouts	nothing happens	flow.go:PrepareFlow
+basic.normalizeTagMaps	nothing happens	flow.go:saveCurrentAfterKill, paths.go:readIdsFile, service.go:ForgetAccount
+basic.profileImageProviderLog	a log that drops everything	profile_pic_platforms.go:platformSuggestedSaveName
+basic.pruneCredentialSessionRecovery	nothing happens, no error	epic_new_launcher.go:changeCredentialSessionState
+basic.pruneUnusedTagDefinitions	nothing happens	service.go:ForgetAccount
+basic.queueAutomatedProfileImage	nothing happens, no error	flow.go:saveCurrentAfterKill
+basic.queueProfileImageDownload	nothing happens	profile_pic.go:saveProfileImage
+basic.queueProfileImageLocalCache	nothing happens	profile_pic.go:saveProfileImage
+basic.readValue	the value from a copy of the database, made with leveldbLockedDirROSnapshot and read with openReadOnlyLevelDB and readLevelDBValue	leveldb_resolver.go:resolveLevelDBReference
+basic.recordBasicTrayRecent	nothing happens	flow.go:SwapTo
+basic.saveCredentialSessionRecovery	an empty path, no error	epic_new_launcher.go:changeCredentialSessionState
+basic.syncBasicTrayKnownAccountsFor	nothing happens	flow.go:saveCurrentAfterKill, service.go:ForgetAccount
+basic.touchLastUsed	nothing happens, no error	flow.go:SwapTo, flow.go:saveCurrentAfterKill
+basic.validateAccountSaveName	nothing happens, no error	flow.go:saveCurrentAfterKill
+basic.writeIDs	nothing happens, no error	flow.go:saveCurrentAfterKill
+basic.writeIdsFile	nothing happens, no error	service.go:ForgetAccount
+crashlog.Capture	nothing happens	launch_watch.go:watchSteamLaunch, process_kill.go:KillByNameWithOpts, process_kill.go:requestGracefulProcessExit
+platform.DefaultPlatformSettings	TcNo's default values	profile_pic.go:saveProfileImage
+platform.DefaultUserDataDir	a test folder	user_data.go:ResolveUserDataDir
+platform.EmitActionBarStatus	nothing happens	close.go:ClosePlatform, close.go:CloseSteam, flow.go:LaunchBasic, switcher.go:LaunchSteamOnly, switcher.go:SwapToAccount
+platform.EmitActionBarStatusI18n	nothing happens	autologin_windows.go:writeAutoLogin, flow.go:AddNew, flow.go:ClearCurrentLogin, flow.go:Login, flow.go:SaveCurrent, flow.go:SwapTo, flow.go:restoreLoginEntry, flow.go:saveCurrentAfterKill, flow.go:saveRegistryLoginEntry, flow.go:saveUniqueIDRegistry, flow.go:writeRegistryDump, switcher.go:SwapToAccount
+platform.EmitActionBarStatusI18nPlatform	nothing happens	close.go:ClosePlatform, close.go:CloseSteam, flow.go:AddNew, flow.go:LaunchBasic, flow.go:SwapTo, flow_launch.go:killPlatformExes, switcher.go:LaunchSteamOnly, switcher.go:SwapToAccount
+platform.EmitActionBarStatusI18nVars	nothing happens	switcher.go:SwapToAccount, switcher.go:setShowSteamSwitcher, switcher.go:writeLoginUsersAndAutoLogin
+platform.InGamescopeSession	false	switcher.go:SwapToAccount
+platform.LoadAppSettings	TcNo's default values	native_quit.go:resolveSteamRootQuiet, root.go:installRoot, root.go:steamRootCandidates, service.go:ForgetSteamAccount, switcher.go:LaunchSteamOnly, switcher.go:SwapToAccount
+platform.LoadPlatformSettings	TcNo's default values, with start after a switch turned on and the closing method of the recipe	admin_platform.go:CheckAdminForPlatform, close.go:ClosePlatform, flow.go:PrepareFlow, flow_launch.go:electronBeforeKillSynth, profile_pic.go:saveProfileImage
+platform.LoadPlatformsJSON	the real Platforms.json	admin_platform.go:CheckAdminForPlatform, exe_path.go:steamExeBaseName, exe_path.go:steamExeFromCatalog, flow.go:readDescriptor, launch.go:ConfirmPlatformExePath, launch.go:ResolvePlatformLaunch, native_quit.go:resolveSteamRootQuiet, native_quit_windows.go:descriptorQuitArgs, platformsettings.go:DescriptorClosingPolicy, root.go:installRoot, root.go:steamRootCandidates, service.go:ForgetSteamAccount, service_launch.go:getPlatformInstallFolderUnlocked, service_launch.go:resolvePlatformExeFullPathUnlocked, switcher.go:LaunchSteamOnly, switcher.go:SwapToAccount
+platform.PortableUserDataDir	an empty test folder	user_data.go:ResolveUserDataDir
+platform.ResolveExeDir	the folder that holds Platforms.json	admin_platform.go:CheckAdminForPlatform, exe_path.go:steamExeBaseName, exe_path.go:steamExeFromCatalog, flow.go:readDescriptor, launch.go:ConfirmPlatformExePath, launch.go:ResolvePlatformLaunch, native_quit.go:resolveSteamRootQuiet, native_quit_windows.go:descriptorQuitArgs, platformsettings.go:DescriptorClosingPolicy, root.go:installRoot, root.go:steamRootCandidates, service.go:ForgetSteamAccount, service_launch.go:getPlatformInstallFolderUnlocked, service_launch.go:resolvePlatformExeFullPathUnlocked, switcher.go:LaunchSteamOnly, switcher.go:SwapToAccount
+platform.TriggerDiscordPresenceRefresh	nothing happens	flow.go:SwapTo, switcher.go:SwapToAccount
+platform.loadSettings	TcNo's default values	launch.go:ConfirmPlatformExePath, launch.go:ResolvePlatformLaunch, service_launch.go:getPlatformInstallFolderUnlocked, service_launch.go:resolvePlatformExeFullPathUnlocked
+platform.saveSettingsAtomic	nothing happens, no error	launch.go:ConfirmPlatformExePath, launch.go:ResolvePlatformLaunch
+profileimage.DeleteCached	nothing happens, no error	service.go:ForgetAccount, service.go:ForgetSteamAccount
+profileimage.HasManualProfileMarker	false	profile_pic.go:saveProfileImage
+security.AccountRestoreDir	the folder of the test with the saved login, and a clean-up that does nothing	epic_new_launcher.go:prepareCredentialSessionRestore, flow.go:Login, legacy_layout_migration.go:migrateLegacyRiotAccount, login_session.go:validateSavedLoginSession
+security.BeginAccountSave	a save that writes to a test folder	flow.go:saveCurrentAfterKill, legacy_layout_migration.go:migrateLegacyRiotAccount
+security.CleanupAccountSave	nothing happens	flow.go:saveCurrentAfterKill, legacy_layout_migration.go:migrateLegacyRiotAccount
+security.CommitAccountSave	moves the test folder to the place of the saved login	flow.go:saveCurrentAfterKill, legacy_layout_migration.go:migrateLegacyRiotAccount
+security.RemoveAccountCache	nothing happens, no error	service.go:ForgetAccount
+security.RequireUnlocked	nothing happens, no error	close.go:ClosePlatform, close.go:CloseSteam, flow.go:AddNew, flow.go:LaunchBasic, flow.go:Login, flow.go:SaveCurrent, flow.go:SwapTo, service.go:ForgetAccount, service.go:ForgetSteamAccount, service.go:suggestedSaveAccountName, switcher.go:LaunchSteamOnly, switcher.go:SwapToAccount
+security.SavedAccountDataEncrypted	true or false, as the recorded case says	legacy_layout_migration.go:migrateLegacyRiotAccount
+stability.OnSuccessfulSwitch	nothing happens	flow.go:SwapTo, switcher.go:SwapToAccount
+stats.IncrementSwitches	nothing happens, no error	flow.go:SwapTo, switcher.go:SwapToAccount
+steam.LoadSettings	TcNo's default values, with a test folder as Steam's folder	close.go:CloseSteam, native_quit.go:resolveSteamRootQuiet, root.go:installRoot, root.go:steamRootCandidates, service.go:ForgetSteamAccount, switcher.go:LaunchSteamOnly, switcher.go:SwapToAccount
+steam.RecordTrayRecentAfterSwap	nothing happens	switcher.go:SwapToAccount
+steam.StartSteamProfileRefresh	nothing happens	service.go:ForgetSteamAccount
+steam.deleteMiniprofileCache	nothing happens	service.go:ForgetSteamAccount
+steam.handOffSwitch	nothing happens, no error	switcher.go:SwapToAccount
+steam.recordSteamSwitchState	nothing happens	switcher.go:SwapToAccount
+steam.releaseSteamGuardRecord	nothing happens, no error	service.go:ForgetSteamAccount
+steam.removeFromOrder	nothing happens, no error	service.go:ForgetSteamAccount
+steam.resolveAccountName	an empty name and false	known_accounts.go:knownAccountAsLoginUser
+steam.runningAsSwitchHelper	false	switcher.go:SwapToAccount
+steam.setPersonaStateLocalConfig	nothing happens, no error	switcher.go:SwapToAccount
+steam.shouldHandOffSwitch	false	switcher.go:SwapToAccount
+steam.startsSteamAfterSwap	true	switcher.go:SwapToAccount
+steam.steamDiagnosticIDs	an empty list	switcher.go:SwapToAccount
+steam.steamLog	a log that drops everything	known_accounts.go:knownAccountAsLoginUser, launch_watch.go:watchSteamLaunch, native_quit_windows.go:steamNativeQuit, service.go:ForgetSteamAccount, switcher.go:SwapToAccount, switcher.go:writeLoginUsersAndAutoLogin
+steam.steamOfflineModeEnabled	false	switcher.go:SwapToAccount
+steam.steamStaticAvatarID	an empty text	service.go:ForgetSteamAccount
+steam.tailSteamID	an empty text, because only the log uses it	known_accounts.go:knownAccountAsLoginUser, service.go:ForgetSteamAccount, switcher.go:writeLoginUsersAndAutoLogin
+steam/accountstore.Get	the account from a small made-up list	known_accounts.go:knownAccountAsLoginUser
+steam/accountstore.Remove	takes the account out of this list	service.go:ForgetSteamAccount
+steam/accountstore.Upsert	puts the account into this list and says whether it changed	known_accounts.go:knownAccountAsLoginUser
+tray.MaybeHideMainWindow	nothing happens	flow.go:AddNew, flow.go:SwapTo, switcher.go:SwapToAccount
+tray.RefreshMenuIfSet	nothing happens	service.go:ForgetAccount
+winutil.attachForegroundAndTarget	an empty guard, so no input is connected to another window	window_electron.go:restoreHWNDForeground, window_electron.go:synthElectronAltF4ForPID
+winutil.detach	nothing happens	window_electron.go:restoreHWNDForeground, window_electron.go:synthElectronAltF4ForPID
+winutil.emitStatus	nothing happens	process_snapshot.go:waitForImageExit
+winutil.slogWin	a log that drops everything	process_launch.go:Start, process_spawn_windows.go:createProcessAllowingJob, process_spawn_windows.go:jobBreakawayAllowed, process_spawn_windows.go:probeJobBreakaway, process_spawn_windows.go:spawnDetached, registry_key_windows.go:RegistryReadAllValuesInKey, registry_key_windows.go:RegistryReadFirstValueMatchingNameGlob, registry_key_windows.go:RegistryReadValuesMatchingNameGlob
+winutil.startElevated	an error, because Atcher never starts a launcher as administrator	process_launch.go:Start
+winutil.stopWindowsService	nothing happens, no error	process_kill.go:stopWindowsTarget
