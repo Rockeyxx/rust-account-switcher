@@ -43,6 +43,8 @@ mod lnk;
 mod paths;
 #[path = "port_cases/recipe_catalog.rs"]
 mod recipe_catalog;
+#[path = "port_cases/recipe_launcher_data.rs"]
+mod recipe_launcher_data;
 #[path = "port_cases/recipe_leveldb.rs"]
 mod recipe_leveldb;
 #[path = "port_cases/recipe_registry_dump.rs"]
@@ -55,6 +57,8 @@ mod recipe_session_paths;
 mod recipe_sqlite;
 #[path = "port_cases/recipe_transforms.rs"]
 mod recipe_transforms;
+#[path = "port_cases/recipe_variables.rs"]
+mod recipe_variables;
 #[path = "port_cases/registry.rs"]
 mod registry;
 #[path = "port_cases/safe_delete.rs"]
@@ -77,12 +81,14 @@ units! {
     lnk
     paths
     recipe_catalog
+    recipe_launcher_data
     recipe_leveldb
     recipe_registry_dump
     recipe_select
     recipe_session_paths
     recipe_sqlite
     recipe_transforms
+    recipe_variables
     registry
     safe_delete
     steam_login_users

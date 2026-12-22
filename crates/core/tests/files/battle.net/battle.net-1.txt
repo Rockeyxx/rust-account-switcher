@@ -1,0 +1,5 @@
+I 2026-12-22 10:00:00.000000 [Main] {1a2b} Battle.net app started
+I 2026-12-22 10:00:01.000000 [AccountDb] {1a2b} Opened database at: C:\Users\test\AppData\Local\Battle.net\Account\81000002\account.db
+D 2026-12-22 10:00:02.000000 [Main] {1a2b} Opened database at: C:\Users\test\AppData\Local\Battle.net\CachedData.db
+I 2026-12-22 10:00:01.000000 [AccountDb] {1a2b} Opened database at: C:\Users\test\AppData\Local\Battle.net\Account\81000001\account.db
+D 2026-12-22 10:00:02.000000 [Main] {1a2b} Opened database at: C:\Users\test\AppData\Local\Battle.net\CachedData.db
