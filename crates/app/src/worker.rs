@@ -39,7 +39,7 @@ pub trait Backend: Send + Sync {
 
     fn save_settings(&self, settings: Settings) -> Result<()>;
 
-    /// Clears usage counts and starts counting from today.
+    /// Clears usage counts, including hidden launchers, and starts counting from today.
     fn clear_stats(&self) -> Result<()>;
 
     /// Shows or hides a launcher that is already found on this PC.
@@ -52,11 +52,29 @@ pub trait Backend: Send + Sync {
     /// Returns `Ok(false)` when the user cancels the dialog.
     fn choose_launcher_program(&self, id: &str) -> Result<bool>;
 
+    /// Lists the Microsoft accounts that Windows already knows, marking those already saved
+    /// under Microsoft Store. The real version reads `IdentityCRL\UserExtendedProperties`.
+    fn known_microsoft_accounts(&self) -> Result<Vec<KnownAccount>>;
+
+    /// Adds one of the Microsoft accounts that Windows already knows to the Microsoft Store
+    /// without signing in again, returning the saved account's ID.
+    fn add_microsoft_account(&self, id: &str) -> Result<String>;
+
     /// Lets the user choose a picture file. Nothing means that they chose none.
     fn choose_picture(&self) -> Option<Vec<u8>>;
 
     /// Does a job. Only the second thread calls it.
     fn run(&self, job: &Job, talk: &Talk) -> Result<Done>;
+}
+
+/// A Microsoft account that Windows already knows, for the Microsoft Store.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct KnownAccount {
+    /// The Microsoft account ID (`puid` in the real app).
+    pub id: String,
+    pub mail: String,
+    /// Already saved under the Microsoft Store launcher.
+    pub here: bool,
 }
 
 /// An account and the launcher it belongs to.
@@ -263,6 +281,14 @@ impl Backend for Nothing {
 
     fn choose_launcher_program(&self, _: &str) -> Result<bool> {
         Ok(false)
+    }
+
+    fn known_microsoft_accounts(&self) -> Result<Vec<KnownAccount>> {
+        Ok(Vec::new())
+    }
+
+    fn add_microsoft_account(&self, _: &str) -> Result<String> {
+        Err(Problem::LauncherNotFound.into())
     }
 
     fn choose_picture(&self) -> Option<Vec<u8>> {

@@ -22,6 +22,7 @@ Parts of later steps that are done already:
 | --- | --- | --- |
 | Icons of all launchers | 3 | Done. `tests/launcher_icons.rs` checks that each launcher has one |
 | Add launcher page | 3 | Done with the made-up launchers |
+| Microsoft accounts page | 5 | Done with the made-up Microsoft accounts |
 | Installer | 4 | Done, except for `--quit` and `--uninstall` in the app itself. `installer/check.ps1` tests it on GitHub's Windows machine when a file of the installer changes |
 | Stats page | 6 | Done with the made-up accounts |
 

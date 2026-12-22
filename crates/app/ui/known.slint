@@ -1,0 +1,89 @@
+import { Theme } from "theme.slint";
+import { State, Page, KnownAccountItem } from "state.slint";
+import { ListHeading, ListRow, MainButton, QuietButton, Scroller, Words } from "parts.slint";
+
+component KnownRow inherits ListRow {
+    in property <KnownAccountItem> item;
+    callback shown;
+    VerticalLayout {
+        alignment: center;
+        Rectangle {
+            width: 26px;
+            height: 26px;
+            border-radius: 5px;
+            background: #2b302d;
+            Words {
+                width: 100%;
+                height: 100%;
+                horizontal-alignment: center;
+                text: root.item.letter;
+                font-size: Theme.body;
+                font-weight: Theme.bold;
+                color: Theme.text;
+            }
+        }
+    }
+    Words {
+        horizontal-stretch: 1;
+        text: root.item.mail;
+        font-size: Theme.name;
+        font-weight: Theme.bold;
+        color: root.item.here ? Theme.muted : Theme.text;
+    }
+    if root.item.here: Words {
+        text: "Already here";
+        font-size: 12.5px;
+        color: Theme.dim;
+        overflow: clip;
+    }
+    if !root.item.here: VerticalLayout {
+        alignment: center;
+        QuietButton {
+            height: 28px;
+            side: 10px;
+            font-size: 12.5px;
+            text: "Add";
+            name: "Add " + root.item.mail;
+            clicked => { State.add-known-account(root.item.id); }
+            changed focused => {
+                if (self.focused) {
+                    root.shown();
+                }
+            }
+        }
+    }
+}
+
+export component KnownPage inherits Rectangle {
+    accessible-role: main;
+    accessible-label: "Microsoft accounts that Windows already knows";
+    scroller := Scroller {
+        y: 0;
+        height: parent.height;
+        content-height: rows.preferred-height;
+        rows := VerticalLayout {
+            y: 0;
+            height: self.preferred-height;
+            ListHeading { text: "Microsoft accounts that Windows already knows"; }
+            for item in State.known-accounts: KnownRow {
+                item: item;
+                shown => { scroller.show(self.y, self.height); }
+            }
+            if State.known-accounts.length == 0: Words {
+                x: 16px;
+                height: 60px;
+                width: parent.width - 32px;
+                text: "Windows does not know any Microsoft accounts yet.";
+                color: Theme.muted;
+                wrap: word-wrap;
+            }
+        }
+    }
+}
+
+export component KnownFoot inherits HorizontalLayout {
+    spacing: 8px;
+    Words { horizontal-stretch: 1; text: "Your account is not in the list?"; color: Theme.muted; }
+    QuietButton { text: "Cancel"; clicked => { State.open-page(Page.accounts); } }
+    MainButton { text: "Sign in to another account"; clicked => { State.sign-in-another(); } }
+}

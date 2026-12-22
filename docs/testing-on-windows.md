@@ -16,6 +16,7 @@ The full text of the numbered checks is in the Verification Plan of [the design]
 | Names in Arabic, Chinese and Japanese, and the emoji, which Windows draws with its own fonts | 2026-12-22 | the same |
 | Stats page: switches per launcher, most used accounts, no switches, stats off, long, Arabic and emoji names, Clear asking first, and scrolling in the smallest window, with keyboard and Narrator | 2026-12-22 | the same |
 | Add launcher page: all 30 launchers with their icons, switches for found launchers, the last shown launcher disabled, Choose program for missing launchers, and scrolling in the smallest window, with keyboard and Narrator | 2026-12-23 | the same |
+| Microsoft accounts page (Microsoft Store only): known accounts with Already here or Add, Cancel, Sign in to another account, and long, Arabic and emoji addresses, with keyboard and Narrator | 2026-12-23 | the same |
 | Animations turned off in Windows: the dots and bars jump to their new state | 2026-12-22 | the same |
 | RAM and CPU time of the open window in Task Manager, as in check 10 | 2026-12-22 | the same |
 | Check 8: install and uninstall in a Windows account without administrator rights (no UAC prompt, nothing written outside the user's folders and `HKCU`) | 2026-12-22 | `raswitcher-installer` from the PR's checks, and a standard Windows account |

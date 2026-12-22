@@ -65,7 +65,7 @@ export component Sidebar inherits Rectangle {
                 icon: launcher.icon;
                 text: launcher.name;
                 count: launcher.count == 0 ? "" : launcher.count;
-                current: State.page == Page.accounts && launcher.id == State.launcher;
+                current: (State.page == Page.accounts || State.page == Page.known) && launcher.id == State.launcher;
                 clicked => { State.open-launcher(launcher.id); }
             }
         }

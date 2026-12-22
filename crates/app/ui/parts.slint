@@ -170,7 +170,6 @@ export component Switch inherits Pressable {
     border-width: 1px;
     border-color: self.on ? Theme.text : #ffffff66;
     background: self.on ? Theme.text : transparent;
-    opacity: self.enabled ? 1 : 0.35;
     ring-gap: 2px;
     animate background, border-color { duration: Theme.quick; }
     Rectangle {
@@ -469,6 +468,36 @@ export component AccountRow inherits Pressable {
         clicked => { root.edit(); }
         Glyph { path: Glyphs.pen; size: 15px; weight: 1.4; tone: pen.hover ? Theme.text : Theme.muted; }
     }
+}
+
+// Heading inside the list pages: launchers, Microsoft accounts and TcNo import.
+export component ListHeading inherits Rectangle {
+    in property <string> text;
+    height: 37px;
+    Words {
+        x: 16px;
+        y: 14px;
+        width: parent.width - 32px;
+        height: 16px;
+        text: root.text;
+        font-size: Theme.small;
+        color: Theme.dim;
+    }
+    Rectangle { y: parent.height - 1px; height: 1px; background: Theme.thin-line; }
+}
+
+// One 42px row with a 1px divider below it, shared by the launchers, known and import pages.
+export component ListRow inherits Rectangle {
+    height: 43px;
+    HorizontalLayout {
+        y: 0;
+        height: 42px;
+        padding-left: 16px;
+        padding-right: 16px;
+        spacing: 11px;
+        @children
+    }
+    Rectangle { y: 42px; height: 1px; background: Theme.thin-line; }
 }
 
 // A page that scrolls, with a thin bar at its side while not everything fits.

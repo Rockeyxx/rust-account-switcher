@@ -1,80 +1,57 @@
 import { Theme } from "theme.slint";
 import { State, LauncherCatalogItem } from "state.slint";
-import { QuietButton, Scroller, Switch, Words } from "parts.slint";
+import { ListHeading, ListRow, QuietButton, Scroller, Switch, Words } from "parts.slint";
 
-component SectionHeading inherits Rectangle {
-    in property <string> text;
-    height: 36px;
-    Words {
-        x: 16px;
-        y: 14px;
-        width: parent.width - 32px;
-        height: 16px;
-        text: root.text;
-        font-size: Theme.small;
-        color: Theme.dim;
-    }
-    Rectangle { y: 35px; height: 1px; background: Theme.thin-line; }
-}
-
-component LauncherRow inherits Rectangle {
+component LauncherRow inherits ListRow {
     in property <LauncherCatalogItem> item;
     callback shown;
-    height: 42px;
-    HorizontalLayout {
-        y: 0;
-        height: 41px;
-        padding-left: 16px;
-        padding-right: 16px;
-        spacing: 11px;
-        VerticalLayout {
-            alignment: center;
-            Image {
-                width: 16px;
-                height: 16px;
-                source: root.item.icon;
-                colorize: Theme.muted;
-            }
+    VerticalLayout {
+        alignment: center;
+        Image {
+            width: 16px;
+            height: 16px;
+            source: root.item.icon;
+            colorize: Theme.muted;
         }
-        Words {
-            horizontal-stretch: 1;
-            text: root.item.name;
-            font-size: Theme.name;
-            font-weight: Theme.bold;
-            color: root.item.found ? Theme.text : Theme.muted;
-        }
-        if root.item.found: VerticalLayout {
-            alignment: center;
-            Switch {
-                name: "Show " + root.item.name;
-                on: root.item.shown;
-                enabled: !root.item.shown || State.can-hide-launcher;
-                clicked => { State.show-launcher(root.item.id, !root.item.shown); }
-                changed focused => {
-                    if (self.focused) {
-                        root.shown();
-                    }
-                }
-            }
-        }
-        if !root.item.found: VerticalLayout {
-            alignment: center;
-            QuietButton {
-                height: 28px;
-                side: 10px;
-                font-size: 12.5px;
-                text: "Choose program";
-                name: "Choose program for " + root.item.name;
-                clicked => { State.choose-launcher-program(root.item.id); }
-                changed focused => {
-                    if (self.focused) {
-                        root.shown();
-                    }
+    }
+    Words {
+        horizontal-stretch: 1;
+        text: root.item.name;
+        font-size: Theme.name;
+        font-weight: Theme.bold;
+        color: root.item.found ? Theme.text : Theme.muted;
+    }
+    if root.item.found: VerticalLayout {
+        alignment: center;
+        Switch {
+            name: "Show " + root.item.name;
+            on: root.item.shown;
+            enabled: !root.item.shown || State.can-hide-launcher;
+            clicked => { State.show-launcher(root.item.id, !root.item.shown); }
+            changed focused => {
+                if (self.focused) {
+                    root.shown();
                 }
             }
         }
     }
-    Rectangle { y: 41px; height: 1px; background: Theme.thin-line; }
+    if !root.item.found: VerticalLayout {
+        alignment: center;
+        QuietButton {
+            height: 28px;
+            side: 10px;
+            font-size: 12.5px;
+            tone: Theme.muted;
+            text: "Choose program";
+            name: "Choose program for " + root.item.name;
+            clicked => { State.choose-launcher-program(root.item.id); }
+            changed focused => {
+                if (self.focused) {
+                    root.shown();
+                }
+            }
+        }
+    }
 }
 
 export component LaunchersPage inherits Rectangle {
@@ -87,12 +64,12 @@ export component LaunchersPage inherits Rectangle {
         rows := VerticalLayout {
             y: 0;
             height: self.preferred-height;
-            if State.found-launchers.length > 0: SectionHeading { text: "Found on this PC"; }
+            if State.found-launchers.length > 0: ListHeading { text: "Found on this PC"; }
             for item in State.found-launchers: LauncherRow {
                 item: item;
                 shown => { scroller.show(self.y, self.height); }
             }
-            if State.missing-launchers.length > 0: SectionHeading { text: "Not found. If one is installed, choose its program file."; }
+            if State.missing-launchers.length > 0: ListHeading { text: "Not found. If one is installed, choose its program file."; }
             for item in State.missing-launchers: LauncherRow {
                 item: item;
                 shown => { scroller.show(self.y, self.height); }

@@ -27,7 +27,7 @@ use crate::{
         Account, Content, Kind, LIFE, Launcher, LauncherEntry, RENEWABLE, Settings, launcher_icon,
     },
     window::Window,
-    worker::{Address, Backend, Done, Job, Report, Talk, Task, Wish},
+    worker::{Address, Backend, Done, Job, KnownAccount, Report, Talk, Task, Wish},
 };
 
 macro_rules! drawn {
@@ -66,10 +66,18 @@ const NEWCOMERS: [(&str, &str, Option<Picture>); 4] = [
 /// What the made-up picture dialog returns, one after the other.
 const FILES: [Picture; 4] = [BEAR, CAMERA, PUG, BLANKET];
 
+/// The Microsoft accounts that Windows already knows in the mockup.
+const KNOWN_MAILS: [(&str, &str, Option<Picture>); 3] = [
+    ("puid-grizzly", "grizzly@example.com", None),
+    ("puid-home", "home@example.com", None),
+    ("puid-lioness", "lioness@example.com", Some(LIONESS)),
+];
+
 struct Store {
     content: Content,
     /// Accounts and stats of launchers that are currently turned off.
     hidden: Vec<Launcher>,
+    known: Vec<(String, String, Option<Picture>)>,
 }
 
 pub struct Demo {
@@ -100,12 +108,34 @@ impl Demo {
             store: Mutex::new(Store {
                 content,
                 hidden: Vec::new(),
+                known: KNOWN_MAILS
+                    .into_iter()
+                    .map(|(id, mail, pic)| (id.into(), mail.into(), pic))
+                    .collect(),
             }),
             clock,
             second: Duration::from_secs(1),
             pause: Duration::ZERO,
             chosen: AtomicUsize::new(0),
         }
+    }
+
+    /// Adds long, Arabic and emoji addresses for screenshot checks.
+    #[must_use]
+    pub fn with_edge_known(self) -> Self {
+        let mut store = self.store();
+        for (id, mail) in [
+            (
+                "puid-long",
+                "a.very.long.microsoft.account.address.for.testing@example.com",
+            ),
+            ("puid-ar", "دب@example.com"),
+            ("puid-emoji", "🐻bear@example.com"),
+        ] {
+            store.known.push((id.into(), mail.into(), None));
+        }
+        drop(store);
+        self
     }
 
     /// Reads the two variables that the checks of the design use.
@@ -320,8 +350,14 @@ impl Backend for Demo {
     }
 
     fn clear_stats(&self) -> Result<()> {
-        let mut store = self.store();
-        for launcher in &mut store.content.launchers {
+        let mut guard = self.store();
+        let store = &mut *guard;
+        for launcher in store
+            .content
+            .launchers
+            .iter_mut()
+            .chain(store.hidden.iter_mut())
+        {
             launcher.switches = 0;
             launcher.switch_seconds = 0.0;
             for account in &mut launcher.accounts {
@@ -364,6 +400,46 @@ impl Backend for Demo {
         let (name, icon) = (entry.name.clone(), entry.icon);
         reveal_launcher(&mut store, id, name, icon);
         Ok(true)
+    }
+
+    fn known_microsoft_accounts(&self) -> Result<Vec<KnownAccount>> {
+        let store = self.store();
+        let saved = store
+            .content
+            .launcher("store")
+            .or_else(|| store.hidden.iter().find(|l| l.id == "store"));
+        let accounts = store
+            .known
+            .iter()
+            .map(|(id, mail, _)| KnownAccount {
+                id: id.clone(),
+                mail: mail.clone(),
+                here: saved.is_some_and(|l| l.accounts.iter().any(|a| a.login == *mail)),
+            })
+            .collect();
+        Ok(accounts)
+    }
+
+    fn add_microsoft_account(&self, id: &str) -> Result<String> {
+        let mut store = self.store();
+        let Some((_, mail, picture)) = store.known.iter().find(|(k, _, _)| k == id).cloned() else {
+            return Err(Problem::AccountUnknownToWindows.into());
+        };
+        let store_launcher = store
+            .content
+            .launchers
+            .iter_mut()
+            .find(|l| l.id == "store")
+            .ok_or(Problem::LauncherNotFound)?;
+        if let Some(existing) = store_launcher.accounts.iter().find(|a| a.login == mail) {
+            return Ok(existing.id.clone());
+        }
+        let account_id = format!("m{}", store_launcher.accounts.len() + 1);
+        store_launcher.accounts.push(Account {
+            picture,
+            ..account(&account_id, &mail, &mail)
+        });
+        Ok(account_id)
     }
 
     fn choose_picture(&self) -> Option<Vec<u8>> {
@@ -771,5 +847,20 @@ mod tests {
         let steam = after.launcher("steam").unwrap();
         assert_eq!(steam.switches, before + 1);
         assert_eq!(steam.account("jelly").unwrap().uses, uses_before + 1);
+    }
+
+    #[test]
+    fn clear_stats_also_clears_hidden_launchers() {
+        let demo = Demo::mockup();
+        let before = demo.content().launcher("epic").unwrap().switches;
+        assert!(before > 0);
+        demo.show_launcher("epic", false).unwrap();
+        demo.clear_stats().unwrap();
+        demo.show_launcher("epic", true).unwrap();
+        let after = demo.content();
+        let epic = after.launcher("epic").unwrap();
+        assert_eq!(epic.switches, 0);
+        assert_eq!(epic.switch_seconds, 0.0);
+        assert!(epic.accounts.iter().all(|account| account.uses == 0));
     }
 }

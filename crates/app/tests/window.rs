@@ -401,6 +401,47 @@ fn the_last_shown_launcher_cannot_be_turned_off() {
 }
 
 #[test]
+fn the_store_opens_known_accounts_and_xbox_does_not() {
+    with_both(|screen| {
+        let state = screen.state();
+        screen.choose("Xbox");
+        screen.choose("Add account");
+        screen.until_edit();
+        assert_eq!(state.get_page(), Page::Accounts);
+        screen.choose("Skip");
+
+        screen.choose("Microsoft Store");
+        screen.choose("Add account");
+        assert_eq!(state.get_page(), Page::Known);
+        assert_eq!(state.get_known_accounts().row_count(), 3);
+        assert!(state.get_known_accounts().row_data(0).unwrap().here);
+        assert!(state.get_known_accounts().row_data(1).unwrap().here);
+        assert!(!state.get_known_accounts().row_data(2).unwrap().here);
+
+        screen.choose("Cancel");
+        assert_eq!(state.get_page(), Page::Accounts);
+        assert_eq!(state.get_accounts().row_count(), 2);
+
+        screen.choose("Add account");
+        assert_eq!(state.get_page(), Page::Known);
+        screen.choose("Add lioness@example.com");
+        assert_eq!(state.get_page(), Page::Accounts);
+        assert_eq!(state.get_accounts().row_count(), 3);
+        assert_eq!(
+            screen.text(),
+            "lioness@example.com was added. Windows already had its login."
+        );
+
+        screen.choose("Add account");
+        assert!(state.get_known_accounts().row_data(2).unwrap().here);
+        screen.choose("Sign in to another account");
+        screen.until_edit();
+        assert_eq!(state.get_page(), Page::Accounts);
+        screen.choose("Skip");
+    });
+}
+
+#[test]
 fn the_stats_page_explains_when_usage_stats_are_off_and_still_clears() {
     with_both(|screen| {
         screen.choose("Settings");
@@ -746,6 +787,10 @@ fn states() -> Vec<(&'static str, Screen)> {
         in_state("settings", |screen| screen.choose("Settings")),
         in_state("stats", |screen| screen.choose("Stats")),
         in_state("launchers", |screen| screen.choose("Add launcher")),
+        in_state("known", |screen| {
+            screen.choose("Microsoft Store");
+            screen.choose("Add account");
+        }),
         in_state("stats confirm", |screen| {
             screen.choose("Stats");
             screen.choose("Clear");
@@ -835,4 +880,42 @@ fn a_quiet_window_does_nothing() {
     screen.choose("Cancel");
     screen.until_idle();
     assert!(rests());
+}
+
+#[test]
+fn two_paints_without_a_change_keep_every_icon_equal() {
+    let screen = open(Mouse);
+    let state = screen.state();
+    let sidebar_before: Vec<_> = state.get_launchers().iter().map(|i| i.icon).collect();
+    let found_before: Vec<_> = state.get_found_launchers().iter().map(|i| i.icon).collect();
+    let missing_before: Vec<_> = state
+        .get_missing_launchers()
+        .iter()
+        .map(|i| i.icon)
+        .collect();
+    let stats_l_before: Vec<_> = state.get_stats_launchers().iter().map(|i| i.icon).collect();
+    let stats_a_before: Vec<_> = state.get_stats_accounts().iter().map(|i| i.icon).collect();
+
+    // Steam is first in all four lists; cached SVG handles compare equal across lists too.
+    assert_eq!(sidebar_before[0], found_before[0]);
+    assert_eq!(sidebar_before[0], stats_l_before[0]);
+    assert_eq!(sidebar_before[0], stats_a_before[0]);
+
+    screen.window.paint();
+
+    let sidebar_after: Vec<_> = state.get_launchers().iter().map(|i| i.icon).collect();
+    let found_after: Vec<_> = state.get_found_launchers().iter().map(|i| i.icon).collect();
+    let missing_after: Vec<_> = state
+        .get_missing_launchers()
+        .iter()
+        .map(|i| i.icon)
+        .collect();
+    let stats_l_after: Vec<_> = state.get_stats_launchers().iter().map(|i| i.icon).collect();
+    let stats_a_after: Vec<_> = state.get_stats_accounts().iter().map(|i| i.icon).collect();
+
+    assert_eq!(sidebar_before, sidebar_after);
+    assert_eq!(found_before, found_after);
+    assert_eq!(missing_before, missing_after);
+    assert_eq!(stats_l_before, stats_l_after);
+    assert_eq!(stats_a_before, stats_a_after);
 }

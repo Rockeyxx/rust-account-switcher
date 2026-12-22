@@ -2,6 +2,7 @@
 
 use std::{
     cell::RefCell,
+    collections::HashMap,
     rc::Rc,
     sync::{Arc, mpsc},
     time::Duration,
@@ -135,6 +136,8 @@ impl Window {
             on_clear_stats() => Desk::clear_stats;
             on_show_launcher(id: SharedString, shown: bool) => |desk: &mut Desk, id: SharedString, shown| desk.show_launcher(&id, shown);
             on_choose_launcher_program(id: SharedString) => |desk: &mut Desk, id: SharedString| desk.choose_launcher_program(&id);
+            on_add_known_account(id: SharedString) => |desk: &mut Desk, id: SharedString| desk.add_known_account(&id);
+            on_sign_in_another() => Desk::sign_in_another;
             on_save() => Desk::save;
             on_cancel_edit() => Desk::cancel_edit;
         }
@@ -234,6 +237,7 @@ impl Painter<'_> {
         state.set_update(update.unwrap_or_default().into());
         self.stats(desk);
         self.launcher_catalog(desk);
+        self.known_accounts(desk);
         let launchers = desk.content.launchers.iter().map(launcher_item).collect();
         state.set_launchers(updated(&state.get_launchers(), launchers));
 
@@ -259,7 +263,7 @@ impl Painter<'_> {
         let to_item = |entry: &crate::views::LauncherEntry| LauncherCatalogItem {
             id: entry.id.as_str().into(),
             name: entry.name.as_str().into(),
-            icon: Image::load_from_svg_data(entry.icon).unwrap_or_default(),
+            icon: svg_icon(entry.icon),
             found: entry.found,
             shown: entry.shown,
         };
@@ -274,6 +278,29 @@ impl Painter<'_> {
         state.set_found_launchers(updated(&state.get_found_launchers(), found));
         state.set_missing_launchers(updated(&state.get_missing_launchers(), missing));
         state.set_can_hide_launcher(desk.content.can_hide_launcher());
+    }
+
+    fn known_accounts(&self, desk: &Desk) {
+        use crate::ui::KnownAccountItem;
+        let items = desk
+            .known_accounts
+            .iter()
+            .map(|account| {
+                let letter = account
+                    .mail
+                    .chars()
+                    .find(|c| c.is_alphanumeric())
+                    .map_or_else(|| "?".into(), |c| c.to_uppercase().collect::<String>());
+                KnownAccountItem {
+                    id: account.id.as_str().into(),
+                    mail: account.mail.as_str().into(),
+                    letter: letter.into(),
+                    here: account.here,
+                }
+            })
+            .collect();
+        self.state
+            .set_known_accounts(updated(&self.state.get_known_accounts(), items));
     }
 
     fn stats(&self, desk: &Desk) {
@@ -642,7 +669,22 @@ fn launcher_item(launcher: &Launcher) -> LauncherItem {
 }
 
 fn logo(launcher: &Launcher) -> Image {
-    Image::load_from_svg_data(launcher.icon).unwrap_or_default()
+    svg_icon(launcher.icon)
+}
+
+/// Reuses one `Image` per static SVG icon so unchanged rows compare equal across paints.
+fn svg_icon(bytes: &'static [u8]) -> Image {
+    thread_local! {
+        static CACHE: RefCell<HashMap<(usize, usize), Image>> = RefCell::new(HashMap::new());
+    }
+    let key = (bytes.as_ptr() as usize, bytes.len());
+    CACHE.with(|cache| {
+        cache
+            .borrow_mut()
+            .entry(key)
+            .or_insert_with(|| Image::load_from_svg_data(bytes).unwrap_or_default())
+            .clone()
+    })
 }
 
 /// The settings as the window has them.
