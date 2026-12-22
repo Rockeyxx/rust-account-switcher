@@ -15,15 +15,16 @@ demo = []
 workspace = true
 
 [dependencies]
+image.workspace = true
 raswitcher-core.workspace = true
 slint.workspace = true
+time = { workspace = true, features = ["local-offset"] }
 
 [build-dependencies]
 slint-build.workspace = true
 
 [dev-dependencies]
 i-slint-backend-testing.workspace = true
-image.workspace = true
 
 [[example]]
 name = "picture"

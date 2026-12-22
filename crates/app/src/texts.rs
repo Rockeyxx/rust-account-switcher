@@ -1,34 +1,32 @@
 //! All texts that do not stand in a `.slint` file.
 
-use crate::views::{Life, Moment};
+use raswitcher_core::{
+    APP_NAME,
+    error::Problem,
+    launcher::{Confirmation, Step},
+};
+use time::{Date, macros::format_description};
+
+use crate::{
+    views::{Kind, Launcher, Life},
+    worker::Task,
+};
 
 /// "1 login", "2 logins".
 pub fn plural(count: usize, word: &str) -> String {
     format!("{count} {word}{}", if count == 1 { "" } else { "s" })
 }
 
-/// When an account was used last.
-pub fn used(last: Option<Moment>, now: Moment) -> String {
-    let Some(last) = last else {
-        return "Never".into();
-    };
-    match now.days_since(last) {
-        ..=0 => "Today".into(),
-        1 => "Yesterday".into(),
-        days @ 2..7 => format!("{days} days ago"),
-        7..14 => "Last week".into(),
-        days @ 14..30 => format!("{} weeks ago", days / 7),
-        30..60 => "Last month".into(),
-        days @ 60..365 => format!("{} months ago", days / 30),
-        365..730 => "Last year".into(),
-        days => format!("{} years ago", days / 365),
-    }
+/// "Steam's", "Epic Games'".
+fn whose(name: &str) -> String {
+    format!("{name}{}", if name.ends_with('s') { "'" } else { "'s" })
 }
 
 /// The days that a login lasts, as they stand in the list.
 pub fn days(life: Life) -> String {
     match life {
         Life::None => String::new(),
+        Life::Days(0) => "Last day".into(),
         Life::Days(1) => "1 day".into(),
         Life::Days(days) => format!("{days} days"),
         Life::Ended => "Expired".into(),
@@ -48,6 +46,416 @@ pub fn switch_to(name: &str, life: Life) -> String {
         "Switch to"
     };
     format!("{action} {name}")
+}
+
+/// The main button during a job.
+pub fn busy(task: &Task) -> &'static str {
+    match task {
+        Task::Switch(_) | Task::SignIn(_) => "Switching",
+        Task::Add => "Adding",
+        Task::Renew(_) => "Renewing",
+    }
+}
+
+pub const NEW_ACCOUNT: &str = "New account";
+
+/// The names that a step or a problem speaks of.
+#[derive(Clone, Copy, Debug)]
+pub struct Names<'a> {
+    pub launcher: &'a Launcher,
+    /// The account that is signed in.
+    pub active: Option<&'a str>,
+    /// The account that the job works on.
+    pub target: Option<&'a str>,
+}
+
+/// The line on the display while a job runs.
+pub fn step(step: Step, task: &Task, names: Names) -> String {
+    let launcher = names.launcher.name.as_str();
+    let signs_in = matches!(task, Task::SignIn(_) | Task::Add);
+    if let (Task::Renew(_), Step::Closing | Step::Writing | Step::Starting) = (task, step) {
+        return format!("Renewing: opening {launcher}");
+    }
+    match step {
+        Step::Checking => "Checking what is open".into(),
+        Step::WaitingForUpdate => format!("Waiting for {} update", whose(launcher)),
+        Step::Closing => format!("Closing {launcher}"),
+        Step::Saving => match names.active {
+            Some(active) if !signs_in => format!("Saving {} login", whose(active)),
+            _ => "Saving the login".into(),
+        },
+        Step::Writing => match names.target {
+            Some(target) => format!("Setting {target}"),
+            None => "Clearing the login".into(),
+        },
+        Step::Starting if signs_in && names.launcher.kind == Kind::Xbox => {
+            "Opening the Xbox app".into()
+        }
+        Step::Starting if signs_in && names.launcher.kind == Kind::Store => {
+            "Opening the Microsoft Store".into()
+        }
+        Step::Starting if signs_in => format!("Opening {} sign-in window", whose(launcher)),
+        Step::Starting => format!("Starting {launcher}"),
+        Step::Confirming if matches!(task, Task::Renew(_)) => {
+            "Renewing: waiting for the new date".into()
+        }
+        Step::Confirming if names.launcher.kind.shows_sign_in() => "Checking the sign-in".into(),
+        Step::Confirming => "Checking the account".into(),
+        Step::WaitingForSignIn if *task == Task::Add => {
+            format!(
+                "Sign in to the new account in {} own window",
+                whose(launcher)
+            )
+        }
+        Step::WaitingForSignIn => "Waiting for you to sign in".into(),
+        Step::NoLoginYet => format!("{APP_NAME} finds no login yet. Finish the sign-in first."),
+        Step::WaitingForSignOut => sign_out(names.launcher),
+        Step::GoingBack => match names.active {
+            Some(active) => format!("Going back to {active}"),
+            None => format!("Going back to {launcher} without an account"),
+        },
+    }
+}
+
+/// The app cannot sign out of the Xbox app and the Store, so the user does that there.
+fn sign_out(launcher: &Launcher) -> String {
+    let place = match launcher.kind {
+        Kind::Xbox => "the Xbox app",
+        Kind::Store => "the Store",
+        Kind::Steam | Kind::Recipe => launcher.name.as_str(),
+    };
+    format!("Sign out in {place}, then sign in with the other account")
+}
+
+/// The line below the account after a switch.
+pub fn switched(launcher: &Launcher, confirmation: Confirmation, seconds: &str) -> String {
+    let name = &launcher.name;
+    match confirmation {
+        Confirmation::Confirmed if launcher.kind.shows_sign_in() => {
+            format!("Signed in to {name} in {seconds} seconds")
+        }
+        Confirmation::Confirmed => {
+            format!("{name} switched to this account in {seconds} seconds")
+        }
+        Confirmation::NotConfirmed => {
+            format!("{name} is still starting. The account is not confirmed yet.")
+        }
+        Confirmation::Refused => format!("{name} needs a new sign-in for this account."),
+    }
+}
+
+/// The line after a renewal. `failed` holds the names of the logins that were not renewed.
+pub fn renewed(launcher: &str, count: usize, until: Date, failed: &[&str]) -> String {
+    let mut text = String::new();
+    if count > 0 {
+        let last = if count == 1 { "It lasts" } else { "They last" };
+        text = format!(
+            "{} renewed. {last} until {}.",
+            plural(count, "login"),
+            date(until)
+        );
+    }
+    if !failed.is_empty() {
+        let space = if text.is_empty() { "" } else { " " };
+        text += &format!("{space}{launcher} did not renew {}.", failed.join(", "));
+    }
+    text
+}
+
+/// "21 July 2027"
+fn date(date: Date) -> String {
+    let form = format_description!("[day padding:none] [month repr:long] [year]");
+    date.format(form).unwrap_or_default()
+}
+
+/// The line after Cancel.
+pub fn cancelled(task: &Task, active: Option<&str>) -> String {
+    match (task, active) {
+        (Task::Add, _) => "No account was added.".into(),
+        (_, Some(active)) => format!("Cancelled. You are signed in as {active} again."),
+        (_, None) => "Cancelled. Nobody is signed in, as before.".into(),
+    }
+}
+
+pub const NOT_SAVED: &str = "RASwitcher could not save this change.";
+pub const NO_UPDATES_YET: &str = "This early version cannot install updates yet.";
+
+pub fn removed(name: &str) -> String {
+    format!("{name} was removed.")
+}
+
+/// The line below the label field.
+pub fn own_name(launcher: &str, name: &str) -> String {
+    format!("{launcher} calls this account {name}.")
+}
+
+pub fn first_label(launcher: &str) -> String {
+    format!(
+        "Signed in. Keep {} name and picture, or set your own.",
+        whose(launcher)
+    )
+}
+
+pub fn own_picture(launcher: &str) -> String {
+    format!("Use {} picture", whose(launcher))
+}
+
+/// What the display asks or explains. The left button, or the only one, changes nothing.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Question {
+    pub sign: Sign,
+    pub title: String,
+    pub text: String,
+    pub no: &'static str,
+    pub yes: Option<String>,
+}
+
+/// The symbol in the dashed frame.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Sign {
+    Game,
+    Warning,
+    Shield,
+}
+
+pub fn remove(name: &str, launcher: &Launcher) -> Question {
+    let text = match launcher.kind {
+        Kind::Steam => {
+            "Steam forgets this login too. To use it again, you need its password.".into()
+        }
+        Kind::Xbox | Kind::Store => {
+            format!("Windows keeps this account. Only {APP_NAME} forgets it.")
+        }
+        Kind::Recipe => format!(
+            "Its saved login is deleted. To use it again, you sign in to {}.",
+            launcher.name
+        ),
+    };
+    Question {
+        sign: Sign::Warning,
+        title: format!("Remove {name}?"),
+        text,
+        no: "Keep it",
+        yes: Some("Remove".into()),
+    }
+}
+
+/// The design's table of problems.
+pub fn problem(problem: &Problem, names: Names) -> Question {
+    use Problem as P;
+    let steam = names.launcher.name.as_str();
+    let target = names.target.unwrap_or("This account");
+    let ask = |sign, title: String, text: String, yes: &str| Question {
+        sign,
+        title,
+        text,
+        no: "Cancel",
+        yes: Some(yes.into()),
+    };
+    let tell = |sign, title: String, text: String| Question {
+        sign,
+        title,
+        text,
+        no: "OK",
+        yes: None,
+    };
+    let retry = |title: String, text: String| Question {
+        no: "Leave it",
+        ..ask(Sign::Warning, title, text, "Try again")
+    };
+    const ANYWAY: &str = "Switch anyway";
+    const AS_ADMINISTRATOR: &str = "Restart as administrator";
+    match problem {
+        P::GameRuns => ask(
+            Sign::Game,
+            "A game is running".into(),
+            format!("The switch closes {steam}, and the game closes with it."),
+            ANYWAY,
+        ),
+        P::ProgramOpen(program) => ask(
+            Sign::Game,
+            format!("{program} is still open"),
+            format!("{steam} started it, and the switch closes both."),
+            ANYWAY,
+        ),
+        P::FullScreen => ask(
+            Sign::Game,
+            "A full-screen program is running".into(),
+            format!("If it is a game from {steam}, the switch closes it."),
+            ANYWAY,
+        ),
+        P::GameNoticesKeys => ask(
+            Sign::Game,
+            "A game is running".into(),
+            format!(
+                "{APP_NAME} closes {steam} with Alt+F4, and the game could notice that key press."
+            ),
+            ANYWAY,
+        ),
+        P::XboxGameRuns => tell(
+            Sign::Game,
+            "An Xbox game is running".into(),
+            "Close it first. The switch restarts a Windows service that it needs.".into(),
+        ),
+        P::DidNotClose => retry(
+            format!("{steam} did not close"),
+            match names.active {
+                Some(active) => {
+                    format!("Nothing was changed. You are still signed in as {active}.")
+                }
+                None => "Nothing was changed.".into(),
+            },
+        ),
+        P::RunsAsAdministrator => ask(
+            Sign::Shield,
+            format!("{steam} runs as administrator"),
+            format!("{APP_NAME} needs the same rights to close it. Windows will ask you."),
+            AS_ADMINISTRATOR,
+        ),
+        P::NeedsAdministrator => ask(
+            Sign::Shield,
+            format!("{steam} needs administrator rights"),
+            format!("{APP_NAME} cannot switch it without them. Windows will ask you."),
+            AS_ADMINISTRATOR,
+        ),
+        P::AdministratorRefused => tell(
+            Sign::Shield,
+            "Nothing was changed".into(),
+            format!("{APP_NAME} did not get administrator rights."),
+        ),
+        P::NotAnAdministrator => tell(
+            Sign::Shield,
+            format!("{APP_NAME} can't close {steam} from this Windows account"),
+            "Close it yourself, then switch again.".into(),
+        ),
+        P::LauncherNotFound => ask(
+            Sign::Warning,
+            format!("{steam} was not found"),
+            "Choose its program file.".into(),
+            "Choose program",
+        ),
+        P::LoginUnusable => ask(
+            Sign::Warning,
+            format!("{target} needs a new sign-in"),
+            "Its saved login is missing or damaged.".into(),
+            "Sign in",
+        ),
+        P::AccountUnknownToWindows => ask(
+            Sign::Warning,
+            "Windows no longer knows this account".into(),
+            "Sign in to it once more.".into(),
+            "Sign in",
+        ),
+        P::AccountListUnreadable => tell(
+            Sign::Warning,
+            format!("{} account list can't be read", whose(steam)),
+            "Nothing was changed.".into(),
+        ),
+        P::DiskFull { drive, needed } => tell(
+            Sign::Warning,
+            format!("Not enough space on drive {drive}"),
+            format!(
+                "{APP_NAME} needs {} to save the login of {}.",
+                size(*needed),
+                names.active.unwrap_or(target)
+            ),
+        ),
+        P::SwitchFailed => retry("The switch failed".into(), signed_in_again(names.active)),
+        P::PreviousNotPutBack => tell(
+            Sign::Warning,
+            format!(
+                "{} could not be put back",
+                names.active.unwrap_or("The account")
+            ),
+            format!("Sign in in {} own window.", whose(steam)),
+        ),
+        P::DidNotStart => retry(
+            format!("{steam} did not start"),
+            format!("The switch is done, and {steam} will open as {target}."),
+        ),
+        P::ServiceDidNotStart => retry(
+            "A Windows service did not start".into(),
+            "Games from the Xbox app need Gaming Services.".into(),
+        ),
+        P::Interrupted => {
+            let active = names.active.unwrap_or("the account");
+            Question {
+                no: "Leave it",
+                ..ask(
+                    Sign::Warning,
+                    "The last switch was interrupted".into(),
+                    format!("{APP_NAME} can close {steam} and sign {active} in again."),
+                    &format!("Sign {active} in"),
+                )
+            }
+        }
+        P::OpenForOtherUser => tell(
+            Sign::Warning,
+            format!("{steam} is open in another Windows account"),
+            "Both use the same files. Close it there first.".into(),
+        ),
+        P::BusyForOtherUser => tell(
+            Sign::Warning,
+            format!("{APP_NAME} is busy in another Windows account"),
+            "Try again when it is done there.".into(),
+        ),
+        P::SignedInUnreadable => ask(
+            Sign::Warning,
+            format!("{APP_NAME} can't see who is signed in to {steam}"),
+            "The switch signs this account out without saving its login.".into(),
+            ANYWAY,
+        ),
+        P::TcnoNotFound => ask(
+            Sign::Warning,
+            "TcNo was not found".into(),
+            "Choose its folder.".into(),
+            "Choose folder",
+        ),
+        P::TcnoEncrypted => tell(
+            Sign::Warning,
+            "TcNo has encrypted its accounts".into(),
+            "Turn this off in TcNo, then import again.".into(),
+        ),
+        P::UpdateNotDownloaded => retry(
+            "The update could not be downloaded".into(),
+            format!("You still have version {}.", env!("CARGO_PKG_VERSION")),
+        ),
+        P::UpdateNotGenuine => tell(
+            Sign::Shield,
+            "This update is not genuine".into(),
+            format!("{APP_NAME} did not install it."),
+        ),
+        P::PictureUnusable => tell(
+            Sign::Warning,
+            "This picture can't be used".into(),
+            "It is damaged or larger than 20 MB.".into(),
+        ),
+        P::DataFromNewerVersion => Question {
+            no: "Quit",
+            ..tell(
+                Sign::Warning,
+                format!("A newer {APP_NAME} has saved your data"),
+                "Install that version again.".into(),
+            )
+        },
+    }
+}
+
+fn signed_in_again(active: Option<&str>) -> String {
+    match active {
+        Some(active) => format!("You are signed in as {active} again."),
+        None => "Nobody is signed in, as before.".into(),
+    }
+}
+
+/// "2 GB", rounded up.
+fn size(bytes: u64) -> String {
+    const MB: u64 = 1 << 20;
+    if bytes > 999 * MB {
+        format!("{} GB", bytes.div_ceil(1024 * MB))
+    } else {
+        format!("{} MB", bytes.div_ceil(MB))
+    }
 }
 
 pub fn update_to(version: &str) -> String {
@@ -79,35 +487,155 @@ pub fn empty_list(launcher: &str, query: &str, has_accounts: bool) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use time::macros::date;
 
-    #[test]
-    fn the_last_use_is_told_in_words() {
-        let now = Moment(1_800_000_000);
-        let words = |days: i64| used(Some(now.plus_days(-days)), now);
-        for (days, text) in [
-            (-1, "Today"),
-            (0, "Today"),
-            (1, "Yesterday"),
-            (3, "3 days ago"),
-            (7, "Last week"),
-            (14, "2 weeks ago"),
-            (29, "4 weeks ago"),
-            (30, "Last month"),
-            (60, "2 months ago"),
-            (364, "12 months ago"),
-            (365, "Last year"),
-            (800, "2 years ago"),
-        ] {
-            assert_eq!(words(days), text, "{days} days");
+    fn epic() -> Launcher {
+        Launcher {
+            id: "epic".into(),
+            name: "Epic Games".into(),
+            kind: Kind::Recipe,
+            icon: b"",
+            accounts: vec![],
+            signed_in: None,
         }
-        assert_eq!(used(None, now), "Never");
     }
 
     #[test]
-    fn yesterday_begins_at_midnight() {
-        let midnight = Moment(1_800_057_600);
-        assert_eq!(used(Some(Moment(midnight.0 - 1)), midnight), "Yesterday");
-        assert_eq!(used(Some(midnight), Moment(midnight.0 + 86_399)), "Today");
+    fn a_step_names_the_launcher_and_the_account() {
+        let epic = epic();
+        let steam = Launcher {
+            name: "Steam".into(),
+            kind: Kind::Steam,
+            ..epic.clone()
+        };
+        let names = |launcher| Names {
+            launcher,
+            active: Some("Coyote"),
+            target: Some("Bulldog"),
+        };
+        let switch = Task::Switch("e2".into());
+        let line = |at, task: &Task| step(at, task, names(&epic));
+        assert_eq!(line(Step::Closing, &switch), "Closing Epic Games");
+        assert_eq!(line(Step::Saving, &switch), "Saving Coyote's login");
+        assert_eq!(line(Step::Writing, &switch), "Setting Bulldog");
+        assert_eq!(line(Step::Confirming, &switch), "Checking the account");
+        assert_eq!(
+            line(Step::Starting, &Task::Add),
+            "Opening Epic Games' sign-in window"
+        );
+        assert_eq!(line(Step::Saving, &Task::Add), "Saving the login");
+        assert_eq!(
+            step(Step::Starting, &Task::Renew(vec![]), names(&steam)),
+            "Renewing: opening Steam"
+        );
+    }
+
+    #[test]
+    fn a_renewal_names_what_it_did_and_what_not() {
+        let until = date!(2027 - 07 - 21);
+        assert_eq!(
+            renewed("Steam", 2, until, &[]),
+            "2 logins renewed. They last until 21 July 2027."
+        );
+        assert_eq!(
+            renewed("Steam", 1, until, &["LAN spare"]),
+            "1 login renewed. It lasts until 21 July 2027. Steam did not renew LAN spare."
+        );
+        assert_eq!(
+            renewed("Steam", 0, until, &["LAN spare", "Garage sale"]),
+            "Steam did not renew LAN spare, Garage sale."
+        );
+    }
+
+    /// Every row of the design's table, with the names that the table uses.
+    #[cfg(feature = "demo")]
+    #[test]
+    fn the_problems_are_told_as_in_the_design() {
+        let design = include_str!("../../../docs/designs/raswitcher.md");
+        let table = design
+            .split("| Problem | Title and sentence, with Steam as the example | Buttons |")
+            .nth(1)
+            .unwrap();
+        let rows: Vec<_> = table
+            .lines()
+            .skip(2)
+            .take_while(|line| line.starts_with('|'))
+            .map(|line| {
+                let cells: Vec<_> = line.trim_matches('|').split(" | ").map(str::trim).collect();
+                let (title, text) = cells[1].trim_start_matches("**").split_once("**").unwrap();
+                (
+                    title.to_owned(),
+                    text.trim().to_owned(),
+                    cells[2].to_owned(),
+                )
+            })
+            .collect();
+        let problems = crate::demo::problems();
+        assert_eq!(rows.len(), problems.len());
+        for (row, kind) in rows.into_iter().zip(problems) {
+            let launcher = Launcher {
+                name: match kind {
+                    Problem::ProgramOpen(_) => "Epic Games",
+                    Problem::GameNoticesKeys => "Discord",
+                    Problem::NeedsAdministrator | Problem::SignedInUnreadable => "EA app",
+                    _ => "Steam",
+                }
+                .into(),
+                ..epic()
+            };
+            let names = Names {
+                launcher: &launcher,
+                active: Some(match kind {
+                    Problem::DiskFull { .. } => "Coyote",
+                    _ => "Grizzly",
+                }),
+                target: Some(match kind {
+                    Problem::LoginUnusable => "Coyote",
+                    _ => "Jellyfish",
+                }),
+            };
+            let Question {
+                title,
+                text,
+                no,
+                yes,
+                ..
+            } = problem(&kind, names);
+            let text = text.replace(env!("CARGO_PKG_VERSION"), "1.2.2");
+            let buttons = yes.map_or(no.into(), |yes| format!("{no}, {yes}"));
+            assert_eq!((format!("{title}."), text, buttons), row);
+        }
+    }
+
+    #[test]
+    fn a_problem_leaves_out_the_name_if_nobody_was_signed_in() {
+        let epic = epic();
+        let text = |active, kind: &Problem| {
+            let names = Names {
+                launcher: &epic,
+                active,
+                target: Some("Bulldog"),
+            };
+            problem(kind, names).text
+        };
+        let closed = Problem::DidNotClose;
+        assert_eq!(
+            text(Some("Coyote"), &closed),
+            "Nothing was changed. You are still signed in as Coyote."
+        );
+        assert_eq!(text(None, &closed), "Nothing was changed.");
+        assert_eq!(
+            text(None, &Problem::SwitchFailed),
+            "Nobody is signed in, as before."
+        );
+    }
+
+    #[test]
+    fn a_size_is_rounded_up() {
+        assert_eq!(size(2 << 30), "2 GB");
+        assert_eq!(size((2 << 30) + 1), "3 GB");
+        assert_eq!(size(5 << 20), "5 MB");
+        assert_eq!(size(1), "1 MB");
     }
 
     #[test]

@@ -8,7 +8,7 @@ Status: step 1 of the plan in the design, "Code for any system", has begun.
 | --- | --- |
 | Repository files and CI | Done |
 | Tools for the port, and `paths.rs` as the first unit | Done. `port/record.py <Rust file>` records a unit |
-| The window with made-up accounts, `--demo` | In work: the main page can be looked at |
+| The window with made-up accounts, `--demo` | In work: all jobs, questions and the editor work with made-up jobs. The settings follow |
 | Interfaces: `error.rs`, `launcher.rs`, `os/mod.rs`, and the stand-in `os/fake.rs` | Done |
 | The switch, its note, and the saved data | In work |
 | The other base files of `core` | Done: `fsutil.rs`, `safe_delete.rs`, `registry.rs` and `lnk.rs` |

@@ -1,8 +1,30 @@
-//! Made-up accounts for `--demo`, with drawn pictures.
+//! Made-up accounts for `--demo` with drawn pictures, and jobs that only wait.
+
+use std::{
+    io::Cursor,
+    sync::{
+        Mutex, MutexGuard, PoisonError,
+        atomic::{AtomicUsize, Ordering},
+    },
+    thread,
+    time::{Duration, Instant},
+};
+
+use raswitcher_core::{
+    error::{Error, Problem, Result},
+    launcher::{Confirmation, Progress, Step},
+    os::Clock,
+};
+use slint::ComponentHandle;
+use time::{Duration as Days, OffsetDateTime};
 
 use crate::{
+    clock::PcClock,
     pictures::Picture,
-    views::{Account, Content, Kind, Launcher, Moment},
+    ui::State,
+    views::{Account, Content, Kind, LIFE, Launcher, RENEWABLE},
+    window::Window,
+    worker::{Address, Backend, Done, Job, Report, Talk, Task, Wish},
 };
 
 macro_rules! drawn {
@@ -31,9 +53,328 @@ const BLANKET: Picture = drawn!("blanket");
 const PUG: Picture = drawn!("pug");
 const LIONESS: Picture = drawn!("lioness");
 
-/// The 30 accounts of the demo. The first ones of every launcher are those of the mockup.
-pub fn accounts() -> Content {
-    let mut content = mockup();
+/// The made-up user signs in to one of these. If all are here, the first one signs in again.
+const NEWCOMERS: [(&str, &str, Option<Picture>); 4] = [
+    ("Lioness", "lioness_7", Some(LIONESS)),
+    ("Night owl", "night_owl", Some(NIGHT)),
+    ("Raccoon", "raccoon_3", None),
+    ("Buffalo", "buffalo_12", None),
+];
+/// What the made-up picture dialog returns, one after the other.
+const FILES: [Picture; 4] = [BEAR, CAMERA, PUG, BLANKET];
+
+pub struct Demo {
+    content: Mutex<Content>,
+    clock: PcClock,
+    /// How long one second of a job takes.
+    second: Duration,
+    /// How long a switch waits while it writes the login.
+    pause: Duration,
+    chosen: AtomicUsize,
+}
+
+impl Demo {
+    /// The 30 accounts of the demo.
+    pub fn accounts() -> Self {
+        Self::new(accounts)
+    }
+
+    /// Exactly the accounts of the mockup, to compare the two.
+    pub fn mockup() -> Self {
+        Self::new(mockup)
+    }
+
+    pub fn new(content: impl Fn(OffsetDateTime) -> Content) -> Self {
+        let mut demo = Self {
+            content: Mutex::default(),
+            clock: PcClock::new(0),
+            second: Duration::from_secs(1),
+            pause: Duration::ZERO,
+            chosen: AtomicUsize::new(0),
+        };
+        demo.content = Mutex::new(content(demo.clock.now()));
+        demo
+    }
+
+    /// Reads the two variables that the checks of the design use.
+    #[must_use]
+    pub fn with_variables(mut self) -> Self {
+        let number = |name| std::env::var(name).ok().and_then(|text| text.parse().ok());
+        self.clock = PcClock::new(number("RASWITCHER_DAYS").unwrap_or(0));
+        if std::env::var_os("RASWITCHER_PAUSE").is_some() {
+            self.pause = Duration::from_secs(30);
+        }
+        self
+    }
+
+    /// Makes one second of a job take this long.
+    #[must_use]
+    pub fn with_second(mut self, second: Duration) -> Self {
+        self.second = second;
+        self
+    }
+
+    fn lock(&self) -> MutexGuard<'_, Content> {
+        self.content.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    fn change<T>(&self, launcher: &str, change: impl FnOnce(&mut Launcher) -> T) -> Result<T> {
+        let mut content = self.lock();
+        let found = content.launchers.iter_mut().find(|l| l.id == launcher);
+        found.map(change).ok_or(Problem::LauncherNotFound.into())
+    }
+
+    fn change_account(&self, address: &Address, change: impl FnOnce(&mut Account)) -> Result<()> {
+        self.change(&address.launcher, |launcher| {
+            let mut accounts = launcher.accounts.iter_mut();
+            accounts.find(|a| a.id == address.account).map(change);
+        })
+    }
+
+    /// Waits as long as the step takes in the mockup.
+    fn pass(&self, step: Step, task: &Task) {
+        let seconds = match (task, step) {
+            (Task::Renew(_), _) => 0.75,
+            (Task::Add, Step::Starting) => 0.7,
+            (_, Step::Closing) => 0.95,
+            (_, Step::Saving | Step::Writing) => 0.45,
+            (_, Step::Starting) => 1.5,
+            _ => 0.7,
+        };
+        thread::sleep(self.second.mul_f64(seconds));
+        if step == Step::Writing {
+            thread::sleep(self.pause);
+        }
+    }
+
+    /// The made-up user needs a while to sign in. Says no if Cancel was pressed.
+    fn sign_in(&self, kind: Kind, talk: &Talk) -> bool {
+        let ready = Instant::now() + self.second.mul_f64(2.6);
+        loop {
+            let left = ready.saturating_duration_since(Instant::now());
+            // For the 27 launchers the app cannot see a sign-in, so it waits for the button.
+            let button = left.is_zero() && kind.copies_logins();
+            let limit = if button {
+                Duration::from_secs(60)
+            } else {
+                left
+            };
+            match talk.wait(limit) {
+                Some(Wish::Cancel) => return false,
+                Some(Wish::SignedIn) if left.is_zero() => return true,
+                Some(Wish::SignedIn) => talk.step(Step::NoLoginYet),
+                None if !kind.copies_logins() => return true,
+                None => {}
+            }
+        }
+    }
+
+    fn renew(&self, launcher: &Launcher, due: &[String], talk: &Talk, task: &Task) -> Result<Done> {
+        let until = end_of(LIFE.into(), self.clock.now());
+        for id in due {
+            talk.report(Report::Account(id.clone()));
+            for step in [Step::Starting, Step::Confirming] {
+                talk.step(step);
+                self.pass(step, task);
+            }
+            let address = Address {
+                launcher: launcher.id.clone(),
+                account: id.clone(),
+            };
+            self.change_account(&address, |account| account.ends = Some(until))?;
+        }
+        talk.step(Step::GoingBack);
+        self.pass(Step::GoingBack, task);
+        Ok(Done::Renewed {
+            until,
+            renewed: due.to_vec(),
+            failed: vec![],
+        })
+    }
+
+    /// Saves the account that has signed in and says which one it is.
+    fn add(&self, launcher: &str) -> Result<String> {
+        let now = self.clock.now();
+        self.change(launcher, |launcher| {
+            let mail = launcher.kind.uses_windows_accounts();
+            let logins = NEWCOMERS.map(|(_, login, _)| match login.split_once('_') {
+                Some((name, _)) if mail => format!("{name}@example.com"),
+                _ => login.to_owned(),
+            });
+            let known = |login: &String| launcher.accounts.iter().any(|a| a.login == *login);
+            let place = logins.iter().position(|login| !known(login)).unwrap_or(0);
+            let login = &logins[place];
+            let (name, _, picture) = NEWCOMERS[place].clone();
+            let ends = (launcher.kind == Kind::Steam).then(|| end_of(LIFE.into(), now));
+            let same = |account: &&mut Account| account.login == *login;
+            let id = if let Some(account) = launcher.accounts.iter_mut().find(same) {
+                account.last_used = Some(now);
+                account.ends = ends;
+                account.id.clone()
+            } else {
+                let id = format!("new{}", launcher.accounts.len());
+                launcher.accounts.push(Account {
+                    picture,
+                    ends,
+                    last_used: Some(now),
+                    ..account(&id, name, login)
+                });
+                id
+            };
+            launcher.signed_in = Some(id.clone());
+            id
+        })
+    }
+
+    fn set_signed_in(&self, launcher: &str, id: &str) -> Result<()> {
+        let now = self.clock.now();
+        self.change(launcher, |launcher| {
+            launcher.signed_in = Some(id.to_owned());
+            let steam = launcher.kind == Kind::Steam;
+            let Some(account) = launcher.accounts.iter_mut().find(|a| a.id == id) else {
+                return;
+            };
+            account.last_used = Some(now);
+            // Steam renews a login in its last 60 days.
+            if steam
+                && account
+                    .ends
+                    .is_none_or(|end| end < now + Days::days(RENEWABLE.into()))
+            {
+                account.ends = Some(end_of(i64::from(LIFE) - 1, now));
+            }
+        })
+    }
+}
+
+impl Backend for Demo {
+    fn clock(&self) -> &dyn Clock {
+        &self.clock
+    }
+
+    fn content(&self) -> Content {
+        self.lock().clone()
+    }
+
+    fn relabel(
+        &self,
+        address: &Address,
+        label: Option<String>,
+        picture: Option<Picture>,
+    ) -> Result<()> {
+        self.change_account(address, |account| {
+            account.label = label;
+            account.own_picture = picture;
+        })
+    }
+
+    fn remove(&self, address: &Address) -> Result<()> {
+        self.change(&address.launcher, |launcher| {
+            launcher.accounts.retain(|a| a.id != address.account);
+        })
+    }
+
+    fn choose_picture(&self) -> Option<Vec<u8>> {
+        let turn = self.chosen.fetch_add(1, Ordering::Relaxed);
+        let pixels = FILES[turn % FILES.len()].plain(264);
+        let mut file = Cursor::new(vec![]);
+        image::write_buffer_with_format(
+            &mut file,
+            pixels.as_bytes(),
+            pixels.width(),
+            pixels.height(),
+            image::ColorType::Rgba8,
+            image::ImageFormat::Png,
+        )
+        .ok()?;
+        Some(file.into_inner())
+    }
+
+    fn run(&self, job: &Job, talk: &Talk) -> Result<Done> {
+        let content = self.content();
+        let launcher = content
+            .launcher(&job.launcher)
+            .ok_or(Problem::LauncherNotFound)?;
+        if let Task::Renew(due) = &job.task {
+            return self.renew(launcher, due, talk, &job.task);
+        }
+        for &step in launcher.steps(&job.task) {
+            talk.step(step);
+            if !matches!(step, Step::WaitingForSignIn | Step::WaitingForSignOut) {
+                self.pass(step, &job.task);
+            } else if !self.sign_in(launcher.kind, talk) {
+                return Err(Error::Cancelled);
+            }
+        }
+        match &job.task {
+            Task::Switch(id) | Task::SignIn(id) => {
+                self.set_signed_in(&launcher.id, id)?;
+                Ok(Done::Switched(Confirmation::Confirmed))
+            }
+            _ => self.add(&launcher.id).map(Done::Added),
+        }
+    }
+}
+
+/// Every problem of the design's table.
+pub fn problems() -> Vec<Problem> {
+    vec![
+        Problem::GameRuns,
+        Problem::ProgramOpen("Fortnite".into()),
+        Problem::FullScreen,
+        Problem::GameNoticesKeys,
+        Problem::XboxGameRuns,
+        Problem::DidNotClose,
+        Problem::RunsAsAdministrator,
+        Problem::NeedsAdministrator,
+        Problem::AdministratorRefused,
+        Problem::NotAnAdministrator,
+        Problem::LauncherNotFound,
+        Problem::LoginUnusable,
+        Problem::AccountUnknownToWindows,
+        Problem::AccountListUnreadable,
+        Problem::DiskFull {
+            drive: "C".into(),
+            needed: 2 << 30,
+        },
+        Problem::SwitchFailed,
+        Problem::PreviousNotPutBack,
+        Problem::DidNotStart,
+        Problem::ServiceDidNotStart,
+        Problem::Interrupted,
+        Problem::OpenForOtherUser,
+        Problem::BusyForOtherUser,
+        Problem::SignedInUnreadable,
+        Problem::TcnoNotFound,
+        Problem::TcnoEncrypted,
+        Problem::UpdateNotDownloaded,
+        Problem::UpdateNotGenuine,
+        Problem::PictureUnusable,
+        Problem::DataFromNewerVersion,
+    ]
+}
+
+/// F9 shows the next problem and Shift+F9 the one before, so that each can be looked at.
+pub fn show_problems_with_f9(window: &Window) {
+    let problems = problems();
+    let at = std::cell::Cell::new(None);
+    let desk = window.changer();
+    let count = problems.len();
+    window.ui().global::<State>().on_example(move |forward| {
+        let next = match (at.get(), forward) {
+            (None, true) => 0,
+            (None, false) => count - 1,
+            (Some(at), true) => (at + 1) % count,
+            (Some(at), false) => (at + count - 1) % count,
+        };
+        at.set(Some(next));
+        desk(&|desk| desk.show(problems[next].clone()));
+    });
+}
+
+/// The first accounts of every launcher are those of the mockup.
+fn accounts(now: OffsetDateTime) -> Content {
+    let mut content = mockup(now);
     let steam = &mut content.launchers[0];
     for (name, login, picture, days) in [
         ("Lioness", "lioness_7", Some(LIONESS), Some(205)),
@@ -56,19 +397,17 @@ pub fn accounts() -> Content {
         ("Quiet one", "quiet_one", None, None),
     ] {
         let id = format!("s{}", steam.accounts.len());
-        let ends = days.map(|days| Moment::now().plus_days(days));
+        let ends = days.map(|days| end_of(days, now));
         steam.accounts.push(Account {
             picture,
             ends,
-            ..account(&id, name, login, None)
+            ..account(&id, name, login)
         });
     }
     content
 }
 
-/// Exactly the accounts of the mockup, to compare the two.
-pub fn mockup() -> Content {
-    let now = Moment::now();
+fn mockup(now: OffsetDateTime) -> Content {
     let mail = "grizzly@example.com";
     let steam = [
         ("grizzly", "Grizzly", "grizzly_main", BEAR, 0, 198),
@@ -77,17 +416,19 @@ pub fn mockup() -> Content {
         ("tiger", "tiger.exe", "tiger_exe", TIGER, 30, 88),
         ("garage", "Buick58", "garage_trades", CAR, 150, 40),
         ("lan", "Walrus", "lanspare", WALRUS, 180, 12),
-        ("old", "Old account", "zx_2014", CAMERA, 240, 0),
+        ("old", "Old account", "zx_2014", CAMERA, 240, -9),
     ]
     .map(|(id, name, login, picture, used, days)| Account {
         picture: Some(picture),
-        ends: Some(now.plus_days(days)),
-        ..account(id, name, login, Some(used))
+        ends: Some(end_of(days, now)),
+        last_used: Some(now - Days::days(used)),
+        ..account(id, name, login)
     });
     let others = |accounts: &[(&str, &str, &str, Picture, i64)]| {
-        let one = |&(id, name, login, picture, used): &_| Account {
-            picture: Some(picture),
-            ..account(id, name, login, Some(used))
+        let one = |(id, name, login, picture, used): &(&str, &str, &str, Picture, i64)| Account {
+            picture: Some(picture.clone()),
+            last_used: Some(now - Days::days(*used)),
+            ..account(id, name, login)
         };
         accounts.iter().map(one).collect::<Vec<_>>()
     };
@@ -145,6 +486,12 @@ pub fn mockup() -> Content {
     }
 }
 
+/// The end of a login with so many full days left. The hour makes sure that the last day is still
+/// a full one a moment later.
+fn end_of(days: i64, now: OffsetDateTime) -> OffsetDateTime {
+    now + Days::days(days) + Days::HOUR
+}
+
 fn launcher(
     id: &str,
     name: &str,
@@ -163,7 +510,7 @@ fn launcher(
     }
 }
 
-fn account(id: &str, name: &str, login: &str, used_days_ago: Option<i64>) -> Account {
+fn account(id: &str, name: &str, login: &str) -> Account {
     Account {
         id: id.into(),
         name: name.into(),
@@ -171,20 +518,19 @@ fn account(id: &str, name: &str, login: &str, used_days_ago: Option<i64>) -> Acc
         label: None,
         picture: None,
         own_picture: None,
-        last_used: used_days_ago.map(|days| Moment::now().plus_days(-days)),
+        last_used: None,
         ends: None,
     }
 }
 
 #[cfg(test)]
 mod tests {
+    use super::*;
+
     #[test]
     fn the_demo_has_30_accounts() {
-        let accounts: Vec<_> = super::accounts()
-            .launchers
-            .into_iter()
-            .flat_map(|l| l.accounts)
-            .collect();
-        assert_eq!(accounts.len(), 30);
+        let content = Demo::accounts().content();
+        let accounts = content.launchers.iter().map(|l| l.accounts.len());
+        assert_eq!(accounts.sum::<usize>(), 30);
     }
 }

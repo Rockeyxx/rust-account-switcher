@@ -3,37 +3,18 @@
 //! The types here are what the window needs to know about a launcher and its accounts. The code
 //! that will read them from `core` has to fill only these.
 
-use std::time::{SystemTime, UNIX_EPOCH};
+use raswitcher_core::{dates::days_left, launcher::Step};
+use time::OffsetDateTime;
 
-use crate::pictures::Picture;
+use crate::{
+    pictures::Picture,
+    worker::{Job, Task},
+};
 
 /// The longest life of a Steam login, in days.
-pub const LIFE: i64 = 211;
+pub const LIFE: u32 = 211;
 /// Steam renews a login only when fewer days than this are left.
-pub const RENEWABLE: i64 = 60;
-
-const DAY: i64 = 24 * 60 * 60;
-
-/// A point in time, in seconds since 1970, UTC.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
-pub struct Moment(pub i64);
-
-impl Moment {
-    pub fn now() -> Self {
-        let since = SystemTime::now().duration_since(UNIX_EPOCH);
-        Self(since.map_or(0, |time| time.as_secs().cast_signed()))
-    }
-
-    #[must_use]
-    pub fn plus_days(self, days: i64) -> Self {
-        Self(self.0 + days * DAY)
-    }
-
-    /// Whole days from `earlier` to this moment, counted from midnight to midnight.
-    pub fn days_since(self, earlier: Self) -> i64 {
-        self.0.div_euclid(DAY) - earlier.0.div_euclid(DAY)
-    }
-}
+pub const RENEWABLE: u32 = 60;
 
 /// The four kinds of launchers that the design tells apart.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -44,15 +25,32 @@ pub enum Kind {
     Store,
 }
 
+impl Kind {
+    /// These two show whether they accepted a login. For the others the app says what it has set.
+    pub fn shows_sign_in(self) -> bool {
+        matches!(self, Self::Steam | Self::Xbox)
+    }
+
+    /// The app copies the logins of these launchers. Steam and Windows keep the others themselves.
+    pub fn copies_logins(self) -> bool {
+        self == Self::Recipe
+    }
+
+    /// Windows holds the logins of these two, and they have no page for a new sign-in.
+    pub fn uses_windows_accounts(self) -> bool {
+        matches!(self, Self::Xbox | Self::Store)
+    }
+}
+
 /// Everything that the window shows.
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Debug, Default, PartialEq)]
 pub struct Content {
     pub launchers: Vec<Launcher>,
     /// A newer version that can be installed.
     pub update: Option<String>,
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct Launcher {
     pub id: String,
     pub name: String,
@@ -64,7 +62,7 @@ pub struct Launcher {
     pub signed_in: Option<String>,
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct Account {
     pub id: String,
     /// What the launcher calls the account.
@@ -74,9 +72,15 @@ pub struct Account {
     pub label: Option<String>,
     pub picture: Option<Picture>,
     pub own_picture: Option<Picture>,
-    pub last_used: Option<Moment>,
+    pub last_used: Option<OffsetDateTime>,
     /// When the login ends. Only Steam logins have a known end.
-    pub ends: Option<Moment>,
+    pub ends: Option<OffsetDateTime>,
+}
+
+impl Content {
+    pub fn launcher(&self, id: &str) -> Option<&Launcher> {
+        self.launchers.iter().find(|launcher| launcher.id == id)
+    }
 }
 
 impl Account {
@@ -116,7 +120,8 @@ impl Account {
 pub enum Life {
     /// The launcher does not tell.
     None,
-    Days(i64),
+    /// Full days, so 0 is the last one.
+    Days(u32),
     Ended,
     /// A Steam login without a known date. It counts as one that ends soon.
     Unknown,
@@ -150,13 +155,10 @@ impl Launcher {
         self.signed_in.as_deref() == Some(account.id.as_str())
     }
 
-    pub fn life(&self, account: &Account, now: Moment) -> Life {
+    pub fn life(&self, account: &Account, now: OffsetDateTime) -> Life {
         match (self.kind, account.ends) {
             (Kind::Steam, None) => Life::Unknown,
-            (Kind::Steam, Some(end)) => match end.days_since(now) {
-                days if days > 0 => Life::Days(days),
-                _ => Life::Ended,
-            },
+            (Kind::Steam, Some(end)) => days_left(end, now).map_or(Life::Ended, Life::Days),
             _ => Life::None,
         }
     }
@@ -170,7 +172,7 @@ impl Launcher {
     }
 
     /// The logins that Renew would renew, and the one that ends first comes first.
-    pub fn renewable(&self, now: Moment) -> Vec<&Account> {
+    pub fn renewable(&self, now: OffsetDateTime) -> Vec<&Account> {
         let mut due: Vec<_> = self
             .accounts
             .iter()
@@ -187,13 +189,74 @@ impl Launcher {
             .find(|a| !self.is_active(a))
             .map(|a| a.id.clone())
     }
+
+    /// The steps of a job that the display counts. The others happen inside of these.
+    pub fn steps(&self, task: &Task) -> &'static [Step] {
+        use Step::{
+            Closing, Confirming, GoingBack, Saving, Starting, WaitingForSignIn, WaitingForSignOut,
+            Writing,
+        };
+        match task {
+            Task::Switch(_) if self.kind.copies_logins() && self.active().is_some() => {
+                &[Closing, Saving, Writing, Starting, Confirming]
+            }
+            Task::Switch(_) => &[Closing, Writing, Starting, Confirming],
+            Task::SignIn(_) | Task::Add if self.kind.uses_windows_accounts() => {
+                &[Starting, WaitingForSignOut]
+            }
+            Task::SignIn(_) => &[Closing, Starting, WaitingForSignIn],
+            Task::Add if self.kind.copies_logins() => {
+                &[Closing, Starting, WaitingForSignIn, Saving]
+            }
+            Task::Add => &[Closing, Starting, WaitingForSignIn],
+            // The first two for each account, and the last one at the end.
+            Task::Renew(_) => &[Starting, Confirming, GoingBack],
+        }
+    }
+}
+
+/// How far a job is.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Stage {
+    /// Counted from 1.
+    pub at: usize,
+    pub of: usize,
+}
+
+impl Stage {
+    /// Nothing for a step that does not count.
+    pub fn of(launcher: &Launcher, job: &Job, step: Step, account: Option<&str>) -> Option<Self> {
+        let steps = launcher.steps(&job.task);
+        let at = steps.iter().position(|s| *s == step)? + 1;
+        Some(match &job.task {
+            Task::Renew(accounts) => {
+                let done = accounts.iter().position(|a| Some(a.as_str()) == account);
+                let of = 2 * accounts.len() + 1;
+                let at = match step {
+                    Step::GoingBack => of,
+                    _ => 2 * done.unwrap_or(0) + at,
+                };
+                Self { at, of }
+            }
+            // The new account still has to be saved when the last step is done.
+            Task::Add => Self {
+                at,
+                of: steps.len() + 1,
+            },
+            Task::Switch(_) | Task::SignIn(_) => Self {
+                at,
+                of: steps.len(),
+            },
+        })
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use time::{Duration, macros::datetime};
 
-    const NOW: Moment = Moment(1_800_000_000);
+    const NOW: OffsetDateTime = datetime!(2026-12-22 06:00 UTC);
 
     fn account(id: &str, days: Option<i64>) -> Account {
         Account {
@@ -204,7 +267,7 @@ mod tests {
             picture: None,
             own_picture: None,
             last_used: None,
-            ends: days.map(|days| NOW.plus_days(days)),
+            ends: days.map(|days| NOW + Duration::days(days)),
         }
     }
 
@@ -279,12 +342,42 @@ mod tests {
             account("new", None),
         ];
         accounts.push(account("never either", None));
-        accounts[1].last_used = Some(Moment(5));
-        accounts[2].last_used = Some(Moment(9));
+        accounts[1].last_used = Some(NOW - Duration::days(5));
+        accounts[2].last_used = Some(NOW);
         let steam = launcher(Kind::Steam, accounts);
         let order: Vec<_> = steam.found("").iter().map(|a| a.id.clone()).collect();
         assert_eq!(order, ["new", "old", "never", "never either"]);
         assert_eq!(steam.first_choice().as_deref(), Some("new"));
+    }
+
+    #[test]
+    fn the_steps_of_a_job_are_counted() {
+        let job = |task| Job {
+            launcher: "x".into(),
+            task,
+            answers: Default::default(),
+        };
+        let accounts = vec![account("a", None), account("b", None)];
+        let steam = launcher(Kind::Steam, accounts.clone());
+        let recipe = launcher(Kind::Recipe, accounts);
+        let place = |l: &Launcher, task, step, account| {
+            Stage::of(l, &job(task), step, account).map(|p| (p.at, p.of))
+        };
+
+        let switch = || Task::Switch("b".into());
+        assert_eq!(place(&steam, switch(), Step::Writing, None), Some((2, 4)));
+        assert_eq!(place(&recipe, switch(), Step::Writing, None), Some((3, 5)));
+        assert_eq!(place(&steam, switch(), Step::WaitingForUpdate, None), None);
+        assert_eq!(
+            place(&steam, Task::Add, Step::WaitingForSignIn, None),
+            Some((3, 4))
+        );
+
+        let renew = || Task::Renew(vec!["a".into(), "b".into()]);
+        let at = |step, account| place(&steam, renew(), step, Some(account));
+        assert_eq!(at(Step::Starting, "a"), Some((1, 5)));
+        assert_eq!(at(Step::Confirming, "b"), Some((4, 5)));
+        assert_eq!(at(Step::GoingBack, "b"), Some((5, 5)));
     }
 
     #[test]

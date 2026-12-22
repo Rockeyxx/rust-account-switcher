@@ -1,0 +1,942 @@
+//! What the window shows, and what the user's actions change. It knows nothing about drawing.
+
+use std::{
+    sync::{Arc, mpsc},
+    time::Instant,
+};
+
+use raswitcher_core::{
+    error::{Error, Problem, Result},
+    launcher::{Answers, Step},
+};
+
+use crate::{
+    pictures::Picture,
+    texts,
+    ui::Page,
+    views::{Account, Content, Launcher, Life, Stage},
+    worker::{Address, Backend, Done, Job, Report, Talk, Task, Wish, Worker},
+};
+
+/// The longest label.
+const LABEL: usize = 40;
+/// The display counts the steps of a job with this many dots.
+pub const DOTS: usize = 30;
+
+pub struct Desk {
+    backend: Arc<dyn Backend>,
+    worker: Worker,
+    pub content: Content,
+    /// The ID of the open launcher.
+    open: String,
+    pub picked: Option<String>,
+    pub query: String,
+    pub page: Page,
+    pub mode: Mode,
+    /// The line on the display that tells how the last job ended.
+    pub note: Option<String>,
+    /// Where the keyboard goes next. The window takes it.
+    pub focus: Option<Focus>,
+    /// The user has to leave the app.
+    pub quits: bool,
+}
+
+/// What the display is used for.
+pub enum Mode {
+    Idle,
+    Working(Box<Working>),
+    Asking(Box<Asking>),
+    Editing(Draft),
+}
+
+pub struct Working {
+    pub job: Job,
+    talk: Arc<Talk>,
+    pub step: Option<Step>,
+    /// The account that a renewal has reached.
+    pub account: Option<String>,
+    /// Dots that are lit now, and those that were lit before the last step.
+    pub lit: usize,
+    pub lit_before: usize,
+    pub since: Instant,
+    /// The account that was signed in when the job began.
+    from: Option<String>,
+}
+
+/// A question or a problem.
+pub enum Asking {
+    Remove(String),
+    /// A job stopped with this problem.
+    Stopped(Problem, Job),
+    /// The chosen picture cannot be used. The draft waits behind this.
+    BadPicture(Draft),
+}
+
+/// The label and picture while the user edits them.
+#[derive(Clone)]
+pub struct Draft {
+    pub account: String,
+    pub label: String,
+    pub own_picture: Option<Picture>,
+    /// The account was added just now.
+    pub fresh: bool,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Focus {
+    /// Nothing special, but the window still gets the keys.
+    Window,
+    Row(String),
+    Label,
+    Answer,
+}
+
+impl Working {
+    /// The job waits for the user, so it can be cancelled.
+    pub fn waits(&self) -> bool {
+        self.waits_for_sign_in() || self.step == Some(Step::WaitingForUpdate)
+    }
+
+    pub fn waits_for_sign_in(&self) -> bool {
+        use Step::{NoLoginYet, WaitingForSignIn, WaitingForSignOut};
+        matches!(
+            self.step,
+            Some(WaitingForSignIn | WaitingForSignOut | NoLoginYet)
+        )
+    }
+
+    /// The account that the display shows. Nothing for a new one.
+    pub fn target(&self) -> Option<&str> {
+        match &self.job.task {
+            Task::Switch(_) | Task::SignIn(_) | Task::Add => self.job.task.account(),
+            Task::Renew(_) if self.step == Some(Step::GoingBack) => self.from.as_deref(),
+            Task::Renew(accounts) => self
+                .account
+                .as_ref()
+                .or(accounts.first())
+                .map(String::as_str),
+        }
+    }
+
+    /// "12.4"
+    pub fn seconds(&self) -> String {
+        format!("{:.1}", self.since.elapsed().as_secs_f32())
+    }
+
+    fn reach(&mut self, step: Step, launcher: &Launcher) {
+        self.step = Some(step);
+        if let Some(stage) = Stage::of(launcher, &self.job, step, self.account.as_deref()) {
+            self.lit_before = self.lit;
+            self.lit = (stage.at * DOTS + stage.of / 2) / stage.of;
+        }
+    }
+}
+
+impl Desk {
+    pub fn new(
+        backend: Arc<dyn Backend>,
+        reports: mpsc::Sender<Report>,
+        wake: impl Fn() + Send + Sync + 'static,
+    ) -> Self {
+        let content = backend.content();
+        let first = content.launchers.first();
+        Self {
+            worker: Worker::start(Arc::clone(&backend), reports, wake),
+            open: first.map(|l| l.id.clone()).unwrap_or_default(),
+            picked: first.and_then(Launcher::first_choice),
+            backend,
+            content,
+            query: String::new(),
+            page: Page::Accounts,
+            mode: Mode::Idle,
+            note: None,
+            focus: None,
+            quits: false,
+        }
+    }
+
+    pub fn launcher(&self) -> Option<&Launcher> {
+        self.content.launcher(&self.open)
+    }
+
+    fn account(&self, id: &str) -> Option<&Account> {
+        self.launcher()?.account(id)
+    }
+
+    fn is_active(&self, id: &str) -> bool {
+        self.launcher().and_then(|l| l.signed_in.as_deref()) == Some(id)
+    }
+
+    fn idle(&self) -> bool {
+        matches!(self.mode, Mode::Idle)
+    }
+
+    fn working(&self) -> bool {
+        matches!(self.mode, Mode::Working(_))
+    }
+
+    fn asking(&self) -> bool {
+        matches!(self.mode, Mode::Asking(_))
+    }
+
+    // The launchers, pages and the list.
+
+    pub fn open_launcher(&mut self, id: &str) {
+        if self.working() || self.content.launcher(id).is_none() {
+            return;
+        }
+        self.store();
+        self.mode = Mode::Idle;
+        self.open = id.into();
+        self.page = Page::Accounts;
+        self.query.clear();
+        self.note = None;
+        self.picked = self.launcher().and_then(Launcher::first_choice);
+        self.focus = Some(Focus::Window);
+    }
+
+    pub fn open_page(&mut self, page: Page) {
+        if self.working() {
+            return;
+        }
+        self.store();
+        self.mode = Mode::Idle;
+        self.page = page;
+        self.focus = Some(Focus::Window);
+    }
+
+    pub fn search(&mut self, query: &str) {
+        self.store();
+        self.query = query.into();
+        self.page = Page::Accounts;
+    }
+
+    /// A click on the signed-in account selects nothing, because there is nothing to switch.
+    pub fn pick(&mut self, id: &str) {
+        if self.working() || self.asking() {
+            return;
+        }
+        if self.store() {
+            self.focus = Some(Focus::Window);
+        }
+        self.picked = (!self.is_active(id)).then(|| id.into());
+    }
+
+    /// Selects the next account, or the one before. The signed-in one is left out.
+    pub fn pick_next(&mut self, forward: bool) {
+        if !self.idle() || self.page != Page::Accounts {
+            return;
+        }
+        let Some(launcher) = self.launcher() else {
+            return;
+        };
+        let mut others = launcher.found(&self.query);
+        others.retain(|account| !launcher.is_active(account));
+        if others.is_empty() {
+            return;
+        }
+        let last = others.len() - 1;
+        let at = others
+            .iter()
+            .position(|a| Some(a.id.as_str()) == self.picked.as_deref());
+        let next = match (at, forward) {
+            (Some(at), true) if at < last => at + 1,
+            (Some(at), false) if at > 0 => at - 1,
+            (_, true) => 0,
+            (_, false) => last,
+        };
+        let id = others[next].id.clone();
+        self.focus = Some(Focus::Row(id.clone()));
+        self.picked = Some(id);
+    }
+
+    // The jobs.
+
+    /// Enter and the main button.
+    pub fn switch_to_picked(&mut self) {
+        if let Some(id) = self.picked.clone()
+            && self.page == Page::Accounts
+        {
+            self.switch(&id);
+        }
+    }
+
+    pub fn switch(&mut self, id: &str) {
+        if self.working() || self.asking() || self.is_active(id) {
+            return;
+        }
+        self.store();
+        if let Some(task) = self.task_for(id) {
+            self.start(task, Answers::default());
+        }
+    }
+
+    fn task_for(&self, id: &str) -> Option<Task> {
+        let launcher = self.launcher()?;
+        let life = launcher.life(launcher.account(id)?, self.backend.clock().now());
+        Some(if life == Life::Ended {
+            Task::SignIn(id.into())
+        } else {
+            Task::Switch(id.into())
+        })
+    }
+
+    pub fn add(&mut self) {
+        if self.idle() && self.launcher().is_some() {
+            self.start(Task::Add, Answers::default());
+        }
+    }
+
+    pub fn renew(&mut self) {
+        let Some(launcher) = self.launcher().filter(|_| self.idle()) else {
+            return;
+        };
+        let due = launcher.renewable(self.backend.clock().now());
+        let due: Vec<_> = due.into_iter().map(|a| a.id.clone()).collect();
+        if !due.is_empty() {
+            self.start(Task::Renew(due), Answers::default());
+        }
+    }
+
+    pub fn update(&mut self) {
+        if self.idle() {
+            self.page = Page::Accounts;
+            self.note = Some(texts::NO_UPDATES_YET.into());
+        }
+    }
+
+    fn start(&mut self, task: Task, answers: Answers) {
+        let job = Job {
+            launcher: self.open.clone(),
+            task,
+            answers,
+        };
+        self.page = Page::Accounts;
+        self.note = None;
+        self.focus = Some(Focus::Window);
+        self.mode = Mode::Working(Box::new(Working {
+            talk: self.worker.send(job.clone()),
+            job,
+            step: None,
+            account: None,
+            lit: 0,
+            lit_before: 0,
+            since: Instant::now(),
+            from: self.launcher().and_then(|l| l.signed_in.clone()),
+        }));
+    }
+
+    pub fn wish(&mut self, wish: Wish) {
+        if let Mode::Working(working) = &self.mode {
+            working.talk.wish(wish);
+        }
+    }
+
+    pub fn report(&mut self, report: Report) {
+        self.content = self.backend.content();
+        let Mode::Working(working) = &mut self.mode else {
+            return;
+        };
+        match report {
+            Report::Account(id) => working.account = Some(id),
+            Report::Step(step) => {
+                let waited = working.waits();
+                if let Some(launcher) = self.content.launcher(&self.open) {
+                    working.reach(step, launcher);
+                }
+                if waited && !working.waits() {
+                    self.focus = Some(Focus::Window);
+                }
+            }
+            Report::Ended(ended) => {
+                if let Mode::Working(working) = std::mem::replace(&mut self.mode, Mode::Idle) {
+                    self.focus = Some(Focus::Window);
+                    self.end(*working, ended);
+                }
+            }
+        }
+    }
+
+    fn end(&mut self, working: Working, ended: Result<Done>) {
+        let Some(launcher) = self.launcher() else {
+            return;
+        };
+        let name = |id: &str| launcher.account(id).map(Account::shown_name);
+        match ended {
+            Ok(Done::Switched(confirmation)) => {
+                let seconds = working.seconds();
+                self.note = Some(texts::switched(launcher, confirmation, &seconds));
+                // Going back to the last account is the most likely next step.
+                self.picked = working.from;
+            }
+            Ok(Done::Added(id)) => {
+                self.picked = working.from.filter(|from| *from != id);
+                self.open_draft(&id, true);
+            }
+            Ok(Done::Renewed {
+                until,
+                renewed,
+                failed,
+            }) => {
+                let failed: Vec<_> = failed.iter().filter_map(|id| name(id)).collect();
+                let until = self.backend.clock().utc_to_local(until).date();
+                self.note = Some(texts::renewed(
+                    &launcher.name,
+                    renewed.len(),
+                    until,
+                    &failed,
+                ));
+            }
+            Err(Error::Cancelled) => {
+                let active = working.from.as_deref().and_then(name);
+                self.note = Some(texts::cancelled(&working.job.task, active));
+            }
+            Err(Error::Problem(problem)) => self.stop(problem, working.job),
+            // The log has the details.
+            Err(Error::System { .. } | Error::Unexpected(_)) => {
+                self.stop(Problem::SwitchFailed, working.job);
+            }
+        }
+    }
+
+    // Questions and problems.
+
+    fn ask(&mut self, asking: Asking) {
+        self.mode = Mode::Asking(Box::new(asking));
+        self.focus = Some(Focus::Answer);
+    }
+
+    /// Shows the problem that has stopped a job.
+    pub fn stop(&mut self, problem: Problem, job: Job) {
+        self.ask(Asking::Stopped(problem, job));
+    }
+
+    /// The left button, or the only one. It changes nothing.
+    pub fn no(&mut self) {
+        let Mode::Asking(asking) = std::mem::replace(&mut self.mode, Mode::Idle) else {
+            return;
+        };
+        self.focus = Some(Focus::Window);
+        match *asking {
+            Asking::BadPicture(draft) => {
+                self.mode = Mode::Editing(draft);
+                self.focus = Some(Focus::Label);
+            }
+            Asking::Stopped(Problem::DataFromNewerVersion, _) => self.quits = true,
+            Asking::Remove(_) | Asking::Stopped(..) => {}
+        }
+    }
+
+    pub fn yes(&mut self) {
+        let Mode::Asking(asking) = std::mem::replace(&mut self.mode, Mode::Idle) else {
+            return;
+        };
+        self.focus = Some(Focus::Window);
+        match *asking {
+            Asking::Remove(id) => self.remove(&id),
+            Asking::BadPicture(_) => {}
+            Asking::Stopped(problem, mut job) => {
+                let signs_in = matches!(
+                    problem,
+                    Problem::LoginUnusable | Problem::AccountUnknownToWindows
+                );
+                if let (true, Task::Switch(id)) = (signs_in, &job.task) {
+                    job.task = Task::SignIn(id.clone());
+                }
+                job.answers.agree(problem);
+                self.start(job.task, job.answers);
+            }
+        }
+    }
+
+    // Label, picture and removal.
+
+    /// Opens the editor for the given account, or for the selected one, or for the signed-in one.
+    pub fn edit(&mut self, id: &str) {
+        if self.working() || self.asking() || self.page != Page::Accounts {
+            return;
+        }
+        self.store();
+        let signed_in = self.launcher().and_then(|l| l.signed_in.clone());
+        let given = (!id.is_empty()).then(|| id.to_owned());
+        if let Some(id) = given.or_else(|| self.picked.clone()).or(signed_in) {
+            if !self.is_active(&id) {
+                self.picked = Some(id.clone());
+            }
+            self.open_draft(&id, false);
+        }
+    }
+
+    fn open_draft(&mut self, id: &str, fresh: bool) {
+        let Some(account) = self.account(id) else {
+            return;
+        };
+        self.mode = Mode::Editing(Draft {
+            account: id.into(),
+            label: account.shown_name().into(),
+            own_picture: account.own_picture.clone(),
+            fresh,
+        });
+        self.focus = Some(Focus::Label);
+    }
+
+    pub fn type_label(&mut self, label: &str) {
+        if let Mode::Editing(draft) = &mut self.mode {
+            draft.label = label.chars().take(LABEL).collect();
+        }
+    }
+
+    pub fn use_picture(&mut self, file: &[u8]) {
+        let Mode::Editing(draft) = &mut self.mode else {
+            return;
+        };
+        match Picture::from_file(file) {
+            Ok(picture) => draft.own_picture = Some(picture),
+            Err(_) => {
+                let draft = draft.clone();
+                self.ask(Asking::BadPicture(draft));
+            }
+        }
+    }
+
+    pub fn use_launchers_picture(&mut self) {
+        if let Mode::Editing(draft) = &mut self.mode {
+            draft.own_picture = None;
+            self.focus = Some(Focus::Label);
+        }
+    }
+
+    pub fn save(&mut self) {
+        if let Mode::Editing(draft) = &self.mode {
+            self.focus = Some(Focus::Row(draft.account.clone()));
+            self.store();
+        }
+    }
+
+    pub fn cancel_edit(&mut self) {
+        if let Mode::Editing(draft) = &self.mode {
+            self.focus = Some(Focus::Row(draft.account.clone()));
+            self.mode = Mode::Idle;
+        }
+    }
+
+    /// Keeps what was typed, the way renaming a file does. Says whether there was something to keep.
+    fn store(&mut self) -> bool {
+        let Mode::Editing(draft) = &self.mode else {
+            return false;
+        };
+        let draft = draft.clone();
+        self.mode = Mode::Idle;
+        let Some(account) = self.account(&draft.account) else {
+            return false;
+        };
+        let label = draft.label.trim();
+        let label = (!label.is_empty() && label != account.name).then(|| label.to_owned());
+        let address = self.address(&draft.account);
+        let saved = self.backend.relabel(&address, label, draft.own_picture);
+        self.content = self.backend.content();
+        if saved.is_err() {
+            self.note = Some(texts::NOT_SAVED.into());
+        }
+        true
+    }
+
+    /// Asks before the account in the editor is removed.
+    pub fn ask_to_remove(&mut self) {
+        if let Mode::Editing(draft) = &self.mode {
+            let id = draft.account.clone();
+            if !self.is_active(&id) {
+                self.ask(Asking::Remove(id));
+            }
+        }
+    }
+
+    fn remove(&mut self, id: &str) {
+        let Some(name) = self.account(id).map(|a| a.shown_name().to_owned()) else {
+            return;
+        };
+        let removed = self.backend.remove(&self.address(id));
+        self.content = self.backend.content();
+        self.note = Some(match removed {
+            Ok(()) => texts::removed(&name),
+            Err(_) => texts::NOT_SAVED.into(),
+        });
+        self.picked = self.launcher().and_then(Launcher::first_choice);
+    }
+
+    fn address(&self, account: &str) -> Address {
+        Address {
+            launcher: self.open.clone(),
+            account: account.into(),
+        }
+    }
+
+    /// Shows a problem as if it had stopped a switch to the selected account.
+    #[cfg(feature = "demo")]
+    pub fn show(&mut self, problem: Problem) {
+        if self.working() {
+            return;
+        }
+        self.mode = Mode::Idle;
+        let target = self.picked.clone().and_then(|id| self.task_for(&id));
+        let job = Job {
+            launcher: self.open.clone(),
+            task: target.unwrap_or(Task::Add),
+            answers: Answers::default(),
+        };
+        self.page = Page::Accounts;
+        self.stop(problem, job);
+    }
+}
+
+#[cfg(all(test, feature = "demo"))]
+mod tests {
+    use std::time::Duration;
+
+    use raswitcher_core::launcher::Confirmation;
+
+    use super::*;
+    use crate::demo::Demo;
+
+    struct Test {
+        desk: Desk,
+        reports: mpsc::Receiver<Report>,
+    }
+
+    /// The accounts of the mockup and jobs that take no time.
+    fn quick() -> Test {
+        with(Demo::mockup().with_second(Duration::ZERO))
+    }
+
+    fn with(backend: impl Backend + 'static) -> Test {
+        let (sender, reports) = mpsc::channel();
+        let desk = Desk::new(Arc::new(backend), sender, || {});
+        Test { desk, reports }
+    }
+
+    impl Test {
+        /// Takes reports until the job has reached this point.
+        fn until(&mut self, reached: impl Fn(&Desk) -> bool) {
+            while !reached(&self.desk) {
+                let report = self.reports.recv_timeout(Duration::from_secs(10));
+                self.desk.report(report.expect("the job goes on"));
+            }
+        }
+
+        fn finish(&mut self) {
+            self.until(|desk| !desk.working());
+        }
+
+        fn note(&self) -> &str {
+            self.desk.note.as_deref().unwrap_or_default()
+        }
+
+        fn signed_in(&self) -> &str {
+            let launcher = self.desk.launcher().unwrap();
+            launcher.signed_in.as_deref().unwrap_or_default()
+        }
+
+        fn draft(&self) -> &Draft {
+            match &self.desk.mode {
+                Mode::Editing(draft) => draft,
+                _ => panic!("the editor is closed"),
+            }
+        }
+
+        fn name(&self, id: &str) -> &str {
+            self.desk.account(id).unwrap().shown_name()
+        }
+
+        fn waits(&self) -> bool {
+            matches!(&self.desk.mode, Mode::Working(working) if working.waits())
+        }
+    }
+
+    #[test]
+    fn a_switch_selects_the_account_it_came_from() {
+        let mut test = quick();
+        test.desk.pick("night");
+        test.desk.switch_to_picked();
+        assert_eq!(test.signed_in(), "grizzly");
+        test.finish();
+        assert_eq!(test.signed_in(), "night");
+        assert_eq!(test.desk.picked.as_deref(), Some("grizzly"));
+        assert!(test.note().starts_with("Signed in to Steam in 0."));
+    }
+
+    #[test]
+    fn every_kind_of_launcher_can_switch_and_add() {
+        for launcher in ["steam", "epic", "riot", "xbox", "store"] {
+            let mut test = quick();
+            test.desk.open_launcher(launcher);
+            let before = test.signed_in().to_owned();
+            test.desk.switch_to_picked();
+            test.finish();
+            assert_ne!(test.signed_in(), before, "{launcher}");
+
+            test.desk.add();
+            test.until(Desk::waits_or_done);
+            test.desk.wish(Wish::SignedIn);
+            test.finish();
+            assert!(test.draft().fresh, "{launcher}");
+            assert_eq!(test.signed_in(), test.draft().account);
+        }
+    }
+
+    #[test]
+    fn cancel_ends_a_sign_in_and_changes_nothing() {
+        let slow = Duration::from_millis(100);
+        let mut test = with(Demo::mockup().with_second(slow));
+        test.desk.pick("old");
+        test.desk.switch_to_picked();
+        test.until(Desk::waits_or_done);
+        assert!(test.waits());
+        test.desk.wish(Wish::Cancel);
+        test.finish();
+        assert_eq!(test.signed_in(), "grizzly");
+        assert_eq!(
+            test.note(),
+            "Cancelled. You are signed in as Grizzly again."
+        );
+
+        test.desk.add();
+        test.until(Desk::waits_or_done);
+        test.desk.wish(Wish::Cancel);
+        test.finish();
+        assert_eq!(test.note(), "No account was added.");
+    }
+
+    #[test]
+    fn a_sign_in_that_is_not_done_yet_goes_on() {
+        let mut test = with(Demo::mockup().with_second(Duration::from_millis(100)));
+        test.desk.open_launcher("epic");
+        test.desk.add();
+        test.until(Desk::waits_or_done);
+        test.desk.wish(Wish::SignedIn);
+        let told = |desk: &Desk| matches!(&desk.mode, Mode::Working(w) if w.step == Some(Step::NoLoginYet));
+        test.until(told);
+        assert!(test.waits());
+        test.desk.wish(Wish::Cancel);
+        test.finish();
+    }
+
+    #[test]
+    fn renew_gives_every_due_login_a_new_date() {
+        let mut test = quick();
+        test.desk.renew();
+        test.finish();
+        assert!(
+            test.note()
+                .starts_with("2 logins renewed. They last until ")
+        );
+        let launcher = test.desk.launcher().unwrap();
+        assert!(
+            launcher
+                .renewable(test.desk.backend.clock().now())
+                .is_empty()
+        );
+        assert_eq!(test.signed_in(), "grizzly");
+    }
+
+    #[test]
+    fn nothing_else_begins_during_a_job() {
+        let mut test = with(Demo::mockup().with_second(Duration::from_millis(100)));
+        test.desk.switch_to_picked();
+        test.desk.open_launcher("epic");
+        test.desk.open_page(Page::Stats);
+        test.desk.pick("night");
+        test.desk.pick_next(true);
+        test.desk.edit("night");
+        test.desk.renew();
+        test.desk.add();
+        assert_eq!(test.desk.open, "steam");
+        assert_eq!(test.desk.picked.as_deref(), Some("jelly"));
+        test.finish();
+        assert_eq!(test.signed_in(), "jelly");
+        assert_eq!(test.desk.page, Page::Accounts);
+    }
+
+    #[test]
+    fn yes_sends_the_same_job_again_with_the_answer() {
+        let mut test = quick();
+        test.desk.show(Problem::GameRuns);
+        test.desk.yes();
+        let Mode::Working(working) = &test.desk.mode else {
+            panic!("no job")
+        };
+        assert_eq!(working.job.task, Task::Switch("jelly".into()));
+        assert!(working.job.answers.ask(Problem::GameRuns).is_ok());
+        test.finish();
+
+        test.desk.show(Problem::LoginUnusable);
+        test.desk.yes();
+        let Mode::Working(working) = &test.desk.mode else {
+            panic!("no job")
+        };
+        assert_eq!(working.job.task, Task::SignIn("grizzly".into()));
+    }
+
+    #[test]
+    fn no_leaves_everything_as_it_is() {
+        for problem in crate::demo::problems() {
+            let mut test = quick();
+            let before = test.desk.content.clone();
+            let quits = problem == Problem::DataFromNewerVersion;
+            test.desk.show(problem);
+            test.desk.no();
+            assert!(test.desk.idle());
+            assert!(test.desk.content == before);
+            assert_eq!(test.desk.quits, quits);
+        }
+    }
+
+    #[test]
+    fn the_arrows_leave_out_the_signed_in_account_and_go_around() {
+        let mut test = quick();
+        test.desk.open_launcher("epic");
+        let mut picked = vec![];
+        for forward in [true, true, false, false] {
+            test.desk.pick_next(forward);
+            picked.push(test.desk.picked.clone().unwrap());
+        }
+        assert_eq!(picked, ["e3", "e2", "e3", "e2"]);
+        test.desk.search("grizzly");
+        test.desk.pick_next(true);
+        assert_eq!(test.desk.picked.as_deref(), Some("e3"));
+    }
+
+    #[test]
+    fn what_was_typed_stays_after_a_click_elsewhere() {
+        let mut test = quick();
+        test.desk.edit("night");
+        test.desk.type_label("  Moon ");
+        test.desk.pick("tiger");
+        assert_eq!(test.name("night"), "Moon");
+        assert_eq!(test.desk.picked.as_deref(), Some("tiger"));
+
+        test.desk.edit("night");
+        test.desk.type_label("Sun");
+        test.desk.cancel_edit();
+        assert_eq!(test.name("night"), "Moon");
+        assert_eq!(test.desk.focus, Some(Focus::Row("night".into())));
+    }
+
+    #[test]
+    fn an_empty_label_brings_back_the_launchers_name() {
+        for label in ["", "  ", "Buick58"] {
+            let mut test = quick();
+            test.desk.edit("garage");
+            test.desk.type_label(label);
+            test.desk.save();
+            assert_eq!(test.desk.account("garage").unwrap().label, None);
+        }
+        let mut test = quick();
+        test.desk.edit("garage");
+        test.desk.type_label(&"é".repeat(60));
+        assert_eq!(test.draft().label.chars().count(), LABEL);
+    }
+
+    #[test]
+    fn a_bad_picture_does_not_lose_the_label() {
+        let mut test = quick();
+        test.desk.edit("night");
+        test.desk.type_label("Moon");
+        test.desk.use_picture(b"no picture");
+        assert!(test.desk.asking());
+        test.desk.no();
+        assert_eq!(test.draft().label, "Moon");
+
+        let file = test.desk.backend.choose_picture().unwrap();
+        test.desk.use_picture(&file);
+        test.desk.save();
+        assert!(test.desk.account("night").unwrap().own_picture.is_some());
+        test.desk.edit("night");
+        test.desk.use_launchers_picture();
+        test.desk.save();
+        assert!(test.desk.account("night").unwrap().own_picture.is_none());
+    }
+
+    #[test]
+    fn only_an_account_that_is_not_signed_in_can_be_removed() {
+        let mut test = quick();
+        test.desk.edit("grizzly");
+        test.desk.ask_to_remove();
+        assert_eq!(test.draft().account, "grizzly");
+
+        test.desk.edit("jelly");
+        test.desk.ask_to_remove();
+        test.desk.yes();
+        assert!(test.desk.account("jelly").is_none());
+        assert_eq!(test.note(), "Jellyfish was removed.");
+        assert_eq!(test.desk.picked.as_deref(), Some("night"));
+    }
+
+    /// Runs like the demo, but every job crashes or ends in an error of the system.
+    struct Broken(Demo, bool);
+
+    impl Backend for Broken {
+        fn clock(&self) -> &dyn raswitcher_core::os::Clock {
+            self.0.clock()
+        }
+        fn content(&self) -> Content {
+            self.0.content()
+        }
+        fn relabel(&self, _: &Address, _: Option<String>, _: Option<Picture>) -> Result<()> {
+            Err(Problem::AccountListUnreadable.into())
+        }
+        fn remove(&self, _: &Address) -> Result<()> {
+            Err(Problem::AccountListUnreadable.into())
+        }
+        fn choose_picture(&self) -> Option<Vec<u8>> {
+            None
+        }
+        fn run(&self, _: &Job, _: &Talk) -> Result<Done> {
+            assert!(!self.1, "a job that crashes");
+            Err(raswitcher_core::error::Error::unexpected("something else"))
+        }
+    }
+
+    #[test]
+    fn a_job_that_crashes_or_fails_is_told() {
+        for crashes in [true, false] {
+            let mut test = with(Broken(Demo::mockup(), crashes));
+            for _ in 0..2 {
+                test.desk.switch_to_picked();
+                test.finish();
+                assert!(matches!(
+                    &test.desk.mode,
+                    Mode::Asking(asking)
+                        if matches!(**asking, Asking::Stopped(Problem::SwitchFailed, _))
+                ));
+                test.desk.no();
+            }
+            test.desk.edit("night");
+            test.desk.type_label("Moon");
+            test.desk.save();
+            assert_eq!(test.note(), texts::NOT_SAVED);
+        }
+    }
+
+    #[test]
+    fn a_switch_that_is_not_confirmed_says_so() {
+        let mut test = quick();
+        test.desk.switch_to_picked();
+        while test
+            .reports
+            .recv_timeout(Duration::from_secs(10))
+            .is_ok_and(|report| !matches!(report, Report::Ended(_)))
+        {}
+        let done = Done::Switched(Confirmation::NotConfirmed);
+        test.desk.report(Report::Ended(Ok(done)));
+        assert_eq!(
+            test.note(),
+            "Steam is still starting. The account is not confirmed yet."
+        );
+    }
+
+    impl Desk {
+        fn waits_or_done(&self) -> bool {
+            !matches!(&self.mode, Mode::Working(working) if !working.waits())
+        }
+    }
+}

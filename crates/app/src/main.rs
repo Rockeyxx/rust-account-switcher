@@ -1,16 +1,16 @@
 #![cfg_attr(windows, windows_subsystem = "windows")]
 
-use raswitcher::{views::Content, window::Window};
-
 fn main() -> Result<(), slint::PlatformError> {
-    Window::new(content())?.run()
-}
-
-/// Real accounts follow in step 2 of the design. Until then only the demo has any.
-fn content() -> Content {
     #[cfg(feature = "demo")]
     if std::env::args().any(|option| option == "--demo") {
-        return raswitcher::demo::accounts();
+        use raswitcher::demo::{Demo, show_problems_with_f9};
+        let demo = Demo::accounts().with_variables();
+        let window = raswitcher::window::Window::new(std::sync::Arc::new(demo))?;
+        show_problems_with_f9(&window);
+        return window.run();
     }
-    Content::default()
+    raswitcher::window::Window::new(std::sync::Arc::new(raswitcher::worker::Nothing(
+        raswitcher::clock::PcClock::new(0),
+    )))?
+    .run()
 }
