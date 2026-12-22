@@ -8,7 +8,7 @@ use raswitcher_core::{
 use time::{Date, macros::format_description};
 
 use crate::{
-    views::{Kind, Launcher, Life},
+    views::{Kind, Launcher, Life, RENEWABLE},
     worker::Task,
 };
 
@@ -174,6 +174,39 @@ pub fn cancelled(task: &Task, active: Option<&str>) -> String {
         (Task::Add, _) => "No account was added.".into(),
         (_, Some(active)) => format!("Cancelled. You are signed in as {active} again."),
         (_, None) => "Cancelled. Nobody is signed in, as before.".into(),
+    }
+}
+
+/// Who gets a warning now, and who is next. `ending` has the shortest login first.
+pub fn warnings(ending: &[(&str, u32)], warn_days: u32) -> String {
+    // Before that, Steam cannot renew a login, so a warning would not help.
+    let warn_days = warn_days.min(RENEWABLE - 1);
+    let due = ending.partition_point(|(_, days)| *days <= warn_days);
+    let (now, later) = ending.split_at(due);
+    let mut text = String::new();
+    if !now.is_empty() {
+        let names: Vec<_> = now.iter().map(|(name, _)| *name).collect();
+        let get = if now.len() == 1 { "gets" } else { "get" };
+        text = format!("{} {get} a warning now.", listed(&names));
+    }
+    if let Some((name, days)) = later.first() {
+        let wait = plural((days - warn_days) as usize, "day");
+        text += &if now.is_empty() {
+            format!("{name} is next, in {wait}.")
+        } else {
+            format!(" {name} follows in {wait}.")
+        };
+    }
+    text
+}
+
+/// "A and B", "A, B and 3 more"
+fn listed(names: &[&str]) -> String {
+    match names {
+        [first, second, rest @ ..] if !rest.is_empty() => {
+            format!("{first}, {second} and {} more", rest.len())
+        }
+        _ => names.join(" and "),
     }
 }
 
@@ -528,6 +561,34 @@ mod tests {
             step(Step::Starting, &Task::Renew(vec![]), names(&steam)),
             "Renewing: opening Steam"
         );
+    }
+
+    #[test]
+    fn the_settings_name_who_gets_a_warning() {
+        let ending = [
+            ("LAN spare", 12),
+            ("Garage sale", 40),
+            ("Pug", 59),
+            ("tiger.exe", 60),
+        ];
+        for (days, text) in [
+            (5, "LAN spare is next, in 7 days."),
+            (
+                20,
+                "LAN spare gets a warning now. Garage sale follows in 20 days.",
+            ),
+            (
+                40,
+                "LAN spare and Garage sale get a warning now. Pug follows in 19 days.",
+            ),
+            (
+                60,
+                "LAN spare, Garage sale and 1 more get a warning now. tiger.exe follows in 1 day.",
+            ),
+        ] {
+            assert_eq!(warnings(&ending, days), text);
+        }
+        assert_eq!(warnings(&[], 20), "");
     }
 
     #[test]

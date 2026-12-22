@@ -43,9 +43,11 @@ impl Hash for Photo {
     }
 }
 
-/// The two places where the window shows a picture: side and corner radius in the mockup's pixels.
+/// The places where the window shows a picture: side and corner radius in the mockup's pixels.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Place {
+    /// On the line of the warning in the settings.
+    Pin,
     Row,
     Display,
 }
@@ -53,6 +55,7 @@ pub enum Place {
 impl Place {
     fn size(self) -> (f32, f32) {
         match self {
+            Self::Pin => (22.0, 4.0),
             Self::Row => (32.0, 5.0),
             Self::Display => (88.0, 6.0),
         }

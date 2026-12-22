@@ -3,7 +3,7 @@
 //!
 //! Actions can follow: `mockup` takes the accounts of the mockup instead of the 30 of the demo,
 //! `size:680x480` sets the size, `launcher:epic`, `pick:night`, `edit:garage`, `type:Main`,
-//! `search:pug` and `page:settings` do what the user does, `problem:0` shows the first problem of
+//! `search:pug`, `page:settings`, `scroll:200` and `warn:off` do what the user does, `problem:0` shows the first problem of
 //! the design's table, and `wait:1.2` lets the jobs run for so many seconds.
 
 use std::{
@@ -18,7 +18,7 @@ use raswitcher::{
     ui::{Page, State},
     window::Window,
 };
-use slint::{ComponentHandle, LogicalSize, platform::WindowEvent};
+use slint::{ComponentHandle, LogicalPosition, LogicalSize, platform::WindowEvent};
 
 type Error = Box<dyn std::error::Error>;
 
@@ -80,6 +80,21 @@ fn act(window: &Window, action: &str) -> Result<(), Error> {
                 settle(window);
             }
         }
+        "scroll" => {
+            let position = LogicalPosition::new(400.0, 400.0);
+            let delta_y = -value.parse::<f32>()?;
+            let event = WindowEvent::PointerScrolled {
+                position,
+                delta_x: 0.0,
+                delta_y,
+            };
+            window.ui().window().dispatch_event(event);
+        }
+        "warn" => change(&|desk| {
+            let mut settings = desk.content.settings.unwrap_or_default();
+            settings.warn = value == "on";
+            desk.change_settings(settings);
+        }),
         "launcher" => change(&|desk| desk.open_launcher(value)),
         "page" => change(&|desk| {
             desk.open_page(match value {
