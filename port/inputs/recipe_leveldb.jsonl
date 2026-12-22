@@ -1,0 +1,416 @@
+{"fn":"PortParseLevelDBReference","args":["leveldb:%AppData%\\discord\\Local Storage\\leveldb:_https://discord.comMultiAccountStore:_state.users.0.id"]}
+{"fn":"PortIsLevelDBReference","args":["leveldb:%AppData%\\discord\\Local Storage\\leveldb:_https://discord.comMultiAccountStore:_state.users.0.id"]}
+{"fn":"PortParseLevelDBReference","args":["leveldb:%AppData%\\discord\\Local Storage\\leveldb:_https://discord.comMultiAccountStore:_state.users.0.avatar"]}
+{"fn":"PortIsLevelDBReference","args":["leveldb:%AppData%\\discord\\Local Storage\\leveldb:_https://discord.comMultiAccountStore:_state.users.0.avatar"]}
+{"fn":"PortParseLevelDBReference","args":["leveldb:%AppData%\\discord\\Local Storage\\leveldb:_https://discord.comMultiAccountStore:_state.users.0.username"]}
+{"fn":"PortIsLevelDBReference","args":["leveldb:%AppData%\\discord\\Local Storage\\leveldb:_https://discord.comMultiAccountStore:_state.users.0.username"]}
+{"fn":"PortParseLevelDBReference","args":["leveldb:%AppData%\\discordcanary\\Local Storage\\leveldb:_https://canary.discord.comMultiAccountStore:_state.users.0.id"]}
+{"fn":"PortIsLevelDBReference","args":["leveldb:%AppData%\\discordcanary\\Local Storage\\leveldb:_https://canary.discord.comMultiAccountStore:_state.users.0.id"]}
+{"fn":"PortParseLevelDBReference","args":["leveldb:%AppData%\\discordcanary\\Local Storage\\leveldb:_https://canary.discord.comMultiAccountStore:_state.users.0.avatar"]}
+{"fn":"PortIsLevelDBReference","args":["leveldb:%AppData%\\discordcanary\\Local Storage\\leveldb:_https://canary.discord.comMultiAccountStore:_state.users.0.avatar"]}
+{"fn":"PortParseLevelDBReference","args":["leveldb:%AppData%\\discordcanary\\Local Storage\\leveldb:_https://canary.discord.comMultiAccountStore:_state.users.0.username"]}
+{"fn":"PortIsLevelDBReference","args":["leveldb:%AppData%\\discordcanary\\Local Storage\\leveldb:_https://canary.discord.comMultiAccountStore:_state.users.0.username"]}
+{"fn":"PortParseLevelDBReference","args":["leveldb:%AppData%\\discordptb\\Local Storage\\leveldb:_https://ptb.discord.comMultiAccountStore:_state.users.0.id"]}
+{"fn":"PortIsLevelDBReference","args":["leveldb:%AppData%\\discordptb\\Local Storage\\leveldb:_https://ptb.discord.comMultiAccountStore:_state.users.0.id"]}
+{"fn":"PortParseLevelDBReference","args":["leveldb:%AppData%\\discordptb\\Local Storage\\leveldb:_https://ptb.discord.comMultiAccountStore:_state.users.0.avatar"]}
+{"fn":"PortIsLevelDBReference","args":["leveldb:%AppData%\\discordptb\\Local Storage\\leveldb:_https://ptb.discord.comMultiAccountStore:_state.users.0.avatar"]}
+{"fn":"PortParseLevelDBReference","args":["leveldb:%AppData%\\discordptb\\Local Storage\\leveldb:_https://ptb.discord.comMultiAccountStore:_state.users.0.username"]}
+{"fn":"PortIsLevelDBReference","args":["leveldb:%AppData%\\discordptb\\Local Storage\\leveldb:_https://ptb.discord.comMultiAccountStore:_state.users.0.username"]}
+{"fn":"PortParseLevelDBReference","args":[""]}
+{"fn":"PortIsLevelDBReference","args":[""]}
+{"fn":"PortParseLevelDBReference","args":["leveldb:"]}
+{"fn":"PortIsLevelDBReference","args":["leveldb:"]}
+{"fn":"PortParseLevelDBReference","args":["leveldb: "]}
+{"fn":"PortIsLevelDBReference","args":["leveldb: "]}
+{"fn":"PortParseLevelDBReference","args":["LEVELDB:C:\\a:b"]}
+{"fn":"PortIsLevelDBReference","args":["LEVELDB:C:\\a:b"]}
+{"fn":"PortParseLevelDBReference","args":[" LevelDB: C:\\a b : key : a.b "]}
+{"fn":"PortIsLevelDBReference","args":[" LevelDB: C:\\a b : key : a.b "]}
+{"fn":"PortParseLevelDBReference","args":["leveldb:/a/b:key"]}
+{"fn":"PortIsLevelDBReference","args":["leveldb:/a/b:key"]}
+{"fn":"PortParseLevelDBReference","args":["leveldb:/a:key:name"]}
+{"fn":"PortIsLevelDBReference","args":["leveldb:/a:key:name"]}
+{"fn":"PortParseLevelDBReference","args":["leveldb:/a:key:na-me"]}
+{"fn":"PortIsLevelDBReference","args":["leveldb:/a:key:na-me"]}
+{"fn":"PortParseLevelDBReference","args":["leveldb:/a:https://x.y:z"]}
+{"fn":"PortIsLevelDBReference","args":["leveldb:/a:https://x.y:z"]}
+{"fn":"PortParseLevelDBReference","args":["leveldb:/a:https://x.y"]}
+{"fn":"PortIsLevelDBReference","args":["leveldb:/a:https://x.y"]}
+{"fn":"PortParseLevelDBReference","args":["leveldb:C:\\a"]}
+{"fn":"PortIsLevelDBReference","args":["leveldb:C:\\a"]}
+{"fn":"PortParseLevelDBReference","args":["leveldb:C:"]}
+{"fn":"PortIsLevelDBReference","args":["leveldb:C:"]}
+{"fn":"PortParseLevelDBReference","args":["leveldb:a:"]}
+{"fn":"PortIsLevelDBReference","args":["leveldb:a:"]}
+{"fn":"PortParseLevelDBReference","args":["leveldb::a"]}
+{"fn":"PortIsLevelDBReference","args":["leveldb::a"]}
+{"fn":"PortParseLevelDBReference","args":["leveldb:a:b"]}
+{"fn":"PortIsLevelDBReference","args":["leveldb:a:b"]}
+{"fn":"PortParseLevelDBReference","args":["leveldb:ab:c"]}
+{"fn":"PortIsLevelDBReference","args":["leveldb:ab:c"]}
+{"fn":"PortParseLevelDBReference","args":["leveldb:ab:c:"]}
+{"fn":"PortIsLevelDBReference","args":["leveldb:ab:c:"]}
+{"fn":"PortParseLevelDBReference","args":["leveldb:ab::c"]}
+{"fn":"PortIsLevelDBReference","args":["leveldb:ab::c"]}
+{"fn":"PortParseLevelDBReference","args":["leveldb:ab::"]}
+{"fn":"PortIsLevelDBReference","args":["leveldb:ab::"]}
+{"fn":"PortParseLevelDBReference","args":["leveldb:ab:c:d:e.f"]}
+{"fn":"PortIsLevelDBReference","args":["leveldb:ab:c:d:e.f"]}
+{"fn":"PortParseLevelDBReference","args":["leveldb:ab:c:list[0]"]}
+{"fn":"PortIsLevelDBReference","args":["leveldb:ab:c:list[0]"]}
+{"fn":"PortParseLevelDBReference","args":["leveldb:ab:c:1a"]}
+{"fn":"PortIsLevelDBReference","args":["leveldb:ab:c:1a"]}
+{"fn":"PortParseLevelDBReference","args":["leveldb:ab:c:_a1"]}
+{"fn":"PortIsLevelDBReference","args":["leveldb:ab:c:_a1"]}
+{"fn":"PortParseLevelDBReference","args":["leveldb:ab:c:ü"]}
+{"fn":"PortIsLevelDBReference","args":["leveldb:ab:c:ü"]}
+{"fn":"PortParseLevelDBReference","args":["leveldb:ü:日本:a"]}
+{"fn":"PortIsLevelDBReference","args":["leveldb:ü:日本:a"]}
+{"fn":"PortParseLevelDBReference","args":["leveldb:ü:ab:a"]}
+{"fn":"PortIsLevelDBReference","args":["leveldb:ü:ab:a"]}
+{"fn":"PortParseLevelDBReference","args":["xleveldb:a:b"]}
+{"fn":"PortIsLevelDBReference","args":["xleveldb:a:b"]}
+{"fn":"PortParseLevelDBReference","args":["leveldb"]}
+{"fn":"PortIsLevelDBReference","args":["leveldb"]}
+{"fn":"PortParseLevelDBReference","args":["leveldb:ab:c\\d.e"]}
+{"fn":"PortIsLevelDBReference","args":["leveldb:ab:c\\d.e"]}
+{"fn":"PortParseLevelDBReference","args":["leveldb:ab:c:d\\e.f"]}
+{"fn":"PortIsLevelDBReference","args":["leveldb:ab:c:d\\e.f"]}
+{"fn":"PortParseLevelDBReference","args":["leveldb:ab : :c"]}
+{"fn":"PortIsLevelDBReference","args":["leveldb:ab : :c"]}
+{"fn":"PortLooksLikeGJSONPath","args":[""]}
+{"fn":"PortLooksLikeGJSONPath","args":["."]}
+{"fn":"PortLooksLikeGJSONPath","args":["["]}
+{"fn":"PortLooksLikeGJSONPath","args":["a"]}
+{"fn":"PortLooksLikeGJSONPath","args":["_"]}
+{"fn":"PortLooksLikeGJSONPath","args":["1"]}
+{"fn":"PortLooksLikeGJSONPath","args":["a1"]}
+{"fn":"PortLooksLikeGJSONPath","args":["a-b"]}
+{"fn":"PortLooksLikeGJSONPath","args":["a/b.c"]}
+{"fn":"PortLooksLikeGJSONPath","args":["a\\b.c"]}
+{"fn":"PortLooksLikeGJSONPath","args":["a b"]}
+{"fn":"PortLooksLikeGJSONPath","args":["ä"]}
+{"fn":"PortLooksLikeGJSONPath","args":["a.b"]}
+{"fn":"PortLooksLikeGJSONPath","args":["0.a"]}
+{"fn":"PortLooksLikeGJSONPath","args":["a\n"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[[],"_https://discord.comMultiAccountStore"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[[],"_https://discord.com\u0000\u0001MultiAccountStore"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[[],"a"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[[],"ab"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[[],"AB"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[[],"x/y"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[[],"x\\y"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[[],"ünï"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[[],"b"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[[],"\u0000"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[[],"none"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[[],"a b"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[[],"zza"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[[],"multiaccountstore"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["a"],"_https://discord.comMultiAccountStore"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["a"],"_https://discord.com\u0000\u0001MultiAccountStore"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["a"],"a"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["a"],"ab"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["a"],"AB"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["a"],"x/y"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["a"],"x\\y"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["a"],"ünï"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["a"],"b"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["a"],"\u0000"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["a"],"none"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["a"],"a b"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["a"],"zza"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["a"],"multiaccountstore"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["_https://discord.com\u0000\u0001MultiAccountStore"],"_https://discord.comMultiAccountStore"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["_https://discord.com\u0000\u0001MultiAccountStore"],"_https://discord.com\u0000\u0001MultiAccountStore"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["_https://discord.com\u0000\u0001MultiAccountStore"],"a"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["_https://discord.com\u0000\u0001MultiAccountStore"],"ab"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["_https://discord.com\u0000\u0001MultiAccountStore"],"AB"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["_https://discord.com\u0000\u0001MultiAccountStore"],"x/y"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["_https://discord.com\u0000\u0001MultiAccountStore"],"x\\y"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["_https://discord.com\u0000\u0001MultiAccountStore"],"ünï"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["_https://discord.com\u0000\u0001MultiAccountStore"],"b"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["_https://discord.com\u0000\u0001MultiAccountStore"],"\u0000"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["_https://discord.com\u0000\u0001MultiAccountStore"],"none"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["_https://discord.com\u0000\u0001MultiAccountStore"],"a b"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["_https://discord.com\u0000\u0001MultiAccountStore"],"zza"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["_https://discord.com\u0000\u0001MultiAccountStore"],"multiaccountstore"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["_https://discord.com\u0000\u0001MultiAccountStore","_https://discordapp.com\u0000\u0001MultiAccountStore"],"_https://discord.comMultiAccountStore"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["_https://discord.com\u0000\u0001MultiAccountStore","_https://discordapp.com\u0000\u0001MultiAccountStore"],"_https://discord.com\u0000\u0001MultiAccountStore"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["_https://discord.com\u0000\u0001MultiAccountStore","_https://discordapp.com\u0000\u0001MultiAccountStore"],"a"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["_https://discord.com\u0000\u0001MultiAccountStore","_https://discordapp.com\u0000\u0001MultiAccountStore"],"ab"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["_https://discord.com\u0000\u0001MultiAccountStore","_https://discordapp.com\u0000\u0001MultiAccountStore"],"AB"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["_https://discord.com\u0000\u0001MultiAccountStore","_https://discordapp.com\u0000\u0001MultiAccountStore"],"x/y"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["_https://discord.com\u0000\u0001MultiAccountStore","_https://discordapp.com\u0000\u0001MultiAccountStore"],"x\\y"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["_https://discord.com\u0000\u0001MultiAccountStore","_https://discordapp.com\u0000\u0001MultiAccountStore"],"ünï"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["_https://discord.com\u0000\u0001MultiAccountStore","_https://discordapp.com\u0000\u0001MultiAccountStore"],"b"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["_https://discord.com\u0000\u0001MultiAccountStore","_https://discordapp.com\u0000\u0001MultiAccountStore"],"\u0000"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["_https://discord.com\u0000\u0001MultiAccountStore","_https://discordapp.com\u0000\u0001MultiAccountStore"],"none"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["_https://discord.com\u0000\u0001MultiAccountStore","_https://discordapp.com\u0000\u0001MultiAccountStore"],"a b"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["_https://discord.com\u0000\u0001MultiAccountStore","_https://discordapp.com\u0000\u0001MultiAccountStore"],"zza"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["_https://discord.com\u0000\u0001MultiAccountStore","_https://discordapp.com\u0000\u0001MultiAccountStore"],"multiaccountstore"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["_https://x.y\u0000\u0001OldMultiAccountStoreX","_https://x.y\u0000\u0001multiaccountstore"],"_https://discord.comMultiAccountStore"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["_https://x.y\u0000\u0001OldMultiAccountStoreX","_https://x.y\u0000\u0001multiaccountstore"],"_https://discord.com\u0000\u0001MultiAccountStore"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["_https://x.y\u0000\u0001OldMultiAccountStoreX","_https://x.y\u0000\u0001multiaccountstore"],"a"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["_https://x.y\u0000\u0001OldMultiAccountStoreX","_https://x.y\u0000\u0001multiaccountstore"],"ab"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["_https://x.y\u0000\u0001OldMultiAccountStoreX","_https://x.y\u0000\u0001multiaccountstore"],"AB"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["_https://x.y\u0000\u0001OldMultiAccountStoreX","_https://x.y\u0000\u0001multiaccountstore"],"x/y"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["_https://x.y\u0000\u0001OldMultiAccountStoreX","_https://x.y\u0000\u0001multiaccountstore"],"x\\y"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["_https://x.y\u0000\u0001OldMultiAccountStoreX","_https://x.y\u0000\u0001multiaccountstore"],"ünï"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["_https://x.y\u0000\u0001OldMultiAccountStoreX","_https://x.y\u0000\u0001multiaccountstore"],"b"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["_https://x.y\u0000\u0001OldMultiAccountStoreX","_https://x.y\u0000\u0001multiaccountstore"],"\u0000"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["_https://x.y\u0000\u0001OldMultiAccountStoreX","_https://x.y\u0000\u0001multiaccountstore"],"none"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["_https://x.y\u0000\u0001OldMultiAccountStoreX","_https://x.y\u0000\u0001multiaccountstore"],"a b"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["_https://x.y\u0000\u0001OldMultiAccountStoreX","_https://x.y\u0000\u0001multiaccountstore"],"zza"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["_https://x.y\u0000\u0001OldMultiAccountStoreX","_https://x.y\u0000\u0001multiaccountstore"],"multiaccountstore"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["ab","xaby","a\u0000b"],"_https://discord.comMultiAccountStore"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["ab","xaby","a\u0000b"],"_https://discord.com\u0000\u0001MultiAccountStore"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["ab","xaby","a\u0000b"],"a"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["ab","xaby","a\u0000b"],"ab"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["ab","xaby","a\u0000b"],"AB"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["ab","xaby","a\u0000b"],"x/y"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["ab","xaby","a\u0000b"],"x\\y"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["ab","xaby","a\u0000b"],"ünï"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["ab","xaby","a\u0000b"],"b"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["ab","xaby","a\u0000b"],"\u0000"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["ab","xaby","a\u0000b"],"none"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["ab","xaby","a\u0000b"],"a b"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["ab","xaby","a\u0000b"],"zza"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["ab","xaby","a\u0000b"],"multiaccountstore"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["x\\y","x/y/z","x/\u0001y"],"_https://discord.comMultiAccountStore"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["x\\y","x/y/z","x/\u0001y"],"_https://discord.com\u0000\u0001MultiAccountStore"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["x\\y","x/y/z","x/\u0001y"],"a"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["x\\y","x/y/z","x/\u0001y"],"ab"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["x\\y","x/y/z","x/\u0001y"],"AB"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["x\\y","x/y/z","x/\u0001y"],"x/y"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["x\\y","x/y/z","x/\u0001y"],"x\\y"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["x\\y","x/y/z","x/\u0001y"],"ünï"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["x\\y","x/y/z","x/\u0001y"],"b"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["x\\y","x/y/z","x/\u0001y"],"\u0000"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["x\\y","x/y/z","x/\u0001y"],"none"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["x\\y","x/y/z","x/\u0001y"],"a b"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["x\\y","x/y/z","x/\u0001y"],"zza"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["x\\y","x/y/z","x/\u0001y"],"multiaccountstore"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["ü","Ünï","\u0000ünï"],"_https://discord.comMultiAccountStore"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["ü","Ünï","\u0000ünï"],"_https://discord.com\u0000\u0001MultiAccountStore"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["ü","Ünï","\u0000ünï"],"a"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["ü","Ünï","\u0000ünï"],"ab"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["ü","Ünï","\u0000ünï"],"AB"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["ü","Ünï","\u0000ünï"],"x/y"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["ü","Ünï","\u0000ünï"],"x\\y"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["ü","Ünï","\u0000ünï"],"ünï"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["ü","Ünï","\u0000ünï"],"b"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["ü","Ünï","\u0000ünï"],"\u0000"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["ü","Ünï","\u0000ünï"],"none"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["ü","Ünï","\u0000ünï"],"a b"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["ü","Ünï","\u0000ünï"],"zza"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["ü","Ünï","\u0000ünï"],"multiaccountstore"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["AB\u0000","abc"],"_https://discord.comMultiAccountStore"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["AB\u0000","abc"],"_https://discord.com\u0000\u0001MultiAccountStore"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["AB\u0000","abc"],"a"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["AB\u0000","abc"],"ab"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["AB\u0000","abc"],"AB"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["AB\u0000","abc"],"x/y"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["AB\u0000","abc"],"x\\y"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["AB\u0000","abc"],"ünï"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["AB\u0000","abc"],"b"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["AB\u0000","abc"],"\u0000"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["AB\u0000","abc"],"none"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["AB\u0000","abc"],"a b"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["AB\u0000","abc"],"zza"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["AB\u0000","abc"],"multiaccountstore"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["\u0000","\u0001\u0002"],"_https://discord.comMultiAccountStore"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["\u0000","\u0001\u0002"],"_https://discord.com\u0000\u0001MultiAccountStore"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["\u0000","\u0001\u0002"],"a"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["\u0000","\u0001\u0002"],"ab"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["\u0000","\u0001\u0002"],"AB"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["\u0000","\u0001\u0002"],"x/y"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["\u0000","\u0001\u0002"],"x\\y"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["\u0000","\u0001\u0002"],"ünï"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["\u0000","\u0001\u0002"],"b"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["\u0000","\u0001\u0002"],"\u0000"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["\u0000","\u0001\u0002"],"none"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["\u0000","\u0001\u0002"],"a b"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["\u0000","\u0001\u0002"],"zza"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["\u0000","\u0001\u0002"],"multiaccountstore"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["ab","a\u001fb","a b"],"_https://discord.comMultiAccountStore"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["ab","a\u001fb","a b"],"_https://discord.com\u0000\u0001MultiAccountStore"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["ab","a\u001fb","a b"],"a"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["ab","a\u001fb","a b"],"ab"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["ab","a\u001fb","a b"],"AB"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["ab","a\u001fb","a b"],"x/y"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["ab","a\u001fb","a b"],"x\\y"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["ab","a\u001fb","a b"],"ünï"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["ab","a\u001fb","a b"],"b"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["ab","a\u001fb","a b"],"\u0000"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["ab","a\u001fb","a b"],"none"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["ab","a\u001fb","a b"],"a b"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["ab","a\u001fb","a b"],"zza"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["ab","a\u001fb","a b"],"multiaccountstore"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["zz\u0000a","yy\u0000a"],"_https://discord.comMultiAccountStore"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["zz\u0000a","yy\u0000a"],"_https://discord.com\u0000\u0001MultiAccountStore"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["zz\u0000a","yy\u0000a"],"a"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["zz\u0000a","yy\u0000a"],"ab"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["zz\u0000a","yy\u0000a"],"AB"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["zz\u0000a","yy\u0000a"],"x/y"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["zz\u0000a","yy\u0000a"],"x\\y"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["zz\u0000a","yy\u0000a"],"ünï"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["zz\u0000a","yy\u0000a"],"b"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["zz\u0000a","yy\u0000a"],"\u0000"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["zz\u0000a","yy\u0000a"],"none"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["zz\u0000a","yy\u0000a"],"a b"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["zz\u0000a","yy\u0000a"],"zza"]}
+{"fn":"PortFindCompatibleLevelDBKey","args":[["zz\u0000a","yy\u0000a"],"multiaccountstore"]}
+{"fn":"PortNormalizeLevelDBKey","args":[""]}
+{"fn":"PortNormalizeLevelDBKey","args":["_https://discord.com\u0000\u0001MultiAccountStore"]}
+{"fn":"PortNormalizeLevelDBKey","args":["\u0000\u0001\u001f "]}
+{"fn":"PortNormalizeLevelDBKey","args":["a\\b/c"]}
+{"fn":"PortNormalizeLevelDBKey","args":["ü"]}
+{"fn":"PortNormalizeLevelDBKey","args":["\t\n"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/leveldb"],"leveldb:{root}/db:_https://discord.comMultiAccountStore:_state.users.0.id"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/leveldb"],"leveldb:{root}/db:_https://discord.comMultiAccountStore:_state.users.0.avatar"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/leveldb"],"leveldb:{root}/db:_https://discord.comMultiAccountStore:_state.users.0.username"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/leveldb"],"leveldb:{root}/db:_https://canary.discord.comMultiAccountStore:_state.users.0.id"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/leveldb"],"leveldb:{root}/db:_https://canary.discord.comMultiAccountStore:_state.users.0.avatar"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/leveldb"],"leveldb:{root}/db:_https://canary.discord.comMultiAccountStore:_state.users.0.username"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/leveldb"],"leveldb:{root}/db:_https://ptb.discord.comMultiAccountStore:_state.users.0.id"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/leveldb"],"leveldb:{root}/db:_https://ptb.discord.comMultiAccountStore:_state.users.0.avatar"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/leveldb"],"leveldb:{root}/db:_https://ptb.discord.comMultiAccountStore:_state.users.0.username"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/leveldb"],"leveldb:{root}/db:_https://discord.comMultiAccountStore"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/leveldb"],"leveldb:{root}/db:_https://discord.com\u0000\u0001MultiAccountStore"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/leveldb"],"leveldb:{root}/db:MultiAccountStore:_state.users.1.username"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/leveldb"],"leveldb:{root}/db:MultiAccountStore:_state.users.#"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/leveldb"],"leveldb:{root}/db:MultiAccountStore:_state"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/leveldb"],"leveldb:{root}/db:MultiAccountStore:_version"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/leveldb"],"leveldb:{root}/db:MultiAccountStore:none"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/leveldb"],"leveldb:{root}/db:VERSION"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/leveldb"],"leveldb:{root}/db:VERSION:name"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/leveldb"],"leveldb:{root}/db:Wide"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/leveldb"],"leveldb:{root}/db:Wide:name"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/leveldb"],"leveldb:{root}/db:Signed out"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/leveldb"],"leveldb:{root}/db:META"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/leveldb"],"leveldb:{root}/db:Ünï"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/leveldb"],"leveldb:{root}/db:none"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/leveldb"],"leveldb:{root}/db:SelectedChannelStore0:n"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/leveldb"],"leveldb:{root}/db:SelectedChannelStore899:text"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/leveldb"],"leveldb:{root}/db:_https://discord.comSelectedChannelStore1"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/large"],"leveldb:{root}/db:_https://discord.comMultiAccountStore:_state.users.0.id"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/large"],"leveldb:{root}/db:_https://discord.comMultiAccountStore:_state.users.0.avatar"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/large"],"leveldb:{root}/db:_https://discord.comMultiAccountStore:_state.users.0.username"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/large"],"leveldb:{root}/db:_https://canary.discord.comMultiAccountStore:_state.users.0.id"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/large"],"leveldb:{root}/db:_https://canary.discord.comMultiAccountStore:_state.users.0.avatar"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/large"],"leveldb:{root}/db:_https://canary.discord.comMultiAccountStore:_state.users.0.username"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/large"],"leveldb:{root}/db:_https://ptb.discord.comMultiAccountStore:_state.users.0.id"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/large"],"leveldb:{root}/db:_https://ptb.discord.comMultiAccountStore:_state.users.0.avatar"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/large"],"leveldb:{root}/db:_https://ptb.discord.comMultiAccountStore:_state.users.0.username"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/large"],"leveldb:{root}/db:_https://canary.discord.comMultiAccountStore"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/large"],"leveldb:{root}/db:_https://canary.discord.com\u0000\u0001MultiAccountStore"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/large"],"leveldb:{root}/db:MultiAccountStore:_state.users.1.username"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/large"],"leveldb:{root}/db:MultiAccountStore:_state.users.#"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/large"],"leveldb:{root}/db:MultiAccountStore:_state"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/large"],"leveldb:{root}/db:MultiAccountStore:_version"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/large"],"leveldb:{root}/db:MultiAccountStore:none"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/large"],"leveldb:{root}/db:VERSION"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/large"],"leveldb:{root}/db:VERSION:name"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/large"],"leveldb:{root}/db:Wide"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/large"],"leveldb:{root}/db:Wide:name"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/large"],"leveldb:{root}/db:Signed out"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/large"],"leveldb:{root}/db:META"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/large"],"leveldb:{root}/db:Ünï"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/large"],"leveldb:{root}/db:none"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/large"],"leveldb:{root}/db:SelectedChannelStore0:n"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/large"],"leveldb:{root}/db:SelectedChannelStore899:text"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/large"],"leveldb:{root}/db:_https://canary.discord.comSelectedChannelStore1"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/signed_out"],"leveldb:{root}/db:_https://discord.comMultiAccountStore:_state.users.0.id"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/signed_out"],"leveldb:{root}/db:_https://discord.comMultiAccountStore:_state.users.0.avatar"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/signed_out"],"leveldb:{root}/db:_https://discord.comMultiAccountStore:_state.users.0.username"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/signed_out"],"leveldb:{root}/db:_https://canary.discord.comMultiAccountStore:_state.users.0.id"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/signed_out"],"leveldb:{root}/db:_https://canary.discord.comMultiAccountStore:_state.users.0.avatar"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/signed_out"],"leveldb:{root}/db:_https://canary.discord.comMultiAccountStore:_state.users.0.username"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/signed_out"],"leveldb:{root}/db:_https://ptb.discord.comMultiAccountStore:_state.users.0.id"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/signed_out"],"leveldb:{root}/db:_https://ptb.discord.comMultiAccountStore:_state.users.0.avatar"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/signed_out"],"leveldb:{root}/db:_https://ptb.discord.comMultiAccountStore:_state.users.0.username"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/signed_out"],"leveldb:{root}/db:_https://ptb.discord.comMultiAccountStore"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/signed_out"],"leveldb:{root}/db:_https://ptb.discord.com\u0000\u0001MultiAccountStore"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/signed_out"],"leveldb:{root}/db:MultiAccountStore:_state.users.1.username"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/signed_out"],"leveldb:{root}/db:MultiAccountStore:_state.users.#"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/signed_out"],"leveldb:{root}/db:MultiAccountStore:_state"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/signed_out"],"leveldb:{root}/db:MultiAccountStore:_version"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/signed_out"],"leveldb:{root}/db:MultiAccountStore:none"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/signed_out"],"leveldb:{root}/db:VERSION"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/signed_out"],"leveldb:{root}/db:VERSION:name"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/signed_out"],"leveldb:{root}/db:Wide"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/signed_out"],"leveldb:{root}/db:Wide:name"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/signed_out"],"leveldb:{root}/db:Signed out"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/signed_out"],"leveldb:{root}/db:META"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/signed_out"],"leveldb:{root}/db:Ünï"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/signed_out"],"leveldb:{root}/db:none"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/signed_out"],"leveldb:{root}/db:SelectedChannelStore0:n"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/signed_out"],"leveldb:{root}/db:SelectedChannelStore899:text"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/signed_out"],"leveldb:{root}/db:_https://ptb.discord.comSelectedChannelStore1"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/indexeddb"],"leveldb:{root}/db:_https://discord.comMultiAccountStore:_state.users.0.id"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/indexeddb"],"leveldb:{root}/db:_https://discord.comMultiAccountStore:_state.users.0.avatar"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/indexeddb"],"leveldb:{root}/db:_https://discord.comMultiAccountStore:_state.users.0.username"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/indexeddb"],"leveldb:{root}/db:_https://canary.discord.comMultiAccountStore:_state.users.0.id"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/indexeddb"],"leveldb:{root}/db:_https://canary.discord.comMultiAccountStore:_state.users.0.avatar"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/indexeddb"],"leveldb:{root}/db:_https://canary.discord.comMultiAccountStore:_state.users.0.username"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/indexeddb"],"leveldb:{root}/db:_https://ptb.discord.comMultiAccountStore:_state.users.0.id"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/indexeddb"],"leveldb:{root}/db:_https://ptb.discord.comMultiAccountStore:_state.users.0.avatar"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/indexeddb"],"leveldb:{root}/db:_https://ptb.discord.comMultiAccountStore:_state.users.0.username"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/indexeddb"],"leveldb:{root}/db:_https://discord.comMultiAccountStore"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/indexeddb"],"leveldb:{root}/db:_https://discord.com\u0000\u0001MultiAccountStore"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/indexeddb"],"leveldb:{root}/db:MultiAccountStore:_state.users.1.username"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/indexeddb"],"leveldb:{root}/db:MultiAccountStore:_state.users.#"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/indexeddb"],"leveldb:{root}/db:MultiAccountStore:_state"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/indexeddb"],"leveldb:{root}/db:MultiAccountStore:_version"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/indexeddb"],"leveldb:{root}/db:MultiAccountStore:none"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/indexeddb"],"leveldb:{root}/db:VERSION"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/indexeddb"],"leveldb:{root}/db:VERSION:name"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/indexeddb"],"leveldb:{root}/db:Wide"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/indexeddb"],"leveldb:{root}/db:Wide:name"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/indexeddb"],"leveldb:{root}/db:Signed out"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/indexeddb"],"leveldb:{root}/db:META"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/indexeddb"],"leveldb:{root}/db:Ünï"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/indexeddb"],"leveldb:{root}/db:none"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/indexeddb"],"leveldb:{root}/db:SelectedChannelStore0:n"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/indexeddb"],"leveldb:{root}/db:SelectedChannelStore899:text"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/indexeddb"],"leveldb:{root}/db:_https://discord.comSelectedChannelStore1"]}
+{"fn":"PortResolveLevelDBReference","args":[[],"leveldb:{root}/db:_https://discord.comMultiAccountStore:_state.users.0.id"]}
+{"fn":"PortResolveLevelDBReference","args":[["db/"],"leveldb:{root}/db:_https://discord.comMultiAccountStore:_state.users.0.id"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=x"],"leveldb:{root}/db:_https://discord.comMultiAccountStore:_state.users.0.id"]}
+{"fn":"PortResolveLevelDBReference","args":[["db/CURRENT=x"],"leveldb:{root}/db:_https://discord.comMultiAccountStore:_state.users.0.id"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/leveldb","db/lost/000009.ldb=x"],"leveldb:{root}/db:_https://discord.comMultiAccountStore:_state.users.0.id"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/leveldb","db/000005.ldb=@discord/leveldb/000005.ldb|cut:0"],"leveldb:{root}/db:_https://discord.comMultiAccountStore:_state.users.0.id"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/leveldb","db/000005.ldb=@discord/leveldb/000005.ldb|cut:1"],"leveldb:{root}/db:_https://discord.comMultiAccountStore:_state.users.0.id"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/leveldb","db/000005.ldb=@discord/leveldb/000005.ldb|cut:6"],"leveldb:{root}/db:_https://discord.comMultiAccountStore:_state.users.0.id"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/leveldb","db/000005.ldb=@discord/leveldb/000005.ldb|cut:7"],"leveldb:{root}/db:_https://discord.comMultiAccountStore:_state.users.0.id"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/leveldb","db/000005.ldb=@discord/leveldb/000005.ldb|cut:194"],"leveldb:{root}/db:_https://discord.comMultiAccountStore:_state.users.0.id"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/leveldb","db/000005.ldb=@discord/leveldb/000005.ldb|cut:292"],"leveldb:{root}/db:_https://discord.comMultiAccountStore:_state.users.0.id"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/leveldb","db/000005.ldb=@discord/leveldb/000005.ldb|cut:536"],"leveldb:{root}/db:_https://discord.comMultiAccountStore:_state.users.0.id"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/leveldb","db/000005.ldb=@discord/leveldb/000005.ldb|cut:564"],"leveldb:{root}/db:_https://discord.comMultiAccountStore:_state.users.0.id"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/leveldb","db/000005.ldb=@discord/leveldb/000005.ldb|cut:583"],"leveldb:{root}/db:_https://discord.comMultiAccountStore:_state.users.0.id"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/leveldb","db/000006.log=@discord/leveldb/000006.log|cut:0"],"leveldb:{root}/db:_https://discord.comMultiAccountStore:_state.users.0.id"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/leveldb","db/000006.log=@discord/leveldb/000006.log|cut:1"],"leveldb:{root}/db:_https://discord.comMultiAccountStore:_state.users.0.id"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/leveldb","db/000006.log=@discord/leveldb/000006.log|cut:6"],"leveldb:{root}/db:_https://discord.comMultiAccountStore:_state.users.0.id"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/leveldb","db/000006.log=@discord/leveldb/000006.log|cut:7"],"leveldb:{root}/db:_https://discord.comMultiAccountStore:_state.users.0.id"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/leveldb","db/000006.log=@discord/leveldb/000006.log|cut:150"],"leveldb:{root}/db:_https://discord.comMultiAccountStore:_state.users.0.id"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/leveldb","db/000006.log=@discord/leveldb/000006.log|cut:225"],"leveldb:{root}/db:_https://discord.comMultiAccountStore:_state.users.0.id"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/leveldb","db/000006.log=@discord/leveldb/000006.log|cut:403"],"leveldb:{root}/db:_https://discord.comMultiAccountStore:_state.users.0.id"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/leveldb","db/000006.log=@discord/leveldb/000006.log|cut:431"],"leveldb:{root}/db:_https://discord.comMultiAccountStore:_state.users.0.id"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/leveldb","db/000006.log=@discord/leveldb/000006.log|cut:450"],"leveldb:{root}/db:_https://discord.comMultiAccountStore:_state.users.0.id"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/leveldb","db/CURRENT=@discord/leveldb/CURRENT|cut:0"],"leveldb:{root}/db:_https://discord.comMultiAccountStore:_state.users.0.id"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/leveldb","db/CURRENT=@discord/leveldb/CURRENT|cut:1"],"leveldb:{root}/db:_https://discord.comMultiAccountStore:_state.users.0.id"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/leveldb","db/CURRENT=@discord/leveldb/CURRENT|cut:5"],"leveldb:{root}/db:_https://discord.comMultiAccountStore:_state.users.0.id"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/leveldb","db/CURRENT=@discord/leveldb/CURRENT|cut:6"],"leveldb:{root}/db:_https://discord.comMultiAccountStore:_state.users.0.id"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/leveldb","db/CURRENT=@discord/leveldb/CURRENT|cut:7"],"leveldb:{root}/db:_https://discord.comMultiAccountStore:_state.users.0.id"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/leveldb","db/CURRENT=@discord/leveldb/CURRENT|cut:8"],"leveldb:{root}/db:_https://discord.comMultiAccountStore:_state.users.0.id"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/leveldb","db/CURRENT=@discord/leveldb/CURRENT|cut:15"],"leveldb:{root}/db:_https://discord.comMultiAccountStore:_state.users.0.id"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/leveldb","db/MANIFEST-000004=@discord/leveldb/MANIFEST-000004|cut:0"],"leveldb:{root}/db:_https://discord.comMultiAccountStore:_state.users.0.id"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/leveldb","db/MANIFEST-000004=@discord/leveldb/MANIFEST-000004|cut:1"],"leveldb:{root}/db:_https://discord.comMultiAccountStore:_state.users.0.id"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/leveldb","db/MANIFEST-000004=@discord/leveldb/MANIFEST-000004|cut:6"],"leveldb:{root}/db:_https://discord.comMultiAccountStore:_state.users.0.id"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/leveldb","db/MANIFEST-000004=@discord/leveldb/MANIFEST-000004|cut:7"],"leveldb:{root}/db:_https://discord.comMultiAccountStore:_state.users.0.id"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/leveldb","db/MANIFEST-000004=@discord/leveldb/MANIFEST-000004|cut:41"],"leveldb:{root}/db:_https://discord.comMultiAccountStore:_state.users.0.id"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/leveldb","db/MANIFEST-000004=@discord/leveldb/MANIFEST-000004|cut:61"],"leveldb:{root}/db:_https://discord.comMultiAccountStore:_state.users.0.id"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/leveldb","db/MANIFEST-000004=@discord/leveldb/MANIFEST-000004|cut:75"],"leveldb:{root}/db:_https://discord.comMultiAccountStore:_state.users.0.id"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/leveldb","db/MANIFEST-000004=@discord/leveldb/MANIFEST-000004|cut:103"],"leveldb:{root}/db:_https://discord.comMultiAccountStore:_state.users.0.id"]}
+{"fn":"PortResolveLevelDBReference","args":[["db=@discord/leveldb","db/MANIFEST-000004=@discord/leveldb/MANIFEST-000004|cut:122"],"leveldb:{root}/db:_https://discord.comMultiAccountStore:_state.users.0.id"]}

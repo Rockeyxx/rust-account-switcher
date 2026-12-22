@@ -43,8 +43,12 @@ mod lnk;
 mod paths;
 #[path = "port_cases/recipe_catalog.rs"]
 mod recipe_catalog;
+#[path = "port_cases/recipe_leveldb.rs"]
+mod recipe_leveldb;
 #[path = "port_cases/recipe_select.rs"]
 mod recipe_select;
+#[path = "port_cases/recipe_sqlite.rs"]
+mod recipe_sqlite;
 #[path = "port_cases/recipe_transforms.rs"]
 mod recipe_transforms;
 #[path = "port_cases/registry.rs"]
@@ -63,7 +67,9 @@ units! {
     lnk
     paths
     recipe_catalog
+    recipe_leveldb
     recipe_select
+    recipe_sqlite
     recipe_transforms
     registry
     safe_delete
