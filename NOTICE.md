@@ -27,7 +27,7 @@ Both fonts are under the SIL Open Font License 1.1. [`cut.py`](crates/app/assets
 
 ## Icons
 
-The launcher icons in `crates/app/assets/launchers` come from [Simple Icons](https://simpleicons.org), version 16.41.0, and version 11 for Xbox (CC0). The pictures of the made-up accounts in `crates/app/assets/demo` were drawn for this project.
+The launcher icons in `crates/app/assets/launchers` come from [Simple Icons](https://simpleicons.org), version 16.41.0, and version 11 for Xbox (CC0). 24 of them come from TcNo Account Switcher (GPL-3.0). The pictures of the made-up accounts in `crates/app/assets/demo` were drawn for this project.
 
 ## Libraries
 
