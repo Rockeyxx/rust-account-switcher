@@ -1,0 +1,254 @@
+{"fn":"PortSplitTransformPipeline","args":["OBS Studio (64bit)|OBS Studio"]}
+{"fn":"PortApplyVariableTransformPipeline","args":["OBS Studio (64bit)|OBS Studio"]}
+{"fn":"PortCollectTransforms","args":["OBS Studio"]}
+{"fn":"PortSplitTransformPipeline","args":["VALORANT|League of Legends|Legends of Runeterra"]}
+{"fn":"PortApplyVariableTransformPipeline","args":["VALORANT|League of Legends|Legends of Runeterra"]}
+{"fn":"PortCollectTransforms","args":["League of Legends|Legends of Runeterra"]}
+{"fn":"PortSplitTransformPipeline","args":["YAML_SELECT::%LocalAppData%\\Riot Games\\Riot Client\\Data\\Riot*PrivateSettings.yaml::psl.authorization.riot-client.id_token|jwtClaim('{acct.game_name}#{acct.tag_line}')"]}
+{"fn":"PortApplyVariableTransformPipeline","args":["YAML_SELECT::%LocalAppData%\\Riot Games\\Riot Client\\Data\\Riot*PrivateSettings.yaml::psl.authorization.riot-client.id_token|jwtClaim('{acct.game_name}#{acct.tag_line}')"]}
+{"fn":"PortCollectTransforms","args":["jwtClaim('{acct.game_name}#{acct.tag_line}')"]}
+{"fn":"PortSplitTransformPipeline","args":["YAML_SELECT::%LocalAppData%\\Riot Games\\Riot Client\\Data\\Riot*PrivateSettings.yaml::psl.authorization.riot-client.id_token|jwtClaim(sub)"]}
+{"fn":"PortApplyVariableTransformPipeline","args":["YAML_SELECT::%LocalAppData%\\Riot Games\\Riot Client\\Data\\Riot*PrivateSettings.yaml::psl.authorization.riot-client.id_token|jwtClaim(sub)"]}
+{"fn":"PortCollectTransforms","args":["jwtClaim(sub)"]}
+{"fn":"PortSplitTransformPipeline","args":["SQLITE:%LocalAppData%\\Battle.net\\CachedData.db|SELECT battle_tag FROM login_cache WHERE account_id_lo = '%BuiltInUserId%'"]}
+{"fn":"PortApplyVariableTransformPipeline","args":["SQLITE:%LocalAppData%\\Battle.net\\CachedData.db|SELECT battle_tag FROM login_cache WHERE account_id_lo = '%BuiltInUserId%'"]}
+{"fn":"PortCollectTransforms","args":["SELECT battle_tag FROM login_cache WHERE account_id_lo = '%BuiltInUserId%'"]}
+{"fn":"PortSplitTransformPipeline","args":[""]}
+{"fn":"PortApplyVariableTransformPipeline","args":[""]}
+{"fn":"PortCollectTransforms","args":[""]}
+{"fn":"PortSplitTransformPipeline","args":[" "]}
+{"fn":"PortApplyVariableTransformPipeline","args":[" "]}
+{"fn":"PortCollectTransforms","args":[""]}
+{"fn":"PortSplitTransformPipeline","args":["|"]}
+{"fn":"PortApplyVariableTransformPipeline","args":["|"]}
+{"fn":"PortCollectTransforms","args":[""]}
+{"fn":"PortSplitTransformPipeline","args":["a|b"]}
+{"fn":"PortApplyVariableTransformPipeline","args":["a|b"]}
+{"fn":"PortCollectTransforms","args":["b"]}
+{"fn":"PortSplitTransformPipeline","args":["a|b("]}
+{"fn":"PortApplyVariableTransformPipeline","args":["a|b("]}
+{"fn":"PortCollectTransforms","args":["b("]}
+{"fn":"PortSplitTransformPipeline","args":["a|b()"]}
+{"fn":"PortApplyVariableTransformPipeline","args":["a|b()"]}
+{"fn":"PortCollectTransforms","args":["b()"]}
+{"fn":"PortSplitTransformPipeline","args":["a|(x)"]}
+{"fn":"PortApplyVariableTransformPipeline","args":["a|(x)"]}
+{"fn":"PortCollectTransforms","args":["(x)"]}
+{"fn":"PortSplitTransformPipeline","args":[" a | b(c) "]}
+{"fn":"PortApplyVariableTransformPipeline","args":[" a | b(c) "]}
+{"fn":"PortCollectTransforms","args":[" b(c) "]}
+{"fn":"PortSplitTransformPipeline","args":["a|b(c)|d(e)"]}
+{"fn":"PortApplyVariableTransformPipeline","args":["a|b(c)|d(e)"]}
+{"fn":"PortCollectTransforms","args":["b(c)|d(e)"]}
+{"fn":"PortSplitTransformPipeline","args":["a|b(c) d(e)"]}
+{"fn":"PortApplyVariableTransformPipeline","args":["a|b(c) d(e)"]}
+{"fn":"PortCollectTransforms","args":["b(c) d(e)"]}
+{"fn":"PortSplitTransformPipeline","args":["a|b(c)||d(e)"]}
+{"fn":"PortApplyVariableTransformPipeline","args":["a|b(c)||d(e)"]}
+{"fn":"PortCollectTransforms","args":["b(c)||d(e)"]}
+{"fn":"PortSplitTransformPipeline","args":["a|b|replaceAll(b,c)"]}
+{"fn":"PortApplyVariableTransformPipeline","args":["a|b|replaceAll(b,c)"]}
+{"fn":"PortCollectTransforms","args":["b|replaceAll(b,c)"]}
+{"fn":"PortSplitTransformPipeline","args":["a.b|replaceFirst(., )"]}
+{"fn":"PortApplyVariableTransformPipeline","args":["a.b|replaceFirst(., )"]}
+{"fn":"PortCollectTransforms","args":["replaceFirst(., )"]}
+{"fn":"PortSplitTransformPipeline","args":["a.b.c|replaceFirst('.','-')"]}
+{"fn":"PortApplyVariableTransformPipeline","args":["a.b.c|replaceFirst('.','-')"]}
+{"fn":"PortCollectTransforms","args":["replaceFirst('.','-')"]}
+{"fn":"PortSplitTransformPipeline","args":["a.b.c|replaceLast('.','-')"]}
+{"fn":"PortApplyVariableTransformPipeline","args":["a.b.c|replaceLast('.','-')"]}
+{"fn":"PortCollectTransforms","args":["replaceLast('.','-')"]}
+{"fn":"PortSplitTransformPipeline","args":["a.b.c|replaceAll(\".\",\"-\")"]}
+{"fn":"PortApplyVariableTransformPipeline","args":["a.b.c|replaceAll(\".\",\"-\")"]}
+{"fn":"PortCollectTransforms","args":["replaceAll(\".\",\"-\")"]}
+{"fn":"PortSplitTransformPipeline","args":["a,b|replaceAll(',','-')"]}
+{"fn":"PortApplyVariableTransformPipeline","args":["a,b|replaceAll(',','-')"]}
+{"fn":"PortCollectTransforms","args":["replaceAll(',','-')"]}
+{"fn":"PortSplitTransformPipeline","args":["a|replaceAll(a)"]}
+{"fn":"PortApplyVariableTransformPipeline","args":["a|replaceAll(a)"]}
+{"fn":"PortCollectTransforms","args":["replaceAll(a)"]}
+{"fn":"PortSplitTransformPipeline","args":["a|replaceAll('','x')"]}
+{"fn":"PortApplyVariableTransformPipeline","args":["a|replaceAll('','x')"]}
+{"fn":"PortCollectTransforms","args":["replaceAll('','x')"]}
+{"fn":"PortSplitTransformPipeline","args":["a|REPLACEALL(a,b,c)"]}
+{"fn":"PortApplyVariableTransformPipeline","args":["a|REPLACEALL(a,b,c)"]}
+{"fn":"PortCollectTransforms","args":["REPLACEALL(a,b,c)"]}
+{"fn":"PortSplitTransformPipeline","args":["abcdef|substring(2)"]}
+{"fn":"PortApplyVariableTransformPipeline","args":["abcdef|substring(2)"]}
+{"fn":"PortCollectTransforms","args":["substring(2)"]}
+{"fn":"PortSplitTransformPipeline","args":["abcdef|substring(1:3)|replaceAll(b,(x))"]}
+{"fn":"PortApplyVariableTransformPipeline","args":["abcdef|substring(1:3)|replaceAll(b,(x))"]}
+{"fn":"PortCollectTransforms","args":["substring(1:3)|replaceAll(b,(x))"]}
+{"fn":"PortSplitTransformPipeline","args":["abcdef|substring(1,2)"]}
+{"fn":"PortApplyVariableTransformPipeline","args":["abcdef|substring(1,2)"]}
+{"fn":"PortCollectTransforms","args":["substring(1,2)"]}
+{"fn":"PortSplitTransformPipeline","args":["abcdef|unknown(1)"]}
+{"fn":"PortApplyVariableTransformPipeline","args":["abcdef|unknown(1)"]}
+{"fn":"PortCollectTransforms","args":["unknown(1)"]}
+{"fn":"PortSplitTransformPipeline","args":["a|b(c(d)e)f"]}
+{"fn":"PortApplyVariableTransformPipeline","args":["a|b(c(d)e)f"]}
+{"fn":"PortCollectTransforms","args":["b(c(d)e)f"]}
+{"fn":"PortSplitTransformPipeline","args":["a|b('(')"]}
+{"fn":"PortApplyVariableTransformPipeline","args":["a|b('(')"]}
+{"fn":"PortCollectTransforms","args":["b('(')"]}
+{"fn":"PortSplitTransformPipeline","args":["a|b(')')"]}
+{"fn":"PortApplyVariableTransformPipeline","args":["a|b(')')"]}
+{"fn":"PortCollectTransforms","args":["b(')')"]}
+{"fn":"PortSplitTransformPipeline","args":["x|ê(a)|replaceAll(x,y)"]}
+{"fn":"PortApplyVariableTransformPipeline","args":["x|ê(a)|replaceAll(x,y)"]}
+{"fn":"PortCollectTransforms","args":["ê(a)|replaceAll(x,y)"]}
+{"fn":"PortSplitTransformPipeline","args":["x|é(a)"]}
+{"fn":"PortApplyVariableTransformPipeline","args":["x|é(a)"]}
+{"fn":"PortCollectTransforms","args":["é(a)"]}
+{"fn":"PortSplitTransformPipeline","args":["x|_(a)"]}
+{"fn":"PortApplyVariableTransformPipeline","args":["x|_(a)"]}
+{"fn":"PortCollectTransforms","args":["_(a)"]}
+{"fn":"PortSplitTransformPipeline","args":["x|1(a)"]}
+{"fn":"PortApplyVariableTransformPipeline","args":["x|1(a)"]}
+{"fn":"PortCollectTransforms","args":["1(a)"]}
+{"fn":"PortSplitTransformPipeline","args":["a\\|b|replaceAll(b,c)"]}
+{"fn":"PortApplyVariableTransformPipeline","args":["a\\|b|replaceAll(b,c)"]}
+{"fn":"PortCollectTransforms","args":["b|replaceAll(b,c)"]}
+{"fn":"PortSplitTransformPipeline","args":["C:\\a|b\\c.txt"]}
+{"fn":"PortApplyVariableTransformPipeline","args":["C:\\a|b\\c.txt"]}
+{"fn":"PortCollectTransforms","args":["b\\c.txt"]}
+{"fn":"PortSplitTransformPipeline","args":["%a%|replaceAll(%,)"]}
+{"fn":"PortApplyVariableTransformPipeline","args":["%a%|replaceAll(%,)"]}
+{"fn":"PortCollectTransforms","args":["replaceAll(%,)"]}
+{"fn":"PortSplitTransformPipeline","args":["a|replaceAll(a, ' b ')"]}
+{"fn":"PortApplyVariableTransformPipeline","args":["a|replaceAll(a, ' b ')"]}
+{"fn":"PortCollectTransforms","args":["replaceAll(a, ' b ')"]}
+{"fn":"PortSplitTransformPipeline","args":["a|replaceAll(\"a\",'it\"s')"]}
+{"fn":"PortApplyVariableTransformPipeline","args":["a|replaceAll(\"a\",'it\"s')"]}
+{"fn":"PortCollectTransforms","args":["replaceAll(\"a\",'it\"s')"]}
+{"fn":"PortSplitTransformPipeline","args":["eyJhbGciOiAiUlMyNTYifQ.eyJzdWIiOiAiMTExMTExMTEtMjIyMi0zMzMzLTQ0NDQtNTU1NTU1NTU1NTU1IiwgImFjY3QiOiB7ImdhbWVfbmFtZSI6ICJHcml6emx5IMOcIiwgInRhZ19saW5lIjogIkVVVyJ9LCAibiI6IDEwMDAuMH0.c2ln|jwtClaim(sub)"]}
+{"fn":"PortApplyVariableTransformPipeline","args":["eyJhbGciOiAiUlMyNTYifQ.eyJzdWIiOiAiMTExMTExMTEtMjIyMi0zMzMzLTQ0NDQtNTU1NTU1NTU1NTU1IiwgImFjY3QiOiB7ImdhbWVfbmFtZSI6ICJHcml6emx5IMOcIiwgInRhZ19saW5lIjogIkVVVyJ9LCAibiI6IDEwMDAuMH0.c2ln|jwtClaim(sub)"]}
+{"fn":"PortCollectTransforms","args":["jwtClaim(sub)"]}
+{"fn":"PortSplitTransformPipeline","args":["eyJhbGciOiAiUlMyNTYifQ.eyJzdWIiOiAiMTExMTExMTEtMjIyMi0zMzMzLTQ0NDQtNTU1NTU1NTU1NTU1IiwgImFjY3QiOiB7ImdhbWVfbmFtZSI6ICJHcml6emx5IMOcIiwgInRhZ19saW5lIjogIkVVVyJ9LCAibiI6IDEwMDAuMH0.c2ln|jwtClaim('{acct.game_name}#{acct.tag_line}')"]}
+{"fn":"PortApplyVariableTransformPipeline","args":["eyJhbGciOiAiUlMyNTYifQ.eyJzdWIiOiAiMTExMTExMTEtMjIyMi0zMzMzLTQ0NDQtNTU1NTU1NTU1NTU1IiwgImFjY3QiOiB7ImdhbWVfbmFtZSI6ICJHcml6emx5IMOcIiwgInRhZ19saW5lIjogIkVVVyJ9LCAibiI6IDEwMDAuMH0.c2ln|jwtClaim('{acct.game_name}#{acct.tag_line}')"]}
+{"fn":"PortCollectTransforms","args":["jwtClaim('{acct.game_name}#{acct.tag_line}')"]}
+{"fn":"PortSplitTransformPipeline","args":["eyJhbGciOiAiUlMyNTYifQ.eyJzdWIiOiAiMTExMTExMTEtMjIyMi0zMzMzLTQ0NDQtNTU1NTU1NTU1NTU1IiwgImFjY3QiOiB7ImdhbWVfbmFtZSI6ICJHcml6emx5IMOcIiwgInRhZ19saW5lIjogIkVVVyJ9LCAibiI6IDEwMDAuMH0.c2ln|jwtClaim(missing)"]}
+{"fn":"PortApplyVariableTransformPipeline","args":["eyJhbGciOiAiUlMyNTYifQ.eyJzdWIiOiAiMTExMTExMTEtMjIyMi0zMzMzLTQ0NDQtNTU1NTU1NTU1NTU1IiwgImFjY3QiOiB7ImdhbWVfbmFtZSI6ICJHcml6emx5IMOcIiwgInRhZ19saW5lIjogIkVVVyJ9LCAibiI6IDEwMDAuMH0.c2ln|jwtClaim(missing)"]}
+{"fn":"PortCollectTransforms","args":["jwtClaim(missing)"]}
+{"fn":"PortSplitTransformPipeline","args":["eyJhbGciOiAiUlMyNTYifQ.eyJzdWIiOiAiMTExMTExMTEtMjIyMi0zMzMzLTQ0NDQtNTU1NTU1NTU1NTU1IiwgImFjY3QiOiB7ImdhbWVfbmFtZSI6ICJHcml6emx5IMOcIiwgInRhZ19saW5lIjogIkVVVyJ9LCAibiI6IDEwMDAuMH0.c2ln|jwtClaim(n)"]}
+{"fn":"PortApplyVariableTransformPipeline","args":["eyJhbGciOiAiUlMyNTYifQ.eyJzdWIiOiAiMTExMTExMTEtMjIyMi0zMzMzLTQ0NDQtNTU1NTU1NTU1NTU1IiwgImFjY3QiOiB7ImdhbWVfbmFtZSI6ICJHcml6emx5IMOcIiwgInRhZ19saW5lIjogIkVVVyJ9LCAibiI6IDEwMDAuMH0.c2ln|jwtClaim(n)"]}
+{"fn":"PortCollectTransforms","args":["jwtClaim(n)"]}
+{"fn":"PortSplitTransformPipeline","args":["eyJhbGciOiAiUlMyNTYifQ.eyJzdWIiOiAiMTExMTExMTEtMjIyMi0zMzMzLTQ0NDQtNTU1NTU1NTU1NTU1IiwgImFjY3QiOiB7ImdhbWVfbmFtZSI6ICJHcml6emx5IMOcIiwgInRhZ19saW5lIjogIkVVVyJ9LCAibiI6IDEwMDAuMH0.c2ln|jwtClaim()"]}
+{"fn":"PortApplyVariableTransformPipeline","args":["eyJhbGciOiAiUlMyNTYifQ.eyJzdWIiOiAiMTExMTExMTEtMjIyMi0zMzMzLTQ0NDQtNTU1NTU1NTU1NTU1IiwgImFjY3QiOiB7ImdhbWVfbmFtZSI6ICJHcml6emx5IMOcIiwgInRhZ19saW5lIjogIkVVVyJ9LCAibiI6IDEwMDAuMH0.c2ln|jwtClaim()"]}
+{"fn":"PortCollectTransforms","args":["jwtClaim()"]}
+{"fn":"PortSplitTransformPipeline","args":["eyJhbGciOiAiUlMyNTYifQ.eyJzdWIiOiAiMTExMTExMTEtMjIyMi0zMzMzLTQ0NDQtNTU1NTU1NTU1NTU1IiwgImFjY3QiOiB7ImdhbWVfbmFtZSI6ICJHcml6emx5IMOcIiwgInRhZ19saW5lIjogIkVVVyJ9LCAibiI6IDEwMDAuMH0.c2ln|jwtClaim(sub)|substring(:8)|replaceAll(1,x)"]}
+{"fn":"PortApplyVariableTransformPipeline","args":["eyJhbGciOiAiUlMyNTYifQ.eyJzdWIiOiAiMTExMTExMTEtMjIyMi0zMzMzLTQ0NDQtNTU1NTU1NTU1NTU1IiwgImFjY3QiOiB7ImdhbWVfbmFtZSI6ICJHcml6emx5IMOcIiwgInRhZ19saW5lIjogIkVVVyJ9LCAibiI6IDEwMDAuMH0.c2ln|jwtClaim(sub)|substring(:8)|replaceAll(1,x)"]}
+{"fn":"PortCollectTransforms","args":["jwtClaim(sub)|substring(:8)|replaceAll(1,x)"]}
+{"fn":"PortSplitTransformPipeline","args":["eyJhbGciOiAiUlMyNTYifQ.eyJzdWIiOiAiMTExMTExMTEtMjIyMi0zMzMzLTQ0NDQtNTU1NTU1NTU1NTU1IiwgImFjY3QiOiB7ImdhbWVfbmFtZSI6ICJHcml6emx5IMOcIiwgInRhZ19saW5lIjogIkVVVyJ9LCAibiI6IDEwMDAuMH0.c2ln|jwtClaim(sub,acct)"]}
+{"fn":"PortApplyVariableTransformPipeline","args":["eyJhbGciOiAiUlMyNTYifQ.eyJzdWIiOiAiMTExMTExMTEtMjIyMi0zMzMzLTQ0NDQtNTU1NTU1NTU1NTU1IiwgImFjY3QiOiB7ImdhbWVfbmFtZSI6ICJHcml6emx5IMOcIiwgInRhZ19saW5lIjogIkVVVyJ9LCAibiI6IDEwMDAuMH0.c2ln|jwtClaim(sub,acct)"]}
+{"fn":"PortCollectTransforms","args":["jwtClaim(sub,acct)"]}
+{"fn":"PortParseLeadingFuncCall","args":["f(a)"]}
+{"fn":"PortParseLeadingFuncCall","args":[" f ( a )"]}
+{"fn":"PortParseLeadingFuncCall","args":["f(a) rest"]}
+{"fn":"PortParseLeadingFuncCall","args":["f(a"]}
+{"fn":"PortParseLeadingFuncCall","args":["f)a("]}
+{"fn":"PortParseLeadingFuncCall","args":["(a)"]}
+{"fn":"PortParseLeadingFuncCall","args":["f(a(b)c)d"]}
+{"fn":"PortParseLeadingFuncCall","args":["f_1(x,y) | g()"]}
+{"fn":"PortParseLeadingFuncCall","args":["ª(a)"]}
+{"fn":"PortParseLeadingFuncCall","args":["µ(a)"]}
+{"fn":"PortParseLeadingFuncCall","args":["×(a)"]}
+{"fn":"PortParseLeadingFuncCall","args":["٣(a)"]}
+{"fn":"PortParseLeadingFuncCall","args":["f('a,b')"]}
+{"fn":"PortParseLeadingFuncCall","args":["f()"]}
+{"fn":"PortSplitFuncArgs","args":[""]}
+{"fn":"PortSplitFuncArgs","args":[" "]}
+{"fn":"PortSplitFuncArgs","args":[","]}
+{"fn":"PortSplitFuncArgs","args":["a,"]}
+{"fn":"PortSplitFuncArgs","args":[",a"]}
+{"fn":"PortSplitFuncArgs","args":["a, b ,c"]}
+{"fn":"PortSplitFuncArgs","args":["'a,b',c"]}
+{"fn":"PortSplitFuncArgs","args":["\"a'b\",c"]}
+{"fn":"PortSplitFuncArgs","args":["'a"]}
+{"fn":"PortSplitFuncArgs","args":["a'b'c"]}
+{"fn":"PortSplitFuncArgs","args":["' a '"]}
+{"fn":"PortSplitFuncArgs","args":["ü,'日,本'"]}
+{"fn":"PortUnquoteArg","args":["'a'"]}
+{"fn":"PortUnquoteArg","args":["\"a\""]}
+{"fn":"PortUnquoteArg","args":["'a\""]}
+{"fn":"PortUnquoteArg","args":["'"]}
+{"fn":"PortUnquoteArg","args":["''"]}
+{"fn":"PortUnquoteArg","args":[" 'a' "]}
+{"fn":"PortUnquoteArg","args":["a'"]}
+{"fn":"PortUnquoteArg","args":["'日本'"]}
+{"fn":"PortReplaceFirst","args":["a.b.c",".",""]}
+{"fn":"PortReplaceLast","args":["a.b.c",".",""]}
+{"fn":"PortReplaceFirst","args":["a.b","x","y"]}
+{"fn":"PortReplaceLast","args":["a.b","x","y"]}
+{"fn":"PortReplaceFirst","args":["aaa","aa","b"]}
+{"fn":"PortReplaceLast","args":["aaa","aa","b"]}
+{"fn":"PortReplaceFirst","args":["","","x"]}
+{"fn":"PortReplaceLast","args":["","","x"]}
+{"fn":"PortReplaceFirst","args":["日本日","日","ü"]}
+{"fn":"PortReplaceLast","args":["日本日","日","ü"]}
+{"fn":"PortReplaceFirst","args":["ab","","x"]}
+{"fn":"PortReplaceLast","args":["ab","","x"]}
+{"fn":"PortSubstringArg","args":["abcdef",""]}
+{"fn":"PortSubstringArg","args":["abcdef"," "]}
+{"fn":"PortSubstringArg","args":["abcdef","0"]}
+{"fn":"PortSubstringArg","args":["abcdef","2"]}
+{"fn":"PortSubstringArg","args":["abcdef","6"]}
+{"fn":"PortSubstringArg","args":["abcdef","7"]}
+{"fn":"PortSubstringArg","args":["abcdef","-1"]}
+{"fn":"PortSubstringArg","args":["abcdef","+1"]}
+{"fn":"PortSubstringArg","args":["abcdef","x"]}
+{"fn":"PortSubstringArg","args":["abcdef","1:3"]}
+{"fn":"PortSubstringArg","args":["abcdef",":2"]}
+{"fn":"PortSubstringArg","args":["abcdef","2:"]}
+{"fn":"PortSubstringArg","args":["abcdef",":"]}
+{"fn":"PortSubstringArg","args":["abcdef"," 1 : 4 "]}
+{"fn":"PortSubstringArg","args":["abcdef","4:1"]}
+{"fn":"PortSubstringArg","args":["abcdef","9:"]}
+{"fn":"PortSubstringArg","args":["abcdef","3:99"]}
+{"fn":"PortSubstringArg","args":["abcdef","-1:-1"]}
+{"fn":"PortSubstringArg","args":["abcdef","x:y"]}
+{"fn":"PortSubstringArg","args":["abcdef","1:2:3"]}
+{"fn":"PortSubstringArg","args":["abcdef","99999999999999999999"]}
+{"fn":"PortSubstringArg","args":["abcdef","0:2"]}
+{"fn":"PortSubstringArg","args":["abcdef","2:3"]}
+{"fn":"PortSubstringArg","args":["aübc",""]}
+{"fn":"PortSubstringArg","args":["aübc"," "]}
+{"fn":"PortSubstringArg","args":["aübc","0"]}
+{"fn":"PortSubstringArg","args":["aübc","6"]}
+{"fn":"PortSubstringArg","args":["aübc","7"]}
+{"fn":"PortSubstringArg","args":["aübc","-1"]}
+{"fn":"PortSubstringArg","args":["aübc","+1"]}
+{"fn":"PortSubstringArg","args":["aübc","x"]}
+{"fn":"PortSubstringArg","args":["aübc","1:3"]}
+{"fn":"PortSubstringArg","args":["aübc",":"]}
+{"fn":"PortSubstringArg","args":["aübc"," 1 : 4 "]}
+{"fn":"PortSubstringArg","args":["aübc","4:1"]}
+{"fn":"PortSubstringArg","args":["aübc","9:"]}
+{"fn":"PortSubstringArg","args":["aübc","3:99"]}
+{"fn":"PortSubstringArg","args":["aübc","-1:-1"]}
+{"fn":"PortSubstringArg","args":["aübc","x:y"]}
+{"fn":"PortSubstringArg","args":["aübc","1:2:3"]}
+{"fn":"PortSubstringArg","args":["aübc","99999999999999999999"]}
+{"fn":"PortSubstringArg","args":["",""]}
+{"fn":"PortSubstringArg","args":[""," "]}
+{"fn":"PortSubstringArg","args":["","0"]}
+{"fn":"PortSubstringArg","args":["","2"]}
+{"fn":"PortSubstringArg","args":["","6"]}
+{"fn":"PortSubstringArg","args":["","7"]}
+{"fn":"PortSubstringArg","args":["","-1"]}
+{"fn":"PortSubstringArg","args":["","+1"]}
+{"fn":"PortSubstringArg","args":["","x"]}
+{"fn":"PortSubstringArg","args":["","1:3"]}
+{"fn":"PortSubstringArg","args":["",":2"]}
+{"fn":"PortSubstringArg","args":["","2:"]}
+{"fn":"PortSubstringArg","args":["",":"]}
+{"fn":"PortSubstringArg","args":[""," 1 : 4 "]}
+{"fn":"PortSubstringArg","args":["","4:1"]}
+{"fn":"PortSubstringArg","args":["","9:"]}
+{"fn":"PortSubstringArg","args":["","3:99"]}
+{"fn":"PortSubstringArg","args":["","-1:-1"]}
+{"fn":"PortSubstringArg","args":["","x:y"]}
+{"fn":"PortSubstringArg","args":["","1:2:3"]}
+{"fn":"PortSubstringArg","args":["","99999999999999999999"]}
+{"fn":"PortSubstringArg","args":["","0:2"]}
+{"fn":"PortSubstringArg","args":["","2:3"]}

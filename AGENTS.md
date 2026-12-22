@@ -13,7 +13,7 @@ Status: step 1 of the plan in the design, "Code for any system", has begun.
 | The switch, its note, and the saved data | In work |
 | The other base files of `core` | Done: `fsutil.rs`, `safe_delete.rs`, `registry.rs` and `lnk.rs` |
 | Steam | Open |
-| The 27 recipes | In work: reading them and the launchers' files. `recipe/catalog.rs` is done |
+| The 27 recipes | In work: reading them and the launchers' files. `catalog.rs`, `transforms.rs` and `select.rs` are done |
 | TcNo's functions for the import | Open |
 
 - `docs/designs/raswitcher.md` is the design. Read it before you build anything. `docs/designs/mockup.html` shows the screens, and `docs/feasibility.md` holds the measurements.

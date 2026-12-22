@@ -35,6 +35,10 @@ mod lnk;
 mod paths;
 #[path = "port_cases/recipe_catalog.rs"]
 mod recipe_catalog;
+#[path = "port_cases/recipe_select.rs"]
+mod recipe_select;
+#[path = "port_cases/recipe_transforms.rs"]
+mod recipe_transforms;
 #[path = "port_cases/registry.rs"]
 mod registry;
 #[path = "port_cases/safe_delete.rs"]
@@ -42,7 +46,17 @@ mod safe_delete;
 #[path = "port_cases/vault.rs"]
 mod vault;
 
-units! { fsutil lnk paths recipe_catalog registry safe_delete vault }
+units! {
+    fsutil
+    lnk
+    paths
+    recipe_catalog
+    recipe_select
+    recipe_transforms
+    registry
+    safe_delete
+    vault
+}
 
 /// What a function returned, or the text of its error.
 type Answer = Result<Value, String>;

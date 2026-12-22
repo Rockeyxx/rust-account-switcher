@@ -1,18 +1,8 @@
-#!/usr/bin/env -S python3 -I
+#!/usr/bin/env python3
 """Prints the inputs of recipe_catalog.jsonl. Every recipe of Platforms.json is one of them."""
 import json
-import pathlib
 
-RECIPES = json.loads((pathlib.Path(__file__).parents[2] / "crates/core/data/Platforms.json").read_text(encoding="utf-8"))["Platforms"]
-VARIABLES = {
-    "USERPROFILE": r"C:\Users\test", "AppData": r"C:\Users\test\AppData\Roaming",
-    "LocalAppData": r"C:\Users\test\AppData\Local", "ProgramData": r"C:\ProgramData",
-    "ProgramFiles": r"C:\Program Files", "ProgramFiles(x86)": r"C:\Program Files (x86)",
-}
-
-
-def call(function, *args):
-    print(json.dumps({"fn": function, "args": args}, ensure_ascii=False, separators=(",", ":")))
+from recipes import RECIPES, VARIABLES, call
 
 
 def catalog(**recipes):
