@@ -24,8 +24,8 @@ basic.profileImageProviderLog	a log that drops everything	profile_pic_platforms.
 basic.pruneCredentialSessionRecovery	nothing happens, no error	epic_new_launcher.go:changeCredentialSessionState
 basic.pruneUnusedTagDefinitions	nothing happens	service.go:ForgetAccount
 basic.queueAutomatedProfileImage	nothing happens, no error	flow.go:saveCurrentAfterKill
-basic.queueProfileImageDownload	nothing happens	profile_pic.go:saveProfileImage
-basic.queueProfileImageLocalCache	nothing happens	profile_pic.go:saveProfileImage
+basic.queueProfileImageDownload	remembers the picture, nothing else happens	profile_pic.go:saveProfileImage
+basic.queueProfileImageLocalCache	remembers the picture, nothing else happens	profile_pic.go:saveProfileImage
 basic.readValue	the value from a copy of the database, made with leveldbLockedDirROSnapshot and read with openReadOnlyLevelDB and readLevelDBValue	leveldb_resolver.go:resolveLevelDBReference
 basic.recordBasicTrayRecent	nothing happens	flow.go:SwapTo
 basic.saveCredentialSessionRecovery	an empty path, no error	epic_new_launcher.go:changeCredentialSessionState

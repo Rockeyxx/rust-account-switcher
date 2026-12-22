@@ -3,12 +3,12 @@
 //! Copying and removing do not follow links, because a link can lead out of the launcher's folder.
 //! A link in the folders above a path is fine, for example when the user has moved a launcher.
 
-use std::ffi::OsString;
+use std::ffi::{OsStr, OsString};
 use std::fs::{self, File, OpenOptions};
 use std::io::{self, Write as _};
 use std::path::{MAIN_SEPARATOR_STR, Path, PathBuf};
 use std::thread;
-use std::time::{Duration, Instant};
+use std::time::{Duration, Instant, SystemTime};
 
 use crate::error::{Cause, Error, Result};
 use crate::paths;
@@ -17,6 +17,44 @@ const WINDOWS: bool = cfg!(windows);
 
 /// How long another program may have a file open.
 const LOCKED_AT_MOST: Duration = Duration::from_secs(5);
+
+#[cfg(feature = "step-in")]
+mod step_in {
+    use super::*;
+    use std::cell::RefCell;
+
+    type Step = Box<dyn FnMut(&Path) -> io::Result<()>>;
+
+    thread_local! {
+        static BEFORE_CHANGE: RefCell<Option<Step>> = const { RefCell::new(None) };
+    }
+
+    /// Calls `step` before each change that this thread makes to a file or folder from now on. An
+    /// error of it takes the place of the change.
+    pub fn before_change(step: Option<Step>) {
+        BEFORE_CHANGE.set(step);
+    }
+
+    pub(super) fn step(path: &Path) -> io::Result<()> {
+        // What the step itself changes does not count.
+        let Some(mut step) = BEFORE_CHANGE.take() else {
+            return Ok(());
+        };
+        let result = step(path);
+        BEFORE_CHANGE.set(Some(step));
+        result
+    }
+}
+
+#[cfg(feature = "step-in")]
+pub use step_in::before_change;
+#[cfg(feature = "step-in")]
+use step_in::step;
+
+#[cfg(not(feature = "step-in"))]
+fn step(_path: &Path) -> io::Result<()> {
+    Ok(())
+}
 
 /// Does something with a file, and tries again for 5 seconds while another program has it open. A
 /// virus scanner or a sync program often does that for a moment.
@@ -62,7 +100,24 @@ pub fn write(path: &Path, data: &[u8]) -> Result<()> {
         .map_err(Error::system(|| format!("write {}", path.display())))
 }
 
+/// Like [`write()`], and gives the file the time of an earlier change.
+pub fn write_at(path: &Path, data: &[u8], changed: SystemTime) -> Result<()> {
+    replace(path, |file| {
+        file.write_all(data)?;
+        file.set_modified(changed)
+    })
+    .map_err(Error::system(|| format!("write {}", path.display())))
+}
+
+/// When a file was changed for the last time.
+pub fn changed(path: &Path) -> Result<SystemTime> {
+    fs::metadata(path)
+        .and_then(|found| found.modified())
+        .map_err(Error::system(|| format!("look at {}", path.display())))
+}
+
 fn replace(path: &Path, fill: impl FnOnce(&mut File) -> io::Result<()>) -> io::Result<()> {
+    step(path)?;
     let folder = folder_of(path);
     fs::create_dir_all(folder)?;
     refuse_folder(path)?;
@@ -71,6 +126,7 @@ fn replace(path: &Path, fill: impl FnOnce(&mut File) -> io::Result<()>) -> io::R
         .and_then(|()| file.sync_all())
         .and_then(|()| {
             drop(file);
+            step(path)?;
             retry(|| fs::rename(&new, path))
         });
     if result.is_err() {
@@ -90,6 +146,30 @@ fn folder_of(path: &Path) -> &Path {
     }
 }
 
+const UNFINISHED: (&str, &str) = (".raswitcher-", ".tmp");
+
+/// Whether this is the name of a file that [`write()`] or [`copy_file`] was just filling when the app
+/// was ended, or of a folder from [`unfinished_next_to`].
+pub fn is_unfinished(name: &OsStr) -> bool {
+    let (start, end) = UNFINISHED;
+    let number = name
+        .to_str()
+        .and_then(|name| name.strip_prefix(start)?.strip_suffix(end));
+    number.is_some_and(|number| number.bytes().all(|b| b.is_ascii_digit() || b == b'-'))
+}
+
+/// A free name next to this path for a folder that is not finished yet.
+pub fn unfinished_next_to(path: &Path) -> PathBuf {
+    let mut names = (0..).map(|number| path.with_file_name(unfinished_name(number)));
+    let is_free = |name: &PathBuf| fs::symlink_metadata(name).is_err();
+    names.find(is_free).expect("there is always a next number")
+}
+
+fn unfinished_name(number: u32) -> String {
+    let (start, end) = UNFINISHED;
+    format!("{start}{}-{number}{end}", std::process::id())
+}
+
 /// A new file in the same folder. On Linux, only the user can read it.
 fn create_next_to(path: &Path) -> io::Result<(File, PathBuf)> {
     let mut options = OpenOptions::new();
@@ -98,8 +178,7 @@ fn create_next_to(path: &Path) -> io::Result<(File, PathBuf)> {
     std::os::unix::fs::OpenOptionsExt::mode(&mut options, 0o600);
     let mut number = 0;
     loop {
-        let name = format!(".raswitcher-{}-{number}.tmp", std::process::id());
-        let new = path.with_file_name(name);
+        let new = path.with_file_name(unfinished_name(number));
         match options.open(&new) {
             Err(error) if error.kind() == io::ErrorKind::AlreadyExists => number += 1,
             result => return result.map(|file| (file, new)),
@@ -126,13 +205,30 @@ pub fn copy_file(from: &Path, to: &Path) -> Result<()> {
     }))
 }
 
+/// Gives a file or folder another name on the same drive.
+pub fn rename(from: &Path, to: &Path) -> Result<()> {
+    step(from)
+        .and_then(|()| retry(|| fs::rename(from, to)))
+        .map_err(Error::system(|| format!("rename {}", from.display())))
+}
+
+/// Creates a folder together with those above it, if it is missing.
+pub fn create_folder(path: &Path) -> Result<()> {
+    if path.is_dir() {
+        return Ok(());
+    }
+    step(path)
+        .and_then(|()| fs::create_dir_all(path))
+        .map_err(Error::system(|| format!("create {}", path.display())))
+}
+
 /// Copies a file into a folder and keeps its name.
 pub fn copy_file_into(from: &Path, folder: &Path) -> Result<()> {
     copy_file(from, &folder.join(from.file_name().unwrap_or_default()))
 }
 
-/// Copies a folder with everything in it. Other files in the target stay. Fails at the first file
-/// that cannot be copied, also at a link.
+/// Copies a folder with everything in it, except for files that this app did not finish. Other files
+/// in the target stay. Fails at the first file that cannot be copied, also at a link.
 pub fn copy_folder(from: &Path, to: &Path) -> Result<()> {
     let tried = || format!("copy {} to {}", from.display(), to.display());
     let kind = fs::symlink_metadata(from).map_err(Error::system(tried))?;
@@ -144,8 +240,8 @@ pub fn copy_folder(from: &Path, to: &Path) -> Result<()> {
     refuse_link(to)
         .and_then(|()| fs::create_dir_all(to))
         .map_err(Error::system(tried))?;
-    for name in names {
-        copy_folder(&from.join(&name), &to.join(&name))?;
+    for name in names.iter().filter(|name| !is_unfinished(name)) {
+        copy_folder(&from.join(name), &to.join(name))?;
     }
     Ok(())
 }
@@ -161,6 +257,7 @@ pub fn remove(path: &Path) -> Result<()> {
             Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(()),
             kind => kind?.file_type(),
         };
+        step(path)?;
         if kind.is_dir() {
             fs::remove_dir_all(path)
         } else if is_link_to_folder(kind) {
@@ -205,8 +302,8 @@ fn refuse_folder(path: &Path) -> io::Result<()> {
     Ok(())
 }
 
-/// In a fixed order.
-fn names_in(folder: &Path) -> io::Result<Vec<OsString>> {
+/// The names of everything in a folder, in a fixed order.
+pub fn names_in(folder: &Path) -> io::Result<Vec<OsString>> {
     let mut names = fs::read_dir(folder)?
         .map(|entry| entry.map(|entry| entry.file_name()))
         .collect::<io::Result<Vec<_>>>()?;
@@ -340,8 +437,6 @@ fn fits(pieces: &[Piece], name: &[char]) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use std::time::SystemTime;
-
     use super::*;
 
     /// A file that was changed on 2001-09-09.
@@ -513,6 +608,24 @@ mod tests {
             let expected: Vec<_> = expected.into_iter().map(path).collect();
             assert_eq!(found, expected, "{pattern}");
         }
+    }
+
+    #[test]
+    fn a_folder_that_is_not_finished_has_a_free_name() {
+        let folder = tempfile::tempdir().unwrap();
+        let database = folder.path().join("leveldb");
+        let mut names = Vec::new();
+        for _ in 0..3 {
+            let new = unfinished_next_to(&database);
+            assert!(is_unfinished(new.file_name().unwrap()));
+            create_folder(&new).unwrap();
+            names.push(new);
+        }
+        rename(&names[1], &database).unwrap();
+        assert_eq!(unfinished_next_to(&database), names[1]);
+        // The app's own files that are only aside have other names.
+        assert!(!is_unfinished(".raswitcher-Cookies".as_ref()));
+        assert!(!is_unfinished(".raswitcher-session-reset-0".as_ref()));
     }
 
     #[test]

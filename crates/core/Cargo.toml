@@ -10,6 +10,8 @@ publish.workspace = true
 [features]
 # Also accepts http from this PC, for tests with a server of their own.
 demo = []
+# Lets a test step in before each change of a file, as `Fake::before` does for the system.
+step-in = []
 
 [lints]
 workspace = true
@@ -28,6 +30,7 @@ rusty-leveldb.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 serde_yaml_ng.workspace = true
+sha1.workspace = true
 tar.workspace = true
 time.workspace = true
 unicode-properties.workspace = true
@@ -61,3 +64,7 @@ windows = { workspace = true, features = [
 
 [dev-dependencies]
 tempfile.workspace = true
+
+[[test]]
+name = "recipes"
+required-features = ["step-in"]

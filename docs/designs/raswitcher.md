@@ -508,6 +508,7 @@ find()             the launcher's program and folder, or nothing
 accounts()         the accounts that Steam or Windows knows, with name and picture;
                    empty for the 27 launchers
 signed_in()        nobody, one account, or somebody whose ID cannot be read
+has_signed_out()   whether the launcher has thrown away its login, but an ID is left
 check(target)      stops before anything has changed
 close(answers)     ends the launcher's programs
 save_current()     copies the login into Vault; Steam, Xbox and Store do nothing here
@@ -521,7 +522,7 @@ forget(account)    deletes the saved login
 
 While a job waits for a sign-in, the second thread calls `new_sign_in()` once a second.
 
-For the 27 launchers, nobody is signed in when none of the login files and registry values of the recipe exist, or when a required one is missing. Then nothing is saved, and the way back writes an empty login. If the files are there but the ID cannot be read, the app asks before it closes anything. For the 11 launchers with an ID file of the app's own, a missing ID file means a new account, which is saved like any other. If such a launcher was signed out but has kept its files, this adds an entry that does not work, and the user can remove it.
+For the 27 launchers, nobody is signed in when none of the login files and registry values of the recipe exist, or when a required one is missing. Then nothing is saved, and the way back writes an empty login. If the files are there but the ID cannot be read, the app asks before it closes anything. For the 11 launchers with an ID file of the app's own, a missing ID file means a new account, which is saved like any other. If such a launcher was signed out but has kept its files, this adds an entry that does not work, and the user can remove it. If the account is saved already, and a file that its saved login has is gone, the launcher has signed out. Then nothing is saved either, so the good login stays.
 
 The app cannot sign a user out of the Xbox app or the Store. For a new account it opens the launcher instead and shows the step "Sign out in the Xbox app, then sign in with the other account".
 
@@ -624,13 +625,14 @@ Intended differences to Go. First the direct port is compared and must show none
 | `paths.rs` | The Documents folder is the one that Windows names, so it is found when OneDrive has moved it |
 | `recipe/save.rs`, `recipe/clear.rs`, `recipe/restore.rs` | A file or registry value that exists but cannot be copied, deleted or written fails the step. TcNo often only logs this. Files are handled in a fixed order |
 | `recipe/save.rs` | Two accounts of a launcher may have the same name |
-| `recipe/clear.rs` | Files that Add account deletes in addition to the login, such as four cookie files of Battle.net, are saved first and come back after Cancel |
+| `recipe/clear.rs` | Files that Add account deletes in addition to the login, such as four cookie files of Battle.net, are moved aside and come back after Cancel. If one of them did not exist before, Cancel deletes the one that the sign-in has created |
 | `recipe/unique_id.rs` | When the user signs in to a saved account again, the account keeps its ID. TcNo makes a new one. Add account also deletes the ID file of OBS Studio, whose recipe clears nothing |
 | `recipe/select.rs`, `recipe/overrides.rs` | Only the text of the changed value is replaced, and every other byte stays. TcNo writes the whole YAML file again. Ubisoft's own setting is changed only while Ubisoft Connect is closed. TcNo also changes it while the launcher runs |
 | `recipe/install.rs` | The two versions of the Epic Games Launcher are told apart by the folder of the program. Spotify and WhatsApp count as installed only if Windows has their package. In TcNo they always do |
 | `recipe/epic.rs` | It writes no recovery copies to `SessionRecovery`, because `Vault` and the note of the job cover the same case. Epic's browser files, which it moves aside during a switch, are deleted when the switch has ended. In TcNo they stay for the next three switches |
 | `recipe/leveldb.rs` | It always reads a temporary copy. TcNo makes one only if the database is locked |
 | `recipe/registry_dump.rs` | A registry value that exists but is empty stays empty when a login is restored, and keeps its type. TcNo deletes it. A value that did not exist is deleted. In copies from TcNo, an empty text means that the value did not exist. The owner decided this |
+| `recipe/pictures.rs` | The picture of a GOG Galaxy account is found. TcNo looks for it one folder too high |
 | `recipe/launcher_data.rs` | The address of a picture has to begin with https, and the name of the server has to match exactly. TcNo also accepts http, and for Rockstar it looks for the name anywhere in the address |
 | `steam/login_users.rs`, `steam/vdf.rs` | The "remember me" marks of the other accounts stay. So do fields that TcNo does not know, and empty values. A damaged `loginusers.vdf` never replaces its backup |
 | `steam/root.rs` | It also reads the value `SteamPath` that Steam keeps in the registry, so a Steam folder on another drive is found |
@@ -856,7 +858,7 @@ Rules of the import:
 | `tests/port_cases.rs`, `tests/cases/*.jsonl` | Runs every recorded case against the Rust functions. There is one case file for each Rust file marked Go. Where TcNo gives other results on Windows, mostly because of paths, there are two, for example `paths.linux.jsonl` and `paths.windows.jsonl`. Each of them runs only on its own system |
 | `tests/files/` | Made-up files of each launcher and lines of Steam's logs |
 | `tests/switch.rs` | The six steps with the stand-in. Each step fails once, and a job crashes once in each. Afterwards the earlier account must be signed in, or the target if step 4 was complete. The app is ended before, during and after step 4, while it waits for a sign-in and on the way back, and the next start must do what the note says, with the launcher closed, open, or used in between. Also: every result of a sign-in, nobody signed in, an ID that cannot be read, an account the app does not know yet, a file locked by another program in steps 3 and 4, a launcher that starts again in between, one that runs for another Windows user, and a full disk |
-| `tests/recipes.rs` | For each of the 27 recipes: save account A, add account B, switch to A. Files, registry and credentials must be the same as at the start, with the exceptions below. Then remove B, and nothing of it may be left. A launcher that is signed out must not replace a saved login. Riot Games has two files with settings, and the older one belongs to another account |
+| `tests/recipes.rs` | For each of the 27 recipes: save account A, add account B, switch to A. Files, registry and credentials must be the same as at the start, with the exceptions below. Then remove B, and nothing of it may be left. A launcher that is signed out must not replace a saved login. Riot Games has two files with settings, and the older one belongs to another account. Every single change fails once, and the app is ended before every one. Afterwards one of the two accounts has its whole login |
 | `tests/steam.rs` | Selecting and removing accounts, a damaged `loginusers.vdf` with and without a good backup, end dates from log lines, 60 and 59 days left, Renew with a moved clock, refusal by Steam, a login that Steam has renewed without RASwitcher, and every rule of the daily check |
 | `tests/data_files.rs` | A damaged `settings.json` and `accounts.json`, both from a newer version, labels, and the stats: a switch that is not confirmed does not count, and turning off and clearing work |
 | `tests/microsoft.rs` | Both switches, the Xbox values during a Store switch, an account with two addresses, a service that Windows does not let the app stop, the refusal while an Xbox game runs |

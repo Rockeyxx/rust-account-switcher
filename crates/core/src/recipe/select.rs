@@ -106,6 +106,34 @@ impl<'a> JsonSelector<'a> {
             .ok_or_else(|| Error::unexpected("invalid JSON_SELECT reference"))
     }
 
+    /// The text that the selector names, whatever its type. A missing one is empty.
+    pub fn text_in(&self, json: &str) -> String {
+        let value = json_value(json, self.path);
+        let text = value.as_ref().map(json_text).unwrap_or_default();
+        let (Part::First(delimiter) | Part::Last(delimiter)) = self.part else {
+            return text.trim().to_owned();
+        };
+        let is_first = matches!(self.part, Part::First(_));
+        if let Some(list) = value.filter(|value| value.kind() == gjson::Kind::Array) {
+            let values = list.array();
+            let value = if is_first {
+                values.first()
+            } else {
+                values.last()
+            };
+            if let Some(value) = value {
+                return json_text(value).trim().to_owned();
+            }
+        }
+        let delimiter = if delimiter.is_empty() { "," } else { delimiter };
+        let part = if is_first {
+            text.trim().split(delimiter).next()
+        } else {
+            text.trim().rsplit(delimiter).next()
+        };
+        part.unwrap_or_default().trim().to_owned()
+    }
+
     /// The text that the selector names. Fails if it is missing, empty or not a text.
     pub fn select(&self, json: &str) -> Result<String> {
         let json = json.strip_prefix('\u{feff}').unwrap_or(json);

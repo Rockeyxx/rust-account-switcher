@@ -21,6 +21,7 @@ use regex::Regex;
 
 use super::catalog::Recipe;
 use super::leveldb::{self, Database, Reference};
+use super::riot::is_riot_call;
 use super::select::{
     JSON_SELECT, JsonSelector, YamlSelector, has_action, is_yaml_select, newest_file, read_text,
 };
@@ -31,7 +32,6 @@ use crate::fsutil;
 use crate::os::Folders;
 use crate::paths::{self, Context};
 
-const RIOT_CLIENT_API: &str = "RIOT_CLIENT_API::";
 pub const NEWEST_FILE: &str = "LATEST_MODIFIED_FILE:";
 pub const SQLITE: &str = "SQLITE:";
 
@@ -108,7 +108,7 @@ impl Reader<'_> {
             return selector.select(&self.place(selector.file)?);
         }
         if is_riot_call(text) {
-            return Err(Error::unexpected("the Riot Client is not asked yet"));
+            return Err(Error::unexpected("only the running Riot Client knows this"));
         }
         if let Some(pattern) = after(text, NEWEST_FILE) {
             return self.newest_file(pattern);
@@ -151,7 +151,8 @@ impl Reader<'_> {
         Database::open(&self.expand(&folder))?.value(reference.key, reference.json_path)
     }
 
-    fn expand(&self, text: &str) -> String {
+    /// Fills in the placeholders of a path. Empty if this system has no such folder.
+    pub fn expand(&self, text: &str) -> String {
         paths::expand_with(text, self.folders, &self.context).unwrap_or_default()
     }
 
@@ -180,7 +181,8 @@ impl Reader<'_> {
         });
         // The most exact one, if several contain the path.
         let (_, saved, rest) = places.max_by_key(|(length, ..)| *length)?;
-        let saved = paths::join(account, &to_system(saved));
+        // `save.rs` separates the folders of this name in the same way on both systems.
+        let saved = paths::join(account, &to_system(&saved.replace('\\', "/")));
         Some(paths::join(&saved, &to_system(rest)))
     }
 }
@@ -200,10 +202,6 @@ pub fn fill_in(text: &str, variables: &Variables) -> String {
 /// Whether a variable is read from somewhere. Other ones are paths and addresses.
 pub fn is_selector(text: &str) -> bool {
     is_yaml_select(text) || is_riot_call(text)
-}
-
-fn is_riot_call(text: &str) -> bool {
-    text.trim().starts_with(RIOT_CLIENT_API)
 }
 
 /// The rest of a text that begins with this word, in small or capital letters.

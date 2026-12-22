@@ -110,7 +110,8 @@ def record(work, unit, package):
     """Runs rust-anything in the sandbox, in a copy of its own, because it changes TcNo's files."""
     if not package.wanted:
         return Recording([], "")
-    inside = f"record/{unit}/{package.system}/{package.path}"
+    # One name for all of it, because a Go package can be in the folder of another one.
+    inside = f"record/{unit}/{package.system}/{str(package.path).replace('/', '-')}"
     folder = work / inside
     if folder.exists():
         shutil.rmtree(folder)

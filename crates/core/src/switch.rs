@@ -333,6 +333,15 @@ impl<'a> Run<'a> {
             SignedIn::Account(known) => Some(known),
             SignedIn::New => None,
         };
+        if let Some(known) = &known {
+            let accounts = self.work.accounts.read()?;
+            let saved = accounts.find(self.key(), &known.id);
+            if let Some(saved) = saved
+                && self.work.launcher.has_signed_out(saved)?
+            {
+                return Ok(());
+            }
+        }
         let (saved, _) = self.save(known.as_ref(), None, Saving::BeforeSwitch)?;
         self.previous = Some(saved);
         Ok(())

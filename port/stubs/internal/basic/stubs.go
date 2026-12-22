@@ -68,9 +68,12 @@ func queueAutomatedProfileImage(string, string, string, platform.Descriptor, str
 	return nil
 }
 
-func queueProfileImageDownload(string, string, string, int) {}
+// PortPicture is the last picture that TcNo wanted to load or copy.
+var PortPicture string
 
-func queueProfileImageLocalCache(string, string, string) {}
+func queueProfileImageDownload(_, _, address string, _ int) { PortPicture = address }
+
+func queueProfileImageLocalCache(_, _, file string) { PortPicture = file }
 
 func recordBasicTrayRecent(string, string) {}
 

@@ -33,3 +33,33 @@ def call(function, *args):
 
 def dumps(value):
     return json.dumps(value, ensure_ascii=False)
+
+
+# The folders of a made-up PC. {root} is the test folder.
+FOLDERS = {
+    "USERPROFILE": "{root}/Users/test", "AppData": "{root}/Users/test/AppData/Roaming", "LocalAppData": "{root}/Users/test/AppData/Local",
+    "ProgramData": "{root}/ProgramData", "ProgramFiles": "{root}/Program Files", "ProgramFiles(x86)": "{root}/Program Files (x86)",
+}
+LAUNCHER = "{root}/Launchers/Example"
+
+
+def path(raw):
+    """Where a path of a recipe is in the test folder."""
+    raw = raw.replace("%Platform_Folder%", LAUNCHER).replace("%Documents%", FOLDERS["USERPROFILE"] + "/Documents")
+    for name, folder in FOLDERS.items():
+        raw = raw.replace(f"%{name}%", folder)
+    return raw.replace("\\", "/").removeprefix("{root}/")
+
+
+def recipe(key, **changes):
+    """The parts of a recipe that say what its login is, with these fields instead of its own.
+
+    On Linux, TcNo takes a saved name with a backslash for one name, so these have a slash.
+    """
+    fields = [
+        "LoginFiles", "PathListToClear", "AllFilesRequired", "RequiredLoginFiles", "RegDeleteOnClear", "UniqueIdFile", "UniqueIdMethod", "UniqueIdRegex",
+        "AddNewFilesToClear", "SwitchFilesToClear",
+    ]
+    found = {name: value for name, value in {**RECIPES.get(key, {}), **changes}.items() if (name in fields or name in changes) and value is not None}
+    found["LoginFiles"] = {live: saved.replace("\\", "/") for live, saved in found.get("LoginFiles", {}).items()}
+    return dumps(found)
