@@ -393,6 +393,8 @@ mod tests {
             changed(&document, vec![name]),
             FILE.replace("{ \"Name\" \"x\" }", "{  }")
         );
+        let everything = document.remove(document.root().unwrap());
+        assert_eq!(changed(&document, vec![everything]), "");
     }
 
     #[test]

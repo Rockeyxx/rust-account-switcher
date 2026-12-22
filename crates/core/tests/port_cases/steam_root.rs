@@ -1,7 +1,8 @@
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
+use raswitcher_core::os::fake::Fake;
 use raswitcher_core::steam::root::{
-    candidates, find, folder_of, login_users, program, program_name, recipe, usual_folder,
+    candidates, find, folder_of, login_users, program_name, recipe,
 };
 use serde_json::{Value, json};
 
@@ -11,49 +12,59 @@ use super::files::Files;
 
 pub fn call(function: &str, args: &[Value]) -> Option<Answer> {
     let text = |index: usize| args.get(index)?.as_str();
+    let chosen = |chosen: &str| (!chosen.trim().is_empty()).then(|| PathBuf::from(chosen.trim()));
+    // It is empty, because TcNo does not ask it.
+    let registry = Fake::new("/unused");
     let result = match (function, args.len()) {
         ("PortResolveInstallFolder" | "PortInstallRoot" | "PortAccountsRoot", 3) => {
             let files = Files::new(&args[0])?;
-            let chosen = files.put_in(text(2)?);
+            let chosen = chosen(&files.put_in(text(2)?));
             let folders = files.environment(&args[1])?;
             let found = if function == "PortAccountsRoot" {
-                find(&folders, Some(&chosen))
+                find(&folders, &registry, chosen.as_deref()).map(|steam| steam.folder)
             } else {
-                candidates(&folders, Some(&chosen)).into_iter().next()
+                candidates(&folders, &registry, chosen.as_deref())
+                    .into_iter()
+                    .next()
             };
             json!(files.take_out(found.unwrap_or_default().to_str()?))
         }
-        ("PortSteamExeFromCatalog", 2) => {
-            let files = Files::new(&args[0])?;
-            let found = recipe().installed_program(&files.environment(&args[1])?);
-            json!(files.take_out(found.unwrap_or_default().to_str()?))
-        }
-        ("PortSteamExeBaseName", 1) => json!(program_name(&Environment::read(&args[0])?)),
-        ("PortFileExists", 2) => {
-            let files = Files::new(&args[0])?;
-            json!(Path::new(&files.put_in(text(1)?)).is_file())
-        }
         ("PortSteamRootCandidates", 2) => {
             let files = Files::new(&Value::Null)?;
-            let chosen = files.put_in(text(1)?);
-            let found = candidates(&files.environment(&args[0])?, Some(&chosen));
+            let chosen = chosen(&files.put_in(text(1)?));
+            let found = candidates(&files.environment(&args[0])?, &registry, chosen.as_deref());
             let found = found.iter().map(|f| files.take_out(f.to_str().unwrap()));
             match found.collect::<Vec<_>>() {
                 found if found.is_empty() => Value::Null,
                 found => json!(found),
             }
         }
+        ("PortSteamExeFromCatalog", 2) => {
+            let files = Files::new(&args[0])?;
+            let found = recipe().installed_program(&files.environment(&args[1])?);
+            json!(files.take_out(found.unwrap_or_default().to_str()?))
+        }
         ("PortSteamExePath", 3) => {
             let files = Files::new(&args[0])?;
-            let folder = files.put_in(text(2)?);
-            let found = program(&files.environment(&args[1])?, &folder);
-            json!(files.take_out(&found.unwrap_or_default()))
+            let folder = PathBuf::from(files.put_in(text(2)?));
+            let found = find(
+                &files.environment(&args[1])?,
+                &registry,
+                Some(&folder.join("steam.exe")),
+            );
+            json!(files.take_out(found?.program.to_str()?))
+        }
+        ("PortSteamExeBaseName", 1) => json!(program_name(&Environment::read(&args[0])?)),
+        ("PortFileExists", 2) => {
+            let files = Files::new(&args[0])?;
+            json!(Path::new(&files.put_in(text(1)?)).is_file())
         }
         ("PortDefaultFolderPath", 1) => {
-            json!(usual_folder(&Environment::read(&args[0])?).unwrap_or_default())
+            let found = candidates(&Environment::read(&args[0])?, &registry, None);
+            json!(found.last()?)
         }
-        ("NormalizeFolderPath", 1) => json!(folder_of(text(0)?)),
-        ("LoginUsersPath", 1) => json!(login_users(Path::new(text(0)?)).to_str()?),
+        ("NormalizeFolderPath", 1) => json!(folder_of(text(0)?).unwrap_or_default()),
+        ("LoginUsersPath", 1) => json!(login_users(Path::new(text(0)?))),
         _ => return None,
     };
     Some(Ok(result))

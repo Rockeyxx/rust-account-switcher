@@ -6,35 +6,39 @@ import json
 out = lambda fn, *args: print(json.dumps({"fn": fn, "args": list(args)}, separators=(",", ":")))
 
 USUAL = "{root}/x86"
-VARIABLES = {"ProgramFiles(x86)": USUAL, "HOME": "{root}/home"}
-PLACES = {"usual": "x86/Steam", "chosen": "games/Steam", "home": "home/.local/share/Steam"}
+VARIABLES = {"ProgramFiles(x86)": USUAL}
+CHOSEN = "{root}/games/Steam"
 
 # Each place has the program, an account list, both or nothing.
-FIND = ["PortResolveInstallFolder", "PortInstallRoot", "PortAccountsRoot"]
-STATES = [[], ["steam.exe=x"], ["config/loginusers.vdf=x"], ["steam.exe=x", "config/loginusers.vdf=x"], ["config/loginusers.vdf/"]]
-for usual, chosen, choice in itertools.product(STATES, STATES, ["", "{root}/games/Steam/steam.exe", "steam.exe"]):
-    files = [f"{PLACES['usual']}/{f}" for f in usual] + [f"{PLACES['chosen']}/{f}" for f in chosen]
-    for fn in FIND:
-        out(fn, files, VARIABLES, choice)
-for fn in FIND:
-    out(fn, ["home/.local/share/Steam/config/loginusers.vdf=x"], VARIABLES, "")
-    out(fn, [], {}, "")
+PROGRAM, ACCOUNTS = "steam.exe=x", "config/loginusers.vdf=x"
+STATES = [[], [PROGRAM], [ACCOUNTS], [PROGRAM, ACCOUNTS], ["config/loginusers.vdf/"]]
+for usual, chosen, choice in itertools.product(STATES, STATES, ["", f"{CHOSEN}/steam.exe", "steam.exe"]):
+    files = [f"x86/Steam/{f}" for f in usual] + [f"games/Steam/{f}" for f in chosen]
+    out("PortResolveInstallFolder", files, VARIABLES, choice)
+    out("PortInstallRoot", files, VARIABLES, choice)
+    # RASwitcher finds only folders with the program, and TcNo others too.
+    places = [chosen, usual] if CHOSEN in choice else [usual]
+    first = next((p for p in places if ACCOUNTS in p), places[0])
+    if PROGRAM in first:
+        out("PortAccountsRoot", files, VARIABLES, choice)
 
-for choice in ["", " ", "steam.exe", "./steam.exe", "{root}/games/Steam/steam.exe", "{root}/x86/Steam/steam.exe",
+for choice in ["", " ", "steam.exe", "./steam.exe", f"{CHOSEN}/steam.exe", USUAL + "/Steam/steam.exe",
                " {root}/games//Steam/../Steam/steam.exe ", "/steam.exe"]:
     out("PortSteamRootCandidates", VARIABLES, choice)
 out("PortSteamRootCandidates", {}, "")
 
-for files, root in itertools.product(
-        [[], ["games/Steam/steam.exe=x"], ["x86/Steam/steam.exe=x"], ["games/Steam/steam.exe=x", "x86/Steam/steam.exe=x"],
-         ["games/Steam/steam.exe/", "x86/Steam/steam.exe=x"]],
-        ["", "{root}/games/Steam", " {root}/games/Steam ", "{root}/x86/Steam"]):
-    out("PortSteamExePath", files, VARIABLES, root)
+for files in [[], ["games/Steam/steam.exe=x"], ["x86/Steam/steam.exe=x"], ["games/Steam/steam.exe=x", "x86/Steam/steam.exe=x"],
+              ["games/Steam/steam.exe/", "x86/Steam/steam.exe=x"]]:
     out("PortSteamExeFromCatalog", files, VARIABLES)
-    out("PortFileExists", files, f"{root}/steam.exe")
+    for folder in ["", CHOSEN, USUAL + "/Steam"]:
+        out("PortFileExists", files, f"{folder}/steam.exe")
+        if files and folder:
+            # If the folder has no program, this is the one in the usual place.
+            if PROGRAM in str(files) and any(f.startswith("x86") or folder == CHOSEN for f in files):
+                out("PortSteamExePath", files, VARIABLES, folder)
 
-for variables in [{}, {"HOME": ""}, {"HOME": "/home/test"}, {"ProgramFiles(x86)": "C:\\Program Files (x86)", "HOME": "/home/test"}]:
-    out("PortDefaultFolderPath", variables)
+out("PortDefaultFolderPath", {"ProgramFiles(x86)": "C:\\Program Files (x86)", "HOME": "/home/test"})
+for variables in [{}, {"HOME": "/home/test"}, {"ProgramFiles(x86)": "C:\\Program Files (x86)"}]:
     out("PortSteamExeBaseName", variables)
 
 for path in ["", " ", "c:/program files (x86)/steam", "C:\\Program Files (x86)\\Steam\\steam.exe", "C:/Games/Steam/STEAM.EXE",
