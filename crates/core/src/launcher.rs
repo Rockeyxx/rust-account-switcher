@@ -1,0 +1,162 @@
+//! What every launcher can do. `Steam`, `Recipe`, `Xbox` and `Store` are the four kinds, and
+//! `switch.rs` calls these functions in the order of the six steps.
+
+use std::path::PathBuf;
+
+use time::OffsetDateTime;
+
+use crate::accounts::Account;
+use crate::error::{Problem, Result};
+
+pub trait Launcher {
+    /// The name in `Platforms.json`, or `Xbox` or `Microsoft Store`. The app's files use it.
+    fn key(&self) -> &str;
+
+    /// The launcher's program and folder, or nothing if it is not on this PC.
+    fn find(&self) -> Option<Found>;
+
+    /// The accounts that Steam or Windows knows. Empty for the 27 launchers.
+    fn accounts(&self) -> Result<Vec<Known>>;
+
+    fn signed_in(&self) -> Result<SignedIn>;
+
+    /// Step 1. Fails with the problem that would stop the job later, while nothing has changed yet.
+    /// Without a target the job adds a new account.
+    fn check(&mut self, target: Option<&Account>, job: &Job<'_>) -> Result<()>;
+
+    /// Step 2. Ends the launcher's programs.
+    fn close(&mut self, job: &Job<'_>) -> Result<()>;
+
+    /// Step 3. Copies the login of the signed-in account into `Vault` under the name `file`, and
+    /// says whose login it is. Steam, Xbox and the Store copy nothing.
+    fn save_current(&mut self, file: &str, job: &Job<'_>) -> Result<Known>;
+
+    /// Step 4. Writes the login of the target, or an empty one if there is none.
+    fn write(&mut self, target: Option<&Account>, job: &Job<'_>) -> Result<()>;
+
+    /// Step 5. `quietly` means without Steam's window, for a renewal.
+    fn start(&mut self, quietly: bool, job: &Job<'_>) -> Result<()>;
+
+    /// The account that has signed in since the job began. The 27 launchers never know. While a job
+    /// waits for a sign-in, it asks once a second.
+    fn new_sign_in(&mut self, job: &Job<'_>) -> Result<Option<Known>>;
+
+    /// Step 6. Waits until the launcher shows the account, but no longer than its limit.
+    fn confirm(&mut self, target: &Account, job: &Job<'_>) -> Result<Confirmation>;
+
+    /// Deletes the saved login of a removed account.
+    fn forget(&mut self, account: &Account) -> Result<()>;
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Found {
+    pub program: PathBuf,
+    pub folder: PathBuf,
+}
+
+/// An account as the launcher itself describes it.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Known {
+    pub id: String,
+    /// Xbox only: the ID of the Microsoft account.
+    pub puid: String,
+    pub login: String,
+    pub name: String,
+    pub picture: Option<Picture>,
+}
+
+/// Where the launcher keeps the picture of an account.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Picture {
+    File(PathBuf),
+    Url(String),
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum SignedIn {
+    Nobody,
+    Account(Known),
+    /// Somebody whose account has no ID yet, because the app itself makes the ID for this launcher.
+    /// `save_current` makes one.
+    New,
+    /// Somebody, but the app cannot read who it is.
+    Unreadable,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Confirmation {
+    Confirmed,
+    /// The launcher did not accept the login, and the user has to sign in again.
+    Refused,
+    /// The launcher is open, but it did not show the account in time.
+    NotConfirmed,
+}
+
+/// The job that a launcher works for.
+pub struct Job<'a> {
+    pub started: OffsetDateTime,
+    pub answers: &'a Answers,
+    pub progress: &'a dyn Progress,
+}
+
+/// What the display shows, and whether the user has pressed Cancel.
+pub trait Progress {
+    fn step(&self, step: Step);
+    fn cancelled(&self) -> bool;
+}
+
+/// The step on the display. `texts.rs` of the app holds the words.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Step {
+    Checking,
+    WaitingForUpdate,
+    Closing,
+    Saving,
+    Writing,
+    Starting,
+    Confirming,
+    WaitingForSignIn,
+    /// The previous account is put back after a failure, a renewal or Cancel.
+    GoingBack,
+}
+
+/// The problems that the user has seen and wants to go on with.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Answers(Vec<Problem>);
+
+impl Answers {
+    pub fn agree(&mut self, problem: Problem) {
+        if !self.0.contains(&problem) {
+            self.0.push(problem);
+        }
+    }
+
+    /// Goes on if the user has agreed to exactly this problem, and otherwise stops with it.
+    pub fn ask(&self, problem: Problem) -> Result<()> {
+        if self.0.contains(&problem) {
+            Ok(())
+        } else {
+            Err(problem.into())
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::error::Error;
+
+    #[test]
+    fn an_answer_counts_only_for_the_problem_it_was_given_to() {
+        let mut answers = Answers::default();
+        let fortnite = Problem::ProgramOpen("Fortnite".into());
+        assert!(matches!(
+            answers.ask(fortnite.clone()),
+            Err(Error::Problem(Problem::ProgramOpen(_)))
+        ));
+        answers.agree(fortnite.clone());
+        assert!(answers.ask(fortnite).is_ok());
+        assert!(answers.ask(Problem::ProgramOpen("Other".into())).is_err());
+        assert!(answers.ask(Problem::GameRuns).is_err());
+    }
+}

@@ -7,9 +7,10 @@ Status: step 1 of the plan in the design, "Code for any system", has begun.
 | Part of step 1 | State |
 | --- | --- |
 | Repository files and CI | Done |
-| Tools for the port, and `internal/paths` as the first unit | Next |
-| The window with made-up accounts, `--demo` | Next |
-| System layer interface and its stand-in, base files | Open |
+| Tools for the port, and `internal/paths` as the first unit | In work |
+| The window with made-up accounts, `--demo` | In work |
+| Interfaces: `error.rs`, `launcher.rs`, `os/mod.rs`, and the stand-in `os/fake.rs` | Done |
+| Base files of `core` | Open |
 | Steam | Open |
 | The 27 recipes | Open |
 | TcNo's functions for the import | Open |
