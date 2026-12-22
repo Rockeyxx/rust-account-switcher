@@ -5,7 +5,7 @@ use std::io::{Cursor, Read};
 use std::path::Path;
 
 use image::imageops::FilterType;
-use image::{DynamicImage, ImageDecoder, ImageFormat, ImageReader};
+use image::{DynamicImage, ImageDecoder, ImageFormat, ImageReader, Limits};
 
 use crate::error::{Error, Problem, Result};
 
@@ -32,12 +32,13 @@ pub fn from_bytes(bytes: &[u8]) -> Result<Vec<u8>> {
 }
 
 fn square(bytes: &[u8]) -> image::ImageResult<Vec<u8>> {
-    // The reader refuses pictures that would need more than 512 MB of RAM.
     let mut decoder = ImageReader::new(Cursor::new(bytes))
         .with_guessed_format()?
         .into_decoder()?;
     // A photo from a phone lies on its side and says so.
     let orientation = decoder.orientation()?;
+    // Refuses pictures that need more than 512 MB of RAM. `into_decoder` does not check this.
+    Limits::default().reserve(decoder.total_bytes())?;
     let mut picture = DynamicImage::from_decoder(decoder)?;
     picture.apply_orientation(orientation);
 
@@ -55,7 +56,7 @@ fn square(bytes: &[u8]) -> image::ImageResult<Vec<u8>> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use image::{Rgb, RgbImage, RgbaImage};
+    use image::{ImageError, Rgb, RgbImage, RgbaImage};
 
     const RED: Rgb<u8> = Rgb([250, 0, 0]);
     const BLUE: Rgb<u8> = Rgb([0, 0, 250]);
@@ -169,5 +170,8 @@ mod tests {
         bmp[18..22].copy_from_slice(&60_000_u32.to_le_bytes());
         bmp[22..26].copy_from_slice(&60_000_u32.to_le_bytes());
         assert!(unusable(from_bytes(&bmp)));
+        // The reason counts. Linux also promises memory that it does not have, and then the picture
+        // is only refused because the file ends too early.
+        assert!(matches!(square(&bmp), Err(ImageError::Limits(_))));
     }
 }

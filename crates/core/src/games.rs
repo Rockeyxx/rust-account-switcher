@@ -24,7 +24,7 @@ const GAMES: [&str; 8] = [
 
 const AWAY_AFTER: Duration = Duration::from_secs(5 * 60);
 
-/// The launcher that a job wants to close.
+/// A launcher that a job wants to close, or another one on this PC.
 #[derive(Debug, Clone, Copy)]
 pub struct Closes<'a> {
     pub kind: Kind,
@@ -42,10 +42,12 @@ pub enum Kind {
 }
 
 /// Asks the user before a launcher is closed while a game seems to run. A launcher calls this in
-/// `check`.
+/// `check`. `others` are the other launchers on this PC. They count only for Discord and Spotify,
+/// because a game of any launcher could notice the keys.
 pub fn ask_before_closing(
     system: &(impl Programs + Registry + Session + ?Sized),
     launcher: Closes<'_>,
+    others: &[Closes<'_>],
     answers: &Answers,
 ) -> Result<()> {
     let programs = own_programs(system)?;
@@ -61,7 +63,9 @@ pub fn ask_before_closing(
     if launcher.kind == Kind::WithKeys {
         // Closing takes these programs with it, so the question names each of them.
         ask_about(&started, answers)?;
-        if game || full || !started.is_empty() {
+        let noticed =
+            game || full || !started.is_empty() || any_has_started(system, others, &programs)?;
+        if noticed {
             answers.ask(Problem::GameNoticesKeys)?;
         }
         return Ok(());
@@ -103,12 +107,21 @@ pub fn user_is_away(
     if programs.iter().any(is_game) {
         return Ok(false);
     }
+    Ok(!any_has_started(system, launchers, &programs)?)
+}
+
+/// Whether a program with a window runs that one of these launchers has started.
+fn any_has_started(
+    system: &(impl Programs + ?Sized),
+    launchers: &[Closes<'_>],
+    programs: &[Program],
+) -> Result<bool> {
     for launcher in launchers {
-        if !started_by(system, *launcher, &programs)?.is_empty() {
-            return Ok(false);
+        if !started_by(system, *launcher, programs)?.is_empty() {
+            return Ok(true);
         }
     }
-    Ok(true)
+    Ok(false)
 }
 
 /// Steam sets this value to the number of the game while one runs.
@@ -211,10 +224,14 @@ mod tests {
 
         /// The questions that come up one after the other.
         fn questions(&self) -> Vec<Problem> {
+            self.questions_with(&[])
+        }
+
+        fn questions_with(&self, others: &[Closes<'_>]) -> Vec<Problem> {
             let mut answers = Answers::default();
             let mut asked = Vec::new();
             loop {
-                match ask_before_closing(&self.fake, self.closes(), &answers) {
+                match ask_before_closing(&self.fake, self.closes(), others, &answers) {
                     Ok(()) => return asked,
                     Err(Error::Problem(problem)) => {
                         assert!(!asked.contains(&problem), "asked twice");
@@ -315,6 +332,30 @@ mod tests {
             started.questions(),
             [open("Activity"), Problem::GameNoticesKeys]
         );
+    }
+
+    #[test]
+    fn a_game_of_another_launcher_counts_for_discord_only() {
+        let epic = ["EpicGamesLauncher.exe".to_owned()];
+        let epic = Closes {
+            kind: Kind::Other,
+            names: &epic,
+            folder: Path::new("/launcher"),
+        };
+        let discord = (
+            Kind::WithKeys,
+            "Discord.exe",
+            vec![Problem::GameNoticesKeys],
+        );
+        for (kind, name, asked) in [discord, (Kind::Other, "Launcher.exe", vec![])] {
+            let pc = Pc::new(kind, &[name]);
+            pc.run(name, 0, Some("Open"));
+            let id = pc.run("EpicGamesLauncher.exe", 0, Some("Epic Games"));
+            assert_eq!(pc.questions_with(&[epic]), []);
+            // It does not close together with Discord, so no question names it.
+            pc.run("Game.exe", id, Some("A game in a window"));
+            assert_eq!(pc.questions_with(&[epic]), asked);
+        }
     }
 
     #[test]
