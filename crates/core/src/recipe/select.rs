@@ -199,6 +199,10 @@ pub fn replace_json(json: &str, path: &str, value: &str) -> Result<String> {
             json_value(json, &parent)
         };
         let Some(object) = found else {
+            if name.bytes().all(|b| b.is_ascii_digit()) {
+                // It could also be meant as the place in a list.
+                return Err(cannot());
+            }
             value = format!("{{{}:{value}}}", serde_json::Value::from(name));
             continue;
         };
@@ -332,14 +336,17 @@ pub fn yaml_to_json(text: &str) -> Result<String> {
 }
 
 fn read_yaml(text: &str) -> serde_yaml_ng::Result<Yaml> {
-    // The library counts a byte order mark as a space in front of the first key.
-    let text = text.strip_prefix('\u{feff}').unwrap_or(text);
-    let Some(document) = serde_yaml_ng::Deserializer::from_str(text).next() else {
+    let Some(document) = yaml_documents(text).next() else {
         return Ok(Yaml::Null);
     };
     let mut value = Yaml::deserialize(document)?;
     value.apply_merge()?;
     Ok(value)
+}
+
+fn yaml_documents(text: &str) -> serde_yaml_ng::Deserializer<'_> {
+    // The library counts a byte order mark as a space in front of the first key.
+    serde_yaml_ng::Deserializer::from_str(text.strip_prefix('\u{feff}').unwrap_or(text))
 }
 
 /// Nothing for infinity, which JSON does not have.
@@ -386,6 +393,146 @@ fn key_text(key: &Yaml) -> String {
         Yaml::Tagged(tagged) => key_text(&tagged.value),
         Yaml::Sequence(_) | Yaml::Mapping(_) => "?".into(),
     }
+}
+
+/// Replaces one value, and leaves every other byte as it is. A missing key gets a line of its own.
+///
+/// Nothing if the file is written in a way that this function does not know. The caller then leaves
+/// it as it is.
+pub fn replace_yaml(yaml: &str, path: &str, value: &str) -> Option<String> {
+    let mut wanted = single_document(yaml)?;
+    if set(&mut wanted, path, value)? {
+        return Some(yaml.to_owned());
+    }
+    let changed = write_yaml_value(yaml, path, &yaml_scalar(value))?;
+    (single_document(&changed)? == wanted).then_some(changed)
+}
+
+fn single_document(yaml: &str) -> Option<Yaml> {
+    // A broken file would give the same error again and again.
+    let is_single = yaml_documents(yaml).take(2).count() == 1;
+    is_single.then(|| read_yaml(yaml).ok())?
+}
+
+/// Says whether the value was there before.
+fn set(document: &mut Yaml, path: &str, value: &str) -> Option<bool> {
+    let mut place = document;
+    for name in path.split('.') {
+        let map = place.as_mapping_mut()?;
+        place = map
+            .entry(name.into())
+            .or_insert_with(|| Yaml::Mapping(Default::default()));
+    }
+    let value = Yaml::from(value);
+    Some(std::mem::replace(place, value.clone()) == value)
+}
+
+/// Without quotes if it is read as the same text then.
+fn yaml_scalar(text: &str) -> String {
+    let is_plain = text.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
+        && read_yaml(text).is_ok_and(|value| value == *text);
+    if is_plain {
+        text.to_owned()
+    } else {
+        serde_json::Value::from(text).to_string()
+    }
+}
+
+/// Only knows keys and values that share a line. [`replace_yaml`] checks the result.
+fn write_yaml_value(yaml: &str, path: &str, value: &str) -> Option<String> {
+    let lines = content_lines(yaml);
+    let mut inside = &lines[..];
+    let mut parts = path.split('.').peekable();
+    while let Some(name) = parts.next() {
+        let indent = inside.first()?.indent;
+        let Some(at) = inside
+            .iter()
+            .position(|line| line.indent == indent && line.value_of(name).is_some())
+        else {
+            let end = inside.last()?.end();
+            return Some(insert_yaml_lines(yaml, end, indent, name, parts, value));
+        };
+        let line = &inside[at];
+        if parts.peek().is_none() {
+            let start = line.start + line.value_of(name)?;
+            let old = scalar_at_start(&yaml[start..line.end()])?;
+            return Some(replace_at(yaml, start..start + old.len(), value));
+        }
+        let children = &inside[at + 1..];
+        let count = children.iter().take_while(|child| child.indent > indent);
+        inside = &children[..count.count()];
+    }
+    None
+}
+
+/// A line of a YAML file that is neither empty nor a comment.
+struct Line<'a> {
+    /// Where the text after the spaces begins in the file.
+    start: usize,
+    indent: usize,
+    text: &'a str,
+}
+
+fn content_lines(yaml: &str) -> Vec<Line<'_>> {
+    let mut start = 0;
+    let mut lines = Vec::new();
+    for line in yaml.split_inclusive('\n') {
+        let line_without_mark = line.strip_prefix('\u{feff}').unwrap_or(line);
+        let text = line_without_mark.trim_start_matches(' ');
+        if !text.trim().is_empty() && !text.starts_with('#') && !text.starts_with("---") {
+            lines.push(Line {
+                start: start + line.len() - text.len(),
+                indent: line_without_mark.len() - text.len(),
+                text: text.trim_end(),
+            });
+        }
+        start += line.len();
+    }
+    lines
+}
+
+impl Line<'_> {
+    /// Where the value begins in the text, if the line has this key.
+    fn value_of(&self, name: &str) -> Option<usize> {
+        let value = self.text.strip_prefix(name)?.strip_prefix(':')?;
+        (value.is_empty() || value.starts_with([' ', '\t']))
+            .then(|| self.text.len() - value.trim_start().len())
+    }
+
+    fn end(&self) -> usize {
+        self.start + self.text.len()
+    }
+}
+
+/// The value without the comment behind it.
+fn scalar_at_start(text: &str) -> Option<&str> {
+    let len = match text.chars().next()? {
+        quote @ ('"' | '\'') => text[1..].find(quote)? + 2,
+        _ => text.find(" #").unwrap_or(text.len()),
+    };
+    Some(text[..len].trim_end())
+}
+
+fn insert_yaml_lines<'a>(
+    yaml: &str,
+    end: usize,
+    indent: usize,
+    name: &str,
+    parts: impl Iterator<Item = &'a str>,
+    value: &str,
+) -> String {
+    let newline = if yaml.contains("\r\n") { "\r\n" } else { "\n" };
+    // A comment can follow in the same line.
+    let end = yaml[end..]
+        .find(['\r', '\n'])
+        .map_or(yaml.len(), |n| end + n);
+    let mut lines = format!("{newline}{:indent$}{name}:", "");
+    let mut indent = indent;
+    for part in parts {
+        indent += 2;
+        lines += &format!("{newline}{:indent$}{part}:", "");
+    }
+    replace_at(yaml, end..end, &format!("{lines} {value}"))
 }
 
 // Login tokens
@@ -439,4 +586,149 @@ pub fn payload_text(payload: &str, path: &str) -> Option<String> {
         return None;
     }
     Some(json_text(&value).trim().to_owned()).filter(|text| !text.is_empty())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const UBISOFT: &str = "\
+version: 1.0
+user:
+  # What the cross does
+  closebehavior: CloseBehavior_Minimize # chosen by Grizzly
+  language: 'en-US'
+misc:
+  - a
+  - closebehavior: no
+";
+
+    fn close(yaml: &str) -> Option<String> {
+        replace_yaml(yaml, "user.closebehavior", "CloseBehavior_Close")
+    }
+
+    #[test]
+    fn only_the_value_changes_in_a_yaml_file() {
+        for yaml in [
+            UBISOFT.to_owned(),
+            UBISOFT.replace('\n', "\r\n"),
+            format!("\u{feff}{UBISOFT}"),
+            format!("---\n{UBISOFT}"),
+            UBISOFT.trim_end().to_owned(),
+        ] {
+            let expected = yaml.replace("CloseBehavior_Minimize", "CloseBehavior_Close");
+            assert_eq!(close(&yaml).as_deref(), Some(&*expected));
+            assert_eq!(close(&expected).as_deref(), Some(&*expected));
+        }
+    }
+
+    #[test]
+    fn quotes_of_a_yaml_value_go_with_it() {
+        for old in ["'a # b'", "\"a: b\"", "''"] {
+            let yaml = format!("user:\n  closebehavior: {old}  # c\n");
+            let expected = "user:\n  closebehavior: CloseBehavior_Close  # c\n";
+            assert_eq!(close(&yaml).as_deref(), Some(expected));
+        }
+        let quoted = replace_yaml("a: b", "a", "yes: \"no\"").unwrap();
+        assert_eq!(quoted, r#"a: "yes: \"no\"""#);
+        assert_eq!(replace_yaml("a: b", "a", "5").unwrap(), "a: \"5\"");
+    }
+
+    #[test]
+    fn a_missing_yaml_key_gets_a_line() {
+        for (yaml, expected) in [
+            (
+                "user:\n    language: en # x\nmisc: 1\n",
+                "user:\n    language: en # x\n    closebehavior: CloseBehavior_Close\nmisc: 1\n",
+            ),
+            (
+                "misc: 1",
+                "misc: 1\nuser:\n  closebehavior: CloseBehavior_Close",
+            ),
+            (
+                "user:\r\n  a:\r\n    b: 1\r\n",
+                "user:\r\n  a:\r\n    b: 1\r\n  closebehavior: CloseBehavior_Close\r\n",
+            ),
+        ] {
+            assert_eq!(close(yaml).as_deref(), Some(expected));
+        }
+    }
+
+    #[test]
+    fn an_unusual_yaml_file_stays_as_it_is() {
+        for yaml in [
+            "",
+            "text",
+            "- user",
+            "user: 5",
+            "user:",
+            "user: {closebehavior: a}",
+            "user:\n  closebehavior:\n    - a",
+            "user:\n  closebehavior: |\n    a\n    b\n",
+            "user:\n  closebehavior: a\n    b\n",
+            "user:\n  closebehavior: 'a\n    b'\n",
+            "user:\n  closebehavior: 'it''s'\n",
+            "user:\n  closebehavior: &x a\nmisc: *x\n",
+            "user:\n  closebehavior: a\n  closebehavior: b\n",
+            "user:\n  closebehavior: a\n---\nb: 1\n",
+            "user:\n  closebehavior: a\nmisc: \"b",
+            "user:\n  \"closebehavior\": a\n",
+            "misc: |\n  user:\n    closebehavior: a\n...\n",
+        ] {
+            assert_eq!(close(yaml), None, "{yaml:?}");
+        }
+    }
+
+    #[test]
+    fn only_the_value_changes_in_a_json_file() {
+        let json = "\u{feff}{ \"a\" : {\r\n\t\"b\": \"x\" ,\"c\":1.0},\"d\":\"ü\" }\r\n";
+        let replace = |path, value| replace_json(json, path, value).unwrap();
+        assert_eq!(replace("a.b", "\"\""), json.replace("\"x\"", "\"\""));
+        assert_eq!(replace("a.c", "2"), json.replace("1.0", "2"));
+        assert_eq!(replace("a.e", "2"), json.replace("1.0", "1.0,\"e\":2"));
+    }
+
+    #[test]
+    fn json_without_a_place_for_the_value_stays_as_it_is() {
+        for (json, path) in [
+            ("", "a"),
+            ("[]", "a"),
+            ("5", "a"),
+            (r#"{"a":5}"#, "a.b"),
+            (r#"{"a":[]}"#, "a.b"),
+            ("{}", "a.0"),
+            ("{}", "a..b"),
+            ("{}", "a.#"),
+            ("{", "a"),
+        ] {
+            assert!(replace_json(json, path, "1").is_err(), "{json} {path}");
+        }
+    }
+
+    #[test]
+    fn a_file_has_a_size_limit() {
+        let folder = tempfile::tempdir().unwrap();
+        let path = folder.path().join("a.json");
+        let limit = usize::try_from(MAX_FILE_SIZE).unwrap();
+        std::fs::write(&path, vec![b' '; limit]).unwrap();
+        assert_eq!(read_text(&path, "JSON").unwrap().len(), limit);
+        std::fs::write(&path, vec![b' '; limit + 1]).unwrap();
+        let error = read_text(&path, "JSON").unwrap_err();
+        assert_eq!(error.to_string(), "JSON file exceeds the size limit");
+        assert!(read_text(folder.path(), "JSON").is_err());
+    }
+
+    /// TcNo does the same, but a recording cannot make two files at the same moment.
+    #[test]
+    fn the_first_of_two_equally_new_files_counts() {
+        let folder = tempfile::tempdir().unwrap();
+        let time = SystemTime::UNIX_EPOCH;
+        for name in ["b.yaml", "a.yaml", "c.yaml"] {
+            let file = File::create(folder.path().join(name)).unwrap();
+            file.set_modified(time).unwrap();
+        }
+        let pattern = folder.path().join("*.yaml");
+        let newest = newest_file(pattern.to_str().unwrap()).unwrap().unwrap();
+        assert_eq!(newest.file_name().unwrap(), "a.yaml");
+    }
 }

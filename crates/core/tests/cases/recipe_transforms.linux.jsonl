@@ -2531,173 +2531,176 @@
 {"args":["abcdef|substring(1:3)|replaceAll(b,(x))"],"fn":"PortSplitTransformPipeline","ok":["abcdef",["substring(1:3)","replaceAll(b,(x))"]],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":79}}
 {"args":["abcdef|substring(1:3)|replaceAll(b,(x))"],"fn":"PortApplyVariableTransformPipeline","ok":"(x)c","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":80}}
 {"args":["substring(1:3)|replaceAll(b,(x))"],"fn":"PortCollectTransforms","ok":["substring(1:3)","replaceAll(b,(x))"],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":81}}
-{"args":["abcdef|unknown(1)"],"fn":"PortSplitTransformPipeline","ok":["abcdef",["unknown(1)"]],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":82}}
-{"args":["abcdef|unknown(1)"],"fn":"PortApplyVariableTransformPipeline","ok":"abcdef","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":83}}
-{"args":["unknown(1)"],"fn":"PortCollectTransforms","ok":["unknown(1)"],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":84}}
-{"args":["a|b(c(d)e)f"],"fn":"PortSplitTransformPipeline","ok":["a",["b(c(d)e)"]],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":85}}
-{"args":["a|b(c(d)e)f"],"fn":"PortApplyVariableTransformPipeline","ok":"a","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":86}}
-{"args":["b(c(d)e)f"],"fn":"PortCollectTransforms","ok":["b(c(d)e)"],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":87}}
-{"args":["a|b('(')"],"fn":"PortSplitTransformPipeline","ok":["a|b('(')",null],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":88}}
-{"args":["a|b('(')"],"fn":"PortApplyVariableTransformPipeline","ok":"a|b('(')","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":89}}
-{"args":["b('(')"],"fn":"PortCollectTransforms","ok":null,"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":90}}
-{"args":["a|b(')')"],"fn":"PortSplitTransformPipeline","ok":["a",["b()"]],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":91}}
-{"args":["a|b(')')"],"fn":"PortApplyVariableTransformPipeline","ok":"a","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":92}}
-{"args":["b(')')"],"fn":"PortCollectTransforms","ok":["b()"],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":93}}
-{"args":["x|ê(a)|replaceAll(x,y)"],"fn":"PortSplitTransformPipeline","ok":["x",["ê(a)","replaceAll(x,y)"]],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":94}}
-{"args":["x|ê(a)|replaceAll(x,y)"],"fn":"PortApplyVariableTransformPipeline","ok":"y","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":95}}
-{"args":["ê(a)|replaceAll(x,y)"],"fn":"PortCollectTransforms","ok":["ê(a)","replaceAll(x,y)"],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":96}}
-{"args":["x|é(a)"],"fn":"PortSplitTransformPipeline","ok":["x|é(a)",null],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":97}}
-{"args":["x|é(a)"],"fn":"PortApplyVariableTransformPipeline","ok":"x|é(a)","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":98}}
-{"args":["é(a)"],"fn":"PortCollectTransforms","ok":null,"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":99}}
-{"args":["x|_(a)"],"fn":"PortSplitTransformPipeline","ok":["x",["_(a)"]],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":100}}
-{"args":["x|_(a)"],"fn":"PortApplyVariableTransformPipeline","ok":"x","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":101}}
-{"args":["_(a)"],"fn":"PortCollectTransforms","ok":["_(a)"],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":102}}
-{"args":["x|1(a)"],"fn":"PortSplitTransformPipeline","ok":["x",["1(a)"]],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":103}}
-{"args":["x|1(a)"],"fn":"PortApplyVariableTransformPipeline","ok":"x","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":104}}
-{"args":["1(a)"],"fn":"PortCollectTransforms","ok":["1(a)"],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":105}}
-{"args":["a\\|b|replaceAll(b,c)"],"fn":"PortSplitTransformPipeline","ok":["a\\|b",["replaceAll(b,c)"]],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":106}}
-{"args":["a\\|b|replaceAll(b,c)"],"fn":"PortApplyVariableTransformPipeline","ok":"a\\|c","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":107}}
-{"args":["b|replaceAll(b,c)"],"fn":"PortCollectTransforms","ok":null,"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":108}}
-{"args":["C:\\a|b\\c.txt"],"fn":"PortSplitTransformPipeline","ok":["C:\\a|b\\c.txt",null],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":109}}
-{"args":["C:\\a|b\\c.txt"],"fn":"PortApplyVariableTransformPipeline","ok":"C:\\a|b\\c.txt","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":110}}
-{"args":["b\\c.txt"],"fn":"PortCollectTransforms","ok":null,"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":111}}
-{"args":["%a%|replaceAll(%,)"],"fn":"PortSplitTransformPipeline","ok":["%a%",["replaceAll(%,)"]],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":112}}
-{"args":["%a%|replaceAll(%,)"],"fn":"PortApplyVariableTransformPipeline","ok":"a","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":113}}
-{"args":["replaceAll(%,)"],"fn":"PortCollectTransforms","ok":["replaceAll(%,)"],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":114}}
-{"args":["a|replaceAll(a, ' b ')"],"fn":"PortSplitTransformPipeline","ok":["a",["replaceAll(a,b)"]],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":115}}
-{"args":["a|replaceAll(a, ' b ')"],"fn":"PortApplyVariableTransformPipeline","ok":"b","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":116}}
-{"args":["replaceAll(a, ' b ')"],"fn":"PortCollectTransforms","ok":["replaceAll(a,b)"],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":117}}
-{"args":["a|replaceAll(\"a\",'it\"s')"],"fn":"PortSplitTransformPipeline","ok":["a",["replaceAll(a,it\"s)"]],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":118}}
-{"args":["a|replaceAll(\"a\",'it\"s')"],"fn":"PortApplyVariableTransformPipeline","ok":"its","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":119}}
-{"args":["replaceAll(\"a\",'it\"s')"],"fn":"PortCollectTransforms","ok":["replaceAll(a,it\"s)"],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":120}}
-{"args":["eyJhbGciOiAiUlMyNTYifQ.eyJzdWIiOiAiMTExMTExMTEtMjIyMi0zMzMzLTQ0NDQtNTU1NTU1NTU1NTU1IiwgImFjY3QiOiB7ImdhbWVfbmFtZSI6ICJHcml6emx5IMOcIiwgInRhZ19saW5lIjogIkVVVyJ9LCAibiI6IDEwMDAuMH0.c2ln|jwtClaim(sub)"],"fn":"PortSplitTransformPipeline","ok":["eyJhbGciOiAiUlMyNTYifQ.eyJzdWIiOiAiMTExMTExMTEtMjIyMi0zMzMzLTQ0NDQtNTU1NTU1NTU1NTU1IiwgImFjY3QiOiB7ImdhbWVfbmFtZSI6ICJHcml6emx5IMOcIiwgInRhZ19saW5lIjogIkVVVyJ9LCAibiI6IDEwMDAuMH0.c2ln",["jwtClaim(sub)"]],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":121}}
-{"args":["eyJhbGciOiAiUlMyNTYifQ.eyJzdWIiOiAiMTExMTExMTEtMjIyMi0zMzMzLTQ0NDQtNTU1NTU1NTU1NTU1IiwgImFjY3QiOiB7ImdhbWVfbmFtZSI6ICJHcml6emx5IMOcIiwgInRhZ19saW5lIjogIkVVVyJ9LCAibiI6IDEwMDAuMH0.c2ln|jwtClaim(sub)"],"fn":"PortApplyVariableTransformPipeline","ok":"11111111-2222-3333-4444-555555555555","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":122}}
-{"args":["jwtClaim(sub)"],"fn":"PortCollectTransforms","ok":["jwtClaim(sub)"],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":123}}
-{"args":["eyJhbGciOiAiUlMyNTYifQ.eyJzdWIiOiAiMTExMTExMTEtMjIyMi0zMzMzLTQ0NDQtNTU1NTU1NTU1NTU1IiwgImFjY3QiOiB7ImdhbWVfbmFtZSI6ICJHcml6emx5IMOcIiwgInRhZ19saW5lIjogIkVVVyJ9LCAibiI6IDEwMDAuMH0.c2ln|jwtClaim('{acct.game_name}#{acct.tag_line}')"],"fn":"PortSplitTransformPipeline","ok":["eyJhbGciOiAiUlMyNTYifQ.eyJzdWIiOiAiMTExMTExMTEtMjIyMi0zMzMzLTQ0NDQtNTU1NTU1NTU1NTU1IiwgImFjY3QiOiB7ImdhbWVfbmFtZSI6ICJHcml6emx5IMOcIiwgInRhZ19saW5lIjogIkVVVyJ9LCAibiI6IDEwMDAuMH0.c2ln",["jwtClaim({acct.game_name}#{acct.tag_line})"]],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":124}}
-{"args":["eyJhbGciOiAiUlMyNTYifQ.eyJzdWIiOiAiMTExMTExMTEtMjIyMi0zMzMzLTQ0NDQtNTU1NTU1NTU1NTU1IiwgImFjY3QiOiB7ImdhbWVfbmFtZSI6ICJHcml6emx5IMOcIiwgInRhZ19saW5lIjogIkVVVyJ9LCAibiI6IDEwMDAuMH0.c2ln|jwtClaim('{acct.game_name}#{acct.tag_line}')"],"fn":"PortApplyVariableTransformPipeline","ok":"Grizzly Ü#EUW","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":125}}
-{"args":["jwtClaim('{acct.game_name}#{acct.tag_line}')"],"fn":"PortCollectTransforms","ok":["jwtClaim({acct.game_name}#{acct.tag_line})"],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":126}}
-{"args":["eyJhbGciOiAiUlMyNTYifQ.eyJzdWIiOiAiMTExMTExMTEtMjIyMi0zMzMzLTQ0NDQtNTU1NTU1NTU1NTU1IiwgImFjY3QiOiB7ImdhbWVfbmFtZSI6ICJHcml6emx5IMOcIiwgInRhZ19saW5lIjogIkVVVyJ9LCAibiI6IDEwMDAuMH0.c2ln|jwtClaim(missing)"],"fn":"PortSplitTransformPipeline","ok":["eyJhbGciOiAiUlMyNTYifQ.eyJzdWIiOiAiMTExMTExMTEtMjIyMi0zMzMzLTQ0NDQtNTU1NTU1NTU1NTU1IiwgImFjY3QiOiB7ImdhbWVfbmFtZSI6ICJHcml6emx5IMOcIiwgInRhZ19saW5lIjogIkVVVyJ9LCAibiI6IDEwMDAuMH0.c2ln",["jwtClaim(missing)"]],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":127}}
-{"args":["eyJhbGciOiAiUlMyNTYifQ.eyJzdWIiOiAiMTExMTExMTEtMjIyMi0zMzMzLTQ0NDQtNTU1NTU1NTU1NTU1IiwgImFjY3QiOiB7ImdhbWVfbmFtZSI6ICJHcml6emx5IMOcIiwgInRhZ19saW5lIjogIkVVVyJ9LCAibiI6IDEwMDAuMH0.c2ln|jwtClaim(missing)"],"fn":"PortApplyVariableTransformPipeline","ok":"","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":128}}
-{"args":["jwtClaim(missing)"],"fn":"PortCollectTransforms","ok":["jwtClaim(missing)"],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":129}}
-{"args":["eyJhbGciOiAiUlMyNTYifQ.eyJzdWIiOiAiMTExMTExMTEtMjIyMi0zMzMzLTQ0NDQtNTU1NTU1NTU1NTU1IiwgImFjY3QiOiB7ImdhbWVfbmFtZSI6ICJHcml6emx5IMOcIiwgInRhZ19saW5lIjogIkVVVyJ9LCAibiI6IDEwMDAuMH0.c2ln|jwtClaim(n)"],"fn":"PortSplitTransformPipeline","ok":["eyJhbGciOiAiUlMyNTYifQ.eyJzdWIiOiAiMTExMTExMTEtMjIyMi0zMzMzLTQ0NDQtNTU1NTU1NTU1NTU1IiwgImFjY3QiOiB7ImdhbWVfbmFtZSI6ICJHcml6emx5IMOcIiwgInRhZ19saW5lIjogIkVVVyJ9LCAibiI6IDEwMDAuMH0.c2ln",["jwtClaim(n)"]],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":130}}
-{"args":["eyJhbGciOiAiUlMyNTYifQ.eyJzdWIiOiAiMTExMTExMTEtMjIyMi0zMzMzLTQ0NDQtNTU1NTU1NTU1NTU1IiwgImFjY3QiOiB7ImdhbWVfbmFtZSI6ICJHcml6emx5IMOcIiwgInRhZ19saW5lIjogIkVVVyJ9LCAibiI6IDEwMDAuMH0.c2ln|jwtClaim(n)"],"fn":"PortApplyVariableTransformPipeline","ok":"1000","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":131}}
-{"args":["jwtClaim(n)"],"fn":"PortCollectTransforms","ok":["jwtClaim(n)"],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":132}}
-{"args":["eyJhbGciOiAiUlMyNTYifQ.eyJzdWIiOiAiMTExMTExMTEtMjIyMi0zMzMzLTQ0NDQtNTU1NTU1NTU1NTU1IiwgImFjY3QiOiB7ImdhbWVfbmFtZSI6ICJHcml6emx5IMOcIiwgInRhZ19saW5lIjogIkVVVyJ9LCAibiI6IDEwMDAuMH0.c2ln|jwtClaim()"],"fn":"PortSplitTransformPipeline","ok":["eyJhbGciOiAiUlMyNTYifQ.eyJzdWIiOiAiMTExMTExMTEtMjIyMi0zMzMzLTQ0NDQtNTU1NTU1NTU1NTU1IiwgImFjY3QiOiB7ImdhbWVfbmFtZSI6ICJHcml6emx5IMOcIiwgInRhZ19saW5lIjogIkVVVyJ9LCAibiI6IDEwMDAuMH0.c2ln",["jwtClaim()"]],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":133}}
-{"args":["eyJhbGciOiAiUlMyNTYifQ.eyJzdWIiOiAiMTExMTExMTEtMjIyMi0zMzMzLTQ0NDQtNTU1NTU1NTU1NTU1IiwgImFjY3QiOiB7ImdhbWVfbmFtZSI6ICJHcml6emx5IMOcIiwgInRhZ19saW5lIjogIkVVVyJ9LCAibiI6IDEwMDAuMH0.c2ln|jwtClaim()"],"fn":"PortApplyVariableTransformPipeline","ok":"eyJhbGciOiAiUlMyNTYifQ.eyJzdWIiOiAiMTExMTExMTEtMjIyMi0zMzMzLTQ0NDQtNTU1NTU1NTU1NTU1IiwgImFjY3QiOiB7ImdhbWVfbmFtZSI6ICJHcml6emx5IMOcIiwgInRhZ19saW5lIjogIkVVVyJ9LCAibiI6IDEwMDAuMH0.c2ln","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":134}}
-{"args":["jwtClaim()"],"fn":"PortCollectTransforms","ok":["jwtClaim()"],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":135}}
-{"args":["eyJhbGciOiAiUlMyNTYifQ.eyJzdWIiOiAiMTExMTExMTEtMjIyMi0zMzMzLTQ0NDQtNTU1NTU1NTU1NTU1IiwgImFjY3QiOiB7ImdhbWVfbmFtZSI6ICJHcml6emx5IMOcIiwgInRhZ19saW5lIjogIkVVVyJ9LCAibiI6IDEwMDAuMH0.c2ln|jwtClaim(sub)|substring(:8)|replaceAll(1,x)"],"fn":"PortSplitTransformPipeline","ok":["eyJhbGciOiAiUlMyNTYifQ.eyJzdWIiOiAiMTExMTExMTEtMjIyMi0zMzMzLTQ0NDQtNTU1NTU1NTU1NTU1IiwgImFjY3QiOiB7ImdhbWVfbmFtZSI6ICJHcml6emx5IMOcIiwgInRhZ19saW5lIjogIkVVVyJ9LCAibiI6IDEwMDAuMH0.c2ln",["jwtClaim(sub)","substring(:8)","replaceAll(1,x)"]],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":136}}
-{"args":["eyJhbGciOiAiUlMyNTYifQ.eyJzdWIiOiAiMTExMTExMTEtMjIyMi0zMzMzLTQ0NDQtNTU1NTU1NTU1NTU1IiwgImFjY3QiOiB7ImdhbWVfbmFtZSI6ICJHcml6emx5IMOcIiwgInRhZ19saW5lIjogIkVVVyJ9LCAibiI6IDEwMDAuMH0.c2ln|jwtClaim(sub)|substring(:8)|replaceAll(1,x)"],"fn":"PortApplyVariableTransformPipeline","ok":"xxxxxxxx","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":137}}
-{"args":["jwtClaim(sub)|substring(:8)|replaceAll(1,x)"],"fn":"PortCollectTransforms","ok":["jwtClaim(sub)","substring(:8)","replaceAll(1,x)"],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":138}}
-{"args":["eyJhbGciOiAiUlMyNTYifQ.eyJzdWIiOiAiMTExMTExMTEtMjIyMi0zMzMzLTQ0NDQtNTU1NTU1NTU1NTU1IiwgImFjY3QiOiB7ImdhbWVfbmFtZSI6ICJHcml6emx5IMOcIiwgInRhZ19saW5lIjogIkVVVyJ9LCAibiI6IDEwMDAuMH0.c2ln|jwtClaim(sub,acct)"],"fn":"PortSplitTransformPipeline","ok":["eyJhbGciOiAiUlMyNTYifQ.eyJzdWIiOiAiMTExMTExMTEtMjIyMi0zMzMzLTQ0NDQtNTU1NTU1NTU1NTU1IiwgImFjY3QiOiB7ImdhbWVfbmFtZSI6ICJHcml6emx5IMOcIiwgInRhZ19saW5lIjogIkVVVyJ9LCAibiI6IDEwMDAuMH0.c2ln",["jwtClaim(sub,acct)"]],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":139}}
-{"args":["eyJhbGciOiAiUlMyNTYifQ.eyJzdWIiOiAiMTExMTExMTEtMjIyMi0zMzMzLTQ0NDQtNTU1NTU1NTU1NTU1IiwgImFjY3QiOiB7ImdhbWVfbmFtZSI6ICJHcml6emx5IMOcIiwgInRhZ19saW5lIjogIkVVVyJ9LCAibiI6IDEwMDAuMH0.c2ln|jwtClaim(sub,acct)"],"fn":"PortApplyVariableTransformPipeline","ok":"eyJhbGciOiAiUlMyNTYifQ.eyJzdWIiOiAiMTExMTExMTEtMjIyMi0zMzMzLTQ0NDQtNTU1NTU1NTU1NTU1IiwgImFjY3QiOiB7ImdhbWVfbmFtZSI6ICJHcml6emx5IMOcIiwgInRhZ19saW5lIjogIkVVVyJ9LCAibiI6IDEwMDAuMH0.c2ln","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":140}}
-{"args":["jwtClaim(sub,acct)"],"fn":"PortCollectTransforms","ok":["jwtClaim(sub,acct)"],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":141}}
-{"args":["f(a)"],"fn":"PortParseLeadingFuncCall","ok":["f",["a"],"",true],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":142}}
-{"args":[" f ( a )"],"fn":"PortParseLeadingFuncCall","ok":["",null,"f ( a )",false],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":143}}
-{"args":["f(a) rest"],"fn":"PortParseLeadingFuncCall","ok":["f",["a"],"rest",true],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":144}}
-{"args":["f(a"],"fn":"PortParseLeadingFuncCall","ok":["",null,"f(a",false],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":145}}
-{"args":["f)a("],"fn":"PortParseLeadingFuncCall","ok":["",null,"f)a(",false],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":146}}
-{"args":["(a)"],"fn":"PortParseLeadingFuncCall","ok":["",null,"(a)",false],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":147}}
-{"args":["f(a(b)c)d"],"fn":"PortParseLeadingFuncCall","ok":["f",["a(b)c"],"d",true],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":148}}
-{"args":["f_1(x,y) | g()"],"fn":"PortParseLeadingFuncCall","ok":["f_1",["x","y"],"| g()",true],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":149}}
-{"args":["ª(a)"],"fn":"PortParseLeadingFuncCall","ok":["ª",["a"],"",true],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":150}}
-{"args":["µ(a)"],"fn":"PortParseLeadingFuncCall","ok":["µ",["a"],"",true],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":151}}
-{"args":["×(a)"],"fn":"PortParseLeadingFuncCall","ok":["",null,"×(a)",false],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":152}}
-{"args":["٣(a)"],"fn":"PortParseLeadingFuncCall","ok":["",null,"٣(a)",false],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":153}}
-{"args":["f('a,b')"],"fn":"PortParseLeadingFuncCall","ok":["f",["a,b"],"",true],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":154}}
-{"args":["f()"],"fn":"PortParseLeadingFuncCall","ok":["f",null,"",true],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":155}}
-{"args":[""],"fn":"PortSplitFuncArgs","ok":null,"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":156}}
-{"args":[" "],"fn":"PortSplitFuncArgs","ok":null,"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":157}}
-{"args":[","],"fn":"PortSplitFuncArgs","ok":["",""],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":158}}
-{"args":["a,"],"fn":"PortSplitFuncArgs","ok":["a",""],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":159}}
-{"args":[",a"],"fn":"PortSplitFuncArgs","ok":["","a"],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":160}}
-{"args":["a, b ,c"],"fn":"PortSplitFuncArgs","ok":["a","b","c"],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":161}}
-{"args":["'a,b',c"],"fn":"PortSplitFuncArgs","ok":["a,b","c"],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":162}}
-{"args":["\"a'b\",c"],"fn":"PortSplitFuncArgs","ok":["a'b","c"],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":163}}
-{"args":["'a"],"fn":"PortSplitFuncArgs","ok":["a"],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":164}}
-{"args":["a'b'c"],"fn":"PortSplitFuncArgs","ok":["abc"],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":165}}
-{"args":["' a '"],"fn":"PortSplitFuncArgs","ok":["a"],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":166}}
-{"args":["ü,'日,本'"],"fn":"PortSplitFuncArgs","ok":["ü","日,本"],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":167}}
-{"args":["'a'"],"fn":"PortUnquoteArg","ok":"a","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":168}}
-{"args":["\"a\""],"fn":"PortUnquoteArg","ok":"a","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":169}}
-{"args":["'a\""],"fn":"PortUnquoteArg","ok":"'a\"","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":170}}
-{"args":["'"],"fn":"PortUnquoteArg","ok":"'","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":171}}
-{"args":["''"],"fn":"PortUnquoteArg","ok":"","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":172}}
-{"args":[" 'a' "],"fn":"PortUnquoteArg","ok":"a","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":173}}
-{"args":["a'"],"fn":"PortUnquoteArg","ok":"a'","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":174}}
-{"args":["'日本'"],"fn":"PortUnquoteArg","ok":"日本","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":175}}
-{"args":["a.b.c",".",""],"fn":"PortReplaceFirst","ok":"ab.c","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":176}}
-{"args":["a.b.c",".",""],"fn":"PortReplaceLast","ok":"a.bc","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":177}}
-{"args":["a.b","x","y"],"fn":"PortReplaceFirst","ok":"a.b","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":178}}
-{"args":["a.b","x","y"],"fn":"PortReplaceLast","ok":"a.b","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":179}}
-{"args":["aaa","aa","b"],"fn":"PortReplaceFirst","ok":"ba","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":180}}
-{"args":["aaa","aa","b"],"fn":"PortReplaceLast","ok":"ab","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":181}}
-{"args":["","","x"],"fn":"PortReplaceFirst","ok":"","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":182}}
-{"args":["","","x"],"fn":"PortReplaceLast","ok":"","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":183}}
-{"args":["日本日","日","ü"],"fn":"PortReplaceFirst","ok":"ü本日","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":184}}
-{"args":["日本日","日","ü"],"fn":"PortReplaceLast","ok":"日本ü","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":185}}
-{"args":["ab","","x"],"fn":"PortReplaceFirst","ok":"ab","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":186}}
-{"args":["ab","","x"],"fn":"PortReplaceLast","ok":"ab","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":187}}
-{"args":["abcdef",""],"fn":"PortSubstringArg","ok":"abcdef","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":188}}
-{"args":["abcdef"," "],"fn":"PortSubstringArg","ok":"abcdef","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":189}}
-{"args":["abcdef","0"],"fn":"PortSubstringArg","ok":"abcdef","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":190}}
-{"args":["abcdef","2"],"fn":"PortSubstringArg","ok":"cdef","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":191}}
-{"args":["abcdef","6"],"fn":"PortSubstringArg","ok":"","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":192}}
-{"args":["abcdef","7"],"fn":"PortSubstringArg","ok":"","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":193}}
-{"args":["abcdef","-1"],"fn":"PortSubstringArg","ok":"","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":194}}
-{"args":["abcdef","+1"],"fn":"PortSubstringArg","ok":"bcdef","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":195}}
-{"args":["abcdef","x"],"fn":"PortSubstringArg","ok":"abcdef","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":196}}
-{"args":["abcdef","1:3"],"fn":"PortSubstringArg","ok":"bc","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":197}}
-{"args":["abcdef",":2"],"fn":"PortSubstringArg","ok":"ab","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":198}}
-{"args":["abcdef","2:"],"fn":"PortSubstringArg","ok":"cdef","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":199}}
-{"args":["abcdef",":"],"fn":"PortSubstringArg","ok":"abcdef","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":200}}
-{"args":["abcdef"," 1 : 4 "],"fn":"PortSubstringArg","ok":"bcd","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":201}}
-{"args":["abcdef","4:1"],"fn":"PortSubstringArg","ok":"","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":202}}
-{"args":["abcdef","9:"],"fn":"PortSubstringArg","ok":"","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":203}}
-{"args":["abcdef","3:99"],"fn":"PortSubstringArg","ok":"def","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":204}}
-{"args":["abcdef","-1:-1"],"fn":"PortSubstringArg","ok":"abcdef","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":205}}
-{"args":["abcdef","x:y"],"fn":"PortSubstringArg","ok":"abcdef","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":206}}
-{"args":["abcdef","1:2:3"],"fn":"PortSubstringArg","ok":"bcdef","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":207}}
-{"args":["abcdef","99999999999999999999"],"fn":"PortSubstringArg","ok":"abcdef","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":208}}
-{"args":["abcdef","0:2"],"fn":"PortSubstringArg","ok":"ab","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":209}}
-{"args":["abcdef","2:3"],"fn":"PortSubstringArg","ok":"c","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":210}}
-{"args":["aübc",""],"fn":"PortSubstringArg","ok":"aübc","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":211}}
-{"args":["aübc"," "],"fn":"PortSubstringArg","ok":"aübc","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":212}}
-{"args":["aübc","0"],"fn":"PortSubstringArg","ok":"aübc","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":213}}
-{"args":["aübc","6"],"fn":"PortSubstringArg","ok":"","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":214}}
-{"args":["aübc","7"],"fn":"PortSubstringArg","ok":"","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":215}}
-{"args":["aübc","-1"],"fn":"PortSubstringArg","ok":"","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":216}}
-{"args":["aübc","+1"],"fn":"PortSubstringArg","ok":"übc","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":217}}
-{"args":["aübc","x"],"fn":"PortSubstringArg","ok":"aübc","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":218}}
-{"args":["aübc","1:3"],"fn":"PortSubstringArg","ok":"ü","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":219}}
-{"args":["aübc",":"],"fn":"PortSubstringArg","ok":"aübc","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":220}}
-{"args":["aübc"," 1 : 4 "],"fn":"PortSubstringArg","ok":"üb","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":221}}
-{"args":["aübc","4:1"],"fn":"PortSubstringArg","ok":"","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":222}}
-{"args":["aübc","9:"],"fn":"PortSubstringArg","ok":"","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":223}}
-{"args":["aübc","3:99"],"fn":"PortSubstringArg","ok":"bc","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":224}}
-{"args":["aübc","-1:-1"],"fn":"PortSubstringArg","ok":"aübc","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":225}}
-{"args":["aübc","x:y"],"fn":"PortSubstringArg","ok":"aübc","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":226}}
-{"args":["aübc","1:2:3"],"fn":"PortSubstringArg","ok":"übc","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":227}}
-{"args":["aübc","99999999999999999999"],"fn":"PortSubstringArg","ok":"aübc","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":228}}
-{"args":["",""],"fn":"PortSubstringArg","ok":"","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":229}}
-{"args":[""," "],"fn":"PortSubstringArg","ok":"","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":230}}
-{"args":["","0"],"fn":"PortSubstringArg","ok":"","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":231}}
-{"args":["","2"],"fn":"PortSubstringArg","ok":"","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":232}}
-{"args":["","6"],"fn":"PortSubstringArg","ok":"","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":233}}
-{"args":["","7"],"fn":"PortSubstringArg","ok":"","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":234}}
-{"args":["","-1"],"fn":"PortSubstringArg","ok":"","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":235}}
-{"args":["","+1"],"fn":"PortSubstringArg","ok":"","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":236}}
-{"args":["","x"],"fn":"PortSubstringArg","ok":"","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":237}}
-{"args":["","1:3"],"fn":"PortSubstringArg","ok":"","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":238}}
-{"args":["",":2"],"fn":"PortSubstringArg","ok":"","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":239}}
-{"args":["","2:"],"fn":"PortSubstringArg","ok":"","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":240}}
-{"args":["",":"],"fn":"PortSubstringArg","ok":"","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":241}}
-{"args":[""," 1 : 4 "],"fn":"PortSubstringArg","ok":"","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":242}}
-{"args":["","4:1"],"fn":"PortSubstringArg","ok":"","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":243}}
-{"args":["","9:"],"fn":"PortSubstringArg","ok":"","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":244}}
-{"args":["","3:99"],"fn":"PortSubstringArg","ok":"","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":245}}
-{"args":["","-1:-1"],"fn":"PortSubstringArg","ok":"","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":246}}
-{"args":["","x:y"],"fn":"PortSubstringArg","ok":"","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":247}}
-{"args":["","1:2:3"],"fn":"PortSubstringArg","ok":"","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":248}}
-{"args":["","99999999999999999999"],"fn":"PortSubstringArg","ok":"","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":249}}
-{"args":["","0:2"],"fn":"PortSubstringArg","ok":"","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":250}}
-{"args":["","2:3"],"fn":"PortSubstringArg","ok":"","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":251}}
+{"args":["abcdef|substring(1,2)"],"fn":"PortSplitTransformPipeline","ok":["abcdef",["substring(1,2)"]],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":82}}
+{"args":["abcdef|substring(1,2)"],"fn":"PortApplyVariableTransformPipeline","ok":"abcdef","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":83}}
+{"args":["substring(1,2)"],"fn":"PortCollectTransforms","ok":["substring(1,2)"],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":84}}
+{"args":["abcdef|unknown(1)"],"fn":"PortSplitTransformPipeline","ok":["abcdef",["unknown(1)"]],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":85}}
+{"args":["abcdef|unknown(1)"],"fn":"PortApplyVariableTransformPipeline","ok":"abcdef","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":86}}
+{"args":["unknown(1)"],"fn":"PortCollectTransforms","ok":["unknown(1)"],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":87}}
+{"args":["a|b(c(d)e)f"],"fn":"PortSplitTransformPipeline","ok":["a",["b(c(d)e)"]],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":88}}
+{"args":["a|b(c(d)e)f"],"fn":"PortApplyVariableTransformPipeline","ok":"a","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":89}}
+{"args":["b(c(d)e)f"],"fn":"PortCollectTransforms","ok":["b(c(d)e)"],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":90}}
+{"args":["a|b('(')"],"fn":"PortSplitTransformPipeline","ok":["a|b('(')",null],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":91}}
+{"args":["a|b('(')"],"fn":"PortApplyVariableTransformPipeline","ok":"a|b('(')","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":92}}
+{"args":["b('(')"],"fn":"PortCollectTransforms","ok":null,"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":93}}
+{"args":["a|b(')')"],"fn":"PortSplitTransformPipeline","ok":["a",["b()"]],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":94}}
+{"args":["a|b(')')"],"fn":"PortApplyVariableTransformPipeline","ok":"a","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":95}}
+{"args":["b(')')"],"fn":"PortCollectTransforms","ok":["b()"],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":96}}
+{"args":["x|ê(a)|replaceAll(x,y)"],"fn":"PortSplitTransformPipeline","ok":["x",["ê(a)","replaceAll(x,y)"]],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":97}}
+{"args":["x|ê(a)|replaceAll(x,y)"],"fn":"PortApplyVariableTransformPipeline","ok":"y","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":98}}
+{"args":["ê(a)|replaceAll(x,y)"],"fn":"PortCollectTransforms","ok":["ê(a)","replaceAll(x,y)"],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":99}}
+{"args":["x|é(a)"],"fn":"PortSplitTransformPipeline","ok":["x|é(a)",null],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":100}}
+{"args":["x|é(a)"],"fn":"PortApplyVariableTransformPipeline","ok":"x|é(a)","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":101}}
+{"args":["é(a)"],"fn":"PortCollectTransforms","ok":null,"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":102}}
+{"args":["x|_(a)"],"fn":"PortSplitTransformPipeline","ok":["x",["_(a)"]],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":103}}
+{"args":["x|_(a)"],"fn":"PortApplyVariableTransformPipeline","ok":"x","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":104}}
+{"args":["_(a)"],"fn":"PortCollectTransforms","ok":["_(a)"],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":105}}
+{"args":["x|1(a)"],"fn":"PortSplitTransformPipeline","ok":["x",["1(a)"]],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":106}}
+{"args":["x|1(a)"],"fn":"PortApplyVariableTransformPipeline","ok":"x","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":107}}
+{"args":["1(a)"],"fn":"PortCollectTransforms","ok":["1(a)"],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":108}}
+{"args":["a\\|b|replaceAll(b,c)"],"fn":"PortSplitTransformPipeline","ok":["a\\|b",["replaceAll(b,c)"]],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":109}}
+{"args":["a\\|b|replaceAll(b,c)"],"fn":"PortApplyVariableTransformPipeline","ok":"a\\|c","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":110}}
+{"args":["b|replaceAll(b,c)"],"fn":"PortCollectTransforms","ok":null,"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":111}}
+{"args":["C:\\a|b\\c.txt"],"fn":"PortSplitTransformPipeline","ok":["C:\\a|b\\c.txt",null],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":112}}
+{"args":["C:\\a|b\\c.txt"],"fn":"PortApplyVariableTransformPipeline","ok":"C:\\a|b\\c.txt","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":113}}
+{"args":["b\\c.txt"],"fn":"PortCollectTransforms","ok":null,"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":114}}
+{"args":["%a%|replaceAll(%,)"],"fn":"PortSplitTransformPipeline","ok":["%a%",["replaceAll(%,)"]],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":115}}
+{"args":["%a%|replaceAll(%,)"],"fn":"PortApplyVariableTransformPipeline","ok":"a","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":116}}
+{"args":["replaceAll(%,)"],"fn":"PortCollectTransforms","ok":["replaceAll(%,)"],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":117}}
+{"args":["a|replaceAll(a, ' b ')"],"fn":"PortSplitTransformPipeline","ok":["a",["replaceAll(a,b)"]],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":118}}
+{"args":["a|replaceAll(a, ' b ')"],"fn":"PortApplyVariableTransformPipeline","ok":"b","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":119}}
+{"args":["replaceAll(a, ' b ')"],"fn":"PortCollectTransforms","ok":["replaceAll(a,b)"],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":120}}
+{"args":["a|replaceAll(\"a\",'it\"s')"],"fn":"PortSplitTransformPipeline","ok":["a",["replaceAll(a,it\"s)"]],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":121}}
+{"args":["a|replaceAll(\"a\",'it\"s')"],"fn":"PortApplyVariableTransformPipeline","ok":"its","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":122}}
+{"args":["replaceAll(\"a\",'it\"s')"],"fn":"PortCollectTransforms","ok":["replaceAll(a,it\"s)"],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":123}}
+{"args":["eyJhbGciOiAiUlMyNTYifQ.eyJzdWIiOiAiMTExMTExMTEtMjIyMi0zMzMzLTQ0NDQtNTU1NTU1NTU1NTU1IiwgImFjY3QiOiB7ImdhbWVfbmFtZSI6ICJHcml6emx5IMOcIiwgInRhZ19saW5lIjogIkVVVyJ9LCAibiI6IDEwMDAuMH0.c2ln|jwtClaim(sub)"],"fn":"PortSplitTransformPipeline","ok":["eyJhbGciOiAiUlMyNTYifQ.eyJzdWIiOiAiMTExMTExMTEtMjIyMi0zMzMzLTQ0NDQtNTU1NTU1NTU1NTU1IiwgImFjY3QiOiB7ImdhbWVfbmFtZSI6ICJHcml6emx5IMOcIiwgInRhZ19saW5lIjogIkVVVyJ9LCAibiI6IDEwMDAuMH0.c2ln",["jwtClaim(sub)"]],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":124}}
+{"args":["eyJhbGciOiAiUlMyNTYifQ.eyJzdWIiOiAiMTExMTExMTEtMjIyMi0zMzMzLTQ0NDQtNTU1NTU1NTU1NTU1IiwgImFjY3QiOiB7ImdhbWVfbmFtZSI6ICJHcml6emx5IMOcIiwgInRhZ19saW5lIjogIkVVVyJ9LCAibiI6IDEwMDAuMH0.c2ln|jwtClaim(sub)"],"fn":"PortApplyVariableTransformPipeline","ok":"11111111-2222-3333-4444-555555555555","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":125}}
+{"args":["jwtClaim(sub)"],"fn":"PortCollectTransforms","ok":["jwtClaim(sub)"],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":126}}
+{"args":["eyJhbGciOiAiUlMyNTYifQ.eyJzdWIiOiAiMTExMTExMTEtMjIyMi0zMzMzLTQ0NDQtNTU1NTU1NTU1NTU1IiwgImFjY3QiOiB7ImdhbWVfbmFtZSI6ICJHcml6emx5IMOcIiwgInRhZ19saW5lIjogIkVVVyJ9LCAibiI6IDEwMDAuMH0.c2ln|jwtClaim('{acct.game_name}#{acct.tag_line}')"],"fn":"PortSplitTransformPipeline","ok":["eyJhbGciOiAiUlMyNTYifQ.eyJzdWIiOiAiMTExMTExMTEtMjIyMi0zMzMzLTQ0NDQtNTU1NTU1NTU1NTU1IiwgImFjY3QiOiB7ImdhbWVfbmFtZSI6ICJHcml6emx5IMOcIiwgInRhZ19saW5lIjogIkVVVyJ9LCAibiI6IDEwMDAuMH0.c2ln",["jwtClaim({acct.game_name}#{acct.tag_line})"]],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":127}}
+{"args":["eyJhbGciOiAiUlMyNTYifQ.eyJzdWIiOiAiMTExMTExMTEtMjIyMi0zMzMzLTQ0NDQtNTU1NTU1NTU1NTU1IiwgImFjY3QiOiB7ImdhbWVfbmFtZSI6ICJHcml6emx5IMOcIiwgInRhZ19saW5lIjogIkVVVyJ9LCAibiI6IDEwMDAuMH0.c2ln|jwtClaim('{acct.game_name}#{acct.tag_line}')"],"fn":"PortApplyVariableTransformPipeline","ok":"Grizzly Ü#EUW","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":128}}
+{"args":["jwtClaim('{acct.game_name}#{acct.tag_line}')"],"fn":"PortCollectTransforms","ok":["jwtClaim({acct.game_name}#{acct.tag_line})"],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":129}}
+{"args":["eyJhbGciOiAiUlMyNTYifQ.eyJzdWIiOiAiMTExMTExMTEtMjIyMi0zMzMzLTQ0NDQtNTU1NTU1NTU1NTU1IiwgImFjY3QiOiB7ImdhbWVfbmFtZSI6ICJHcml6emx5IMOcIiwgInRhZ19saW5lIjogIkVVVyJ9LCAibiI6IDEwMDAuMH0.c2ln|jwtClaim(missing)"],"fn":"PortSplitTransformPipeline","ok":["eyJhbGciOiAiUlMyNTYifQ.eyJzdWIiOiAiMTExMTExMTEtMjIyMi0zMzMzLTQ0NDQtNTU1NTU1NTU1NTU1IiwgImFjY3QiOiB7ImdhbWVfbmFtZSI6ICJHcml6emx5IMOcIiwgInRhZ19saW5lIjogIkVVVyJ9LCAibiI6IDEwMDAuMH0.c2ln",["jwtClaim(missing)"]],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":130}}
+{"args":["eyJhbGciOiAiUlMyNTYifQ.eyJzdWIiOiAiMTExMTExMTEtMjIyMi0zMzMzLTQ0NDQtNTU1NTU1NTU1NTU1IiwgImFjY3QiOiB7ImdhbWVfbmFtZSI6ICJHcml6emx5IMOcIiwgInRhZ19saW5lIjogIkVVVyJ9LCAibiI6IDEwMDAuMH0.c2ln|jwtClaim(missing)"],"fn":"PortApplyVariableTransformPipeline","ok":"","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":131}}
+{"args":["jwtClaim(missing)"],"fn":"PortCollectTransforms","ok":["jwtClaim(missing)"],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":132}}
+{"args":["eyJhbGciOiAiUlMyNTYifQ.eyJzdWIiOiAiMTExMTExMTEtMjIyMi0zMzMzLTQ0NDQtNTU1NTU1NTU1NTU1IiwgImFjY3QiOiB7ImdhbWVfbmFtZSI6ICJHcml6emx5IMOcIiwgInRhZ19saW5lIjogIkVVVyJ9LCAibiI6IDEwMDAuMH0.c2ln|jwtClaim(n)"],"fn":"PortSplitTransformPipeline","ok":["eyJhbGciOiAiUlMyNTYifQ.eyJzdWIiOiAiMTExMTExMTEtMjIyMi0zMzMzLTQ0NDQtNTU1NTU1NTU1NTU1IiwgImFjY3QiOiB7ImdhbWVfbmFtZSI6ICJHcml6emx5IMOcIiwgInRhZ19saW5lIjogIkVVVyJ9LCAibiI6IDEwMDAuMH0.c2ln",["jwtClaim(n)"]],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":133}}
+{"args":["eyJhbGciOiAiUlMyNTYifQ.eyJzdWIiOiAiMTExMTExMTEtMjIyMi0zMzMzLTQ0NDQtNTU1NTU1NTU1NTU1IiwgImFjY3QiOiB7ImdhbWVfbmFtZSI6ICJHcml6emx5IMOcIiwgInRhZ19saW5lIjogIkVVVyJ9LCAibiI6IDEwMDAuMH0.c2ln|jwtClaim(n)"],"fn":"PortApplyVariableTransformPipeline","ok":"1000","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":134}}
+{"args":["jwtClaim(n)"],"fn":"PortCollectTransforms","ok":["jwtClaim(n)"],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":135}}
+{"args":["eyJhbGciOiAiUlMyNTYifQ.eyJzdWIiOiAiMTExMTExMTEtMjIyMi0zMzMzLTQ0NDQtNTU1NTU1NTU1NTU1IiwgImFjY3QiOiB7ImdhbWVfbmFtZSI6ICJHcml6emx5IMOcIiwgInRhZ19saW5lIjogIkVVVyJ9LCAibiI6IDEwMDAuMH0.c2ln|jwtClaim()"],"fn":"PortSplitTransformPipeline","ok":["eyJhbGciOiAiUlMyNTYifQ.eyJzdWIiOiAiMTExMTExMTEtMjIyMi0zMzMzLTQ0NDQtNTU1NTU1NTU1NTU1IiwgImFjY3QiOiB7ImdhbWVfbmFtZSI6ICJHcml6emx5IMOcIiwgInRhZ19saW5lIjogIkVVVyJ9LCAibiI6IDEwMDAuMH0.c2ln",["jwtClaim()"]],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":136}}
+{"args":["eyJhbGciOiAiUlMyNTYifQ.eyJzdWIiOiAiMTExMTExMTEtMjIyMi0zMzMzLTQ0NDQtNTU1NTU1NTU1NTU1IiwgImFjY3QiOiB7ImdhbWVfbmFtZSI6ICJHcml6emx5IMOcIiwgInRhZ19saW5lIjogIkVVVyJ9LCAibiI6IDEwMDAuMH0.c2ln|jwtClaim()"],"fn":"PortApplyVariableTransformPipeline","ok":"eyJhbGciOiAiUlMyNTYifQ.eyJzdWIiOiAiMTExMTExMTEtMjIyMi0zMzMzLTQ0NDQtNTU1NTU1NTU1NTU1IiwgImFjY3QiOiB7ImdhbWVfbmFtZSI6ICJHcml6emx5IMOcIiwgInRhZ19saW5lIjogIkVVVyJ9LCAibiI6IDEwMDAuMH0.c2ln","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":137}}
+{"args":["jwtClaim()"],"fn":"PortCollectTransforms","ok":["jwtClaim()"],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":138}}
+{"args":["eyJhbGciOiAiUlMyNTYifQ.eyJzdWIiOiAiMTExMTExMTEtMjIyMi0zMzMzLTQ0NDQtNTU1NTU1NTU1NTU1IiwgImFjY3QiOiB7ImdhbWVfbmFtZSI6ICJHcml6emx5IMOcIiwgInRhZ19saW5lIjogIkVVVyJ9LCAibiI6IDEwMDAuMH0.c2ln|jwtClaim(sub)|substring(:8)|replaceAll(1,x)"],"fn":"PortSplitTransformPipeline","ok":["eyJhbGciOiAiUlMyNTYifQ.eyJzdWIiOiAiMTExMTExMTEtMjIyMi0zMzMzLTQ0NDQtNTU1NTU1NTU1NTU1IiwgImFjY3QiOiB7ImdhbWVfbmFtZSI6ICJHcml6emx5IMOcIiwgInRhZ19saW5lIjogIkVVVyJ9LCAibiI6IDEwMDAuMH0.c2ln",["jwtClaim(sub)","substring(:8)","replaceAll(1,x)"]],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":139}}
+{"args":["eyJhbGciOiAiUlMyNTYifQ.eyJzdWIiOiAiMTExMTExMTEtMjIyMi0zMzMzLTQ0NDQtNTU1NTU1NTU1NTU1IiwgImFjY3QiOiB7ImdhbWVfbmFtZSI6ICJHcml6emx5IMOcIiwgInRhZ19saW5lIjogIkVVVyJ9LCAibiI6IDEwMDAuMH0.c2ln|jwtClaim(sub)|substring(:8)|replaceAll(1,x)"],"fn":"PortApplyVariableTransformPipeline","ok":"xxxxxxxx","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":140}}
+{"args":["jwtClaim(sub)|substring(:8)|replaceAll(1,x)"],"fn":"PortCollectTransforms","ok":["jwtClaim(sub)","substring(:8)","replaceAll(1,x)"],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":141}}
+{"args":["eyJhbGciOiAiUlMyNTYifQ.eyJzdWIiOiAiMTExMTExMTEtMjIyMi0zMzMzLTQ0NDQtNTU1NTU1NTU1NTU1IiwgImFjY3QiOiB7ImdhbWVfbmFtZSI6ICJHcml6emx5IMOcIiwgInRhZ19saW5lIjogIkVVVyJ9LCAibiI6IDEwMDAuMH0.c2ln|jwtClaim(sub,acct)"],"fn":"PortSplitTransformPipeline","ok":["eyJhbGciOiAiUlMyNTYifQ.eyJzdWIiOiAiMTExMTExMTEtMjIyMi0zMzMzLTQ0NDQtNTU1NTU1NTU1NTU1IiwgImFjY3QiOiB7ImdhbWVfbmFtZSI6ICJHcml6emx5IMOcIiwgInRhZ19saW5lIjogIkVVVyJ9LCAibiI6IDEwMDAuMH0.c2ln",["jwtClaim(sub,acct)"]],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":142}}
+{"args":["eyJhbGciOiAiUlMyNTYifQ.eyJzdWIiOiAiMTExMTExMTEtMjIyMi0zMzMzLTQ0NDQtNTU1NTU1NTU1NTU1IiwgImFjY3QiOiB7ImdhbWVfbmFtZSI6ICJHcml6emx5IMOcIiwgInRhZ19saW5lIjogIkVVVyJ9LCAibiI6IDEwMDAuMH0.c2ln|jwtClaim(sub,acct)"],"fn":"PortApplyVariableTransformPipeline","ok":"eyJhbGciOiAiUlMyNTYifQ.eyJzdWIiOiAiMTExMTExMTEtMjIyMi0zMzMzLTQ0NDQtNTU1NTU1NTU1NTU1IiwgImFjY3QiOiB7ImdhbWVfbmFtZSI6ICJHcml6emx5IMOcIiwgInRhZ19saW5lIjogIkVVVyJ9LCAibiI6IDEwMDAuMH0.c2ln","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":143}}
+{"args":["jwtClaim(sub,acct)"],"fn":"PortCollectTransforms","ok":["jwtClaim(sub,acct)"],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":144}}
+{"args":["f(a)"],"fn":"PortParseLeadingFuncCall","ok":["f",["a"],"",true],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":145}}
+{"args":[" f ( a )"],"fn":"PortParseLeadingFuncCall","ok":["",null,"f ( a )",false],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":146}}
+{"args":["f(a) rest"],"fn":"PortParseLeadingFuncCall","ok":["f",["a"],"rest",true],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":147}}
+{"args":["f(a"],"fn":"PortParseLeadingFuncCall","ok":["",null,"f(a",false],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":148}}
+{"args":["f)a("],"fn":"PortParseLeadingFuncCall","ok":["",null,"f)a(",false],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":149}}
+{"args":["(a)"],"fn":"PortParseLeadingFuncCall","ok":["",null,"(a)",false],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":150}}
+{"args":["f(a(b)c)d"],"fn":"PortParseLeadingFuncCall","ok":["f",["a(b)c"],"d",true],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":151}}
+{"args":["f_1(x,y) | g()"],"fn":"PortParseLeadingFuncCall","ok":["f_1",["x","y"],"| g()",true],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":152}}
+{"args":["ª(a)"],"fn":"PortParseLeadingFuncCall","ok":["ª",["a"],"",true],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":153}}
+{"args":["µ(a)"],"fn":"PortParseLeadingFuncCall","ok":["µ",["a"],"",true],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":154}}
+{"args":["×(a)"],"fn":"PortParseLeadingFuncCall","ok":["",null,"×(a)",false],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":155}}
+{"args":["٣(a)"],"fn":"PortParseLeadingFuncCall","ok":["",null,"٣(a)",false],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":156}}
+{"args":["f('a,b')"],"fn":"PortParseLeadingFuncCall","ok":["f",["a,b"],"",true],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":157}}
+{"args":["f()"],"fn":"PortParseLeadingFuncCall","ok":["f",null,"",true],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":158}}
+{"args":[""],"fn":"PortSplitFuncArgs","ok":null,"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":159}}
+{"args":[" "],"fn":"PortSplitFuncArgs","ok":null,"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":160}}
+{"args":[","],"fn":"PortSplitFuncArgs","ok":["",""],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":161}}
+{"args":["a,"],"fn":"PortSplitFuncArgs","ok":["a",""],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":162}}
+{"args":[",a"],"fn":"PortSplitFuncArgs","ok":["","a"],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":163}}
+{"args":["a, b ,c"],"fn":"PortSplitFuncArgs","ok":["a","b","c"],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":164}}
+{"args":["'a,b',c"],"fn":"PortSplitFuncArgs","ok":["a,b","c"],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":165}}
+{"args":["\"a'b\",c"],"fn":"PortSplitFuncArgs","ok":["a'b","c"],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":166}}
+{"args":["'a"],"fn":"PortSplitFuncArgs","ok":["a"],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":167}}
+{"args":["a'b'c"],"fn":"PortSplitFuncArgs","ok":["abc"],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":168}}
+{"args":["' a '"],"fn":"PortSplitFuncArgs","ok":["a"],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":169}}
+{"args":["ü,'日,本'"],"fn":"PortSplitFuncArgs","ok":["ü","日,本"],"post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":170}}
+{"args":["'a'"],"fn":"PortUnquoteArg","ok":"a","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":171}}
+{"args":["\"a\""],"fn":"PortUnquoteArg","ok":"a","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":172}}
+{"args":["'a\""],"fn":"PortUnquoteArg","ok":"'a\"","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":173}}
+{"args":["'"],"fn":"PortUnquoteArg","ok":"'","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":174}}
+{"args":["''"],"fn":"PortUnquoteArg","ok":"","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":175}}
+{"args":[" 'a' "],"fn":"PortUnquoteArg","ok":"a","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":176}}
+{"args":["a'"],"fn":"PortUnquoteArg","ok":"a'","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":177}}
+{"args":["'日本'"],"fn":"PortUnquoteArg","ok":"日本","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":178}}
+{"args":["a.b.c",".",""],"fn":"PortReplaceFirst","ok":"ab.c","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":179}}
+{"args":["a.b.c",".",""],"fn":"PortReplaceLast","ok":"a.bc","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":180}}
+{"args":["a.b","x","y"],"fn":"PortReplaceFirst","ok":"a.b","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":181}}
+{"args":["a.b","x","y"],"fn":"PortReplaceLast","ok":"a.b","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":182}}
+{"args":["aaa","aa","b"],"fn":"PortReplaceFirst","ok":"ba","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":183}}
+{"args":["aaa","aa","b"],"fn":"PortReplaceLast","ok":"ab","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":184}}
+{"args":["","","x"],"fn":"PortReplaceFirst","ok":"","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":185}}
+{"args":["","","x"],"fn":"PortReplaceLast","ok":"","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":186}}
+{"args":["日本日","日","ü"],"fn":"PortReplaceFirst","ok":"ü本日","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":187}}
+{"args":["日本日","日","ü"],"fn":"PortReplaceLast","ok":"日本ü","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":188}}
+{"args":["ab","","x"],"fn":"PortReplaceFirst","ok":"ab","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":189}}
+{"args":["ab","","x"],"fn":"PortReplaceLast","ok":"ab","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":190}}
+{"args":["abcdef",""],"fn":"PortSubstringArg","ok":"abcdef","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":191}}
+{"args":["abcdef"," "],"fn":"PortSubstringArg","ok":"abcdef","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":192}}
+{"args":["abcdef","0"],"fn":"PortSubstringArg","ok":"abcdef","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":193}}
+{"args":["abcdef","2"],"fn":"PortSubstringArg","ok":"cdef","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":194}}
+{"args":["abcdef","6"],"fn":"PortSubstringArg","ok":"","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":195}}
+{"args":["abcdef","7"],"fn":"PortSubstringArg","ok":"","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":196}}
+{"args":["abcdef","-1"],"fn":"PortSubstringArg","ok":"","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":197}}
+{"args":["abcdef","+1"],"fn":"PortSubstringArg","ok":"bcdef","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":198}}
+{"args":["abcdef","x"],"fn":"PortSubstringArg","ok":"abcdef","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":199}}
+{"args":["abcdef","1:3"],"fn":"PortSubstringArg","ok":"bc","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":200}}
+{"args":["abcdef",":2"],"fn":"PortSubstringArg","ok":"ab","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":201}}
+{"args":["abcdef","2:"],"fn":"PortSubstringArg","ok":"cdef","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":202}}
+{"args":["abcdef",":"],"fn":"PortSubstringArg","ok":"abcdef","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":203}}
+{"args":["abcdef"," 1 : 4 "],"fn":"PortSubstringArg","ok":"bcd","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":204}}
+{"args":["abcdef","4:1"],"fn":"PortSubstringArg","ok":"","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":205}}
+{"args":["abcdef","9:"],"fn":"PortSubstringArg","ok":"","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":206}}
+{"args":["abcdef","3:99"],"fn":"PortSubstringArg","ok":"def","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":207}}
+{"args":["abcdef","-1:-1"],"fn":"PortSubstringArg","ok":"abcdef","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":208}}
+{"args":["abcdef","x:y"],"fn":"PortSubstringArg","ok":"abcdef","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":209}}
+{"args":["abcdef","1:2:3"],"fn":"PortSubstringArg","ok":"bcdef","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":210}}
+{"args":["abcdef","99999999999999999999"],"fn":"PortSubstringArg","ok":"abcdef","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":211}}
+{"args":["abcdef","0:2"],"fn":"PortSubstringArg","ok":"ab","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":212}}
+{"args":["abcdef","2:3"],"fn":"PortSubstringArg","ok":"c","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":213}}
+{"args":["aübc",""],"fn":"PortSubstringArg","ok":"aübc","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":214}}
+{"args":["aübc"," "],"fn":"PortSubstringArg","ok":"aübc","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":215}}
+{"args":["aübc","0"],"fn":"PortSubstringArg","ok":"aübc","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":216}}
+{"args":["aübc","6"],"fn":"PortSubstringArg","ok":"","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":217}}
+{"args":["aübc","7"],"fn":"PortSubstringArg","ok":"","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":218}}
+{"args":["aübc","-1"],"fn":"PortSubstringArg","ok":"","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":219}}
+{"args":["aübc","+1"],"fn":"PortSubstringArg","ok":"übc","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":220}}
+{"args":["aübc","x"],"fn":"PortSubstringArg","ok":"aübc","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":221}}
+{"args":["aübc","1:3"],"fn":"PortSubstringArg","ok":"ü","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":222}}
+{"args":["aübc",":"],"fn":"PortSubstringArg","ok":"aübc","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":223}}
+{"args":["aübc"," 1 : 4 "],"fn":"PortSubstringArg","ok":"üb","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":224}}
+{"args":["aübc","4:1"],"fn":"PortSubstringArg","ok":"","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":225}}
+{"args":["aübc","9:"],"fn":"PortSubstringArg","ok":"","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":226}}
+{"args":["aübc","3:99"],"fn":"PortSubstringArg","ok":"bc","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":227}}
+{"args":["aübc","-1:-1"],"fn":"PortSubstringArg","ok":"aübc","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":228}}
+{"args":["aübc","x:y"],"fn":"PortSubstringArg","ok":"aübc","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":229}}
+{"args":["aübc","1:2:3"],"fn":"PortSubstringArg","ok":"übc","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":230}}
+{"args":["aübc","99999999999999999999"],"fn":"PortSubstringArg","ok":"aübc","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":231}}
+{"args":["",""],"fn":"PortSubstringArg","ok":"","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":232}}
+{"args":[""," "],"fn":"PortSubstringArg","ok":"","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":233}}
+{"args":["","0"],"fn":"PortSubstringArg","ok":"","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":234}}
+{"args":["","2"],"fn":"PortSubstringArg","ok":"","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":235}}
+{"args":["","6"],"fn":"PortSubstringArg","ok":"","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":236}}
+{"args":["","7"],"fn":"PortSubstringArg","ok":"","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":237}}
+{"args":["","-1"],"fn":"PortSubstringArg","ok":"","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":238}}
+{"args":["","+1"],"fn":"PortSubstringArg","ok":"","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":239}}
+{"args":["","x"],"fn":"PortSubstringArg","ok":"","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":240}}
+{"args":["","1:3"],"fn":"PortSubstringArg","ok":"","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":241}}
+{"args":["",":2"],"fn":"PortSubstringArg","ok":"","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":242}}
+{"args":["","2:"],"fn":"PortSubstringArg","ok":"","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":243}}
+{"args":["",":"],"fn":"PortSubstringArg","ok":"","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":244}}
+{"args":[""," 1 : 4 "],"fn":"PortSubstringArg","ok":"","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":245}}
+{"args":["","4:1"],"fn":"PortSubstringArg","ok":"","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":246}}
+{"args":["","9:"],"fn":"PortSubstringArg","ok":"","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":247}}
+{"args":["","3:99"],"fn":"PortSubstringArg","ok":"","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":248}}
+{"args":["","-1:-1"],"fn":"PortSubstringArg","ok":"","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":249}}
+{"args":["","x:y"],"fn":"PortSubstringArg","ok":"","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":250}}
+{"args":["","1:2:3"],"fn":"PortSubstringArg","ok":"","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":251}}
+{"args":["","99999999999999999999"],"fn":"PortSubstringArg","ok":"","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":252}}
+{"args":["","0:2"],"fn":"PortSubstringArg","ok":"","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":253}}
+{"args":["","2:3"],"fn":"PortSubstringArg","ok":"","post":true,"from":{"source":"inputs","file":"recipe_transforms.jsonl","line":254}}

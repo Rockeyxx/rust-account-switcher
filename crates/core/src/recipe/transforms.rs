@@ -165,3 +165,14 @@ pub fn substring(text: &str, range: &str) -> String {
     };
     String::from_utf8_lossy(part.unwrap_or_default()).into_owned()
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn half_a_character_becomes_a_replacement_character() {
+        assert_eq!(substring("aübc", "2"), "\u{fffd}bc");
+        assert_eq!(substring("aübc", ":2"), "a\u{fffd}");
+    }
+}

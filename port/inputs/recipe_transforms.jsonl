@@ -79,6 +79,9 @@
 {"fn":"PortSplitTransformPipeline","args":["abcdef|substring(1:3)|replaceAll(b,(x))"]}
 {"fn":"PortApplyVariableTransformPipeline","args":["abcdef|substring(1:3)|replaceAll(b,(x))"]}
 {"fn":"PortCollectTransforms","args":["substring(1:3)|replaceAll(b,(x))"]}
+{"fn":"PortSplitTransformPipeline","args":["abcdef|substring(1,2)"]}
+{"fn":"PortApplyVariableTransformPipeline","args":["abcdef|substring(1,2)"]}
+{"fn":"PortCollectTransforms","args":["substring(1,2)"]}
 {"fn":"PortSplitTransformPipeline","args":["abcdef|unknown(1)"]}
 {"fn":"PortApplyVariableTransformPipeline","args":["abcdef|unknown(1)"]}
 {"fn":"PortCollectTransforms","args":["unknown(1)"]}

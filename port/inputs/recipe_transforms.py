@@ -7,7 +7,7 @@ PIPELINES = [
     "", " ", "|", "a|b", "a|b(", "a|b()", "a|(x)", " a | b(c) ", "a|b(c)|d(e)", "a|b(c) d(e)", "a|b(c)||d(e)", "a|b|replaceAll(b,c)",
     "a.b|replaceFirst(., )", "a.b.c|replaceFirst('.','-')", "a.b.c|replaceLast('.','-')", "a.b.c|replaceAll(\".\",\"-\")",
     "a,b|replaceAll(',','-')", "a|replaceAll(a)", "a|replaceAll('','x')", "a|REPLACEALL(a,b,c)", "abcdef|substring(2)",
-    "abcdef|substring(1:3)|replaceAll(b,(x))", "abcdef|unknown(1)", "a|b(c(d)e)f", "a|b('(')", "a|b(')')", "x|ê(a)|replaceAll(x,y)",
+    "abcdef|substring(1:3)|replaceAll(b,(x))", "abcdef|substring(1,2)", "abcdef|unknown(1)", "a|b(c(d)e)f", "a|b('(')", "a|b(')')", "x|ê(a)|replaceAll(x,y)",
     "x|é(a)", "x|_(a)", "x|1(a)", "a\\|b|replaceAll(b,c)", "C:\\a|b\\c.txt", "%a%|replaceAll(%,)", "a|replaceAll(a, ' b ')", "a|replaceAll(\"a\",'it\"s')",
     f"{TOKEN}|jwtClaim(sub)", f"{TOKEN}|jwtClaim('{{acct.game_name}}#{{acct.tag_line}}')", f"{TOKEN}|jwtClaim(missing)",
     f"{TOKEN}|jwtClaim(n)", f"{TOKEN}|jwtClaim()", f"{TOKEN}|jwtClaim(sub)|substring(:8)|replaceAll(1,x)", f"{TOKEN}|jwtClaim(sub,acct)",
