@@ -1,4 +1,4 @@
-# Functions of TcNo v4.0.10 that the kept code calls, but Atcher replaces.
+# Functions of TcNo v4.0.10 that the kept code calls, but RASwitcher replaces.
 # Function, what its stand-in returns, where the kept code calls it
 accountindex.backupLegacyIndex	nothing happens, no error	legacy.go:ReadFile
 actionlog.Account	nothing happens	switcher.go:SwapToAccount
@@ -88,5 +88,5 @@ winutil.attachForegroundAndTarget	an empty guard, so no input is connected to an
 winutil.detach	nothing happens	window_electron.go:restoreHWNDForeground, window_electron.go:synthElectronAltF4ForPID
 winutil.emitStatus	nothing happens	process_snapshot.go:waitForImageExit
 winutil.slogWin	a log that drops everything	process_launch.go:Start, process_spawn_windows.go:createProcessAllowingJob, process_spawn_windows.go:jobBreakawayAllowed, process_spawn_windows.go:probeJobBreakaway, process_spawn_windows.go:spawnDetached, registry_key_windows.go:RegistryReadAllValuesInKey, registry_key_windows.go:RegistryReadFirstValueMatchingNameGlob, registry_key_windows.go:RegistryReadValuesMatchingNameGlob
-winutil.startElevated	an error, because Atcher never starts a launcher as administrator	process_launch.go:Start
+winutil.startElevated	an error, because RASwitcher never starts a launcher as administrator	process_launch.go:Start
 winutil.stopWindowsService	nothing happens, no error	process_kill.go:stopWindowsTarget
