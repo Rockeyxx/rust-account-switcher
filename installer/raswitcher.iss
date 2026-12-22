@@ -5,6 +5,7 @@
 ;   /DAppExe=path\to\raswitcher.exe
 ;   /DAboutHtml=path\to\about.html
 ;   /DOutputDir=path\to\output
+;   /DQuitWaitTimeoutMs=180000
 
 #ifndef AppVersion
   #error "AppVersion must be defined (for example: ISCC.exe /DAppVersion=0.1.0 installer\raswitcher.iss)"
@@ -20,6 +21,10 @@
 
 #ifndef OutputDir
   #define OutputDir "..\target\installer"
+#endif
+
+#ifndef QuitWaitTimeoutMs
+  #define QuitWaitTimeoutMs 180000
 #endif
 
 #define AppName "RASwitcher"
@@ -59,6 +64,10 @@ RestartApplications=no
 [Files]
 Source: "{#AppExe}"; DestDir: "{app}"; DestName: "{#AppExeName}"; Flags: ignoreversion
 Source: "{#AboutHtml}"; DestDir: "{app}"; DestName: "about.html"; Flags: ignoreversion
+Source: "..\LICENSE"; DestDir: "{app}"; DestName: "LICENSE"; Flags: ignoreversion
+Source: "..\NOTICE.md"; DestDir: "{app}"; DestName: "NOTICE.md"; Flags: ignoreversion
+Source: "..\crates\app\assets\fonts\Archivo-OFL.txt"; DestDir: "{app}"; DestName: "Archivo-OFL.txt"; Flags: ignoreversion
+Source: "..\crates\app\assets\fonts\Doto-OFL.txt"; DestDir: "{app}"; DestName: "Doto-OFL.txt"; Flags: ignoreversion
 
 [Icons]
 Name: "{userprograms}\{#AppName}"; Filename: "{app}\{#AppExeName}"; AppUserModelID: "{#AppUserModelId}"
@@ -70,51 +79,62 @@ Root: HKCU; Subkey: "Software\Classes\raswitcher\DefaultIcon"; ValueType: string
 Root: HKCU; Subkey: "Software\Classes\raswitcher\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#AppExeName}"" --link ""%1"""; Flags: uninsdeletekey
 
 [Run]
-Filename: "{app}\{#AppExeName}"; Description: "Open {#AppName}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\{#AppExeName}"; Description: "Open {#AppName}"; Flags: nowait postinstall skipifsilent; Check: not IsUpdateMode
 Filename: "{app}\{#AppExeName}"; Flags: nowait; Check: IsUpdateMode
 
 [Code]
 const
-  QuitWaitTimeoutMs = 180000;
-  QuitPollIntervalMs = 500;
+  QuitWaitTimeoutMs = {#QuitWaitTimeoutMs};
+  QuitPollIntervalMs = 200;
   BusyMessage = 'RASwitcher is still busy. Close it and try again.';
   AttrDirectory = $10;
   AttrReparsePoint = $400;
+
+function GetTickCount64: Int64;
+  external 'GetTickCount64@kernel32.dll stdcall';
 
 function IsUpdateMode: Boolean;
 begin
   Result := ExpandConstant('{param:UPDATE|0}') = '1';
 end;
 
-function IsAppRunningInSession: Boolean;
+function IsAppRunning(const ExePath: string): Boolean;
 var
-  PowerShell: string;
-  Script: string;
-  ResultCode: Integer;
+  Stream: TFileStream;
 begin
-  PowerShell := ExpandConstant('{sys}\WindowsPowerShell\v1.0\powershell.exe');
-  Script :=
-    '-NoProfile -NonInteractive -ExecutionPolicy Bypass -Command ' +
-    '"$s = (Get-Process -Id $PID).SessionId; ' +
-    'if (Get-Process -Name ''raswitcher'' -ErrorAction SilentlyContinue | ' +
-    'Where-Object { $_.SessionId -eq $s }) { exit 0 } else { exit 1 }"';
-  Result := Exec(PowerShell, Script, '', SW_HIDE, ewWaitUntilTerminated, ResultCode) and (ResultCode = 0);
+  if not FileExists(ExePath) then
+  begin
+    Result := False;
+    Exit;
+  end;
+
+  try
+    // Windows refuses exclusive write access while the executable runs, including in other sessions.
+    Stream := TFileStream.Create(ExePath, fmOpenReadWrite or fmShareExclusive);
+    try
+      Result := False;
+    finally
+      Stream.Free;
+    end;
+  except
+    // Treat any failure to lock the file as still running so we never overwrite or remove a live app.
+    Result := True;
+  end;
 end;
 
-function WaitForAppToExit(const TimeoutMs: Integer): Boolean;
+function WaitForAppToExit(const ExePath: string; const TimeoutMs: Int64): Boolean;
 var
-  Waited: Integer;
+  StartTick: Int64;
 begin
-  Waited := 0;
-  while IsAppRunningInSession do
+  StartTick := GetTickCount64;
+  while IsAppRunning(ExePath) do
   begin
-    if Waited >= TimeoutMs then
+    if (GetTickCount64 - StartTick) >= TimeoutMs then
     begin
       Result := False;
       Exit;
     end;
     Sleep(QuitPollIntervalMs);
-    Waited := Waited + QuitPollIntervalMs;
   end;
   Result := True;
 end;
@@ -125,7 +145,7 @@ var
   ResultCode: Integer;
 begin
   ExePath := ExpandConstant('{app}\{#AppExeName}');
-  if OnlyIfRunning and (not IsAppRunningInSession) then
+  if OnlyIfRunning and (not IsAppRunning(ExePath)) then
   begin
     Result := True;
     Exit;
@@ -134,7 +154,7 @@ begin
   if FileExists(ExePath) then
     Exec(ExePath, Option, '', SW_HIDE, ewNoWait, ResultCode);
 
-  Result := WaitForAppToExit(QuitWaitTimeoutMs);
+  Result := WaitForAppToExit(ExePath, QuitWaitTimeoutMs);
 end;
 
 function PrepareToInstall(var NeedsRestart: Boolean): String;
@@ -144,17 +164,6 @@ begin
     Result := BusyMessage
   else
     Result := '';
-end;
-
-function InitializeUninstall: Boolean;
-begin
-  if not StopAppWithOption('--uninstall', False) then
-  begin
-    SuppressibleMsgBox(BusyMessage, mbError, MB_OK, IDOK);
-    Result := False;
-    Exit;
-  end;
-  Result := True;
 end;
 
 function IsReparsePoint(const Path: string): Boolean;
@@ -224,7 +233,23 @@ var
   DataDir: string;
   Question: string;
 begin
+  if CurUninstallStep = usAppMutexCheck then
+  begin
+    // Runs after the user confirms "Are you sure?", before any file or registry key is removed.
+    if not StopAppWithOption('--uninstall', False) then
+    begin
+      if not UninstallSilent then
+        MsgBox(BusyMessage, mbError, MB_OK);
+      Abort;
+    end;
+    Exit;
+  end;
+
   if CurUninstallStep <> usPostUninstall then
+    Exit;
+
+  // A silent uninstall (including /SILENT without /SUPPRESSMSGBOXES) never asks or deletes saved data.
+  if UninstallSilent then
     Exit;
 
   DataDir := RemoveBackslashUnlessRoot(ExpandConstant('{localappdata}\RASwitcher'));
@@ -235,7 +260,6 @@ begin
     'Delete your saved accounts and settings in ' + DataDir + '?' + #13#10 + #13#10 +
     'Choose No to keep them for a future install.';
 
-  // No is the default, and a silent uninstall never deletes the data folder.
-  if SuppressibleMsgBox(Question, mbConfirmation, MB_YESNO or MB_DEFBUTTON2, IDNO) = IDYES then
+  if MsgBox(Question, mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES then
     DeleteTreeNoFollow(DataDir);
 end;

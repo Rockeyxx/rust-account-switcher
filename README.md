@@ -48,7 +48,7 @@ cargo about generate about.hbs --locked --manifest-path crates/app/Cargo.toml -o
 ISCC.exe "/DAppVersion=$version" installer\raswitcher.iss
 ```
 
-This writes `target\installer\RASwitcher-<version>-setup.exe`. It installs for the current user into `%LocalAppData%\Programs\RASwitcher`, adds the Start menu entry with the app ID, registers the `raswitcher:` link type, and places `about.html` next to `raswitcher.exe`.
+This writes `target\installer\RASwitcher-<version>-setup.exe`. It installs for the current user into `%LocalAppData%\Programs\RASwitcher`, adds the Start menu entry with the app ID, registers the `raswitcher:` link type, and places `about.html`, `LICENSE`, `NOTICE.md`, and both font license texts next to `raswitcher.exe`.
 
 ## Credits
 
