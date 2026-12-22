@@ -110,6 +110,15 @@ fn act(window: &Window, action: &str) -> Result<(), Error> {
             settings.warn = value == "on";
             desk.change_settings(settings);
         }),
+        "stats" => change(&|desk| {
+            let mut settings = desk.content.settings.unwrap_or_default();
+            settings.stats = value == "on";
+            desk.change_settings(settings);
+        }),
+        "clear" => change(&|desk| {
+            desk.clear_stats();
+            desk.clear_stats();
+        }),
         "launcher" => change(&|desk| desk.open_launcher(value)),
         "page" => change(&|desk| {
             desk.open_page(match value {

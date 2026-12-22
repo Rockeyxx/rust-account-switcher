@@ -5,6 +5,7 @@ import { Display } from "display.slint";
 import { Sidebar } from "sidebar.slint";
 import { AccountsPage, AccountsFoot } from "accounts.slint";
 import { SettingsPage, SettingsFoot } from "settings.slint";
+import { StatsPage, StatsFoot } from "stats.slint";
 
 export { State, Glyphs }
 
@@ -144,7 +145,8 @@ export component App inherits Window {
                         background: Theme.panel;
                         if State.page == Page.accounts: AccountsPage { }
                         if State.page == Page.settings: SettingsPage { }
-                        if State.page == Page.launchers || State.page == Page.stats: Words { x: 16px; y: 0; height: 75px; text: "This page is not built yet."; color: Theme.muted; }
+                        if State.page == Page.stats: StatsPage { }
+                        if State.page == Page.launchers: Words { x: 16px; y: 0; height: 75px; text: "This page is not built yet."; color: Theme.muted; }
                     }
                 }
                 Rectangle {
@@ -159,6 +161,7 @@ export component App inherits Window {
                         padding-bottom: 10.5px;
                         if State.page == Page.accounts: AccountsFoot { }
                         if State.page == Page.settings: SettingsFoot { }
+                        if State.page == Page.stats: StatsFoot { }
                     }
                 }
             }

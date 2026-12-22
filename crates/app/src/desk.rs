@@ -41,6 +41,8 @@ pub struct Desk {
     pub focus: Option<Focus>,
     /// The user has to leave the app.
     pub quits: bool,
+    /// The first Clear press asks for confirmation.
+    pub stats_clear_armed: bool,
 }
 
 /// What the display is used for.
@@ -155,6 +157,7 @@ impl Desk {
             note: None,
             focus: None,
             quits: false,
+            stats_clear_armed: false,
         }
     }
 
@@ -195,6 +198,7 @@ impl Desk {
         self.query.clear();
         self.before_search = None;
         self.note = None;
+        self.stats_clear_armed = false;
         self.picked = self.launcher().and_then(Launcher::first_choice);
         self.focus = Some(Focus::Window);
     }
@@ -206,7 +210,23 @@ impl Desk {
         self.store();
         self.mode = Mode::Idle;
         self.page = page;
+        self.stats_clear_armed = false;
         self.focus = Some(Focus::Window);
+    }
+
+    pub fn clear_stats(&mut self) {
+        if self.page != Page::Stats || self.content.total_switches() == 0 {
+            return;
+        }
+        if !self.stats_clear_armed {
+            self.stats_clear_armed = true;
+            return;
+        }
+        self.stats_clear_armed = false;
+        if self.backend.clear_stats().is_err() {
+            self.note = Some(texts::NOT_SAVED.into());
+        }
+        self.content = self.backend.content();
     }
 
     pub fn change_settings(&mut self, settings: Settings) {
@@ -223,6 +243,7 @@ impl Desk {
         }
         self.query = query.into();
         self.page = Page::Accounts;
+        self.stats_clear_armed = false;
         self.pick_visible();
         if !self.searching() {
             self.before_search = None;
@@ -1040,6 +1061,9 @@ mod tests {
         fn save_settings(&self, _: Settings) -> Result<()> {
             Err(Problem::AccountListUnreadable.into())
         }
+        fn clear_stats(&self) -> Result<()> {
+            Err(Problem::AccountListUnreadable.into())
+        }
         fn choose_picture(&self) -> Option<Vec<u8>> {
             None
         }
@@ -1084,6 +1108,51 @@ mod tests {
         assert_eq!(
             test.note(),
             "Steam is still starting. The account is not confirmed yet."
+        );
+    }
+
+    #[test]
+    fn only_a_confirmed_switch_counts_when_stats_are_enabled() {
+        let mut test = quick();
+        let before = test.desk.content.launcher("steam").unwrap().switches;
+        test.desk.switch_to_picked();
+        test.finish();
+        assert_eq!(
+            test.desk.content.launcher("steam").unwrap().switches,
+            before + 1
+        );
+        assert_eq!(test.desk.account("jelly").unwrap().uses, 34);
+
+        let backend = test.desk.backend.clone();
+        let mut settings = test.desk.content.settings.unwrap();
+        settings.stats = false;
+        backend.save_settings(settings).unwrap();
+        test.desk.content = backend.content();
+        test.desk.pick("night");
+        test.desk.switch_to_picked();
+        test.finish();
+        assert_eq!(
+            test.desk.content.launcher("steam").unwrap().switches,
+            before + 1
+        );
+        assert_eq!(test.desk.account("night").unwrap().uses, 12);
+    }
+
+    #[test]
+    fn clearing_stats_keeps_last_used_and_sets_the_day() {
+        let mut test = quick();
+        let used = test.desk.account("jelly").unwrap().last_used;
+        test.desk.open_page(Page::Stats);
+        test.desk.clear_stats();
+        assert!(test.desk.stats_clear_armed);
+        test.desk.clear_stats();
+        assert!(!test.desk.stats_clear_armed);
+        assert_eq!(test.desk.content.total_switches(), 0);
+        assert_eq!(test.desk.account("jelly").unwrap().uses, 0);
+        assert_eq!(test.desk.account("jelly").unwrap().last_used, used);
+        assert_eq!(
+            test.desk.content.stats_since,
+            Some(test.desk.backend.clock().now().date())
         );
     }
 

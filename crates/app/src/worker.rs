@@ -39,6 +39,9 @@ pub trait Backend: Send + Sync {
 
     fn save_settings(&self, settings: Settings) -> Result<()>;
 
+    /// Clears usage counts and starts counting from today.
+    fn clear_stats(&self) -> Result<()>;
+
     /// Lets the user choose a picture file. Nothing means that they chose none.
     fn choose_picture(&self) -> Option<Vec<u8>>;
 
@@ -237,6 +240,10 @@ impl Backend for Nothing {
     }
 
     fn save_settings(&self, _: Settings) -> Result<()> {
+        Err(Problem::LauncherNotFound.into())
+    }
+
+    fn clear_stats(&self) -> Result<()> {
         Err(Problem::LauncherNotFound.into())
     }
 

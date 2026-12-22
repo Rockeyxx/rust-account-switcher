@@ -132,6 +132,7 @@ impl Window {
                     }
                 }
             };
+            on_clear_stats() => Desk::clear_stats;
             on_save() => Desk::save;
             on_cancel_edit() => Desk::cancel_edit;
         }
@@ -229,6 +230,7 @@ impl Painter<'_> {
         }
         let update = desk.content.update.as_deref().map(texts::update_to);
         state.set_update(update.unwrap_or_default().into());
+        self.stats(desk);
         let launchers = desk.content.launchers.iter().map(launcher_item).collect();
         state.set_launchers(updated(&state.get_launchers(), launchers));
 
@@ -247,6 +249,75 @@ impl Painter<'_> {
         self.list(desk, launcher);
         self.foot(desk, launcher);
         self.display(desk, launcher);
+    }
+
+    fn stats(&self, desk: &Desk) {
+        use crate::ui::{StatsAccountItem, StatsLauncherItem};
+        let state = &self.state;
+        let max = desk
+            .content
+            .launchers
+            .iter()
+            .map(|l| l.switches)
+            .max()
+            .unwrap_or(0)
+            .max(1) as f32;
+        let launchers = desk
+            .content
+            .stats_launchers()
+            .into_iter()
+            .map(|row| StatsLauncherItem {
+                name: row.launcher.name.as_str().into(),
+                icon: logo(row.launcher),
+                switches: i32::try_from(row.switches).unwrap_or(i32::MAX),
+                bar: (row.switches as f32 / max).min(1.0),
+                average: if row.switches == 0 {
+                    String::new()
+                } else {
+                    texts::seconds(row.average)
+                }
+                .into(),
+            })
+            .collect();
+        state.set_stats_launchers(updated(&state.get_stats_launchers(), launchers));
+        let accounts = desk
+            .content
+            .most_used_accounts()
+            .into_iter()
+            .map(|row| {
+                let (picture, letter) = self.portrait(row.account, Place::Pin);
+                StatsAccountItem {
+                    name: row.account.shown_name().into(),
+                    icon: logo(row.launcher),
+                    picture,
+                    letter,
+                    switches: i32::try_from(row.account.uses).unwrap_or(i32::MAX),
+                    bar: (row.account.uses as f32 / max).min(1.0),
+                    last: if row.launcher.is_active(row.account) {
+                        texts::SIGNED_IN_NOW.into()
+                    } else {
+                        Ago::of(row.account.last_used, self.clock)
+                            .to_string()
+                            .into()
+                    },
+                }
+            })
+            .collect();
+        state.set_stats_accounts(updated(&state.get_stats_accounts(), accounts));
+        let total = desk.content.total_switches();
+        state.set_stats_enabled(desk.content.settings.unwrap_or_default().stats);
+        state.set_stats_has_counts(total > 0);
+        state.set_stats_clear(
+            if desk.stats_clear_armed {
+                texts::CLEAR_CONFIRM
+            } else {
+                texts::CLEAR
+            }
+            .into(),
+        );
+        state.set_stats_summary(
+            texts::stats_summary(total, desk.content.stats_since, self.clock).into(),
+        );
     }
 
     fn list(&self, desk: &Desk, launcher: &Launcher) {

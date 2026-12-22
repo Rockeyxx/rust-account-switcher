@@ -69,6 +69,24 @@ export struct Pin {
     letter: string,
 }
 
+export struct StatsLauncherItem {
+    name: string,
+    icon: image,
+    switches: int,
+    bar: float,
+    average: string,
+}
+
+export struct StatsAccountItem {
+    name: string,
+    icon: image,
+    picture: image,
+    letter: string,
+    switches: int,
+    bar: float,
+    last: string,
+}
+
 export global State {
     in property <string> app-name;
     in property <[LauncherItem]> launchers;
@@ -114,6 +132,13 @@ export global State {
     // Who gets the next warnings, and when.
     in property <string> warnings;
 
+    in property <bool> stats-enabled;
+    in property <bool> stats-has-counts;
+    in property <string> stats-summary;
+    in property <string> stats-clear;
+    in property <[StatsLauncherItem]> stats-launchers;
+    in property <[StatsAccountItem]> stats-accounts;
+
     // With every new round, the part named here takes the keyboard.
     in property <int> focus-round;
     in property <Focus> focus;
@@ -152,6 +177,7 @@ export global State {
 
     // The window has changed `settings`.
     callback save-settings;
+    callback clear-stats;
 
     // The second thread has reported something.
     callback reported;

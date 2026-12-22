@@ -4,6 +4,7 @@
 //! that will read them from `core` has to fill only these.
 
 use raswitcher_core::{dates::days_left, launcher::Step};
+use time::Date;
 use time::OffsetDateTime;
 
 use crate::{
@@ -87,6 +88,8 @@ pub struct Content {
     pub settings: Option<Settings>,
     /// A newer version that can be installed.
     pub update: Option<String>,
+    /// The day the current usage counts began.
+    pub stats_since: Option<Date>,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -99,6 +102,10 @@ pub struct Launcher {
     pub accounts: Vec<Account>,
     /// The ID of the account that is signed in now.
     pub signed_in: Option<String>,
+    /// Confirmed switches, including switches of accounts since removed.
+    pub switches: u64,
+    /// Total time spent switching, in seconds.
+    pub switch_seconds: f64,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -114,12 +121,73 @@ pub struct Account {
     pub last_used: Option<OffsetDateTime>,
     /// When the login ends. Only Steam logins have a known end.
     pub ends: Option<OffsetDateTime>,
+    /// Confirmed switches to this account.
+    pub uses: u64,
 }
 
 impl Content {
     pub fn launcher(&self, id: &str) -> Option<&Launcher> {
         self.launchers.iter().find(|launcher| launcher.id == id)
     }
+
+    /// Launcher totals sorted by count, with a stable original order for ties.
+    pub fn stats_launchers(&self) -> Vec<LauncherStats<'_>> {
+        let mut rows: Vec<_> = self.launchers.iter().map(LauncherStats::from).collect();
+        rows.sort_by_key(|row| std::cmp::Reverse(row.switches));
+        rows
+    }
+
+    /// The five accounts with the most confirmed switches, with stable launcher/account order.
+    pub fn most_used_accounts(&self) -> Vec<AccountStats<'_>> {
+        let mut rows: Vec<_> = self
+            .launchers
+            .iter()
+            .flat_map(|launcher| {
+                launcher
+                    .accounts
+                    .iter()
+                    .filter(|account| account.uses > 0)
+                    .map(move |account| AccountStats { launcher, account })
+            })
+            .collect();
+        rows.sort_by_key(|row| std::cmp::Reverse(row.account.uses));
+        rows.truncate(5);
+        rows
+    }
+
+    pub fn total_switches(&self) -> u64 {
+        self.launchers
+            .iter()
+            .map(|launcher| launcher.switches)
+            .sum()
+    }
+}
+
+#[derive(Clone, Copy, Debug)]
+pub struct LauncherStats<'a> {
+    pub launcher: &'a Launcher,
+    pub switches: u64,
+    pub average: f64,
+}
+
+impl<'a> From<&'a Launcher> for LauncherStats<'a> {
+    fn from(launcher: &'a Launcher) -> Self {
+        Self {
+            launcher,
+            switches: launcher.switches,
+            average: if launcher.switches == 0 {
+                0.0
+            } else {
+                launcher.switch_seconds / launcher.switches as f64
+            },
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug)]
+pub struct AccountStats<'a> {
+    pub launcher: &'a Launcher,
+    pub account: &'a Account,
 }
 
 impl Account {
@@ -318,6 +386,7 @@ mod tests {
             own_picture: None,
             last_used: None,
             ends: days.map(|days| NOW + Duration::days(days)),
+            uses: 0,
         }
     }
 
@@ -330,7 +399,46 @@ mod tests {
             icon: b"",
             accounts,
             signed_in,
+            switches: 0,
+            switch_seconds: 0.0,
         }
+    }
+
+    #[test]
+    fn stats_use_launcher_counters_and_keep_only_five_accounts() {
+        let mut first = launcher(
+            Kind::Steam,
+            (0..6).map(|i| account(&i.to_string(), None)).collect(),
+        );
+        first.switches = 100;
+        first.switch_seconds = 450.0;
+        for (account, uses) in first.accounts.iter_mut().zip([1, 8, 6, 4, 2, 12]) {
+            account.uses = uses;
+        }
+        let mut second = launcher(Kind::Recipe, vec![account("other", None)]);
+        second.switches = 3;
+        second.accounts[0].uses = 11;
+        let mut empty = launcher(Kind::Xbox, vec![account("unused", None)]);
+        empty.id = "xbox".into();
+        let content = Content {
+            launchers: vec![empty, second, first],
+            ..Content::default()
+        };
+        let totals = content.stats_launchers();
+        assert_eq!(
+            totals.iter().map(|row| row.switches).collect::<Vec<_>>(),
+            [100, 3, 0]
+        );
+        assert_eq!(totals[0].average, 4.5);
+        assert_eq!(totals[2].average, 0.0);
+        assert_eq!(content.total_switches(), 103);
+        let top = content.most_used_accounts();
+        assert_eq!(
+            top.iter().map(|row| row.account.uses).collect::<Vec<_>>(),
+            [12, 11, 8, 6, 4]
+        );
+        assert!(top[1].launcher.is_active(top[1].account));
+        assert!(!top[0].launcher.is_active(top[0].account));
     }
 
     #[test]
