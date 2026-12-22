@@ -82,7 +82,8 @@ impl Document {
     pub fn parse(bytes: impl Into<Vec<u8>>) -> Result<Self> {
         let bytes = bytes.into();
         let entries = Reader::new(&bytes).entries()?;
-        if without_repeated(&entries).len() > 1 {
+        let nothing_but_zeros = entries.is_empty() && bytes.contains(&0);
+        if nothing_but_zeros || without_repeated(&entries).len() > 1 {
             return Err(damaged());
         }
         Ok(Self { bytes, entries })
@@ -102,14 +103,14 @@ impl Document {
         changes.sort_by_key(|change| change.place.start);
         let mut bytes = Vec::with_capacity(self.bytes.len());
         let mut done = 0;
+        let unusable = || Error::unexpected("two changes at one place, or one of another file");
         for Change { place, text } in changes {
-            let between = self.bytes.get(done..place.start);
-            let between = between.ok_or_else(|| Error::unexpected("two changes at one place"))?;
+            let between = self.bytes.get(done..place.start).ok_or_else(unusable)?;
             bytes.extend_from_slice(between);
             bytes.extend_from_slice(text.as_bytes());
             done = place.end;
         }
-        bytes.extend_from_slice(&self.bytes[done..]);
+        bytes.extend_from_slice(self.bytes.get(done..).ok_or_else(unusable)?);
         Self::parse(bytes)
     }
 
@@ -440,16 +441,18 @@ mod tests {
 
     #[test]
     fn a_file_of_zeros_is_damaged() {
-        for bytes in [&[0; 64][..], b"\"a\" {\0\0\0\0", b"\0\0"] {
+        for bytes in [&[0; 64][..], b"\"a\" {\0\0\0\0", b"\0\0", b"\0"] {
             assert!(matches!(Document::parse(bytes), Err(Error::Unexpected(_))));
         }
     }
 
     #[test]
-    fn two_changes_at_one_place_are_refused() {
+    fn changes_that_do_not_fit_are_refused() {
         let document = document();
         let row = &rows(&document)[0];
         let changes = vec![document.remove(row), row.entries()[0].set("x")];
         assert!(document.with(changes).is_err());
+        let shorter = Document::parse("\"a\" \"b\"").unwrap();
+        assert!(shorter.with(vec![document.remove(row)]).is_err());
     }
 }
