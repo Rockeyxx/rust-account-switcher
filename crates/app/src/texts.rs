@@ -9,7 +9,7 @@ use time::{Date, macros::format_description};
 
 use crate::{
     views::{Kind, Launcher, Life, RENEWABLE},
-    worker::Task,
+    worker::{NewLogin, Task},
 };
 
 /// "1 login", "2 logins".
@@ -78,6 +78,9 @@ pub fn busy(task: &Task) -> &'static str {
         Task::Switch(_) | Task::SignIn(_) => "Switching",
         Task::Add => "Adding",
         Task::Renew(_) => "Renewing",
+        Task::Open(_) => "Starting",
+        Task::Remove(_) => "Removing",
+        Task::PutBack(_) | Task::LeaveIt => "Going back",
     }
 }
 
@@ -192,6 +195,29 @@ fn date(date: Date) -> String {
     date.format(form).unwrap_or_default()
 }
 
+/// The line after a sign-in. `wanted` is the account that the user was asked for, if they have
+/// signed in to another one.
+pub fn signed_in(launcher: &str, login: &NewLogin, name: &str, wanted: Option<&str>) -> String {
+    let mut text = match wanted {
+        Some(wanted) => {
+            format!("You signed in to {name}, not to {wanted}. {wanted} still needs a sign-in.")
+        }
+        None if login.is_new => String::new(),
+        None => format!("Signed in to {launcher}. The new login is saved."),
+    };
+    if login.not_remembered {
+        let space = if text.is_empty() { "" } else { " " };
+        text += &format!("{space}Without “Remember me” this login lasts only 30 days.");
+    }
+    text
+}
+
+/// The line after an interrupted job, with the account from before it.
+pub fn put_back(previous: Option<&str>) -> String {
+    let now = signed_in_again(previous);
+    format!("The last switch was interrupted. {now}")
+}
+
 /// The line after Cancel.
 pub fn cancelled(task: &Task, active: Option<&str>) -> String {
     match (task, active) {
@@ -234,11 +260,19 @@ fn listed(names: &[&str]) -> String {
     }
 }
 
+/// The kinds of files in the dialogs of Windows.
+pub const PICTURES: &str = "Pictures";
+pub const PROGRAMS: &str = "Programs";
+
 pub const NOT_SAVED: &str = "RASwitcher could not save this change.";
 pub const NO_UPDATES_YET: &str = "This early version cannot install updates yet.";
 
 pub fn removed(name: &str) -> String {
     format!("{name} was removed.")
+}
+
+pub fn added_known(mail: &str) -> String {
+    format!("{mail} was added. Windows already had its login.")
 }
 
 /// The line below the label field.

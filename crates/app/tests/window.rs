@@ -1,5 +1,7 @@
 //! Does everything in the window that a user can do, once with the mouse and once with the keyboard.
 
+mod shared;
+
 use std::{
     collections::BTreeSet,
     ops::ControlFlow,
@@ -19,7 +21,14 @@ use i_slint_core::{
 use raswitcher::{
     demo::{self, Demo, show_problems_with_f9},
     ui::{Mode, Page, State},
-    window::Window,
+    views::OnClose,
+    window::{Opening, Window},
+    worker::Backend,
+};
+use shared::{
+    PLAIN,
+    made_up::{Scene, World},
+    real,
 };
 use slint::{
     ComponentHandle, LogicalSize, Model, SharedString,
@@ -56,6 +65,15 @@ fn open(hand: Hand) -> Screen {
 }
 
 fn open_with(demo: Demo, hand: Hand, size: LogicalSize) -> Screen {
+    let screen = open_closed(Arc::new(demo), hand, size);
+    show_problems_with_f9(&screen.window);
+    screen.window.ui().show().unwrap();
+    screen.settle();
+    screen
+}
+
+/// The window is there, but nobody has opened it yet.
+fn open_closed(backend: Arc<dyn Backend>, hand: Hand, size: LogicalSize) -> Screen {
     let options = TestingBackendOptions {
         mock_time: true,
         renderer_name: Some("software".into()),
@@ -63,13 +81,9 @@ fn open_with(demo: Demo, hand: Hand, size: LogicalSize) -> Screen {
     };
     // The second window of a test finds the platform already there.
     let _ = slint::platform::set_platform(Box::new(TestingBackend::new(options)));
-    let window = Window::new(Arc::new(demo)).unwrap();
-    show_problems_with_f9(&window);
+    let window = Window::new(backend).unwrap();
     window.ui().window().set_size(size);
-    window.ui().show().unwrap();
-    let screen = Screen { window, hand };
-    screen.settle();
-    screen
+    Screen { window, hand }
 }
 
 /// Does the same with the mouse and with the keyboard.
@@ -325,6 +339,123 @@ fn the_stats_page_shows_rows_and_clear_works_by_mouse_and_keyboard() {
 }
 
 #[test]
+fn the_launchers_page_shows_all_launchers_and_changes_which_are_shown() {
+    with_both(|screen| {
+        let state = screen.state();
+        screen.choose("Add launcher");
+        assert_eq!(state.get_page(), Page::Launchers);
+        assert_eq!(state.get_found_launchers().row_count(), 10);
+        assert_eq!(state.get_missing_launchers().row_count(), 20);
+        assert!(state.get_can_hide_launcher());
+
+        // Turning off the open launcher moves the selection while keeping this page open.
+        assert_eq!(state.get_launcher(), "steam");
+        screen.choose("Show Steam");
+        assert_eq!(state.get_page(), Page::Launchers);
+        assert_eq!(state.get_launcher(), "epic");
+        assert_eq!(state.get_launchers().row_count(), 4);
+
+        // Turning Steam back on keeps its saved accounts.
+        screen.choose("Show Steam");
+        let steam = state
+            .get_launchers()
+            .iter()
+            .find(|item| item.id == "steam")
+            .unwrap();
+        assert_eq!(steam.count, 7);
+
+        screen.choose("Show Battle.net");
+        assert!(
+            state
+                .get_launchers()
+                .iter()
+                .any(|item| item.id == "BattleNet")
+        );
+
+        screen.choose("Choose program for Albion Online");
+        assert_eq!(state.get_found_launchers().row_count(), 11);
+        assert_eq!(state.get_missing_launchers().row_count(), 19);
+        assert!(
+            state
+                .get_launchers()
+                .iter()
+                .any(|item| item.id == "Albion Online")
+        );
+    });
+}
+
+#[test]
+fn the_last_shown_launcher_cannot_be_turned_off() {
+    with_both(|screen| {
+        let state = screen.state();
+        screen.choose("Add launcher");
+        for name in [
+            "Show Epic Games",
+            "Show Riot Games",
+            "Show Xbox",
+            "Show Microsoft Store",
+        ] {
+            screen.choose(name);
+        }
+        assert_eq!(state.get_launchers().row_count(), 1);
+        assert!(!state.get_can_hide_launcher());
+        let steam = screen.find("Show Steam").unwrap();
+        assert_eq!(
+            steam
+                .accessible_string_property(AccessibleStringProperty::Enabled)
+                .as_deref(),
+            Some("false")
+        );
+        if screen.hand == Mouse {
+            screen.click("Show Steam");
+            screen.settle();
+        }
+        assert_eq!(state.get_launchers().row_count(), 1);
+    });
+}
+
+#[test]
+fn the_store_opens_known_accounts_and_xbox_does_not() {
+    with_both(|screen| {
+        let state = screen.state();
+        screen.choose("Xbox");
+        screen.choose("Add account");
+        screen.until_edit();
+        assert_eq!(state.get_page(), Page::Accounts);
+        screen.choose("Skip");
+
+        screen.choose("Microsoft Store");
+        screen.choose("Add account");
+        assert_eq!(state.get_page(), Page::Known);
+        assert_eq!(state.get_known_accounts().row_count(), 3);
+        assert!(state.get_known_accounts().row_data(0).unwrap().here);
+        assert!(state.get_known_accounts().row_data(1).unwrap().here);
+        assert!(!state.get_known_accounts().row_data(2).unwrap().here);
+
+        screen.choose("Cancel");
+        assert_eq!(state.get_page(), Page::Accounts);
+        assert_eq!(state.get_accounts().row_count(), 2);
+
+        screen.choose("Add account");
+        assert_eq!(state.get_page(), Page::Known);
+        screen.choose("Add lioness@example.com");
+        assert_eq!(state.get_page(), Page::Accounts);
+        assert_eq!(state.get_accounts().row_count(), 3);
+        assert_eq!(
+            screen.text(),
+            "lioness@example.com was added. Windows already had its login."
+        );
+
+        screen.choose("Add account");
+        assert!(state.get_known_accounts().row_data(2).unwrap().here);
+        screen.choose("Sign in to another account");
+        screen.until_edit();
+        assert_eq!(state.get_page(), Page::Accounts);
+        screen.choose("Skip");
+    });
+}
+
+#[test]
 fn the_stats_page_explains_when_usage_stats_are_off_and_still_clears() {
     with_both(|screen| {
         screen.choose("Settings");
@@ -557,6 +688,7 @@ fn an_account_is_removed_only_after_the_question() {
         edit_garage_again(screen);
         screen.choose("Remove account");
         screen.choose("Remove");
+        screen.until_idle();
         assert!(screen.row("garage").is_none());
     });
 }
@@ -669,6 +801,11 @@ fn states() -> Vec<(&'static str, Screen)> {
         }),
         in_state("settings", |screen| screen.choose("Settings")),
         in_state("stats", |screen| screen.choose("Stats")),
+        in_state("launchers", |screen| screen.choose("Add launcher")),
+        in_state("known", |screen| {
+            screen.choose("Microsoft Store");
+            screen.choose("Add account");
+        }),
         in_state("stats confirm", |screen| {
             screen.choose("Stats");
             screen.choose("Clear");
@@ -733,6 +870,13 @@ fn the_smallest_window_scrolls_to_the_part_with_the_keyboard() {
         screen.find("Keep usage stats").is_some(),
         "it is out of sight"
     );
+    screen.choose("Add launcher");
+    assert!(screen.find("Choose program for WhatsApp").is_none());
+    screen.tab_to("Choose program for WhatsApp");
+    assert!(
+        screen.find("Choose program for WhatsApp").is_some(),
+        "it is out of sight"
+    );
 }
 
 #[test]
@@ -751,4 +895,111 @@ fn a_quiet_window_does_nothing() {
     screen.choose("Cancel");
     screen.until_idle();
     assert!(rests());
+}
+
+#[test]
+fn two_paints_without_a_change_keep_every_icon_equal() {
+    let screen = open(Mouse);
+    let state = screen.state();
+    let sidebar_before: Vec<_> = state.get_launchers().iter().map(|i| i.icon).collect();
+    let found_before: Vec<_> = state.get_found_launchers().iter().map(|i| i.icon).collect();
+    let missing_before: Vec<_> = state
+        .get_missing_launchers()
+        .iter()
+        .map(|i| i.icon)
+        .collect();
+    let stats_l_before: Vec<_> = state.get_stats_launchers().iter().map(|i| i.icon).collect();
+    let stats_a_before: Vec<_> = state.get_stats_accounts().iter().map(|i| i.icon).collect();
+
+    // Steam is first in all four lists; cached SVG handles compare equal across lists too.
+    assert_eq!(sidebar_before[0], found_before[0]);
+    assert_eq!(sidebar_before[0], stats_l_before[0]);
+    assert_eq!(sidebar_before[0], stats_a_before[0]);
+
+    screen.window.paint();
+
+    let sidebar_after: Vec<_> = state.get_launchers().iter().map(|i| i.icon).collect();
+    let found_after: Vec<_> = state.get_found_launchers().iter().map(|i| i.icon).collect();
+    let missing_after: Vec<_> = state
+        .get_missing_launchers()
+        .iter()
+        .map(|i| i.icon)
+        .collect();
+    let stats_l_after: Vec<_> = state.get_stats_launchers().iter().map(|i| i.icon).collect();
+    let stats_a_after: Vec<_> = state.get_stats_accounts().iter().map(|i| i.icon).collect();
+
+    assert_eq!(sidebar_before, sidebar_after);
+    assert_eq!(found_before, found_after);
+    assert_eq!(missing_before, missing_after);
+    assert_eq!(stats_l_before, stats_l_after);
+    assert_eq!(stats_a_before, stats_a_after);
+}
+
+// The same window with the real backend and a made-up launcher.
+
+fn open_real(hand: Hand) -> (World, Screen) {
+    let world = World::new(PLAIN);
+    world.scene.open_launcher();
+    let backend = Arc::new(real(&world.scene));
+    let screen = open_closed(backend, hand, LogicalSize::new(712.0, 1000.0));
+    screen.window.begin(Opening::Window).unwrap();
+    screen.settle();
+    (world, screen)
+}
+
+fn add(screen: &Screen, scene: &Scene, user: &str) {
+    screen.choose("Add account");
+    screen.until_sign_in();
+    scene.pc.pass(Duration::from_secs(1));
+    scene.sign_in(user);
+    screen.choose("I'm signed in");
+    screen.until_edit();
+}
+
+#[test]
+fn real_accounts_are_added_switched_and_removed() {
+    for hand in [Mouse, Keyboard] {
+        let (world, screen) = open_real(hand);
+        let scene = &world.scene;
+        assert_eq!(screen.title(), "No account yet");
+        add(&screen, scene, "coyote");
+        screen.write("Main one");
+        screen.choose("Save");
+        add(&screen, scene, "grizzly");
+        screen.choose("Skip");
+        assert_eq!(screen.title(), "Name of grizzly");
+
+        screen.press(Key::DownArrow);
+        screen.choose("Switch to Main one");
+        screen.until_idle();
+        assert_eq!(screen.title(), "Main one", "{}", screen.text());
+        assert_eq!(scene.state(), "coyote");
+
+        screen.press(Key::DownArrow);
+        screen.press(Key::F2);
+        screen.choose("Remove account");
+        screen.choose("Remove");
+        screen.until_idle();
+        assert_eq!(screen.state().get_accounts().row_count(), 1);
+        assert_eq!(scene.state(), "coyote");
+    }
+}
+
+#[test]
+fn the_window_leaves_the_icon_or_ends_the_app() {
+    for on_close in [OnClose::Icon, OnClose::Quit] {
+        let (world, screen) = open_real(Mouse);
+        if on_close == OnClose::Quit {
+            screen.choose("Settings");
+            screen.choose("Quit completely");
+        }
+        screen.choose("Close");
+        assert!(!screen.window.ui().window().is_visible());
+        assert_eq!(screen.window.is_over(), on_close == OnClose::Quit);
+        drop(screen);
+        // The next start opens at the same place.
+        let (id, place) = real(&world.scene).opened_last();
+        assert!(id.is_some());
+        assert_eq!(place.unwrap().height, 1000);
+    }
 }

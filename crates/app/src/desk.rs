@@ -14,8 +14,11 @@ use crate::{
     pictures::Picture,
     texts,
     ui::Page,
-    views::{Account, Content, Launcher, Life, Settings, Stage},
-    worker::{Address, Backend, Done, Job, Report, Talk, Task, Wish, Worker},
+    views::{Account, Content, Kind, Launcher, Life, Settings, Stage},
+    worker::{
+        Address, Backend, Done, Job, KnownAccount, NewLogin, Report, Stopped, Talk, Task, Wish,
+        Worker,
+    },
 };
 
 /// The longest label.
@@ -39,10 +42,14 @@ pub struct Desk {
     pub note: Option<String>,
     /// Where the keyboard goes next. The window takes it.
     pub focus: Option<Focus>,
-    /// The user has to leave the app.
-    pub quits: bool,
+    /// The user leaves the app. It ends as soon as no job is running.
+    quits: bool,
+    /// The app does only one job, with administrator rights, and then ends.
+    only_one_job: bool,
     /// The first Clear press asks for confirmation.
     pub stats_clear_armed: bool,
+    /// Microsoft accounts that Windows already knows, for the Microsoft Store page.
+    pub known_accounts: Vec<KnownAccount>,
 }
 
 /// What the display is used for.
@@ -70,8 +77,7 @@ pub struct Working {
 /// A question or a problem.
 pub enum Asking {
     Remove(String),
-    /// A job stopped with this problem.
-    Stopped(Problem, Job),
+    Stopped(Trouble),
     /// The chosen picture cannot be used. The draft waits behind this.
     BadPicture(Draft),
 }
@@ -95,6 +101,15 @@ pub enum Focus {
     Answer,
 }
 
+/// A problem that has stopped a job.
+pub struct Trouble {
+    pub problem: Problem,
+    /// What the right button starts, with the answer.
+    pub again: Job,
+    /// The name of the account from before the job.
+    pub previous: Option<String>,
+}
+
 impl Working {
     /// The job waits for the user, so it can be cancelled.
     pub fn waits(&self) -> bool {
@@ -112,13 +127,13 @@ impl Working {
     /// The account that the display shows. Nothing for a new one.
     pub fn target(&self) -> Option<&str> {
         match &self.job.task {
-            Task::Switch(_) | Task::SignIn(_) | Task::Add => self.job.task.account(),
             Task::Renew(_) if self.step == Some(Step::GoingBack) => self.from.as_deref(),
             Task::Renew(accounts) => self
                 .account
                 .as_ref()
                 .or(accounts.first())
                 .map(String::as_str),
+            task => task.account(),
         }
     }
 
@@ -143,7 +158,9 @@ impl Desk {
         wake: impl Fn() + Send + Sync + 'static,
     ) -> Self {
         let content = backend.content();
-        let first = content.launchers.first();
+        let last = backend.opened_last().0;
+        let last = last.and_then(|id| content.launcher(&id));
+        let first = last.or(content.launchers.first());
         Self {
             worker: Worker::start(Arc::clone(&backend), reports, wake),
             open: first.map(|l| l.id.clone()).unwrap_or_default(),
@@ -157,7 +174,9 @@ impl Desk {
             note: None,
             focus: None,
             quits: false,
+            only_one_job: false,
             stats_clear_armed: false,
+            known_accounts: Vec::new(),
         }
     }
 
@@ -173,22 +192,113 @@ impl Desk {
         self.launcher().and_then(|l| l.signed_in.as_deref()) == Some(id)
     }
 
+    // The start and the end of the app.
+
+    /// If an earlier job was interrupted, this puts its account back before anything else.
+    pub fn begin(&mut self) {
+        match self.backend.first_job() {
+            Ok(None) => {}
+            Ok(Some(job)) => self.start(job),
+            Err(problem) => {
+                let job = Job {
+                    launcher: self.open.clone(),
+                    task: Task::LeaveIt,
+                    answers: Answers::default(),
+                };
+                self.stop(problem, job);
+            }
+        }
+    }
+
+    /// Does this job and nothing else. Without one, only the first question is asked.
+    pub fn do_only(&mut self, job: Option<Job>) {
+        self.only_one_job = true;
+        match job {
+            Some(job) => self.start(job),
+            None => self.begin(),
+        }
+    }
+
+    /// The user leaves the app. A job that waits for them counts as cancelled, and any other one
+    /// goes on to its end.
+    pub fn quit(&mut self) {
+        self.store();
+        self.wish(Wish::Cancel);
+        self.quits = true;
+    }
+
+    /// The user has opened the window again, so the app goes on after the job.
+    pub fn stay(&mut self) {
+        self.quits = false;
+    }
+
+    pub fn leaves(&self) -> bool {
+        self.quits
+    }
+
+    /// The user has closed the window, and the app goes on without it.
+    pub fn put_away(&mut self) {
+        self.store();
+    }
+
+    pub fn open_now(&self) -> &str {
+        &self.open
+    }
+
+    /// Nothing is left to do, so the app can end.
+    pub fn is_over(&self) -> bool {
+        self.quits && !self.working()
+    }
+
+    /// The window has the focus again. Somebody may have used a launcher in the meantime.
+    pub fn read_again(&self) {
+        if !self.working() {
+            self.worker.read_again();
+        }
+    }
+
     fn idle(&self) -> bool {
         matches!(self.mode, Mode::Idle)
     }
 
-    fn working(&self) -> bool {
+    pub fn working(&self) -> bool {
         matches!(self.mode, Mode::Working(_))
     }
 
-    fn asking(&self) -> bool {
+    pub fn asking(&self) -> bool {
         matches!(self.mode, Mode::Asking(_))
     }
 
     // The launchers, pages and the list.
 
     pub fn open_launcher(&mut self, id: &str) {
-        if self.working() || self.content.launcher(id).is_none() {
+        if !self.working() && !self.needs_answer() {
+            self.turn_to(id);
+        }
+    }
+
+    /// A click somewhere else must not take this question away. The copy with administrator rights
+    /// does nothing but its one job.
+    fn needs_answer(&mut self) -> bool {
+        use Problem::{DataFromNewerVersion, Interrupted};
+        let needs = match &self.mode {
+            Mode::Asking(asking) => match &**asking {
+                Asking::Stopped(trouble) => {
+                    self.only_one_job
+                        || matches!(trouble.problem, DataFromNewerVersion | Interrupted)
+                }
+                _ => false,
+            },
+            _ => false,
+        };
+        if needs {
+            self.focus = Some(Focus::Answer);
+        }
+        needs
+    }
+
+    fn turn_to(&mut self, id: &str) {
+        if self.content.launcher(id).is_none() {
             return;
         }
         self.store();
@@ -204,7 +314,7 @@ impl Desk {
     }
 
     pub fn open_page(&mut self, page: Page) {
-        if self.working() {
+        if self.working() || self.needs_answer() {
             return;
         }
         self.store();
@@ -227,6 +337,40 @@ impl Desk {
             self.note = Some(texts::NOT_SAVED.into());
         }
         self.content = self.backend.content();
+    }
+
+    pub fn show_launcher(&mut self, id: &str, shown: bool) {
+        if self.working() {
+            return;
+        }
+        if !shown && !self.content.can_hide_launcher() {
+            return;
+        }
+        if self.backend.show_launcher(id, shown).is_err() {
+            self.note = Some(texts::NOT_SAVED.into());
+        }
+        self.content = self.backend.content();
+        if !shown && self.open == id {
+            self.select_first_shown_launcher();
+        }
+    }
+
+    /// The user has closed the dialog for the program of a launcher.
+    pub fn program_chosen(&mut self, chosen: Result<bool>) {
+        match chosen {
+            Ok(true) => self.content = self.backend.content(),
+            Ok(false) => {}
+            Err(_) => self.note = Some(texts::NOT_SAVED.into()),
+        }
+    }
+
+    fn select_first_shown_launcher(&mut self) {
+        let first = self.content.launchers.first();
+        self.open = first.map(|l| l.id.clone()).unwrap_or_default();
+        self.query.clear();
+        self.before_search = None;
+        self.note = None;
+        self.picked = first.and_then(Launcher::first_choice);
     }
 
     pub fn change_settings(&mut self, settings: Settings) {
@@ -350,7 +494,7 @@ impl Desk {
         }
         self.store();
         if let Some(task) = self.task_for(id) {
-            self.start(task, Answers::default());
+            self.begin_task(task);
         }
     }
 
@@ -365,19 +509,57 @@ impl Desk {
     }
 
     pub fn add(&mut self) {
+        let Some(launcher) = self.launcher().filter(|_| self.idle()) else {
+            return;
+        };
+        if launcher.kind == Kind::Store {
+            self.known_accounts = self.backend.known_microsoft_accounts().unwrap_or_default();
+            self.page = Page::Known;
+            self.focus = Some(Focus::Window);
+            return;
+        }
+        self.begin_task(Task::Add);
+    }
+
+    pub fn add_known_account(&mut self, id: &str) {
+        if !self.idle() || self.page != Page::Known {
+            return;
+        }
+        let mail = self
+            .known_accounts
+            .iter()
+            .find(|account| account.id == id && !account.here)
+            .map(|account| account.mail.clone());
+        let Some(mail) = mail else {
+            return;
+        };
+        match self.backend.add_microsoft_account(id) {
+            Ok(account_id) => {
+                self.content = self.backend.content();
+                self.page = Page::Accounts;
+                self.picked = Some(account_id);
+                self.note = Some(texts::added_known(&mail));
+                self.focus = Some(Focus::Window);
+            }
+            Err(_) => self.note = Some(texts::NOT_SAVED.into()),
+        }
+    }
+
+    pub fn sign_in_another(&mut self) {
         if self.idle() && self.launcher().is_some() {
-            self.start(Task::Add, Answers::default());
+            self.begin_task(Task::Add);
         }
     }
 
     pub fn renew(&mut self) {
-        let Some(launcher) = self.launcher().filter(|_| self.idle()) else {
+        let can = self.idle() && self.content.renews;
+        let Some(launcher) = self.launcher().filter(|_| can) else {
             return;
         };
         let due = launcher.renewable(self.backend.clock().now());
         let due: Vec<_> = due.into_iter().map(|a| a.id.clone()).collect();
         if !due.is_empty() {
-            self.start(Task::Renew(due), Answers::default());
+            self.begin_task(Task::Renew(due));
         }
     }
 
@@ -388,12 +570,20 @@ impl Desk {
         }
     }
 
-    fn start(&mut self, task: Task, answers: Answers) {
-        let job = Job {
+    /// Every task begins without answers.
+    fn begin_task(&mut self, task: Task) {
+        self.start(Job {
             launcher: self.open.clone(),
             task,
-            answers,
-        };
+            answers: Answers::default(),
+        });
+    }
+
+    fn start(&mut self, job: Job) {
+        // The job of an interrupted switch can belong to another launcher.
+        if job.launcher != self.open {
+            self.turn_to(&job.launcher);
+        }
         self.page = Page::Accounts;
         self.note = None;
         self.focus = Some(Focus::Window);
@@ -417,10 +607,15 @@ impl Desk {
 
     pub fn report(&mut self, report: Report) {
         self.content = self.backend.content();
+        if let (Report::Read, false) = (&report, self.working()) {
+            self.after_reading();
+            return;
+        }
         let Mode::Working(working) = &mut self.mode else {
             return;
         };
         match report {
+            Report::Read => {}
             Report::Account(id) => working.account = Some(id),
             Report::Step(step) => {
                 let waited = working.waits();
@@ -435,12 +630,26 @@ impl Desk {
                 if let Mode::Working(working) = std::mem::replace(&mut self.mode, Mode::Idle) {
                     self.focus = Some(Focus::Window);
                     self.end(*working, ended);
+                    self.quits |= self.only_one_job && !self.asking();
                 }
             }
         }
     }
 
-    fn end(&mut self, working: Working, ended: Result<Done>) {
+    /// Somebody may have signed in to the selected account, or removed it.
+    fn after_reading(&mut self) {
+        if self.content.launcher(&self.open).is_none()
+            && let Some(first) = self.content.launchers.first()
+        {
+            self.open.clone_from(&first.id);
+        }
+        let picked = self.picked.as_deref();
+        if picked.is_none_or(|id| self.account(id).is_none() || self.is_active(id)) {
+            self.pick_after_job(self.launcher().and_then(Launcher::first_choice));
+        }
+    }
+
+    fn end(&mut self, working: Working, ended: Result<Done, Stopped>) {
         let Some(launcher) = self.launcher() else {
             return;
         };
@@ -452,10 +661,7 @@ impl Desk {
                 // Going back to the last account is the most likely next step.
                 self.pick_after_job(working.from);
             }
-            Ok(Done::Added(id)) => {
-                self.pick_after_job(working.from.filter(|from| *from != id));
-                self.open_draft(&id, true);
-            }
+            Ok(Done::SignedIn(login)) => self.end_sign_in(login, working.from),
             Ok(Done::Renewed {
                 until,
                 renewed,
@@ -470,15 +676,66 @@ impl Desk {
                     &failed,
                 ));
             }
-            Err(Error::Cancelled) => {
+            Ok(Done::Removed(name)) => {
+                let next = launcher.first_choice();
+                self.note = Some(texts::removed(&name));
+                self.pick_after_job(next);
+            }
+            Ok(Done::PutBack(previous)) => {
+                let next = launcher.first_choice();
+                self.note = Some(texts::put_back(previous.as_deref().and_then(name)));
+                self.pick_after_job(next);
+            }
+            Ok(Done::Nothing) => self.pick_after_job(launcher.first_choice()),
+            Ok(Done::HandedOver) => self.quits = true,
+            Err(Stopped {
+                error: Error::Cancelled,
+                previous,
+                ..
+            }) => {
                 let active = working.from.as_deref().and_then(name);
+                let active = previous.as_deref().or(active);
                 self.note = Some(texts::cancelled(&working.job.task, active));
             }
-            Err(Error::Problem(problem)) => self.stop(problem, working.job),
-            // The log has the details.
-            Err(Error::System { .. } | Error::Unexpected(_)) => {
-                self.stop(Problem::SwitchFailed, working.job);
+            Err(Stopped { error, .. })
+                if matches!(working.job.task, Task::Remove(_))
+                    && !matches!(error, Error::Problem(_)) =>
+            {
+                self.note = Some(texts::NOT_SAVED.into());
             }
+            Err(stopped) => {
+                let problem = match stopped.error {
+                    Error::Problem(problem) => problem,
+                    // The log has the details.
+                    _ => Problem::SwitchFailed,
+                };
+                let again = stopped.again.map_or(working.job, |job| *job);
+                // The question can be about an earlier job of another launcher.
+                if again.launcher != self.open {
+                    self.turn_to(&again.launcher);
+                }
+                self.ask(Asking::Stopped(Trouble {
+                    problem,
+                    again,
+                    previous: stopped.previous,
+                }));
+            }
+        }
+    }
+
+    fn end_sign_in(&mut self, login: NewLogin, from: Option<String>) {
+        let Some(launcher) = self.launcher() else {
+            return;
+        };
+        let name = |id: &str| launcher.account(id).map(Account::shown_name);
+        let wanted = login.instead_of.as_deref().and_then(name);
+        let text = name(&login.account)
+            .map(|name| texts::signed_in(&launcher.name, &login, name, wanted))
+            .filter(|text| !text.is_empty());
+        self.note = text;
+        self.pick_after_job(from.filter(|from| *from != login.account));
+        if login.is_new && !self.only_one_job {
+            self.open_draft(&login.account, true);
         }
     }
 
@@ -489,9 +746,26 @@ impl Desk {
         self.focus = Some(Focus::Answer);
     }
 
-    /// Shows the problem that has stopped a job.
-    pub fn stop(&mut self, problem: Problem, job: Job) {
-        self.ask(Asking::Stopped(problem, job));
+    /// Shows a problem in place of this job.
+    fn stop(&mut self, problem: Problem, again: Job) {
+        self.ask(Asking::Stopped(Trouble {
+            problem,
+            again,
+            previous: None,
+        }));
+    }
+
+    /// The launcher whose program the user has to choose before the job can go on.
+    pub fn misses_program(&self) -> Option<&str> {
+        match &self.mode {
+            Mode::Asking(asking) => match &**asking {
+                Asking::Stopped(trouble) if trouble.problem == Problem::LauncherNotFound => {
+                    Some(&trouble.again.launcher)
+                }
+                _ => None,
+            },
+            _ => None,
+        }
     }
 
     /// The left button, or the only one. It changes nothing.
@@ -505,9 +779,20 @@ impl Desk {
                 self.mode = Mode::Editing(draft);
                 self.focus = Some(Focus::Label);
             }
-            Asking::Stopped(Problem::DataFromNewerVersion, _) => self.quits = true,
-            Asking::Remove(_) | Asking::Stopped(..) => {}
+            Asking::Stopped(trouble) => match trouble.problem {
+                Problem::DataFromNewerVersion => self.quits = true,
+                // The note of the job has to go, or the app would ask at every start.
+                Problem::Interrupted => {
+                    self.start(Job {
+                        task: Task::LeaveIt,
+                        ..trouble.again
+                    });
+                }
+                _ => {}
+            },
+            Asking::Remove(_) => {}
         }
+        self.quits |= self.only_one_job && !self.working();
     }
 
     pub fn yes(&mut self) {
@@ -516,9 +801,13 @@ impl Desk {
         };
         self.focus = Some(Focus::Window);
         match *asking {
-            Asking::Remove(id) => self.remove(&id),
+            Asking::Remove(id) => self.begin_task(Task::Remove(id)),
             Asking::BadPicture(_) => {}
-            Asking::Stopped(problem, mut job) => {
+            Asking::Stopped(Trouble {
+                problem,
+                again: mut job,
+                ..
+            }) => {
                 let signs_in = matches!(
                     problem,
                     Problem::LoginUnusable | Problem::AccountUnknownToWindows
@@ -527,7 +816,7 @@ impl Desk {
                     job.task = Task::SignIn(id.clone());
                 }
                 job.answers.agree(problem);
-                self.start(job.task, job.answers);
+                self.start(job);
             }
         }
     }
@@ -648,19 +937,6 @@ impl Desk {
         }
     }
 
-    fn remove(&mut self, id: &str) {
-        let Some(name) = self.account(id).map(|a| a.shown_name().to_owned()) else {
-            return;
-        };
-        let removed = self.backend.remove(&self.address(id));
-        self.content = self.backend.content();
-        self.note = Some(match removed {
-            Ok(()) => texts::removed(&name),
-            Err(_) => texts::NOT_SAVED.into(),
-        });
-        self.pick_after_job(self.launcher().and_then(Launcher::first_choice));
-    }
-
     fn address(&self, account: &str) -> Address {
         Address {
             launcher: self.open.clone(),
@@ -772,6 +1048,10 @@ mod tests {
             assert_ne!(test.signed_in(), before, "{launcher}");
 
             test.desk.add();
+            if launcher == "store" {
+                assert_eq!(test.desk.page, Page::Known);
+                test.desk.sign_in_another();
+            }
             test.until(Desk::waits_or_done);
             test.desk.wish(Wish::SignedIn);
             test.finish();
@@ -881,10 +1161,47 @@ mod tests {
             let quits = problem == Problem::DataFromNewerVersion;
             test.desk.show(problem);
             test.desk.no();
+            // Only the note of an interrupted job goes, and that is a job as well.
+            test.finish();
             assert!(test.desk.idle());
             assert!(test.desk.content == before);
             assert_eq!(test.desk.quits, quits);
         }
+    }
+
+    #[test]
+    fn a_click_somewhere_else_does_not_answer_an_important_question() {
+        let stays = |problem: Problem, only_one_job| {
+            let mut test = quick();
+            test.desk.only_one_job = only_one_job;
+            test.desk.show(problem);
+            test.desk.open_launcher("epic");
+            test.desk.open_page(Page::Settings);
+            test.desk.asking() && test.desk.open == "steam" && test.desk.page == Page::Accounts
+        };
+        assert!(stays(Problem::Interrupted, false));
+        assert!(stays(Problem::DataFromNewerVersion, false));
+        assert!(!stays(Problem::GameRuns, false));
+        // The copy with administrator rights does nothing else.
+        assert!(stays(Problem::GameRuns, true));
+    }
+
+    #[test]
+    fn a_question_about_another_launcher_shows_that_launcher() {
+        let mut test = quick();
+        test.desk.switch_to_picked();
+        let put_back = Job {
+            launcher: "epic".into(),
+            task: Task::PutBack(None),
+            answers: Answers::default(),
+        };
+        test.desk.report(Report::Ended(Err(Stopped {
+            error: Problem::Interrupted.into(),
+            previous: None,
+            again: Some(put_back.into()),
+        })));
+        assert!(test.desk.asking());
+        assert_eq!(test.desk.open, "epic");
     }
 
     #[test]
@@ -973,6 +1290,7 @@ mod tests {
         test.desk.edit("");
         test.desk.ask_to_remove();
         test.desk.yes();
+        test.finish();
         assert_eq!(test.desk.picked, None);
     }
 
@@ -1037,6 +1355,7 @@ mod tests {
         test.desk.edit("jelly");
         test.desk.ask_to_remove();
         test.desk.yes();
+        test.finish();
         assert!(test.desk.account("jelly").is_none());
         assert_eq!(test.note(), "Jellyfish was removed.");
         assert_eq!(test.desk.picked.as_deref(), Some("night"));
@@ -1055,21 +1374,30 @@ mod tests {
         fn relabel(&self, _: &Address, _: Option<String>, _: Option<Picture>) -> Result<()> {
             Err(Problem::AccountListUnreadable.into())
         }
-        fn remove(&self, _: &Address) -> Result<()> {
-            Err(Problem::AccountListUnreadable.into())
-        }
         fn save_settings(&self, _: Settings) -> Result<()> {
             Err(Problem::AccountListUnreadable.into())
         }
         fn clear_stats(&self) -> Result<()> {
             Err(Problem::AccountListUnreadable.into())
         }
+        fn show_launcher(&self, _: &str, _: bool) -> Result<()> {
+            Err(Problem::AccountListUnreadable.into())
+        }
+        fn choose_launcher_program(&self, _: &str) -> Result<bool> {
+            Err(Problem::AccountListUnreadable.into())
+        }
+        fn known_microsoft_accounts(&self) -> Result<Vec<KnownAccount>> {
+            Err(Problem::AccountListUnreadable.into())
+        }
+        fn add_microsoft_account(&self, _: &str) -> Result<String> {
+            Err(Problem::AccountListUnreadable.into())
+        }
         fn choose_picture(&self) -> Option<Vec<u8>> {
             None
         }
-        fn run(&self, _: &Job, _: &Talk) -> Result<Done> {
+        fn run(&self, _: &Job, _: &Talk) -> Result<Done, Stopped> {
             assert!(!self.1, "a job that crashes");
-            Err(raswitcher_core::error::Error::unexpected("something else"))
+            Err(Error::unexpected("something else").into())
         }
     }
 
@@ -1082,8 +1410,10 @@ mod tests {
                 test.finish();
                 assert!(matches!(
                     &test.desk.mode,
-                    Mode::Asking(asking)
-                        if matches!(**asking, Asking::Stopped(Problem::SwitchFailed, _))
+                    Mode::Asking(asking) if matches!(
+                        &**asking,
+                        Asking::Stopped(Trouble { problem: Problem::SwitchFailed, .. })
+                    )
                 ));
                 test.desk.no();
             }

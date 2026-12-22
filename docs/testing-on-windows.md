@@ -15,6 +15,8 @@ The full text of the numbered checks is in the Verification Plan of [the design]
 | Narrator reads the name of every button, the accounts with their dates, and the steps of a job | 2026-12-22 | the same |
 | Names in Arabic, Chinese and Japanese, and the emoji, which Windows draws with its own fonts | 2026-12-22 | the same |
 | Stats page: switches per launcher, most used accounts, no switches, stats off, long, Arabic and emoji names, Clear asking first, and scrolling in the smallest window, with keyboard and Narrator | 2026-12-22 | the same |
+| Add launcher page: all 30 launchers with their icons, switches for found launchers, the last shown launcher disabled, Choose program for missing launchers, and scrolling in the smallest window, with keyboard and Narrator | 2026-12-23 | the same |
+| Microsoft accounts page (Microsoft Store only): known accounts with Already here or Add, Cancel, Sign in to another account, and long, Arabic and emoji addresses, with keyboard and Narrator | 2026-12-23 | the same |
 | Animations turned off in Windows: the dots and bars jump to their new state | 2026-12-22 | the same |
 | RAM and CPU time of the open window in Task Manager, as in check 10 | 2026-12-22 | the same |
 | Started as administrator, RASwitcher starts a launcher, and Task Manager shows the launcher as not elevated (column Elevated). The same with a hidden start | 2026-12-23 | an account with the usual administrator question |
@@ -34,9 +36,16 @@ The full text of the numbered checks is in the Verification Plan of [the design]
 | Loading a file over https from a real server, also behind a proxy, and the message without internet | 2026-12-23 | internet |
 | The Riot Client answers RASwitcher while it runs | 2026-12-23 | the Riot Client |
 | Check 8: install and uninstall in a Windows account without administrator rights (no UAC prompt, nothing written outside the user's folders and `HKCU`) | 2026-12-22 | `raswitcher-installer` from the PR's checks, and a standard Windows account |
-| Check 8: update while the real `raswitcher.exe` runs (`--quit`, wait up to 3 minutes, relaunch after install; busy message if it does not stop) | 2026-12-22 | the same, once `--quit` is implemented (stand-in tested in `check.ps1`) |
-| Check 8: uninstall removes the daily task and Start with Windows entry (`--uninstall`) | 2026-12-22 | the same, once `--uninstall` is implemented (stand-in tested in `check.ps1`) |
+| Check 8: update while the real `raswitcher.exe` runs (`--quit`, wait up to 3 minutes, relaunch after install; busy message if it does not stop) | 2026-12-22 | the same |
+| Check 8: uninstall removes the daily task and Start with Windows entry (`--uninstall`) | 2026-12-22 | the same. The daily task comes with step 4 |
 | Check 8: clicking a `raswitcher:` link opens the installed app, and Windows shows notifications under the Start menu entry's app ID `Rockeyxx.RASwitcher` | 2026-12-22 | `raswitcher-installer`, once notifications exist |
+| The dialogs for a picture and for a launcher's program: open, choose, cancel, and the window goes on working behind them | 2026-12-23 | the finished `raswitcher.exe`. Wine has no screen in the sandbox |
+| The icon next to the clock: its menu with the 5 accounts used last, long and Arabic names and an `&` in a name, light and dark taskbar, a click that opens the window, a switch without the window, and the icon coming back after Explorer was restarted | 2026-12-23 | the same |
+| Start the program twice: the window of the first copy comes to the front, also when it was minimized, hidden, or runs as administrator | 2026-12-23 | the same |
+| Close the window with a second screen, unplug that screen, and open the window again. It has to be within reach | 2026-12-23 | the same, and a second screen |
+| Start with Windows on and off, also after it was turned off in Task Manager. After a new sign-in only the icon is there | 2026-12-23 | the same |
+| A launcher that runs as administrator: the question, Yes, the UAC prompt, the switch, and after that a normal copy with an icon. The same with No in the UAC prompt, and with the password of another Windows user, which must change nothing | 2026-12-23 | the same, and a second Windows account with administrator rights |
+| `raswitcher.exe --quit` during a switch: it ends only after the switch, and no login is lost | 2026-12-23 | the same |
 | An empty value in the real registry comes back empty after a switch, and one that did not exist is gone | 2026-12-22 | The code of step 3 that saves and restores a login |
 | The names and pictures from the real files of EA, GeForce NOW, Rockstar, Ubisoft, Battle.net and Discord. The tests use made-up files | 2026-12-22 | the same, and these launchers with an account |
 

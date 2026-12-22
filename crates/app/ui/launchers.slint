@@ -1,0 +1,83 @@
+import { Theme } from "theme.slint";
+import { State, LauncherCatalogItem } from "state.slint";
+import { ListHeading, ListRow, QuietButton, Scroller, Switch, Words } from "parts.slint";
+
+component LauncherRow inherits ListRow {
+    in property <LauncherCatalogItem> item;
+    callback shown;
+    VerticalLayout {
+        alignment: center;
+        Image {
+            width: 16px;
+            height: 16px;
+            source: root.item.icon;
+            colorize: Theme.muted;
+        }
+    }
+    Words {
+        horizontal-stretch: 1;
+        text: root.item.name;
+        font-size: Theme.name;
+        font-weight: Theme.bold;
+        color: root.item.found ? Theme.text : Theme.muted;
+    }
+    if root.item.found: VerticalLayout {
+        alignment: center;
+        Switch {
+            name: "Show " + root.item.name;
+            on: root.item.shown;
+            enabled: !root.item.shown || State.can-hide-launcher;
+            clicked => { State.show-launcher(root.item.id, !root.item.shown); }
+            changed focused => {
+                if (self.focused) {
+                    root.shown();
+                }
+            }
+        }
+    }
+    if !root.item.found: VerticalLayout {
+        alignment: center;
+        QuietButton {
+            height: 28px;
+            side: 10px;
+            font-size: 12.5px;
+            tone: Theme.muted;
+            text: "Choose program";
+            name: "Choose program for " + root.item.name;
+            clicked => { State.choose-launcher-program(root.item.id); }
+            changed focused => {
+                if (self.focused) {
+                    root.shown();
+                }
+            }
+        }
+    }
+}
+
+export component LaunchersPage inherits Rectangle {
+    accessible-role: main;
+    accessible-label: "Add launcher";
+    scroller := Scroller {
+        y: 0;
+        height: parent.height;
+        content-height: rows.preferred-height;
+        rows := VerticalLayout {
+            y: 0;
+            height: self.preferred-height;
+            if State.found-launchers.length > 0: ListHeading { text: "Found on this PC"; }
+            for item in State.found-launchers: LauncherRow {
+                item: item;
+                shown => { scroller.show(self.y, self.height); }
+            }
+            if State.missing-launchers.length > 0: ListHeading { text: "Not found. If one is installed, choose its program file."; }
+            for item in State.missing-launchers: LauncherRow {
+                item: item;
+                shown => { scroller.show(self.y, self.height); }
+            }
+        }
+    }
+}
+
+export component LaunchersFoot inherits HorizontalLayout {
+    Words { text: "A launcher that you turn off keeps its accounts."; color: Theme.muted; }
+}

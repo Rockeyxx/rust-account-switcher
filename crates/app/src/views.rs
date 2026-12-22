@@ -84,12 +84,68 @@ impl Default for Settings {
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Content {
     pub launchers: Vec<Launcher>,
+    /// All launchers the app knows, whether shown, hidden or not found yet.
+    pub all_launchers: Vec<LauncherEntry>,
     /// Nothing as long as no setting has an effect.
     pub settings: Option<Settings>,
     /// A newer version that can be installed.
     pub update: Option<String>,
+    /// Whether the app can renew logins.
+    pub renews: bool,
     /// The day the current usage counts began.
     pub stats_since: Option<Date>,
+}
+
+/// One row on the Add launcher page.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct LauncherEntry {
+    pub id: String,
+    pub name: String,
+    /// The logo as SVG.
+    pub icon: &'static [u8],
+    pub found: bool,
+    pub shown: bool,
+}
+
+/// The embedded SVG icon for a launcher key from `raswitcher_core::launcher::KEYS`.
+pub fn launcher_icon(key: &str) -> &'static [u8] {
+    macro_rules! logo {
+        ($name:literal) => {
+            include_bytes!(concat!("../assets/launchers/", $name, ".svg")).as_slice()
+        };
+    }
+    match key {
+        "Albion Online" => logo!("albion-online"),
+        "Arena Breakout: Infinite" => logo!("arena-breakout-infinite"),
+        "BattleNet" => logo!("battlenet"),
+        "Delta Force" => logo!("delta-force"),
+        "Discord" => logo!("discord"),
+        "Discord Canary" => logo!("discord-canary"),
+        "Discord PTB" => logo!("discord-ptb"),
+        "EA Desktop" => logo!("ea-app"),
+        "Epic Games" | "Epic Games (Legacy)" => logo!("epic-games"),
+        "Escape from Tarkov" => logo!("escape-from-tarkov"),
+        "GOG Galaxy" => logo!("gog-galaxy"),
+        "GeForce Now" => logo!("geforce-now"),
+        "Jagex" => logo!("jagex"),
+        "Magic Arena" => logo!("magic-arena"),
+        "Meta Horizon Link" => logo!("meta-horizon-link"),
+        "OBS Studio" => logo!("obs-studio"),
+        "Oculus" => logo!("oculus"),
+        "Origin" => logo!("origin"),
+        "PS Remote Play" => logo!("ps-remote-play"),
+        "Riot Games" => logo!("riot-games"),
+        "Roblox" => logo!("roblox"),
+        "Rockstar" => logo!("rockstar"),
+        "Spotify (Windows Store)" => logo!("spotify"),
+        "Steam" => logo!("steam"),
+        "Telegram Desktop" => logo!("telegram-desktop"),
+        "Ubisoft" => logo!("ubisoft-connect"),
+        "WhatsApp (Microsoft Store)" => logo!("whatsapp"),
+        "Xbox" => logo!("xbox"),
+        "Microsoft Store" => logo!("microsoft-store"),
+        _ => b"",
+    }
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -128,6 +184,40 @@ pub struct Account {
 impl Content {
     pub fn launcher(&self, id: &str) -> Option<&Launcher> {
         self.launchers.iter().find(|launcher| launcher.id == id)
+    }
+
+    /// True when more than one found launcher is shown on the left.
+    pub fn can_hide_launcher(&self) -> bool {
+        self.all_launchers
+            .iter()
+            .filter(|entry| entry.found && entry.shown)
+            .count()
+            > 1
+    }
+
+    /// When an account was last used stays, because the order needs it.
+    pub fn clear_stats(&mut self, today: Date) {
+        for launcher in &mut self.launchers {
+            launcher.clear_stats();
+        }
+        self.stats_since = Some(today);
+    }
+
+    /// The accounts for the menu of the icon, the one used last first. The signed-in ones are left
+    /// out, and so are ended logins, because they need a sign-in.
+    pub fn last_used(&self, now: OffsetDateTime) -> Vec<(&Launcher, &Account)> {
+        const MOST: usize = 5;
+        let mut accounts: Vec<_> = self
+            .launchers
+            .iter()
+            .flat_map(|launcher| launcher.accounts.iter().map(move |a| (launcher, a)))
+            .filter(|(launcher, account)| {
+                !launcher.is_active(account) && launcher.life(account, now) != Life::Ended
+            })
+            .collect();
+        accounts.sort_by_key(|(_, account)| std::cmp::Reverse(account.last_used));
+        accounts.truncate(MOST);
+        accounts
     }
 
     /// Launcher totals sorted by count, with a stable original order for ties.
@@ -250,6 +340,14 @@ impl Life {
 }
 
 impl Launcher {
+    pub fn clear_stats(&mut self) {
+        self.switches = 0;
+        self.switch_seconds = 0.0;
+        for account in &mut self.accounts {
+            account.uses = 0;
+        }
+    }
+
     pub fn account(&self, id: &str) -> Option<&Account> {
         self.accounts.iter().find(|account| account.id == id)
     }
@@ -329,6 +427,9 @@ impl Launcher {
             Task::Add => &[Closing, Starting, WaitingForSignIn],
             // The first two for each account, and the last one at the end.
             Task::Renew(_) => &[Starting, Confirming, GoingBack],
+            Task::Open(_) => &[Starting],
+            Task::PutBack(_) => &[GoingBack],
+            Task::Remove(_) | Task::LeaveIt => &[],
         }
     }
 }
@@ -361,7 +462,7 @@ impl Stage {
                 at,
                 of: steps.len() + 1,
             },
-            Task::Switch(_) | Task::SignIn(_) => Self {
+            _ => Self {
                 at,
                 of: steps.len(),
             },
@@ -554,6 +655,13 @@ mod tests {
         for (name, letter) in [("grizzly", "G"), ("🐻 bear", "B"), ("دب", "د"), ("★", "?")] {
             one.name = name.into();
             assert_eq!(one.letter(), letter);
+        }
+    }
+
+    #[test]
+    fn every_launcher_key_has_an_icon() {
+        for key in raswitcher_core::launcher::KEYS {
+            assert!(!launcher_icon(key).is_empty(), "{key}");
         }
     }
 }

@@ -1,31 +1,65 @@
 //! Connects the window to the jobs and paints what the desk says.
 
 use std::{
-    cell::RefCell,
+    cell::{Cell, RefCell},
+    collections::HashMap,
     rc::Rc,
-    sync::{Arc, mpsc},
+    sync::{
+        Arc,
+        atomic::{AtomicBool, Ordering},
+        mpsc,
+    },
     time::Duration,
 };
 
-use raswitcher_core::{dates::Ago, os::Clock};
+use raswitcher_core::{dates::Ago, error::Problem, os::Clock};
 use slint::{
-    ComponentHandle, Image, Model, ModelRc, PlatformError, SharedString, Timer, TimerMode, VecModel,
+    CloseRequestResponse, ComponentHandle, Image, Model, ModelRc, PlatformError, SharedString,
+    Timer, TimerMode, VecModel,
 };
 use time::OffsetDateTime;
 
 use crate::{
-    desk::{Asking, Desk, Draft, Focus, Mode, Working},
+    desk::{Asking, Desk, Draft, Focus, Mode, Trouble, Working},
     pictures::{Gallery, Place},
+    place,
+    start::Message,
     texts::{self, Names, Question, Sign},
+    tray::Tray,
     ui::{self, AccountItem, App, Glyphs, LauncherItem, Level, Page, Pin, State, Status},
-    views::{Account, Kind, Launcher, Life, OnClose, RENEWABLE, Renewal, Settings},
-    worker::{Backend, Report, Wish},
+    views::{Account, Content, Kind, Launcher, Life, OnClose, RENEWABLE, Renewal, Settings},
+    worker::{Backend, Job, Report, Task, Wish},
 };
 
 /// How often the seconds of a running job are painted.
 const TICK: Duration = Duration::from_millis(100);
 
-/// The open window. It closes when this is dropped.
+/// How long a new copy of the app waits until this one has done what it asked for.
+const HEARD: Duration = Duration::from_secs(2);
+
+/// What the app shows after its start.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Opening {
+    /// The window, and the icon next to the clock if the user wants that.
+    Window,
+    /// Only the icon.
+    Icon,
+    /// Only the window, for this one job or for the problem that the backend begins with.
+    OneJob(Option<Job>),
+}
+
+/// Whether there is an icon next to the clock.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Icon {
+    /// The app ends with its window.
+    Never,
+    /// As the user has set what stays when the window closes.
+    AsSet,
+    /// Windows has started the app, and nothing else is there to see.
+    Always,
+}
+
+/// The window of the app, open or closed.
 pub struct Window {
     ui: App,
     table: Rc<Table>,
@@ -40,6 +74,15 @@ struct Table {
     gallery: Gallery,
     /// Runs only during a job.
     clock: Timer,
+    icon: Cell<Icon>,
+    tray: RefCell<Option<Tray>>,
+    /// Not in the tests, which would put an icon on the PC of the developer.
+    has_taskbar: Cell<bool>,
+    /// Windows has started the app at the sign-in, so a question waits until the user opens the
+    /// window.
+    is_quiet: Cell<bool>,
+    /// The app is ending and cannot do anything for a new copy any more.
+    is_gone: Arc<AtomicBool>,
 }
 
 impl Window {
@@ -58,6 +101,11 @@ impl Window {
             reports,
             gallery: Gallery::default(),
             clock: Timer::default(),
+            icon: Cell::new(Icon::Never),
+            tray: RefCell::default(),
+            has_taskbar: Cell::new(false),
+            is_quiet: Cell::new(false),
+            is_gone: Arc::default(),
         });
         let window = Self { ui, table };
         window
@@ -73,16 +121,88 @@ impl Window {
         &self.ui
     }
 
-    /// Shows the window and returns when the user has closed it.
-    pub fn run(&self) -> Result<(), PlatformError> {
-        self.ui.show()?;
-        // Windows has the window only after the event loop has begun.
-        let round = self.ui.as_weak().upgrade_in_event_loop(|ui| {
-            let round = crate::os::round_corners(ui.window());
-            ui.global::<State>().set_round(round);
+    /// Returns when the user has left the app and no job is running any more.
+    pub fn run(&self, opening: Opening) -> Result<(), PlatformError> {
+        let table = Rc::downgrade(&self.table);
+        place::watch_focus(self.ui.window(), move || {
+            if let Some(table) = table.upgrade() {
+                table.desk.borrow().read_again();
+            }
         });
-        round.map_err(|error| PlatformError::Other(error.to_string()))?;
-        slint::run_event_loop()
+        self.table.has_taskbar.set(true);
+        self.begin(opening)?;
+        slint::run_event_loop_until_quit()
+    }
+
+    /// The window with made-up accounts has no icon, so the app ends with it.
+    #[cfg(feature = "demo")]
+    pub fn run_demo(&self) -> Result<(), PlatformError> {
+        self.table.open_window()?;
+        slint::run_event_loop_until_quit()
+    }
+
+    /// Shows what the start asks for, and puts an interrupted job right before anything else.
+    pub fn begin(&self, opening: Opening) -> Result<(), PlatformError> {
+        let table = &self.table;
+        match opening {
+            Opening::OneJob(job) => {
+                table.open_window()?;
+                table.change(|desk| desk.do_only(job));
+                return Ok(());
+            }
+            Opening::Window => {
+                table.icon.set(Icon::AsSet);
+                table.open_window()?;
+            }
+            Opening::Icon => {
+                table.icon.set(Icon::Always);
+                table.is_quiet.set(true);
+            }
+        }
+        table.change(Desk::begin);
+        Ok(())
+    }
+
+    /// A function for the thread that listens to new copies of the app. It says whether the window
+    /// has done what was asked.
+    pub fn listener(&self) -> impl Fn(Message) -> bool + Send + 'static {
+        let ui = self.ui.as_weak();
+        let is_gone = Arc::clone(&self.table.is_gone);
+        move |message| {
+            let (done, heard) = mpsc::channel();
+            let is_gone = Arc::clone(&is_gone);
+            let asked = ui.upgrade_in_event_loop(move |ui| {
+                // Without an answer the new copy tries to take the place of this one.
+                if is_gone.load(Ordering::Relaxed) {
+                    return;
+                }
+                let state = ui.global::<State>();
+                match message {
+                    // Step 4 of the design renews the logins of this notification here.
+                    Message::Show | Message::Renew(_) => {
+                        state.invoke_open_window();
+                        if !ui.window().is_visible() {
+                            return;
+                        }
+                    }
+                    Message::Quit => state.invoke_quit(),
+                    // Step 4 of the design checks the Steam logins here.
+                    Message::Daily => {}
+                }
+                let _ = done.send(());
+            });
+            asked.is_ok() && heard.recv_timeout(HEARD).is_ok()
+        }
+    }
+
+    /// Whether the app has nothing left to do.
+    pub fn is_over(&self) -> bool {
+        self.table.desk.borrow().is_over()
+    }
+
+    /// What a click on an account in the menu of the icon does.
+    pub fn switch_from_icon(&self, launcher: &str, account: &str) {
+        self.table.switch_from_icon(launcher, account);
     }
 
     /// Writes everything that has changed into the window.
@@ -120,7 +240,6 @@ impl Window {
             on_install_update() => Desk::update;
             on_cancel_job() => |desk: &mut Desk| desk.wish(Wish::Cancel);
             on_signed_in() => |desk: &mut Desk| desk.wish(Wish::SignedIn);
-            on_answer(yes: bool) => |desk: &mut Desk, yes| if yes { desk.yes() } else { desk.no() };
             on_type_label(text: SharedString) => |desk: &mut Desk, text: SharedString| desk.type_label(&text);
             on_use_own_picture() => Desk::use_launchers_picture;
             on_remove() => Desk::ask_to_remove;
@@ -133,9 +252,33 @@ impl Window {
                 }
             };
             on_clear_stats() => Desk::clear_stats;
+            on_show_launcher(id: SharedString, shown: bool) => |desk: &mut Desk, id: SharedString, shown| desk.show_launcher(&id, shown);
+            on_add_known_account(id: SharedString) => |desk: &mut Desk, id: SharedString| desk.add_known_account(&id);
+            on_sign_in_another() => Desk::sign_in_another;
             on_save() => Desk::save;
             on_cancel_edit() => Desk::cancel_edit;
         }
+        let table = Rc::clone(&self.table);
+        state.on_answer(move |yes| table.answer(yes));
+        let table = Rc::clone(&self.table);
+        state.on_open_window(move || {
+            // Without a window there is nothing that could tell the user more.
+            let _ = table.open_window();
+        });
+        let table = Rc::clone(&self.table);
+        state.on_quit(move || table.change(Desk::quit));
+        let table = Rc::clone(&self.table);
+        self.ui.window().on_close_requested(move || {
+            table.close_window();
+            CloseRequestResponse::HideWindow
+        });
+        let table = Rc::clone(&self.table);
+        state.on_choose_launcher_program(move |id| {
+            if !table.desk.borrow().working() {
+                let chosen = table.backend.choose_launcher_program(&id);
+                table.change(|desk| desk.program_chosen(chosen));
+            }
+        });
         let table = Rc::clone(&self.table);
         state.on_choose_picture(move || {
             // The dialog comes first, because the window goes on working behind it.
@@ -162,9 +305,149 @@ impl Table {
             return;
         };
         self.paint(&ui);
-        if self.desk.borrow().quits {
-            // The event loop ends with its last window.
+        let desk = self.desk.borrow();
+        let (leaves, over, asks) = (desk.leaves(), desk.is_over(), desk.asking());
+        drop(desk);
+        if leaves {
+            self.hide(&ui);
+        } else if asks && !self.is_quiet.get() && !ui.window().is_visible() {
+            // A switch from the icon has met a question or a problem.
+            let _ = self.open_window();
+        }
+        if over {
+            self.is_gone.store(true, Ordering::Relaxed);
+            // In the tests there is no event loop.
+            let _ = slint::quit_event_loop();
+        }
+    }
+
+    /// The answer to the question on the display.
+    fn answer(self: &Rc<Self>, yes: bool) {
+        let missing = self.desk.borrow().misses_program().map(str::to_owned);
+        if let (true, Some(launcher)) = (yes, missing) {
+            // The dialog comes first, because the window goes on working behind it.
+            match self.backend.choose_launcher_program(&launcher) {
+                Ok(true) => {}
+                Ok(false) => return,
+                Err(_) => return self.change(|desk| desk.note = Some(texts::NOT_SAVED.into())),
+            }
+        }
+        self.change(|desk| if yes { desk.yes() } else { desk.no() });
+    }
+
+    // The window and the icon
+
+    /// Opens the window or brings it to the front. The app goes on, also if it was about to end.
+    fn open_window(self: &Rc<Self>) -> Result<(), PlatformError> {
+        let Some(ui) = self.ui.upgrade() else {
+            return Ok(());
+        };
+        self.is_quiet.set(false);
+        self.desk.borrow_mut().stay();
+        self.paint(&ui);
+        let window = ui.window();
+        if !window.is_visible() {
+            place::restore(window, self.backend.opened_last().1);
+            ui.show()?;
+        }
+        window.set_minimized(false);
+        // The system has the window only after the event loop has begun.
+        let _ = self.ui.upgrade_in_event_loop(|ui| {
+            let window = ui.window();
+            ui.global::<State>()
+                .set_round(crate::os::round_corners(window));
+            place::keep_on_screen(window);
+            crate::os::to_front(window);
+        });
+        Ok(())
+    }
+
+    /// The user has pressed Close.
+    fn close_window(self: &Rc<Self>) {
+        if self.icon.get() != Icon::Never && self.keeps_running() {
+            self.change(Desk::put_away);
+            if let Some(ui) = self.ui.upgrade() {
+                self.hide(&ui);
+            }
+        } else {
+            self.change(Desk::quit);
+        }
+    }
+
+    fn hide(&self, ui: &App) {
+        if ui.window().is_visible() {
+            let launcher = self.desk.borrow().open_now().to_owned();
+            self.backend
+                .remember(&launcher, place::of_window(ui.window()));
             let _ = ui.hide();
+        }
+    }
+
+    /// The setting "When I close this window".
+    fn keeps_running(&self) -> bool {
+        let settings = self.desk.borrow().content.settings.unwrap_or_default();
+        settings.on_close == OnClose::Icon
+    }
+
+    fn show_icon(self: &Rc<Self>, content: &Content, now: OffsetDateTime, leaves: bool) {
+        let wanted = match self.icon.get() {
+            Icon::Never => false,
+            Icon::AsSet => self.keeps_running(),
+            Icon::Always => true,
+        };
+        if wanted && self.has_taskbar.get() && self.tray.borrow().is_none() {
+            match self.new_tray() {
+                Ok(tray) => *self.tray.borrow_mut() = Some(tray),
+                // Nobody could open the window again, so the app ends with it.
+                Err(_) => self.icon.set(Icon::Never),
+            }
+        }
+        if let Some(tray) = &*self.tray.borrow() {
+            tray.show(content, now, wanted && !leaves);
+        }
+    }
+
+    /// The icon belongs to the table, so it must not keep the table alive.
+    fn new_tray(self: &Rc<Self>) -> Result<Tray, PlatformError> {
+        let (open, quit, switch) = (
+            Rc::downgrade(self),
+            Rc::downgrade(self),
+            Rc::downgrade(self),
+        );
+        Tray::new(
+            move || {
+                if let Some(table) = open.upgrade() {
+                    let _ = table.open_window();
+                }
+            },
+            move || {
+                if let Some(table) = quit.upgrade() {
+                    table.change(Desk::quit);
+                }
+            },
+            move |launcher, account| {
+                if let Some(table) = switch.upgrade() {
+                    table.switch_from_icon(launcher, account);
+                }
+            },
+        )
+    }
+
+    /// The switch runs without the window. If a job is running or a question waits, the user gets to
+    /// see that instead.
+    fn switch_from_icon(self: &Rc<Self>, launcher: &str, account: &str) {
+        self.is_quiet.set(false);
+        let is_free = {
+            let desk = self.desk.borrow();
+            !desk.working() && !desk.asking()
+        };
+        if is_free {
+            self.change(|desk| {
+                desk.open_launcher(launcher);
+                desk.switch(account);
+            });
+        } else {
+            let _ = self.open_window();
         }
     }
 
@@ -188,7 +471,11 @@ impl Table {
         let focus = desk.focus.take();
         painter.paint(&desk);
         painter.focus(focus);
-        self.keep_time(matches!(desk.mode, Mode::Working(_)));
+        self.keep_time(desk.working());
+        let (content, leaves) = (desk.content.clone(), desk.leaves());
+        // Windows can call back while it changes the icon.
+        drop(desk);
+        self.show_icon(&content, painter.now, leaves);
     }
 
     fn keep_time(self: &Rc<Self>, works: bool) {
@@ -231,6 +518,8 @@ impl Painter<'_> {
         let update = desk.content.update.as_deref().map(texts::update_to);
         state.set_update(update.unwrap_or_default().into());
         self.stats(desk);
+        self.launcher_catalog(desk);
+        self.known_accounts(desk);
         let launchers = desk.content.launchers.iter().map(launcher_item).collect();
         state.set_launchers(updated(&state.get_launchers(), launchers));
 
@@ -249,6 +538,51 @@ impl Painter<'_> {
         self.list(desk, launcher);
         self.foot(desk, launcher);
         self.display(desk, launcher);
+    }
+
+    fn launcher_catalog(&self, desk: &Desk) {
+        use crate::ui::LauncherCatalogItem;
+        let to_item = |entry: &crate::views::LauncherEntry| LauncherCatalogItem {
+            id: entry.id.as_str().into(),
+            name: entry.name.as_str().into(),
+            icon: svg_icon(entry.icon),
+            found: entry.found,
+            shown: entry.shown,
+        };
+        let (found, missing): (Vec<_>, Vec<_>) = desk
+            .content
+            .all_launchers
+            .iter()
+            .partition(|entry| entry.found);
+        let found = found.into_iter().map(to_item).collect();
+        let missing = missing.into_iter().map(to_item).collect();
+        let state = &self.state;
+        state.set_found_launchers(updated(&state.get_found_launchers(), found));
+        state.set_missing_launchers(updated(&state.get_missing_launchers(), missing));
+        state.set_can_hide_launcher(desk.content.can_hide_launcher());
+    }
+
+    fn known_accounts(&self, desk: &Desk) {
+        use crate::ui::KnownAccountItem;
+        let items = desk
+            .known_accounts
+            .iter()
+            .map(|account| {
+                let letter = account
+                    .mail
+                    .chars()
+                    .find(|c| c.is_alphanumeric())
+                    .map_or_else(|| "?".into(), |c| c.to_uppercase().collect::<String>());
+                KnownAccountItem {
+                    id: account.id.as_str().into(),
+                    mail: account.mail.as_str().into(),
+                    letter: letter.into(),
+                    here: account.here,
+                }
+            })
+            .collect();
+        self.state
+            .set_known_accounts(updated(&self.state.get_known_accounts(), items));
     }
 
     fn stats(&self, desk: &Desk) {
@@ -337,7 +671,7 @@ impl Painter<'_> {
 
     fn foot(&self, desk: &Desk, launcher: &Launcher) {
         let due = launcher.renewable(self.now).len();
-        let renew = if due == 0 {
+        let renew = if due == 0 || !desk.content.renews {
             String::new()
         } else {
             texts::renew(due)
@@ -416,21 +750,31 @@ impl Painter<'_> {
 
         let target = working.target().and_then(|id| launcher.account(id));
         let task = &working.job.task;
-        let names = names(launcher, target);
+        let mut names = names(launcher, target);
+        if let Task::PutBack(_) = task {
+            // The launcher shows somebody else, or nobody.
+            names.active = names.target;
+        }
         let text = match working.step {
             Some(step) => texts::step(step, task, names),
             // The second thread has not begun yet. This lasts less than one frame.
             None => String::new(),
         };
-        let status = target.map_or_else(
-            || Status {
+        let status = match target {
+            Some(account) => self.shown(account),
+            None if *task == Task::Add => Status {
                 title: texts::NEW_ACCOUNT.into(),
                 framed: true,
                 glyph: self.glyphs.get_plus(),
                 ..Status::default()
             },
-            |account| self.shown(account),
-        );
+            None => Status {
+                title: launcher.name.as_str().into(),
+                framed: true,
+                icon: logo(launcher),
+                ..Status::default()
+            },
+        };
         Status {
             text: text.into(),
             ..status
@@ -444,10 +788,10 @@ impl Painter<'_> {
                 let name = account.map(Account::shown_name).unwrap_or_default();
                 (texts::remove(name, launcher), account)
             }
-            Asking::Stopped(problem, job) => {
-                let target = job.task.account().and_then(|id| launcher.account(id));
-                (texts::problem(problem, names(launcher, target)), None)
-            }
+            Asking::Stopped(trouble) => (
+                texts::problem(&trouble.problem, blamed(launcher, trouble)),
+                None,
+            ),
             Asking::BadPicture(_) => {
                 let problem = raswitcher_core::error::Problem::PictureUnusable;
                 (texts::problem(&problem, names(launcher, None)), None)
@@ -607,6 +951,23 @@ fn names<'a>(launcher: &'a Launcher, target: Option<&'a Account>) -> Names<'a> {
     }
 }
 
+/// The names for a problem. The account from before the job comes first, because the launcher may show
+/// another one by now.
+fn blamed<'a>(launcher: &'a Launcher, trouble: &'a Trouble) -> Names<'a> {
+    use Problem::{AlreadySignedIn, Interrupted, PreviousNotPutBack};
+    let account = trouble.again.task.account();
+    let names = names(launcher, account.and_then(|id| launcher.account(id)));
+    let previous = trouble.previous.as_deref();
+    let only_previous = matches!(
+        trouble.problem,
+        Interrupted | AlreadySignedIn | PreviousNotPutBack
+    );
+    Names {
+        active: previous.or(names.active.filter(|_| !only_previous)),
+        ..names
+    }
+}
+
 fn launcher_item(launcher: &Launcher) -> LauncherItem {
     LauncherItem {
         id: launcher.id.as_str().into(),
@@ -616,8 +977,23 @@ fn launcher_item(launcher: &Launcher) -> LauncherItem {
     }
 }
 
-fn logo(launcher: &Launcher) -> Image {
-    Image::load_from_svg_data(launcher.icon).unwrap_or_default()
+pub(crate) fn logo(launcher: &Launcher) -> Image {
+    svg_icon(launcher.icon)
+}
+
+/// Reuses one `Image` per static SVG icon so unchanged rows compare equal across paints.
+fn svg_icon(bytes: &'static [u8]) -> Image {
+    thread_local! {
+        static CACHE: RefCell<HashMap<(usize, usize), Image>> = RefCell::new(HashMap::new());
+    }
+    let key = (bytes.as_ptr() as usize, bytes.len());
+    CACHE.with(|cache| {
+        cache
+            .borrow_mut()
+            .entry(key)
+            .or_insert_with(|| Image::load_from_svg_data(bytes).unwrap_or_default())
+            .clone()
+    })
 }
 
 /// The settings as the window has them.
@@ -641,7 +1017,10 @@ fn chosen(settings: &ui::Settings) -> Settings {
 }
 
 /// Changes only the rows that differ, so that the others keep their focus and animations.
-fn updated<T: Clone + PartialEq + 'static>(old: &ModelRc<T>, rows: Vec<T>) -> ModelRc<T> {
+pub(crate) fn updated<T: Clone + PartialEq + 'static>(
+    old: &ModelRc<T>,
+    rows: Vec<T>,
+) -> ModelRc<T> {
     let Some(model) = old.as_any().downcast_ref::<VecModel<T>>() else {
         return ModelRc::new(VecModel::from(rows));
     };

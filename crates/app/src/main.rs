@@ -1,29 +1,109 @@
 #![cfg_attr(windows, windows_subsystem = "windows")]
 
-use std::sync::Arc;
+use std::{error::Error, process::ExitCode, sync::Arc};
 
-use raswitcher::{clock::PcClock, start::Start, window::Window, worker::Nothing};
-use slint::PlatformError;
+use raswitcher::{
+    app::{Next, OnlyProblem, next},
+    clock::PcClock,
+    os::{Held, Pipe, launchers, system},
+    real::Real,
+    start::Start,
+    window::{Opening, Window},
+    worker::{Backend, Nothing},
+};
+use raswitcher_core::{
+    error::Error as CoreError,
+    log::Detail,
+    os::{self, System},
+};
 
-fn main() -> Result<(), PlatformError> {
+type Result<T> = std::result::Result<T, Box<dyn Error>>;
+
+fn main() -> ExitCode {
     let options: Vec<_> = std::env::args_os().skip(1).collect();
     let options: Vec<_> = options.iter().map(|o| o.to_str().unwrap_or("?")).collect();
-    match Start::of(&options) {
-        #[cfg(feature = "demo")]
-        Start::Demo => demo(),
-        // Real accounts follow in step 2 of the design.
-        Start::Window | Start::Renew(_) | Start::Resume { .. } => {
-            Window::new(Arc::new(Nothing(PcClock::new(0))))?.run()
+    match run(&Start::of(&options)) {
+        Ok(true) => ExitCode::SUCCESS,
+        Ok(false) => ExitCode::FAILURE,
+        Err(error) => {
+            // Windows shows this only in tests.
+            eprintln!("raswitcher: {}", told(&*error));
+            ExitCode::FAILURE
         }
-        // These need parts of the app that do not exist yet.
-        Start::Tray | Start::Daily | Start::Quit | Start::Uninstall => Ok(()),
     }
 }
 
+/// The text of an error of `core` can hold the folder of the user, so only its kind is told.
+fn told(error: &(dyn Error + 'static)) -> String {
+    match error.downcast_ref().map(<Detail as From<&CoreError>>::from) {
+        Some(Detail::Text(kind)) => kind.into(),
+        Some(Detail::Number(code)) => format!("error {code} of the system"),
+        None => error.to_string(),
+    }
+}
+
+/// Says no if a running copy did not end in time.
+fn run(start: &Start) -> Result<bool> {
+    #[cfg(feature = "demo")]
+    if *start == Start::Demo {
+        return demo();
+    }
+    let Some(system) = system() else {
+        Window::new(Arc::new(Nothing(PcClock::new(0))))?.run(Opening::Window)?;
+        return Ok(true);
+    };
+    let pipe = Pipe::of(&system.user_id()?);
+    match next(start, &system, &pipe)? {
+        Next::End(in_time) => return Ok(in_time),
+        Next::Window(place) => open(real(&system)?, Opening::Window, place)?,
+        Next::Icon(place) => open(real(&system)?, Opening::Icon, place)?,
+        Next::OneJob(place, request) => {
+            let real = real(&system)?;
+            let job = real.job_of(request);
+            open(real, Opening::OneJob(Some(job)), place)?;
+            start_normally(&*system)?;
+        }
+        Next::Tell(problem) => {
+            let window = OnlyProblem { system, problem };
+            open(window, Opening::OneJob(None), None)?;
+        }
+        Next::StartNormally => start_normally(&*system)?,
+    }
+    Ok(true)
+}
+
+fn real(system: &Arc<dyn System>) -> Result<Real> {
+    let program = std::env::current_exe()?;
+    Ok(Real::new(Arc::clone(system), Box::new(launchers), program)?)
+}
+
+/// Returns when the app has nothing left to do. The place is free after that, so a new copy can
+/// start.
+fn open(backend: impl Backend + 'static, opening: Opening, place: Option<Held>) -> Result<()> {
+    let window = Window::new(Arc::new(backend))?;
+    let _listening = match place {
+        Some(place) => Some(place.listen(window.listener())?),
+        None => None,
+    };
+    window.run(opening)?;
+    Ok(())
+}
+
+/// A copy with administrator rights does only its one job.
+fn start_normally(system: &dyn System) -> Result<()> {
+    system.start(&os::Start {
+        program: std::env::current_exe()?,
+        args: vec![],
+        hidden: false,
+    })?;
+    Ok(())
+}
+
 #[cfg(feature = "demo")]
-fn demo() -> Result<(), PlatformError> {
+fn demo() -> Result<bool> {
     use raswitcher::demo::{Demo, show_problems_with_f9};
     let window = Window::new(Arc::new(Demo::accounts().with_variables()))?;
     show_problems_with_f9(&window);
-    window.run()
+    window.run_demo()?;
+    Ok(true)
 }

@@ -23,7 +23,18 @@ time = { workspace = true, features = ["local-offset"] }
 [target.'cfg(windows)'.dependencies]
 raw-window-handle.workspace = true
 slint = { workspace = true, features = ["raw-window-handle-06"] }
-windows = { workspace = true, features = ["Win32_Graphics_Dwm"] }
+windows = { workspace = true, features = [
+    "Win32_Graphics_Dwm",
+    "Win32_Security_Authorization",
+    "Win32_Storage_FileSystem",
+    "Win32_System_Com",
+    "Win32_System_IO",
+    "Win32_System_Pipes",
+    "Win32_System_Threading",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_Shell_Common",
+    "Win32_UI_WindowsAndMessaging",
+] }
 
 [build-dependencies]
 slint-build.workspace = true
@@ -32,6 +43,7 @@ winresource.workspace = true
 [dev-dependencies]
 i-slint-backend-testing.workspace = true
 i-slint-core.workspace = true
+tempfile.workspace = true
 
 [[example]]
 name = "picture"
