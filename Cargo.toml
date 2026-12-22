@@ -17,6 +17,7 @@ raswitcher-core = { path = "crates/core" }
 aead-stream = { version = "0.6.0", features = ["alloc"] }
 aes-gcm = { version = "0.11.1", default-features = false, features = ["aes", "alloc"] }
 base64 = "0.23.1"
+crc32fast = "1.5.6"
 flate2 = "1.1.11"
 getrandom = "0.4.4"
 gjson = "0.8.1"

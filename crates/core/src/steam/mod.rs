@@ -3,6 +3,8 @@
 use crate::error::Result;
 use crate::os::{Registry, Value};
 
+pub mod connect_cache;
+pub mod end_dates;
 pub mod login_users;
 pub mod root;
 pub mod vdf;

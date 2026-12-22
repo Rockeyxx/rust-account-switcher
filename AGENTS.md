@@ -12,7 +12,7 @@ Status: step 1 of the plan in the design, "Code for any system", has begun.
 | Interfaces: `error.rs`, `launcher.rs`, `os/mod.rs`, and the stand-in `os/fake.rs` | Done |
 | The switch, its note, and the saved data | Done. The top of `launcher.rs` has the rules for a launcher, and `tests/switch/made_up.rs` is an example of one |
 | The other base files of `core` | Done: `fsutil.rs`, `safe_delete.rs`, `registry.rs` and `lnk.rs` |
-| Steam | In work: `steam/vdf.rs` and `steam/root.rs` are done |
+| Steam | In work: everything that reads and changes Steam's files is done, see `crates/core/src/steam/` |
 | The 27 recipes | In work: reading them and the launchers' files. `catalog.rs`, `transforms.rs`, `select.rs`, `sqlite.rs`, `leveldb.rs`, `registry_dump.rs` and `session_paths.rs` are done |
 | TcNo's functions for the import | Done: finding TcNo's folder, its account lists, and older Riot logins |
 

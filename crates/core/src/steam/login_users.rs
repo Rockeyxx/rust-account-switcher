@@ -278,3 +278,204 @@ pub fn is_steam_id(text: &str) -> bool {
         && text.bytes().all(|b| b.is_ascii_digit())
         && text.parse::<u64>().is_ok()
 }
+
+#[cfg(test)]
+mod tests {
+    use std::fs;
+
+    use super::*;
+
+    const GRIZZLY: &str = "76561197960265729";
+    const COYOTE: &str = "76561197960265730";
+    const JELLYFISH: &str = "76561197960265731";
+
+    /// Every odd thing that the app has to leave alone: comments, blanks, an unknown and an empty
+    /// field, other line ends, and names with quotes, backslashes and letters of other scripts.
+    const FILE: &str = "\u{feff}\"users\" // all\r\n{\r\n\t\"76561197960265729\"\r\n\t{\r\n\
+        \t\t\"AccountName\"\t\t\"grizzly\"\r\n\t\t\"PersonaName\"   \"Gri\\\"zz\\\\ly\"\r\n\
+        \t\t\"RememberPassword\"\t\t\"1\"\r\n\t\t\"mostrecent\"\t\t\"1\"\r\n\t\t\"New\"\t\t\"\"\r\n\t}\r\n\
+        \t\"76561197960265730\"\r\n\t{\r\n\t\t\"AccountName\"\t\t\"coyote\"\r\n\
+        \t\t\"PersonaName\"\t\t\"水母 🪼\"\r\n\t\t\"WantsOfflineMode\"\t\t\"1\"\r\n\
+        \t\t\"MostRecent\"\t\t\"0\"\r\n\t}\r\n}\r\n";
+
+    fn list(text: &str) -> LoginUsers {
+        let document = Document::parse(text).unwrap();
+        LoginUsers { document }
+    }
+
+    fn text_of(list: &LoginUsers) -> String {
+        String::from_utf8(list.document.bytes().to_vec()).unwrap()
+    }
+
+    fn account(id: &str, login: &str, name: &str) -> Account {
+        Account {
+            id: id.into(),
+            login: login.into(),
+            name: name.into(),
+            ..Account::default()
+        }
+    }
+
+    /// A Steam folder with this list and this backup. Nothing means that the file is missing.
+    fn steam(main: Option<&str>, last: Option<&str>) -> tempfile::TempDir {
+        let folder = tempfile::tempdir().unwrap();
+        let path = root::login_users(folder.path());
+        fs::create_dir(path.parent().unwrap()).unwrap();
+        for (path, text) in [(backup(&path), last), (path, main)] {
+            if let Some(text) = text {
+                fs::write(path, text).unwrap();
+            }
+        }
+        folder
+    }
+
+    #[test]
+    fn only_the_marks_change() {
+        let selected = list(FILE).select(Some(&account(COYOTE, "", ""))).unwrap();
+        let expected = FILE
+            .replace("\"mostrecent\"\t\t\"1\"", "\"mostrecent\"\t\t\"0\"")
+            .replace("\"WantsOfflineMode\"\t\t\"1\"", "\"WantsOfflineMode\"\t\t\"0\"")
+            .replace(
+                "\"MostRecent\"\t\t\"0\"\r\n",
+                "\"MostRecent\"\t\t\"1\"\r\n\t\t\"RememberPassword\"\t\t\"1\"\r\n\t\t\"AutoLogin\"\t\t\"1\"\r\n",
+            );
+        assert_eq!(text_of(&selected), expected);
+        assert_eq!(selected.selected().map(User::id), Some(COYOTE));
+
+        // The way back leaves only the new marks behind.
+        let back = selected.select(Some(&account(GRIZZLY, "", ""))).unwrap();
+        assert_eq!(back.selected().map(User::name), Some("Gri\"zz\\ly"));
+        assert_eq!(back.find(COYOTE).unwrap().text(REMEMBER), "1");
+    }
+
+    #[test]
+    fn nobody_can_be_selected() {
+        let nobody = list(FILE).select(None).unwrap();
+        assert_eq!(nobody.selected(), None);
+        let expected = FILE.replace("\"mostrecent\"\t\t\"1\"", "\"mostrecent\"\t\t\"0\"");
+        assert_eq!(text_of(&nobody), expected);
+    }
+
+    #[test]
+    fn a_lost_account_comes_back() {
+        let lost = account(JELLYFISH, "jellyfish", r#"Qualle \ "J" 🪼"#);
+        for list in [list(FILE), LoginUsers::empty()] {
+            let selected = list.select(Some(&lost)).unwrap();
+            let user = selected.selected().unwrap();
+            assert_eq!((user.id(), user.login()), (JELLYFISH, "jellyfish"));
+            assert_eq!(user.name(), lost.name);
+            assert_eq!(selected.users().len(), list.users().len() + 1);
+        }
+        let nameless = account(JELLYFISH, " ", "Jellyfish");
+        let refused = list(FILE).select(Some(&nameless));
+        assert!(matches!(
+            refused,
+            Err(Error::Problem(Problem::LoginUnusable))
+        ));
+    }
+
+    #[test]
+    fn a_row_without_a_name_is_replaced() {
+        let text = FILE
+            .replace("\"coyote\"", "\"\"")
+            .replace("\"水母 🪼\"", "\"\"");
+        let selected = list(&text)
+            .select(Some(&account(COYOTE, "coyote", "C")))
+            .unwrap();
+        assert_eq!(selected.users().len(), 2);
+        assert_eq!(text_of(&selected).matches(COYOTE).count(), 1);
+    }
+
+    #[test]
+    fn a_removed_account_takes_only_its_row() {
+        let start = FILE.find(&format!("\t\"{COYOTE}\"")).unwrap();
+        let expected = format!("{}}}\r\n", &FILE[..start]);
+        assert_eq!(text_of(&list(FILE).without(COYOTE).unwrap()), expected);
+        assert_eq!(list(FILE).without(JELLYFISH).unwrap(), list(FILE));
+    }
+
+    #[test]
+    fn a_damaged_list_never_replaces_its_backup() {
+        let half = &FILE[..FILE.len() / 2];
+        let read = |main, last| LoginUsers::read(steam(main, last).path());
+        let coyote = account(COYOTE, "", "");
+        for damaged in [
+            half,
+            "\0\0\0\0",
+            "\"other\" { }",
+            "\"users\" \"x\"",
+            "",
+            "\n",
+        ] {
+            let folder = steam(Some(damaged), Some(FILE));
+            let found = LoginUsers::read(folder.path()).unwrap();
+            assert_eq!(found, list(FILE), "{damaged}");
+            found
+                .select(Some(&coyote))
+                .unwrap()
+                .write(folder.path())
+                .unwrap();
+            let path = root::login_users(folder.path());
+            assert_eq!(fs::read_to_string(backup(&path)).unwrap(), FILE);
+            let new = LoginUsers::read(folder.path()).unwrap();
+            assert_eq!(new.selected().map(User::id), Some(COYOTE));
+        }
+        for last in [None, Some(half), Some("\"users\" { }"), Some("")] {
+            let error = read(Some(half), last).unwrap_err();
+            assert!(matches!(
+                error,
+                Error::Problem(Problem::AccountListUnreadable)
+            ));
+            // Nothing to lose here.
+            assert_eq!(read(None, last).unwrap(), LoginUsers::empty());
+            assert_eq!(read(Some(""), last).unwrap(), LoginUsers::empty());
+        }
+        assert_eq!(read(None, Some(FILE)).unwrap(), list(FILE));
+    }
+
+    #[test]
+    fn the_last_removed_account_stays_away() {
+        let one = "\"users\"\n{\n\t\"76561197960265729\"\n\t{\n\t\t\"AccountName\"\t\t\"grizzly\"\n\t}\n}\n";
+        let folder = steam(Some(one), None);
+        let without = list(one).without(GRIZZLY).unwrap();
+        without.write(folder.path()).unwrap();
+        let found = LoginUsers::read(folder.path()).unwrap();
+        assert!(found.users().is_empty());
+        // An empty list is no use as a backup.
+        found.write(folder.path()).unwrap();
+        let path = root::login_users(folder.path());
+        assert_eq!(fs::read_to_string(backup(&path)).unwrap(), one);
+    }
+
+    #[test]
+    fn a_list_that_cannot_be_opened_is_not_a_damaged_one() {
+        let folder = steam(None, Some(FILE));
+        fs::create_dir(root::login_users(folder.path())).unwrap();
+        let error = LoginUsers::read(folder.path()).unwrap_err();
+        assert!(matches!(error, Error::System { .. }));
+        assert!(list(FILE).write(folder.path()).is_err());
+    }
+
+    #[test]
+    fn the_chooser_is_turned_off_where_it_is_on() {
+        let config = |value: &str| {
+            format!(
+                "\"InstallConfigStore\"\r\n{{\r\n  \"Steam\" {{ \"AlwaysShowUserChooser\"  \"{value}\" }} // x\r\n}}\r\n"
+            )
+        };
+        let folder = steam(None, None);
+        let path = folder.path().join("config").join("config.vdf");
+        hide_chooser(folder.path()).unwrap();
+        assert!(!path.exists());
+        for (before, after) in [
+            (config("1"), config("0")),
+            (config("0"), config("0")),
+            ("\"a\" { }".into(), "\"a\" { }".into()),
+            ("\"a\" {".into(), "\"a\" {".into()),
+        ] {
+            fs::write(&path, before).unwrap();
+            hide_chooser(folder.path()).unwrap();
+            assert_eq!(fs::read_to_string(&path).unwrap(), after);
+        }
+    }
+}
