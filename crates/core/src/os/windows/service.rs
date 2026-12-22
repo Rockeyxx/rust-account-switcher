@@ -31,7 +31,7 @@ impl Drop for Service {
 fn open(name: &str, rights: u32) -> Result<Service> {
     let name = Wide::new(name)?;
     // SAFETY: without names, it is the list of the running services on this PC. The handle is ours.
-    let services = unsafe { OpenSCManagerW(PCWSTR::null(), PCWSTR::null(), SC_MANAGER_CONNECT.0) }
+    let services = unsafe { OpenSCManagerW(PCWSTR::null(), PCWSTR::null(), SC_MANAGER_CONNECT) }
         .map(Service)
         .map_err(failed("OpenSCManager"))?;
     // SAFETY: the name lives until after the call, and the handle is ours.
@@ -46,7 +46,7 @@ fn is(error: &Error, code: WIN32_ERROR) -> bool {
 
 impl Services for Windows {
     fn service(&self, name: &str) -> Result<ServiceState> {
-        let service = match open(name, SERVICE_QUERY_STATUS.0) {
+        let service = match open(name, SERVICE_QUERY_STATUS) {
             Err(error) if is(&error, ERROR_SERVICE_DOES_NOT_EXIST) => {
                 return Ok(ServiceState::Missing);
             }
@@ -68,7 +68,7 @@ impl Services for Windows {
     }
 
     fn stop_service(&self, name: &str) -> Result<()> {
-        let service = open(name, SERVICE_STOP.0)?;
+        let service = open(name, SERVICE_STOP)?;
         let mut status = SERVICE_STATUS::default();
         // SAFETY: the function writes one structure.
         let result = unsafe { ControlService(service.0, SERVICE_CONTROL_STOP, &mut status) };
@@ -86,7 +86,7 @@ impl Services for Windows {
     }
 
     fn start_service(&self, name: &str) -> Result<()> {
-        let service = open(name, SERVICE_START.0)?;
+        let service = open(name, SERVICE_START)?;
         // SAFETY: the handle is open, and the service gets no arguments.
         let result = unsafe { StartServiceW(service.0, None) };
         match result.map_err(failed("StartService")) {

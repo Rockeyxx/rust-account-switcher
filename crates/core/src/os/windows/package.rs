@@ -15,7 +15,7 @@ use ::windows::core::{PCWSTR, PWSTR, WIN32_ERROR};
 use super::process::open;
 use super::{Wide, Windows, failed};
 use crate::error::{Error, Result};
-use crate::os::{Folder, Folders, Packages, Programs, Start};
+use crate::os::{Folders, Packages, Programs, Start};
 
 impl Packages for Windows {
     fn package_folder(&self, family: &str) -> Option<PathBuf> {
