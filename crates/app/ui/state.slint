@@ -203,6 +203,10 @@ export global State {
     callback add-known-account(id: string);
     callback sign-in-another;
 
+    // From another copy of the app, which has no way into the window but this.
+    callback open-window;
+    callback quit;
+
     // The second thread has reported something.
     callback reported;
     // Only in the demo: shows the next problem of the design's table.

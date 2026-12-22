@@ -114,6 +114,8 @@ pub struct DataFile<T> {
     path: PathBuf,
     /// The last good copy.
     last: PathBuf,
+    /// A damaged file without a good copy. The app never reads it, but somebody can repair it.
+    damaged: PathBuf,
     changing: Mutex<()>,
     content: PhantomData<fn() -> T>,
 }
@@ -139,6 +141,7 @@ impl<T: Default + Serialize + DeserializeOwned> DataFile<T> {
         Self {
             path: folder.join(format!("{name}.json")),
             last: folder.join(format!("{name}.last.json")),
+            damaged: folder.join(format!("{name}.damaged.json")),
             changing: Mutex::new(()),
             content: PhantomData,
         }
@@ -161,7 +164,13 @@ impl<T: Default + Serialize + DeserializeOwned> DataFile<T> {
         let (mut data, old) = match look(&self.path)? {
             Found::Good { data, bytes } => (data, Some(bytes)),
             Found::Newer => return Err(Problem::DataFromNewerVersion.into()),
-            Found::Nothing | Found::Damaged => (self.read_last()?, None),
+            Found::Nothing => (self.read_last()?, None),
+            Found::Damaged => {
+                if !matches!(look::<T>(&self.last)?, Found::Good { .. }) {
+                    fsutil::write(&self.damaged, &fsutil::read(&self.path)?)?;
+                }
+                (self.read_last()?, None)
+            }
         };
         let result = change(&mut data);
         let written = Written {

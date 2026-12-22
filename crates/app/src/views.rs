@@ -90,6 +90,8 @@ pub struct Content {
     pub settings: Option<Settings>,
     /// A newer version that can be installed.
     pub update: Option<String>,
+    /// Whether the app can renew logins.
+    pub renews: bool,
     /// The day the current usage counts began.
     pub stats_since: Option<Date>,
 }
@@ -191,6 +193,31 @@ impl Content {
             .filter(|entry| entry.found && entry.shown)
             .count()
             > 1
+    }
+
+    /// When an account was last used stays, because the order needs it.
+    pub fn clear_stats(&mut self, today: Date) {
+        for launcher in &mut self.launchers {
+            launcher.clear_stats();
+        }
+        self.stats_since = Some(today);
+    }
+
+    /// The accounts for the menu of the icon, the one used last first. The signed-in ones are left
+    /// out, and so are ended logins, because they need a sign-in.
+    pub fn last_used(&self, now: OffsetDateTime) -> Vec<(&Launcher, &Account)> {
+        const MOST: usize = 5;
+        let mut accounts: Vec<_> = self
+            .launchers
+            .iter()
+            .flat_map(|launcher| launcher.accounts.iter().map(move |a| (launcher, a)))
+            .filter(|(launcher, account)| {
+                !launcher.is_active(account) && launcher.life(account, now) != Life::Ended
+            })
+            .collect();
+        accounts.sort_by_key(|(_, account)| std::cmp::Reverse(account.last_used));
+        accounts.truncate(MOST);
+        accounts
     }
 
     /// Launcher totals sorted by count, with a stable original order for ties.
@@ -313,6 +340,14 @@ impl Life {
 }
 
 impl Launcher {
+    pub fn clear_stats(&mut self) {
+        self.switches = 0;
+        self.switch_seconds = 0.0;
+        for account in &mut self.accounts {
+            account.uses = 0;
+        }
+    }
+
     pub fn account(&self, id: &str) -> Option<&Account> {
         self.accounts.iter().find(|account| account.id == id)
     }
@@ -392,6 +427,9 @@ impl Launcher {
             Task::Add => &[Closing, Starting, WaitingForSignIn],
             // The first two for each account, and the last one at the end.
             Task::Renew(_) => &[Starting, Confirming, GoingBack],
+            Task::Open(_) => &[Starting],
+            Task::PutBack(_) => &[GoingBack],
+            Task::Remove(_) | Task::LeaveIt => &[],
         }
     }
 }
@@ -424,7 +462,7 @@ impl Stage {
                 at,
                 of: steps.len() + 1,
             },
-            Task::Switch(_) | Task::SignIn(_) => Self {
+            _ => Self {
                 at,
                 of: steps.len(),
             },

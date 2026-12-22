@@ -1,0 +1,34 @@
+// The icon next to the clock. Windows draws its menu.
+
+export struct TrayAccount {
+    launcher: string,
+    account: string,
+    title: string,
+}
+
+export component Tray inherits SystemTrayIcon {
+    in property <[TrayAccount]> accounts;
+    in property <string> name;
+    in property <image> logo;
+    // Not while the app is ending.
+    in property <bool> stays: true;
+    callback open;
+    callback quit;
+    callback switch(launcher: string, account: string);
+
+    icon: root.logo;
+    tooltip: root.name;
+    title: root.name;
+    visible: root.stays;
+    clicked => { root.open(); }
+
+    Menu {
+        for one in root.accounts: MenuItem {
+            title: one.title;
+            activated => { root.switch(one.launcher, one.account); }
+        }
+        if root.accounts.length > 0: MenuSeparator { }
+        MenuItem { title: "Open " + root.name; activated => { root.open(); } }
+        MenuItem { title: "Quit"; activated => { root.quit(); } }
+    }
+}

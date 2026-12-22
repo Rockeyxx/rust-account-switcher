@@ -1,13 +1,18 @@
 //! The window of RASwitcher and everything around it.
 
+pub mod app;
 pub mod clock;
+pub mod copies;
 #[cfg(feature = "demo")]
 pub mod demo;
 pub mod desk;
 pub mod os;
 pub mod pictures;
+pub mod place;
+pub mod real;
 pub mod start;
 pub mod texts;
+pub mod tray;
 pub mod views;
 pub mod window;
 pub mod worker;

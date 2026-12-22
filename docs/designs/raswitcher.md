@@ -474,6 +474,8 @@ accounts.json
 
 settings.last.json,      the last good copy of each, used when the file is damaged
 accounts.last.json
+settings.damaged.json,   a damaged file without a good copy. The app starts anew and never
+accounts.damaged.json    reads it, but it can be repaired by hand
 
 switch.json              the note of the running job: its kind, the launcher, the previous
                          account or nobody, the target, the start time, and whether the

@@ -126,7 +126,10 @@ fn act(window: &Window, action: &str) -> Result<(), Error> {
         }),
         "show" => change(&|desk| desk.show_launcher(value, true)),
         "hide" => change(&|desk| desk.show_launcher(value, false)),
-        "choose" => change(&|desk| desk.choose_launcher_program(value)),
+        "choose" => window
+            .ui()
+            .global::<raswitcher::ui::State>()
+            .invoke_choose_launcher_program(value.into()),
         "launcher" => change(&|desk| desk.open_launcher(value)),
         "page" => change(&|desk| {
             desk.open_page(match value {
