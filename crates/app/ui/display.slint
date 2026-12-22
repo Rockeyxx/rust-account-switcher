@@ -1,0 +1,94 @@
+import { Theme } from "theme.slint";
+import { State, Status } from "state.slint";
+import { Portrait, Words } from "parts.slint";
+
+// A dashed frame in place of a picture.
+component Outline inherits Rectangle {
+    width: 88px;
+    height: 88px;
+    Path {
+        width: 88px + self.stroke-width;
+        height: 88px + self.stroke-width;
+        viewbox-width: 88;
+        viewbox-height: 88;
+        commands: "M6.5 .5h75a6 6 0 0 1 6 6v75a6 6 0 0 1-6 6h-75a6 6 0 0 1-6-6v-75a6 6 0 0 1 6-6z";
+        stroke: #ffffff4d;
+        stroke-width: 1px;
+        stroke-dash-array: [3px, 3px];
+    }
+    @children
+}
+
+// Doto's letters are 0.6 em wide, so long names shrink instead of being cut off.
+component Title inherits Rectangle {
+    in property <string> text;
+    in property <length> room: 700px;
+    height: 39px;
+    Text {
+        y: -1.5px;
+        width: 100%;
+        height: 100%;
+        text: root.text;
+        font-family: Theme.dots;
+        font-weight: 900;
+        font-size: min(Theme.title / 1px, floor(root.room / 1px / max(1, self.text.character-count))) * 1px;
+        letter-spacing: self.font-size * -0.01;
+        color: Theme.lit;
+        vertical-alignment: center;
+        overflow: elide;
+        accessible-role: none;
+    }
+}
+
+component Quiet inherits HorizontalLayout {
+    in property <Status> status: State.status;
+    spacing: 20px;
+    VerticalLayout {
+        alignment: center;
+        if !root.status.nobody: Portrait { size: 88px; picture: root.status.picture; letter: root.status.letter; }
+        if root.status.nobody: Outline {
+            Image { width: 28px; height: 28px; source: root.status.icon; colorize: Theme.unlit; opacity: 0.8; }
+        }
+    }
+    VerticalLayout {
+        alignment: center;
+        horizontal-stretch: 1;
+        spacing: 5px;
+        Title { text: root.status.title; }
+        Words { text: root.status.text; font-size: 14px; color: Theme.unlit; wrap: word-wrap; overflow: clip; accessible-role: none; }
+    }
+    if root.status.number != "": VerticalLayout {
+        alignment: center;
+        Text {
+            height: 48px;
+            text: root.status.number;
+            font-family: Theme.dots;
+            font-weight: 900;
+            font-size: Theme.number;
+            letter-spacing: Theme.number * -0.03;
+            horizontal-alignment: right;
+            vertical-alignment: center;
+            color: Theme.warns(root.status.level) ? Theme.tone(root.status.level) : Theme.lit;
+            accessible-role: none;
+        }
+        Rectangle { height: 1px; }
+        Words { height: 18px; text: root.status.unit; font-size: 13.5px; color: Theme.unlit; horizontal-alignment: right; overflow: clip; accessible-role: none; }
+    }
+}
+
+export component Display inherits Rectangle {
+    height: 132px;
+    background: Theme.glass;
+    clip: true;
+    accessible-role: region;
+    accessible-live-region: polite;
+    accessible-label: State.status.title + ". " + State.status.text + (State.status.number == "" ? "" : ". " + State.status.number + " " + State.status.unit);
+    HorizontalLayout {
+        height: 131px;
+        y: 0;
+        padding-left: 20px;
+        padding-right: 22px;
+        Quiet { }
+    }
+    Rectangle { y: 131px; height: 1px; background: #ffffff29; }
+}

@@ -18,6 +18,17 @@ The switching logic in `crates/core` is a port of this Go program to Rust, made 
 
 <https://slint.dev>, version 1.19.1, used under GPL-3.0.
 
+## Fonts
+
+Both fonts are under the SIL Open Font License 1.1. [`cut.py`](crates/app/assets/fonts/cut.py) downloads them at the commits below and cuts them to the weights of the window: `python3 crates/app/assets/fonts/cut.py <folder for the downloads>`.
+
+- Archivo, (c) 2020 The Archivo Project Authors, <https://github.com/Omnibus-Type/Archivo>, commit `211127690e8f`, weights 450, 550, 600 and 640. Its digits of equal width became the normal ones. License: [`Archivo-OFL.txt`](crates/app/assets/fonts/Archivo-OFL.txt).
+- Doto, (c) 2024 The Doto Project Authors, <https://github.com/oliverlalan/Doto>, commit `1c587f2eed62`, weight 900, without its full stop. License: [`Doto-OFL.txt`](crates/app/assets/fonts/Doto-OFL.txt).
+
+## Icons
+
+The launcher icons in `crates/app/assets/launchers` come from [Simple Icons](https://simpleicons.org), version 16.41.0, and version 11 for Xbox (CC0). The pictures of the made-up accounts in `crates/app/assets/demo` were drawn for this project.
+
 ## Libraries
 
 `Cargo.lock` lists all Rust libraries with their versions.

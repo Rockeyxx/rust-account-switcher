@@ -1,0 +1,327 @@
+import { Theme } from "theme.slint";
+import { Level, AccountItem } from "state.slint";
+
+// The small symbols, drawn on a field of 16 by 16.
+export global Glyphs {
+    out property <string> search: "M7 12A5 5 0 1 0 7 2a5 5 0 0 0 0 10ZM10.6 10.6 14 14";
+    out property <string> plus: "M8 3v10M3 8h10";
+    out property <string> minimize: "M3 8h10";
+    out property <string> maximize: "M3.5 3.5h9v9h-9z";
+    out property <string> close: "M3.5 3.5l9 9M12.5 3.5l-9 9";
+    out property <string> settings: "M2 5h7M13 5h1M2 11h1M7 11h7M11 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM5 13a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z";
+    out property <string> enter: "M13 4v5H3.5M6 6 3 9l3 3";
+    out property <string> pen: "M11.2 2.8l2 2-7.6 7.6-2.7.7.7-2.7zM9.6 4.4l2 2";
+    out property <string> stats: "M3.5 13V9M8 13V3M12.5 13V6";
+}
+
+export component Glyph inherits Rectangle {
+    in property <string> path;
+    in property <length> size: 14px;
+    in property <float> weight: 1.6;
+    in property <color> tone: Theme.muted;
+    width: size;
+    height: size;
+    // Slint shrinks a path by the width of its line, so the field grows by as much.
+    Path {
+        width: root.size + self.stroke-width;
+        height: root.size + self.stroke-width;
+        viewbox-width: 16;
+        viewbox-height: 16;
+        commands: root.path;
+        stroke: root.tone;
+        stroke-width: root.weight * root.size / 16;
+        stroke-line-cap: round;
+        stroke-line-join: round;
+    }
+}
+
+export component Words inherits Text {
+    color: Theme.text;
+    font-family: Theme.letters;
+    font-size: Theme.body;
+    font-weight: Theme.plain;
+    vertical-alignment: center;
+    overflow: elide;
+}
+
+// Everything that can be pressed, by mouse, by keyboard and by a screen reader.
+export component Pressable inherits Rectangle {
+    in property <bool> enabled: true;
+    in property <string> name;
+    in property <length> ring-gap: -2px;
+    in property <length> ring-radius: self.border-radius;
+    in property <bool> tab-stop: true;
+    out property <bool> hover: touch.has-hover && enabled;
+    out property <bool> down: touch.pressed;
+    out property <bool> focused: keys.has-focus;
+    out property <bool> ring: false;
+    callback clicked;
+    callback double-clicked;
+
+    public function take-focus() { keys.focus(); }
+
+    accessible-role: button;
+    accessible-label: name;
+    accessible-enabled: enabled;
+    accessible-action-default => { if (root.enabled) { root.clicked(); } }
+    forward-focus: keys;
+
+    touch := TouchArea {
+        enabled: root.enabled;
+        clicked => { root.clicked(); }
+        double-clicked => { root.double-clicked(); }
+    }
+    keys := FocusScope {
+        enabled: root.enabled;
+        focus-on-click: false;
+        focus-on-tab-navigation: root.tab-stop;
+        focus-gained(reason) => { root.ring = reason != FocusReason.pointer-click; }
+        focus-lost => { root.ring = false; }
+        key-pressed(event) => {
+            if (event.text == " " || event.text == Key.Return) {
+                root.clicked();
+                return accept;
+            }
+            return reject;
+        }
+    }
+    @children
+    if ring: Rectangle {
+        x: -root.ring-gap - 2px;
+        y: -root.ring-gap - 2px;
+        width: parent.width - 2 * self.x;
+        height: parent.height - 2 * self.y;
+        border-width: 2px;
+        border-color: white;
+        border-radius: root.ring-radius + root.ring-gap + 2px;
+    }
+}
+
+export component QuietButton inherits Pressable {
+    in property <string> text;
+    in property <string> glyph;
+    in property <color> tone: Theme.text;
+    in property <length> font-size: Theme.body;
+    in property <length> side: 12px;
+    name: text;
+    width: content.preferred-width;
+    height: 34px;
+    border-radius: 5px;
+    border-width: 1px;
+    border-color: self.hover ? Theme.edge-hover : Theme.edge;
+    background: self.hover ? Theme.hover : transparent;
+    opacity: self.enabled ? 1 : 0.45;
+    animate background, border-color { duration: Theme.quick; }
+    content := HorizontalLayout {
+        padding-left: root.side + 1px;
+        padding-right: root.side + 1px;
+        padding-bottom: root.font-size == Theme.body ? 1px : 0px;
+        spacing: 7px;
+        if root.glyph != "": VerticalLayout {
+            alignment: center;
+            Glyph { path: root.glyph; size: 13px; tone: root.tone; }
+        }
+        Words { text: root.text; color: root.tone; font-size: root.font-size; font-weight: Theme.medium; overflow: clip; }
+    }
+}
+
+export component MainButton inherits Pressable {
+    in property <string> text;
+    in property <string> glyph;
+    in property <length> widest: 10000px;
+    property <color> ink: root.enabled ? Theme.ink : Theme.muted;
+    name: text;
+    width: min(widest, content.preferred-width);
+    height: 34px;
+    border-radius: 5px;
+    ring-gap: 2px;
+    background: !self.enabled ? #2a2e2c : self.down ? #d9dbd6 : self.hover ? #ffffff : Theme.text;
+    animate background { duration: Theme.quick; }
+    content := HorizontalLayout {
+        padding-left: 14px;
+        padding-right: 14px;
+        spacing: 10px;
+        Words { text: root.text; color: root.ink; font-weight: Theme.strong; }
+        if root.glyph != "": VerticalLayout {
+            alignment: center;
+            Glyph { path: root.glyph; weight: 1.8; tone: root.ink; }
+        }
+    }
+}
+
+// An account's picture, or the first letter of its name.
+export component Portrait inherits Rectangle {
+    in property <image> picture;
+    in property <string> letter;
+    in property <length> size;
+    width: size;
+    height: size;
+    if letter == "": Image { width: 100%; height: 100%; source: root.picture; }
+    if letter != "": Rectangle {
+        border-radius: root.size > 40px ? 6px : 5px;
+        background: #2b302d;
+        Words {
+            width: 100%;
+            height: 100%;
+            horizontal-alignment: center;
+            text: root.letter;
+            font-size: root.size * 0.45;
+            font-weight: Theme.bold;
+        }
+    }
+}
+
+// One login's whole life. The notch marks the last 60 days, when Steam can renew it.
+export component LifeBar inherits Rectangle {
+    in property <float> left;
+    in property <Level> level;
+    width: 92px;
+    height: 9px;
+    Rectangle { y: 3px; height: 3px; background: Theme.edge; }
+    Rectangle {
+        x: 0;
+        y: 3px;
+        width: parent.width * root.left;
+        height: 3px;
+        background: Theme.warns(root.level) ? Theme.tone(root.level) : Theme.bar;
+        animate width { duration: Theme.slow; easing: Theme.settle; }
+    }
+    Rectangle { x: parent.width * 0.284; width: 1px; background: #7c827e; }
+}
+
+export component AccountRow inherits Pressable {
+    in property <AccountItem> account;
+    in property <bool> picked;
+    in property <int> place;
+    in property <int> places;
+    in property <bool> locked;
+    callback edit;
+
+    height: 52px;
+    name: account.name;
+    ring-radius: 0px;
+    accessible-role: list-item;
+    accessible-description: account.detail + ", " + (account.active ? "signed in now" : account.used) + (account.days == "" ? "" : ", " + account.days);
+    accessible-item-selectable: true;
+    accessible-item-selected: picked;
+    accessible-item-index: place;
+    accessible-item-count: places;
+
+    Rectangle {
+        y: 0;
+        height: 51px;
+        background: root.hover && !root.picked ? #ffffff09 : transparent;
+        animate background { duration: Theme.quick; }
+    }
+    if picked: Rectangle {
+        y: 0;
+        height: 51px;
+        background: @linear-gradient(100deg, #ffffff99 0%, #ffffff24 55%, #ffffff4d 100%);
+        Rectangle {
+            x: 1px;
+            y: 1px;
+            width: parent.width - 2px;
+            height: parent.height - 2px;
+            background: @linear-gradient(90deg, #232725, #191c1b);
+        }
+    }
+    Rectangle { y: 51px; height: 1px; background: Theme.thin-line; }
+
+    HorizontalLayout {
+        y: 0;
+        height: 51px;
+        padding-left: 17px;
+        padding-right: 17px;
+        spacing: 12px;
+        HorizontalLayout {
+            horizontal-stretch: 1;
+            spacing: 11px;
+            VerticalLayout {
+                alignment: center;
+                Portrait { size: 32px; picture: root.account.picture; letter: root.account.letter; }
+            }
+            VerticalLayout {
+                alignment: center;
+                Words { height: 19px; text: root.account.name; font-size: Theme.name; font-weight: Theme.bold; }
+                Words { height: 16px; text: root.account.detail; font-size: Theme.small; color: Theme.dim; }
+            }
+        }
+        Words {
+            y: 0;
+            width: 100px;
+            height: 50px;
+            text: root.account.active ? "Signed in now" : root.account.used;
+            color: root.account.active ? Theme.text : Theme.muted;
+            font-weight: root.account.active ? Theme.bold : Theme.plain;
+        }
+        HorizontalLayout {
+            width: 190px;
+            spacing: 12px;
+            if root.account.level != Level.none: VerticalLayout {
+                alignment: center;
+                LifeBar { left: root.account.left; level: root.account.level; }
+            }
+            if root.account.level != Level.none: Words {
+                height: 50px;
+                text: root.account.days;
+                color: Theme.tone(root.account.level);
+                font-weight: Theme.warns(root.account.level) ? Theme.bold : Theme.plain;
+            }
+        }
+    }
+    pen := Pressable {
+        x: parent.width - 38px;
+        y: 11px;
+        width: 30px;
+        height: 30px;
+        border-radius: 5px;
+        name: "Change the label and picture of " + root.account.name;
+        visible: !root.locked;
+        enabled: !root.locked;
+        tab-stop: root.picked;
+        opacity: root.hover || self.hover || root.picked || root.ring || self.ring ? 1 : 0;
+        background: self.hover ? #ffffff1a : transparent;
+        animate opacity, background { duration: 120ms; }
+        clicked => { root.edit(); }
+        Glyph { path: Glyphs.pen; size: 15px; weight: 1.4; tone: pen.hover ? Theme.text : Theme.muted; }
+    }
+}
+
+// A page that scrolls, with a thin bar at its side while not everything fits.
+export component Scroller inherits Rectangle {
+    in property <length> content-height;
+    in property <bool> bar: true;
+    property <length> hidden: max(0px, root.content-height - root.height);
+    property <length> thumb: max(28px, root.height * (root.height / max(1px, root.content-height)));
+    clip: true;
+    flick := Flickable {
+        mouse-drag-pan-enabled: false;
+        content-width: self.width;
+        content-height: max(self.height, root.content-height);
+        @children
+    }
+    if bar && hidden > 0px: handle := TouchArea {
+        property <length> from;
+        x: parent.width - 10px;
+        width: 10px;
+        pointer-event(event) => {
+            if (event.kind == PointerEventKind.down) {
+                self.from = flick.content-y;
+            }
+        }
+        moved => {
+            if (self.pressed) {
+                flick.content-y = clamp(self.from - (self.mouse-y - self.pressed-y) * (root.hidden / (root.height - root.thumb)), -root.hidden, 0px);
+            }
+        }
+        Rectangle {
+            x: parent.width - self.width - 2px;
+            y: 2px + (root.height - root.thumb - 4px) * (-flick.content-y / root.hidden);
+            width: handle.has-hover || handle.pressed ? 6px : 4px;
+            height: root.thumb;
+            border-radius: 3px;
+            background: handle.has-hover || handle.pressed ? #5a5f5c : #3a3e3c;
+            animate width, background { duration: Theme.quick; }
+        }
+    }
+}

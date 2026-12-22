@@ -1,0 +1,70 @@
+// Everything that the Rust code and the window share.
+
+// How long a login still lasts. `none` is for launchers whose logins have no known end.
+export enum Level { none, fine, soon, urgent, ended, unknown }
+
+export enum Page { accounts, launchers, stats, settings }
+
+export struct LauncherItem {
+    id: string,
+    name: string,
+    icon: image,
+    count: int,
+}
+
+export struct AccountItem {
+    id: string,
+    name: string,
+    // The launcher's own name if the user has set a label, and the login name.
+    detail: string,
+    used: string,
+    days: string,
+    // Part of a login's whole life that is left, from 0 to 1.
+    left: float,
+    level: Level,
+    active: bool,
+    picture: image,
+    // Without a picture, the window shows this letter.
+    letter: string,
+}
+
+// What the black display shows while nothing happens.
+export struct Status {
+    title: string,
+    text: string,
+    picture: image,
+    letter: string,
+    // Nobody is signed in: an outline with the launcher's icon takes the place of the picture.
+    nobody: bool,
+    icon: image,
+    number: string,
+    unit: string,
+    level: Level,
+}
+
+export global State {
+    in property <string> app-name;
+    in property <[LauncherItem]> launchers;
+    in property <string> launcher;
+    in property <Page> page;
+
+    in property <[AccountItem]> accounts;
+    in property <string> picked;
+    in property <bool> has-dates;
+    // The line in place of an empty list.
+    in property <string> nothing;
+    in-out property <string> query;
+
+    in property <Status> status;
+    in property <string> renew;
+    in property <string> switch;
+    in property <string> update;
+
+    // Windows 11 rounds the corners of the window.
+    in property <bool> round;
+
+    callback open-launcher(id: string);
+    callback open-page(page: Page);
+    callback pick(id: string);
+    callback search(text: string);
+}

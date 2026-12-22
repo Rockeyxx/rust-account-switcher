@@ -1,0 +1,98 @@
+import { Theme } from "theme.slint";
+import { State, Page } from "state.slint";
+import { Pressable, Scroller, Glyph, Glyphs, Words } from "parts.slint";
+
+component SidebarItem inherits Pressable {
+    in property <string> text;
+    in property <image> icon;
+    in property <string> glyph;
+    in property <string> count;
+    in property <bool> current;
+    property <color> tone: root.current || root.hover ? Theme.text : Theme.muted;
+    name: text;
+    height: 34px;
+    border-radius: 5px;
+    accessible-item-selectable: true;
+    accessible-item-selected: current;
+    animate tone { duration: Theme.quick; }
+
+    if current: Rectangle {
+        border-radius: 5px;
+        background: @linear-gradient(120deg, #ffffff5c 0%, #ffffff14 60%, #ffffff14 100%);
+        Rectangle {
+            x: 1px;
+            y: 1px;
+            width: parent.width - 2px;
+            height: parent.height - 2px;
+            border-radius: 4px;
+            background: @linear-gradient(180deg, #1b1e1d, #161818);
+        }
+    }
+    HorizontalLayout {
+        padding-left: 11px;
+        padding-right: 11px;
+        padding-bottom: 1px;
+        spacing: 10px;
+        VerticalLayout {
+            alignment: center;
+            padding-top: 1px;
+            if root.glyph == "": Image { width: 16px; height: 16px; source: root.icon; colorize: root.tone; }
+            if root.glyph != "": Glyph { path: root.glyph; size: 16px; tone: root.tone; }
+        }
+        Words { horizontal-stretch: 1; text: root.text; color: root.tone; }
+        Words { text: root.count; font-size: Theme.small; color: Theme.dim; overflow: clip; }
+    }
+}
+
+export component Sidebar inherits Rectangle {
+    width: 184px;
+    accessible-role: navigation;
+    accessible-label: "Launchers";
+
+    Scroller {
+        bar: false;
+        x: 8px;
+        y: 8px;
+        width: parent.width - 17px;
+        height: parent.height - fixed.height - 18px;
+        content-height: items.preferred-height;
+        items := VerticalLayout {
+            y: 0;
+            height: self.preferred-height;
+            spacing: 2px;
+            for launcher in State.launchers: SidebarItem {
+                icon: launcher.icon;
+                text: launcher.name;
+                count: launcher.count == 0 ? "" : launcher.count;
+                current: State.page == Page.accounts && launcher.id == State.launcher;
+                clicked => { State.open-launcher(launcher.id); }
+            }
+        }
+    }
+    fixed := VerticalLayout {
+        x: 8px;
+        y: parent.height - self.height - 8px;
+        width: parent.width - 17px;
+        height: self.preferred-height;
+        spacing: 2px;
+        SidebarItem {
+            glyph: Glyphs.plus;
+            text: "Add launcher";
+            current: State.page == Page.launchers;
+            clicked => { State.open-page(Page.launchers); }
+        }
+        SidebarItem {
+            glyph: Glyphs.stats;
+            text: "Stats";
+            current: State.page == Page.stats;
+            clicked => { State.open-page(Page.stats); }
+        }
+        SidebarItem {
+            glyph: Glyphs.settings;
+            text: "Settings";
+            current: State.page == Page.settings;
+            clicked => { State.open-page(Page.settings); }
+        }
+    }
+    Rectangle { x: parent.width - 1px; width: 1px; background: Theme.line; }
+}
