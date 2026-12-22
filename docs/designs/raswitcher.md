@@ -381,6 +381,8 @@ Each step ends with a program that builds and passes all tests. From step 2 on i
 
 The code for any system comes first. It is most of the port, the Linux version needs it too, and it can be written and tested without Windows. The work happens on a Linux PC, and GitHub's Windows machines build and test every pull request. Only the numbered checks need a Windows PC with the real launchers. That PC is not always on, so `docs/testing-on-windows.md` collects the checks that wait for it, and the work goes on with the next part in the meantime.
 
+The owner decided on 2026-12-22 not to test after each step. All checks on a Windows PC are done once, with the finished version. A script next to the program does the checks it can do alone, leads through the others and writes the results into a file. So a step counts as built when its code is merged and its tests pass, and the release waits until every check has passed.
+
 | Step | What is built | What comes first, because it could fail | The step is done when |
 | --- | --- | --- | --- |
 | 1. Code for any system | The repository files, the tools for the port, `core` for Steam and the 27 recipes without the Windows layer, and the window with made-up accounts | One small unit from start to end: recorded for Linux and Windows, ported and compared. Then the window with 30 made-up accounts. It is built for Windows as well, so that its test in step 2 can be done as soon as the Windows PC is on | The ported functions match TcNo on both systems. The tests with the stand-in pass for Steam and all 27 recipes. `--demo` opens the window on Linux |
@@ -945,7 +947,7 @@ The rules of the daily check. `steam/daily.rs` in `core` decides by them, and `s
 
 #### 13. Installer
 
-*   **Step**: 4. `sign.sh` follows in step 7
+*   **Step**: 4. `sign.sh`, `test.ps1` and `TESTS.md` follow in step 7
 *   **Type / Scope**: Inno Setup script and a shell script for the owner
 *   **Proposed Changes**:
 
@@ -953,6 +955,7 @@ The rules of the daily check. `steam/daily.rs` in `core` decides by them, and `s
 | --- | --- |
 | `installer/raswitcher.iss` | Installs without administrator rights, adds the Start menu entry with the app ID and lets Windows open links of the type `raswitcher:` with `raswitcher.exe --link "%1"`. Before an update it runs `raswitcher.exe --quit` and waits, afterwards it opens the app again. Uninstalling runs `raswitcher.exe --uninstall`, then asks whether to delete the saved accounts, and No is the default. The ID files in the folders of the 11 launchers stay, because they hold only a random number |
 | `installer/sign.sh` | The owner runs it on their own PC. It downloads the installer from the draft release, compares its SHA-256 with the one the build printed, signs it with version and file name, and uploads the signature. The key stays on that PC, and the owner keeps a backup. The spare key is kept somewhere else and is used only if the first one is lost or stolen |
+| `installer/test.ps1`, `installer/TESTS.md` | The checks on a Windows PC for the finished version, as a script and as a list to read. The release build puts both next to `raswitcher.exe` in a download of its own, `RASwitcher-test.zip`, and the installer does not contain them. The script checks alone what it can: start time, RAM and CPU time, icon, installing and uninstalling, the keys that Windows protects, and which launchers it finds. For the rest it says what to do and asks whether it worked. It asks before each switch of a real account, and signs the earlier account in again afterwards. It writes `RASwitcher-test-results.txt` next to itself, with the version of Windows and one line per check, and without names, mail addresses, IDs or folder names |
 
 **The files of a release.** A release has the tag `v1.2.3`, the installer `RASwitcher-1.2.3-setup.exe` and its signature `RASwitcher-1.2.3-setup.exe.minisig`. The app reads the newest release from `https://api.github.com/repos/Rockeyxx/rust-account-switcher/releases/latest` and takes the version from `tag_name` and both addresses from `assets`. The signature also covers the text `version:1.2.3 file:RASwitcher-1.2.3-setup.exe`. The app starts the installer only if the signature fits one of its two keys, this text names the version and the file, and the version is higher than its own, number by number. Downloads may come only from `github.com` and `*.githubusercontent.com`. In tests, `RASWITCHER_UPDATE_URL` replaces the first address and answers in the same form. The folder `Update` is emptied at every start.
 
