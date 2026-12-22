@@ -45,8 +45,12 @@ mod paths;
 mod recipe_catalog;
 #[path = "port_cases/recipe_leveldb.rs"]
 mod recipe_leveldb;
+#[path = "port_cases/recipe_registry_dump.rs"]
+mod recipe_registry_dump;
 #[path = "port_cases/recipe_select.rs"]
 mod recipe_select;
+#[path = "port_cases/recipe_session_paths.rs"]
+mod recipe_session_paths;
 #[path = "port_cases/recipe_sqlite.rs"]
 mod recipe_sqlite;
 #[path = "port_cases/recipe_transforms.rs"]
@@ -72,7 +76,9 @@ units! {
     paths
     recipe_catalog
     recipe_leveldb
+    recipe_registry_dump
     recipe_select
+    recipe_session_paths
     recipe_sqlite
     recipe_transforms
     registry
@@ -125,28 +131,28 @@ fn run_unit(unit: &str, call: Call) {
     }
 }
 
+/// More cases at once would not make Wine faster.
+const AT_ONCE: usize = 8;
+
 fn run_file(file: &str, call: Call) {
     let text = std::fs::read_to_string(Path::new(CASES).join(file)).unwrap();
+    let lines: Vec<_> = text.lines().zip(1..).collect();
+    let run = |(line, number): &(&str, usize)| run_case(&format!("{file}:{number}"), line, call);
+    let results = std::thread::scope(|scope| {
+        let parts = lines.chunks(lines.len().div_ceil(AT_ONCE).max(1));
+        let threads: Vec<_> = parts
+            .map(|part| scope.spawn(move || part.iter().map(run).collect::<Vec<_>>()))
+            .collect();
+        let results = threads.into_iter().map(|thread| thread.join());
+        results.collect::<Result<Vec<_>, _>>()
+    });
+    let results = results.expect("a case has made its thread panic");
+
     let mut counts = BTreeMap::<String, usize>::new();
     let mut differences = Vec::new();
-    for (index, line) in text.lines().enumerate() {
-        let place = format!("{file}:{}", index + 1);
-        let case = Case::read(line).unwrap_or_else(|problem| panic!("{place}: {problem}"));
-        let answer = call(&case.function, &case.args).unwrap_or_else(|| {
-            panic!(
-                "{place}: no Rust function for this call of {}",
-                case.function
-            )
-        });
-        if answer != case.expected {
-            differences.push(format!(
-                "{place}: {}({})\n    TcNo: {:?}\n    Rust: {answer:?}",
-                case.function,
-                Value::from(case.args),
-                case.expected,
-            ));
-        }
-        *counts.entry(case.function).or_default() += 1;
+    for (function, difference) in results.into_iter().flatten() {
+        *counts.entry(function).or_default() += 1;
+        differences.extend(difference);
     }
 
     let total: usize = counts.values().sum();
@@ -165,6 +171,26 @@ fn run_file(file: &str, call: Call) {
         differences.len(),
         differences[..differences.len().min(SHOWN_DIFFERENCES)].join("\n")
     );
+}
+
+/// The name of the function, and what is different.
+fn run_case(place: &str, line: &str, call: Call) -> (String, Option<String>) {
+    let case = Case::read(line).unwrap_or_else(|problem| panic!("{place}: {problem}"));
+    let Some(answer) = call(&case.function, &case.args) else {
+        panic!(
+            "{place}: no Rust function for this call of {}",
+            case.function
+        );
+    };
+    let difference = (answer != case.expected).then(|| {
+        format!(
+            "{place}: {}({})\n    TcNo: {:?}\n    Rust: {answer:?}",
+            case.function,
+            Value::from(case.args),
+            case.expected,
+        )
+    });
+    (case.function, difference)
 }
 
 struct Case {
