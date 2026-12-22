@@ -3,3 +3,9 @@
 
 # Read-only clone of the original app
 /reference/
+
+# Build results
+/target/
+
+# The cut copy of TcNo and what the tools for the port make from it
+/port/work/

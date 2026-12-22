@@ -1,0 +1,25 @@
+[workspace]
+resolver = "3"
+members = ["crates/app", "crates/core"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+license = "GPL-3.0-only"
+repository = "https://github.com/Rockeyxx/rust-account-switcher"
+publish = false
+
+# Every library version stands here. A library comes in with the first code that uses it.
+[workspace.dependencies]
+raswitcher-core = { path = "crates/core" }
+
+[workspace.lints.rust]
+# Only the folders `os/windows` of core and `os` of the app may allow this again.
+unsafe_code = "deny"
+
+# No `panic = "abort"` here: a job that crashes still has to put the previous account back.
+[profile.release]
+codegen-units = 1
+lto = true
+strip = true

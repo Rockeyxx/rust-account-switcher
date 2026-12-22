@@ -1,0 +1,18 @@
+[package]
+name = "raswitcher"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[features]
+# Adds `--demo`, which opens the window with made-up accounts.
+demo = []
+
+[lints]
+workspace = true
+
+[dependencies]
+raswitcher-core.workspace = true

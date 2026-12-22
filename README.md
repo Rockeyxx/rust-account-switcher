@@ -1,0 +1,46 @@
+# RASwitcher
+
+RASwitcher switches between saved accounts in game launchers such as Steam, Epic Games and Riot, without typing a password each time. It is a native Windows app without a browser inside, so it needs little RAM.
+
+The app is being built and there is no release yet. [The design](docs/designs/raswitcher.md) describes version 1, and [`AGENTS.md`](AGENTS.md) says how far the work is.
+
+## What version 1 will do
+
+- Switch accounts in Steam and 27 other launchers, the same ones as [TcNo Account Switcher](https://github.com/TCNOco/TcNo-Acc-Switcher) v4.0.10.
+- Switch the profile in the Xbox app, and the account in the Microsoft Store that holds Game Pass.
+- Show how many days each saved Steam login has left, and renew it before it ends.
+- Import the accounts saved in TcNo Account Switcher.
+
+It runs on Windows 10 version 22H2 and Windows 11. A Linux version comes after it.
+
+## Your data
+
+Everything is on your PC, in `%LocalAppData%\RASwitcher`. The saved logins there are encrypted, and only your Windows account on this PC can open them.
+
+- Anybody who can use your Windows account can also open the saved logins. Lock the screen when you leave the PC.
+- After Windows is reinstalled, the saved logins cannot be opened any more. You sign in to each launcher once and save it again.
+- To get an account back without RASwitcher, open the launcher and sign in there. RASwitcher never locks an account.
+
+[`SECURITY.md`](SECURITY.md) lists what the app reads, writes and deletes, and which servers it contacts.
+
+## Limits
+
+- The app never sees a password and cannot get around a sign-in or a two-factor code.
+- A login ends when you change the password or sign out all devices. No switcher can prevent that.
+- 11 launchers do not show who is signed in: Arena Breakout: Infinite, Delta Force, GeForce NOW, Jagex, Meta Horizon Link, OBS Studio, Oculus, Origin, PS Remote Play, Telegram Desktop and WhatsApp. Change accounts there only through RASwitcher. If you sign in with another account inside such a launcher, the next switch saves it under the wrong name.
+- Use either RASwitcher or TcNo Account Switcher for a launcher. A launcher can replace a login, and the copy in the other app then stops working.
+
+## Build it
+
+You need [Rust](https://rustup.rs). The right version is installed by itself, because `rust-toolchain.toml` names it.
+
+```bash
+cargo build --workspace --locked
+cargo test --workspace --locked
+```
+
+## Credits
+
+RASwitcher is a Rust port of the switching logic in [TcNo Account Switcher](https://github.com/TCNOco/TcNo-Acc-Switcher) by TroubleChute (Wesley Pyburn). It is a separate project, and TroubleChute has nothing to do with it. [`NOTICE.md`](NOTICE.md) names every other source.
+
+RASwitcher is free software under the [GNU General Public License, version 3](LICENSE). It has no connection to Valve, Microsoft, Epic Games or any other company whose launcher it opens.
