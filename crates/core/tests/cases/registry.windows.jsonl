@@ -2220,269 +2220,257 @@
 {"args":[3,"(hex) 01000000"],"fn":"PortRegistryRoundTrip","ok":[true,"(hex) 01000000",3],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":321}}
 {"args":[4,"(hex) 01000000"],"fn":"PortRegistryRoundTrip","ok":[true,"1",4],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":322}}
 {"args":[7,"(hex) 01000000"],"fn":"PortRegistryRoundTrip","ok":[true,"(hex) 01000000\u0000",7],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":323}}
-{"args":[8,"(hex) 01000000"],"fn":"PortRegistryRoundTrip","ok":[true,"(hex) 01000000",3],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":324}}
-{"args":[11,"(hex) 01000000"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":325}}
-{"args":["(HEX) 01 00 00 80"],"fn":"PortParseHexString","ok":"01000080","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":326}}
-{"args":["(HEX) 01 00 00 80"],"fn":"PortCoerceToUint32","ok":2147483649,"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":327}}
-{"args":["(HEX) 01 00 00 80"],"error":"invalid","fn":"PortCoerceToUint64","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":328}}
-{"args":["(HEX) 01 00 00 80"],"fn":"PortCoerceToBinary","ok":"01000080","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":329}}
-{"args":[0,"(HEX) 01 00 00 80"],"fn":"PortRegistryRoundTrip","ok":[true,"(hex) 01000080",3],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":330}}
-{"args":[1,"(HEX) 01 00 00 80"],"fn":"PortRegistryRoundTrip","ok":[true,"(HEX) 01 00 00 80",1],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":331}}
-{"args":[2,"(HEX) 01 00 00 80"],"fn":"PortRegistryRoundTrip","ok":[true,"(HEX) 01 00 00 80",2],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":332}}
-{"args":[3,"(HEX) 01 00 00 80"],"fn":"PortRegistryRoundTrip","ok":[true,"(hex) 01000080",3],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":333}}
-{"args":[4,"(HEX) 01 00 00 80"],"fn":"PortRegistryRoundTrip","ok":[true,"2147483649",4],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":334}}
-{"args":[7,"(HEX) 01 00 00 80"],"fn":"PortRegistryRoundTrip","ok":[true,"(HEX) 01 00 00 80\u0000",7],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":335}}
-{"args":[8,"(HEX) 01 00 00 80"],"fn":"PortRegistryRoundTrip","ok":[true,"(hex) 01000080",3],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":336}}
-{"args":[11,"(HEX) 01 00 00 80"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":337}}
-{"args":["(hex)0100"],"fn":"PortParseHexString","ok":"0100","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":338}}
-{"args":["(hex)0100"],"error":"invalid","fn":"PortCoerceToUint32","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":339}}
-{"args":["(hex)0100"],"error":"invalid","fn":"PortCoerceToUint64","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":340}}
-{"args":["(hex)0100"],"fn":"PortCoerceToBinary","ok":"0100","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":341}}
-{"args":[0,"(hex)0100"],"fn":"PortRegistryRoundTrip","ok":[true,"(hex) 0100",3],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":342}}
-{"args":[1,"(hex)0100"],"fn":"PortRegistryRoundTrip","ok":[true,"(hex)0100",1],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":343}}
-{"args":[2,"(hex)0100"],"fn":"PortRegistryRoundTrip","ok":[true,"(hex)0100",2],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":344}}
-{"args":[3,"(hex)0100"],"fn":"PortRegistryRoundTrip","ok":[true,"(hex) 0100",3],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":345}}
-{"args":[4,"(hex)0100"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":346}}
-{"args":[7,"(hex)0100"],"fn":"PortRegistryRoundTrip","ok":[true,"(hex)0100\u0000",7],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":347}}
-{"args":[8,"(hex)0100"],"fn":"PortRegistryRoundTrip","ok":[true,"(hex) 0100",3],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":348}}
-{"args":[11,"(hex)0100"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":349}}
-{"args":["(hex) "],"fn":"PortParseHexString","ok":"","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":350}}
-{"args":["(hex) "],"error":"invalid","fn":"PortCoerceToUint32","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":351}}
-{"args":["(hex) "],"error":"invalid","fn":"PortCoerceToUint64","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":352}}
-{"args":["(hex) "],"fn":"PortCoerceToBinary","ok":"","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":353}}
-{"args":[0,"(hex) "],"fn":"PortRegistryRoundTrip","ok":[true,"",3],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":354}}
-{"args":[1,"(hex) "],"fn":"PortRegistryRoundTrip","ok":[true,"(hex) ",1],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":355}}
-{"args":[2,"(hex) "],"fn":"PortRegistryRoundTrip","ok":[true,"(hex) ",2],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":356}}
-{"args":[3,"(hex) "],"fn":"PortRegistryRoundTrip","ok":[false,"",0],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":357}}
-{"args":[4,"(hex) "],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":358}}
-{"args":[7,"(hex) "],"fn":"PortRegistryRoundTrip","ok":[true,"(hex) \u0000",7],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":359}}
-{"args":[8,"(hex) "],"fn":"PortRegistryRoundTrip","ok":[true,"",3],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":360}}
-{"args":[11,"(hex) "],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":361}}
-{"args":["(hex)"],"fn":"PortParseHexString","ok":"","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":362}}
-{"args":["(hex)"],"error":"invalid","fn":"PortCoerceToUint32","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":363}}
-{"args":["(hex)"],"error":"invalid","fn":"PortCoerceToUint64","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":364}}
-{"args":["(hex)"],"fn":"PortCoerceToBinary","ok":"","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":365}}
-{"args":[0,"(hex)"],"fn":"PortRegistryRoundTrip","ok":[true,"",3],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":366}}
-{"args":[1,"(hex)"],"fn":"PortRegistryRoundTrip","ok":[true,"(hex)",1],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":367}}
-{"args":[2,"(hex)"],"fn":"PortRegistryRoundTrip","ok":[true,"(hex)",2],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":368}}
-{"args":[3,"(hex)"],"fn":"PortRegistryRoundTrip","ok":[false,"",0],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":369}}
-{"args":[4,"(hex)"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":370}}
-{"args":[7,"(hex)"],"fn":"PortRegistryRoundTrip","ok":[true,"(hex)\u0000",7],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":371}}
-{"args":[8,"(hex)"],"fn":"PortRegistryRoundTrip","ok":[true,"",3],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":372}}
-{"args":[11,"(hex)"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":373}}
-{"args":["(hex) 0"],"error":"invalid","fn":"PortParseHexString","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":374}}
-{"args":["(hex) 0"],"error":"invalid","fn":"PortCoerceToUint32","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":375}}
-{"args":["(hex) 0"],"error":"invalid","fn":"PortCoerceToUint64","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":376}}
-{"args":["(hex) 0"],"error":"invalid","fn":"PortCoerceToBinary","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":377}}
-{"args":[0,"(hex) 0"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":378}}
-{"args":[1,"(hex) 0"],"fn":"PortRegistryRoundTrip","ok":[true,"(hex) 0",1],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":379}}
-{"args":[2,"(hex) 0"],"fn":"PortRegistryRoundTrip","ok":[true,"(hex) 0",2],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":380}}
-{"args":[3,"(hex) 0"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":381}}
-{"args":[4,"(hex) 0"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":382}}
-{"args":[7,"(hex) 0"],"fn":"PortRegistryRoundTrip","ok":[true,"(hex) 0\u0000",7],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":383}}
-{"args":[8,"(hex) 0"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":384}}
-{"args":[11,"(hex) 0"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":385}}
-{"args":["(hex) xy"],"error":"invalid","fn":"PortParseHexString","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":386}}
-{"args":["(hex) xy"],"error":"invalid","fn":"PortCoerceToUint32","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":387}}
-{"args":["(hex) xy"],"error":"invalid","fn":"PortCoerceToUint64","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":388}}
-{"args":["(hex) xy"],"error":"invalid","fn":"PortCoerceToBinary","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":389}}
-{"args":[0,"(hex) xy"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":390}}
-{"args":[1,"(hex) xy"],"fn":"PortRegistryRoundTrip","ok":[true,"(hex) xy",1],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":391}}
-{"args":[2,"(hex) xy"],"fn":"PortRegistryRoundTrip","ok":[true,"(hex) xy",2],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":392}}
-{"args":[3,"(hex) xy"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":393}}
-{"args":[4,"(hex) xy"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":394}}
-{"args":[7,"(hex) xy"],"fn":"PortRegistryRoundTrip","ok":[true,"(hex) xy\u0000",7],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":395}}
-{"args":[8,"(hex) xy"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":396}}
-{"args":[11,"(hex) xy"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":397}}
-{"args":["(hex) 0102030405"],"fn":"PortParseHexString","ok":"0102030405","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":398}}
-{"args":["(hex) 0102030405"],"fn":"PortCoerceToUint32","ok":67305985,"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":399}}
-{"args":["(hex) 0102030405"],"error":"invalid","fn":"PortCoerceToUint64","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":400}}
-{"args":["(hex) 0102030405"],"fn":"PortCoerceToBinary","ok":"0102030405","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":401}}
-{"args":[0,"(hex) 0102030405"],"fn":"PortRegistryRoundTrip","ok":[true,"(hex) 0102030405",3],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":402}}
-{"args":[1,"(hex) 0102030405"],"fn":"PortRegistryRoundTrip","ok":[true,"(hex) 0102030405",1],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":403}}
-{"args":[2,"(hex) 0102030405"],"fn":"PortRegistryRoundTrip","ok":[true,"(hex) 0102030405",2],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":404}}
-{"args":[3,"(hex) 0102030405"],"fn":"PortRegistryRoundTrip","ok":[true,"(hex) 0102030405",3],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":405}}
-{"args":[4,"(hex) 0102030405"],"fn":"PortRegistryRoundTrip","ok":[true,"67305985",4],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":406}}
-{"args":[7,"(hex) 0102030405"],"fn":"PortRegistryRoundTrip","ok":[true,"(hex) 0102030405\u0000",7],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":407}}
-{"args":[8,"(hex) 0102030405"],"fn":"PortRegistryRoundTrip","ok":[true,"(hex) 0102030405",3],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":408}}
-{"args":[11,"(hex) 0102030405"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":409}}
-{"args":["(hex) DEADbeef"],"fn":"PortParseHexString","ok":"deadbeef","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":410}}
-{"args":["(hex) DEADbeef"],"fn":"PortCoerceToUint32","ok":4022250974,"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":411}}
-{"args":["(hex) DEADbeef"],"error":"invalid","fn":"PortCoerceToUint64","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":412}}
-{"args":["(hex) DEADbeef"],"fn":"PortCoerceToBinary","ok":"deadbeef","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":413}}
-{"args":[0,"(hex) DEADbeef"],"fn":"PortRegistryRoundTrip","ok":[true,"(hex) deadbeef",3],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":414}}
-{"args":[1,"(hex) DEADbeef"],"fn":"PortRegistryRoundTrip","ok":[true,"(hex) DEADbeef",1],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":415}}
-{"args":[2,"(hex) DEADbeef"],"fn":"PortRegistryRoundTrip","ok":[true,"(hex) DEADbeef",2],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":416}}
-{"args":[3,"(hex) DEADbeef"],"fn":"PortRegistryRoundTrip","ok":[true,"(hex) deadbeef",3],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":417}}
-{"args":[4,"(hex) DEADbeef"],"fn":"PortRegistryRoundTrip","ok":[true,"4022250974",4],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":418}}
-{"args":[7,"(hex) DEADbeef"],"fn":"PortRegistryRoundTrip","ok":[true,"(hex) DEADbeef\u0000",7],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":419}}
-{"args":[8,"(hex) DEADbeef"],"fn":"PortRegistryRoundTrip","ok":[true,"(hex) deadbeef",3],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":420}}
-{"args":[11,"(hex) DEADbeef"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":421}}
-{"args":["aabb"],"fn":"PortParseHexString","ok":"aabb","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":422}}
-{"args":["aabb"],"error":"invalid","fn":"PortCoerceToUint32","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":423}}
-{"args":["aabb"],"error":"invalid","fn":"PortCoerceToUint64","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":424}}
-{"args":["aabb"],"fn":"PortCoerceToBinary","ok":"61616262","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":425}}
-{"args":[0,"aabb"],"fn":"PortRegistryRoundTrip","ok":[true,"aabb",1],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":426}}
-{"args":[1,"aabb"],"fn":"PortRegistryRoundTrip","ok":[true,"aabb",1],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":427}}
-{"args":[2,"aabb"],"fn":"PortRegistryRoundTrip","ok":[true,"aabb",2],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":428}}
-{"args":[3,"aabb"],"fn":"PortRegistryRoundTrip","ok":[true,"(hex) 61616262",3],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":429}}
-{"args":[4,"aabb"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":430}}
-{"args":[7,"aabb"],"fn":"PortRegistryRoundTrip","ok":[true,"aabb\u0000",7],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":431}}
-{"args":[8,"aabb"],"fn":"PortRegistryRoundTrip","ok":[true,"aabb",1],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":432}}
-{"args":[11,"aabb"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":433}}
-{"args":["aa bb"],"fn":"PortParseHexString","ok":"aabb","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":434}}
-{"args":["aa bb"],"error":"invalid","fn":"PortCoerceToUint32","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":435}}
-{"args":["aa bb"],"error":"invalid","fn":"PortCoerceToUint64","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":436}}
-{"args":["aa bb"],"fn":"PortCoerceToBinary","ok":"6161206262","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":437}}
-{"args":[0,"aa bb"],"fn":"PortRegistryRoundTrip","ok":[true,"aa bb",1],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":438}}
-{"args":[1,"aa bb"],"fn":"PortRegistryRoundTrip","ok":[true,"aa bb",1],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":439}}
-{"args":[2,"aa bb"],"fn":"PortRegistryRoundTrip","ok":[true,"aa bb",2],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":440}}
-{"args":[3,"aa bb"],"fn":"PortRegistryRoundTrip","ok":[true,"(hex) 6161206262",3],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":441}}
-{"args":[4,"aa bb"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":442}}
-{"args":[7,"aa bb"],"fn":"PortRegistryRoundTrip","ok":[true,"aa bb\u0000",7],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":443}}
-{"args":[8,"aa bb"],"fn":"PortRegistryRoundTrip","ok":[true,"aa bb",1],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":444}}
-{"args":[11,"aa bb"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":445}}
-{"args":["aa\tbb"],"error":"invalid","fn":"PortParseHexString","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":446}}
-{"args":["aa\tbb"],"error":"invalid","fn":"PortCoerceToUint32","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":447}}
-{"args":["aa\tbb"],"error":"invalid","fn":"PortCoerceToUint64","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":448}}
-{"args":["aa\tbb"],"fn":"PortCoerceToBinary","ok":"6161096262","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":449}}
-{"args":[0,"aa\tbb"],"fn":"PortRegistryRoundTrip","ok":[true,"aa\tbb",1],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":450}}
-{"args":[1,"aa\tbb"],"fn":"PortRegistryRoundTrip","ok":[true,"aa\tbb",1],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":451}}
-{"args":[2,"aa\tbb"],"fn":"PortRegistryRoundTrip","ok":[true,"aa\tbb",2],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":452}}
-{"args":[3,"aa\tbb"],"fn":"PortRegistryRoundTrip","ok":[true,"(hex) 6161096262",3],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":453}}
-{"args":[4,"aa\tbb"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":454}}
-{"args":[7,"aa\tbb"],"fn":"PortRegistryRoundTrip","ok":[true,"aa\tbb\u0000",7],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":455}}
-{"args":[8,"aa\tbb"],"fn":"PortRegistryRoundTrip","ok":[true,"aa\tbb",1],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":456}}
-{"args":[11,"aa\tbb"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":457}}
-{"args":["player one"],"error":"invalid","fn":"PortParseHexString","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":458}}
-{"args":["player one"],"error":"invalid","fn":"PortCoerceToUint32","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":459}}
-{"args":["player one"],"error":"invalid","fn":"PortCoerceToUint64","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":460}}
-{"args":["player one"],"fn":"PortCoerceToBinary","ok":"706c61796572206f6e65","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":461}}
-{"args":[0,"player one"],"fn":"PortRegistryRoundTrip","ok":[true,"player one",1],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":462}}
-{"args":[1,"player one"],"fn":"PortRegistryRoundTrip","ok":[true,"player one",1],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":463}}
-{"args":[2,"player one"],"fn":"PortRegistryRoundTrip","ok":[true,"player one",2],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":464}}
-{"args":[3,"player one"],"fn":"PortRegistryRoundTrip","ok":[true,"(hex) 706c61796572206f6e65",3],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":465}}
-{"args":[4,"player one"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":466}}
-{"args":[7,"player one"],"fn":"PortRegistryRoundTrip","ok":[true,"player one\u0000",7],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":467}}
-{"args":[8,"player one"],"fn":"PortRegistryRoundTrip","ok":[true,"player one",1],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":468}}
-{"args":[11,"player one"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":469}}
-{"args":[" player one "],"error":"invalid","fn":"PortParseHexString","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":470}}
-{"args":[" player one "],"error":"invalid","fn":"PortCoerceToUint32","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":471}}
-{"args":[" player one "],"error":"invalid","fn":"PortCoerceToUint64","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":472}}
-{"args":[" player one "],"fn":"PortCoerceToBinary","ok":"706c61796572206f6e65","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":473}}
-{"args":[0," player one "],"fn":"PortRegistryRoundTrip","ok":[true,"player one",1],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":474}}
-{"args":[1," player one "],"fn":"PortRegistryRoundTrip","ok":[true," player one ",1],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":475}}
-{"args":[2," player one "],"fn":"PortRegistryRoundTrip","ok":[true," player one ",2],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":476}}
-{"args":[3," player one "],"fn":"PortRegistryRoundTrip","ok":[true,"(hex) 706c61796572206f6e65",3],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":477}}
-{"args":[4," player one "],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":478}}
-{"args":[7," player one "],"fn":"PortRegistryRoundTrip","ok":[true," player one \u0000",7],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":479}}
-{"args":[8," player one "],"fn":"PortRegistryRoundTrip","ok":[true,"player one",1],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":480}}
-{"args":[11," player one "],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":481}}
-{"args":["Größe ゲーム 😀"],"error":"invalid","fn":"PortParseHexString","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":482}}
-{"args":["Größe ゲーム 😀"],"error":"invalid","fn":"PortCoerceToUint32","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":483}}
-{"args":["Größe ゲーム 😀"],"error":"invalid","fn":"PortCoerceToUint64","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":484}}
-{"args":["Größe ゲーム 😀"],"fn":"PortCoerceToBinary","ok":"4772c3b6c39f6520e382b2e383bce383a020f09f9880","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":485}}
-{"args":[0,"Größe ゲーム 😀"],"fn":"PortRegistryRoundTrip","ok":[true,"Größe ゲーム 😀",1],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":486}}
-{"args":[1,"Größe ゲーム 😀"],"fn":"PortRegistryRoundTrip","ok":[true,"Größe ゲーム 😀",1],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":487}}
-{"args":[2,"Größe ゲーム 😀"],"fn":"PortRegistryRoundTrip","ok":[true,"Größe ゲーム 😀",2],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":488}}
-{"args":[3,"Größe ゲーム 😀"],"fn":"PortRegistryRoundTrip","ok":[true,"(hex) 4772c3b6c39f6520e382b2e383bce383a020f09f9880",3],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":489}}
-{"args":[4,"Größe ゲーム 😀"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":490}}
-{"args":[7,"Größe ゲーム 😀"],"fn":"PortRegistryRoundTrip","ok":[true,"Größe ゲーム 😀\u0000",7],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":491}}
-{"args":[8,"Größe ゲーム 😀"],"fn":"PortRegistryRoundTrip","ok":[true,"Größe ゲーム 😀",1],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":492}}
-{"args":[11,"Größe ゲーム 😀"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":493}}
-{"args":["%AppData%\\x"],"error":"invalid","fn":"PortParseHexString","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":494}}
-{"args":["%AppData%\\x"],"error":"invalid","fn":"PortCoerceToUint32","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":495}}
-{"args":["%AppData%\\x"],"error":"invalid","fn":"PortCoerceToUint64","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":496}}
-{"args":["%AppData%\\x"],"fn":"PortCoerceToBinary","ok":"2541707044617461255c78","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":497}}
-{"args":[0,"%AppData%\\x"],"fn":"PortRegistryRoundTrip","ok":[true,"%AppData%\\x",1],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":498}}
-{"args":[1,"%AppData%\\x"],"fn":"PortRegistryRoundTrip","ok":[true,"%AppData%\\x",1],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":499}}
-{"args":[2,"%AppData%\\x"],"fn":"PortRegistryRoundTrip","ok":[true,"%AppData%\\x",2],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":500}}
-{"args":[3,"%AppData%\\x"],"fn":"PortRegistryRoundTrip","ok":[true,"(hex) 2541707044617461255c78",3],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":501}}
-{"args":[4,"%AppData%\\x"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":502}}
-{"args":[7,"%AppData%\\x"],"fn":"PortRegistryRoundTrip","ok":[true,"%AppData%\\x\u0000",7],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":503}}
-{"args":[8,"%AppData%\\x"],"fn":"PortRegistryRoundTrip","ok":[true,"%AppData%\\x",1],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":504}}
-{"args":[11,"%AppData%\\x"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":505}}
-{"args":["a\u0000b"],"error":"invalid","fn":"PortParseHexString","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":506}}
-{"args":["a\u0000b"],"error":"invalid","fn":"PortCoerceToUint32","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":507}}
-{"args":["a\u0000b"],"error":"invalid","fn":"PortCoerceToUint64","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":508}}
-{"args":["a\u0000b"],"fn":"PortCoerceToBinary","ok":"610062","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":509}}
-{"args":[0,"a\u0000b"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":510}}
-{"args":[1,"a\u0000b"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":511}}
-{"args":[2,"a\u0000b"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":512}}
-{"args":[3,"a\u0000b"],"fn":"PortRegistryRoundTrip","ok":[true,"(hex) 610062",3],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":513}}
-{"args":[4,"a\u0000b"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":514}}
-{"args":[7,"a\u0000b"],"fn":"PortRegistryRoundTrip","ok":[true,"a\u0000b\u0000",7],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":515}}
-{"args":[8,"a\u0000b"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":516}}
-{"args":[11,"a\u0000b"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":517}}
-{"args":["a\u0000b\u0000"],"error":"invalid","fn":"PortParseHexString","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":518}}
-{"args":["a\u0000b\u0000"],"error":"invalid","fn":"PortCoerceToUint32","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":519}}
-{"args":["a\u0000b\u0000"],"error":"invalid","fn":"PortCoerceToUint64","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":520}}
-{"args":["a\u0000b\u0000"],"fn":"PortCoerceToBinary","ok":"61006200","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":521}}
-{"args":[0,"a\u0000b\u0000"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":522}}
-{"args":[1,"a\u0000b\u0000"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":523}}
-{"args":[2,"a\u0000b\u0000"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":524}}
-{"args":[3,"a\u0000b\u0000"],"fn":"PortRegistryRoundTrip","ok":[true,"(hex) 61006200",3],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":525}}
-{"args":[4,"a\u0000b\u0000"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":526}}
-{"args":[7,"a\u0000b\u0000"],"fn":"PortRegistryRoundTrip","ok":[true,"a\u0000b\u0000\u0000",7],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":527}}
-{"args":[8,"a\u0000b\u0000"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":528}}
-{"args":[11,"a\u0000b\u0000"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":529}}
-{"args":["a\u0000\u0000b\u0000"],"error":"invalid","fn":"PortParseHexString","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":530}}
-{"args":["a\u0000\u0000b\u0000"],"error":"invalid","fn":"PortCoerceToUint32","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":531}}
-{"args":["a\u0000\u0000b\u0000"],"error":"invalid","fn":"PortCoerceToUint64","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":532}}
-{"args":["a\u0000\u0000b\u0000"],"fn":"PortCoerceToBinary","ok":"6100006200","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":533}}
-{"args":[0,"a\u0000\u0000b\u0000"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":534}}
-{"args":[1,"a\u0000\u0000b\u0000"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":535}}
-{"args":[2,"a\u0000\u0000b\u0000"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":536}}
-{"args":[3,"a\u0000\u0000b\u0000"],"fn":"PortRegistryRoundTrip","ok":[true,"(hex) 6100006200",3],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":537}}
-{"args":[4,"a\u0000\u0000b\u0000"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":538}}
-{"args":[7,"a\u0000\u0000b\u0000"],"fn":"PortRegistryRoundTrip","ok":[true,"a\u0000\u0000b\u0000\u0000",7],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":539}}
-{"args":[8,"a\u0000\u0000b\u0000"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":540}}
-{"args":[11,"a\u0000\u0000b\u0000"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":541}}
-{"args":["\u0000"],"error":"invalid","fn":"PortParseHexString","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":542}}
-{"args":["\u0000"],"error":"invalid","fn":"PortCoerceToUint32","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":543}}
-{"args":["\u0000"],"error":"invalid","fn":"PortCoerceToUint64","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":544}}
-{"args":["\u0000"],"fn":"PortCoerceToBinary","ok":"00","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":545}}
-{"args":[0,"\u0000"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":546}}
-{"args":[1,"\u0000"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":547}}
-{"args":[2,"\u0000"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":548}}
-{"args":[3,"\u0000"],"fn":"PortRegistryRoundTrip","ok":[true,"(hex) 00",3],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":549}}
-{"args":[4,"\u0000"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":550}}
-{"args":[7,"\u0000"],"fn":"PortRegistryRoundTrip","ok":[true,"\u0000\u0000",7],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":551}}
-{"args":[8,"\u0000"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":552}}
-{"args":[11,"\u0000"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":553}}
-{"args":["(hex"],"error":"invalid","fn":"PortParseHexString","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":554}}
-{"args":["(hex"],"error":"invalid","fn":"PortCoerceToUint32","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":555}}
-{"args":["(hex"],"error":"invalid","fn":"PortCoerceToUint64","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":556}}
-{"args":["(hex"],"fn":"PortCoerceToBinary","ok":"28686578","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":557}}
-{"args":[0,"(hex"],"fn":"PortRegistryRoundTrip","ok":[true,"(hex",1],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":558}}
-{"args":[1,"(hex"],"fn":"PortRegistryRoundTrip","ok":[true,"(hex",1],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":559}}
-{"args":[2,"(hex"],"fn":"PortRegistryRoundTrip","ok":[true,"(hex",2],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":560}}
-{"args":[3,"(hex"],"fn":"PortRegistryRoundTrip","ok":[true,"(hex) 28686578",3],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":561}}
-{"args":[4,"(hex"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":562}}
-{"args":[7,"(hex"],"fn":"PortRegistryRoundTrip","ok":[true,"(hex\u0000",7],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":563}}
-{"args":[8,"(hex"],"fn":"PortRegistryRoundTrip","ok":[true,"(hex",1],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":564}}
-{"args":[11,"(hex"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":565}}
-{"args":["(ｈｅｘ) 01"],"error":"invalid","fn":"PortParseHexString","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":566}}
-{"args":["(ｈｅｘ) 01"],"error":"invalid","fn":"PortCoerceToUint32","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":567}}
-{"args":["(ｈｅｘ) 01"],"error":"invalid","fn":"PortCoerceToUint64","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":568}}
-{"args":["(ｈｅｘ) 01"],"fn":"PortCoerceToBinary","ok":"28efbd88efbd85efbd9829203031","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":569}}
-{"args":[0,"(ｈｅｘ) 01"],"fn":"PortRegistryRoundTrip","ok":[true,"(ｈｅｘ) 01",1],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":570}}
-{"args":[1,"(ｈｅｘ) 01"],"fn":"PortRegistryRoundTrip","ok":[true,"(ｈｅｘ) 01",1],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":571}}
-{"args":[2,"(ｈｅｘ) 01"],"fn":"PortRegistryRoundTrip","ok":[true,"(ｈｅｘ) 01",2],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":572}}
-{"args":[3,"(ｈｅｘ) 01"],"fn":"PortRegistryRoundTrip","ok":[true,"(hex) 28efbd88efbd85efbd9829203031",3],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":573}}
-{"args":[4,"(ｈｅｘ) 01"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":574}}
-{"args":[7,"(ｈｅｘ) 01"],"fn":"PortRegistryRoundTrip","ok":[true,"(ｈｅｘ) 01\u0000",7],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":575}}
-{"args":[8,"(ｈｅｘ) 01"],"fn":"PortRegistryRoundTrip","ok":[true,"(ｈｅｘ) 01",1],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":576}}
-{"args":[11,"(ｈｅｘ) 01"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":577}}
-{"args":[1,""],"fn":"PortFormatRegistryValue","ok":"","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":578}}
-{"args":[1,"player one"],"fn":"PortFormatRegistryValue","ok":"player one","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":579}}
-{"args":[1,"Ä\u0000b"],"fn":"PortFormatRegistryValue","ok":"Ä\u0000b","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":580}}
-{"args":[4,"0"],"fn":"PortFormatRegistryValue","ok":"0","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":581}}
-{"args":[4,"4294967295"],"fn":"PortFormatRegistryValue","ok":"4294967295","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":582}}
-{"args":[11,"18446744073709551615"],"fn":"PortFormatRegistryValue","ok":"18446744073709551615","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":583}}
-{"args":[3,""],"fn":"PortFormatRegistryValue","ok":"","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":584}}
-{"args":[3,"00"],"fn":"PortFormatRegistryValue","ok":"(hex) 00","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":585}}
-{"args":[3,"deadbeef01"],"fn":"PortFormatRegistryValue","ok":"(hex) deadbeef01","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":586}}
-{"args":[""],"fn":"PortHexEncodeBinary","ok":"","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":587}}
-{"args":["00"],"fn":"PortHexEncodeBinary","ok":"(hex) 00","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":588}}
-{"args":["deadbeef01"],"fn":"PortHexEncodeBinary","ok":"(hex) deadbeef01","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":589}}
+{"args":[11,"(hex) 01000000"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":324}}
+{"args":["(HEX) 01 00 00 80"],"fn":"PortParseHexString","ok":"01000080","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":325}}
+{"args":["(HEX) 01 00 00 80"],"fn":"PortCoerceToUint32","ok":2147483649,"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":326}}
+{"args":["(HEX) 01 00 00 80"],"error":"invalid","fn":"PortCoerceToUint64","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":327}}
+{"args":["(HEX) 01 00 00 80"],"fn":"PortCoerceToBinary","ok":"01000080","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":328}}
+{"args":[0,"(HEX) 01 00 00 80"],"fn":"PortRegistryRoundTrip","ok":[true,"(hex) 01000080",3],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":329}}
+{"args":[1,"(HEX) 01 00 00 80"],"fn":"PortRegistryRoundTrip","ok":[true,"(HEX) 01 00 00 80",1],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":330}}
+{"args":[2,"(HEX) 01 00 00 80"],"fn":"PortRegistryRoundTrip","ok":[true,"(HEX) 01 00 00 80",2],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":331}}
+{"args":[3,"(HEX) 01 00 00 80"],"fn":"PortRegistryRoundTrip","ok":[true,"(hex) 01000080",3],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":332}}
+{"args":[4,"(HEX) 01 00 00 80"],"fn":"PortRegistryRoundTrip","ok":[true,"2147483649",4],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":333}}
+{"args":[7,"(HEX) 01 00 00 80"],"fn":"PortRegistryRoundTrip","ok":[true,"(HEX) 01 00 00 80\u0000",7],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":334}}
+{"args":[11,"(HEX) 01 00 00 80"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":335}}
+{"args":["(hex)0100"],"fn":"PortParseHexString","ok":"0100","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":336}}
+{"args":["(hex)0100"],"error":"invalid","fn":"PortCoerceToUint32","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":337}}
+{"args":["(hex)0100"],"error":"invalid","fn":"PortCoerceToUint64","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":338}}
+{"args":["(hex)0100"],"fn":"PortCoerceToBinary","ok":"0100","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":339}}
+{"args":[0,"(hex)0100"],"fn":"PortRegistryRoundTrip","ok":[true,"(hex) 0100",3],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":340}}
+{"args":[1,"(hex)0100"],"fn":"PortRegistryRoundTrip","ok":[true,"(hex)0100",1],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":341}}
+{"args":[2,"(hex)0100"],"fn":"PortRegistryRoundTrip","ok":[true,"(hex)0100",2],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":342}}
+{"args":[3,"(hex)0100"],"fn":"PortRegistryRoundTrip","ok":[true,"(hex) 0100",3],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":343}}
+{"args":[4,"(hex)0100"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":344}}
+{"args":[7,"(hex)0100"],"fn":"PortRegistryRoundTrip","ok":[true,"(hex)0100\u0000",7],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":345}}
+{"args":[11,"(hex)0100"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":346}}
+{"args":["(hex) "],"fn":"PortParseHexString","ok":"","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":347}}
+{"args":["(hex) "],"error":"invalid","fn":"PortCoerceToUint32","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":348}}
+{"args":["(hex) "],"error":"invalid","fn":"PortCoerceToUint64","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":349}}
+{"args":["(hex) "],"fn":"PortCoerceToBinary","ok":"","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":350}}
+{"args":[0,"(hex) "],"fn":"PortRegistryRoundTrip","ok":[true,"",3],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":351}}
+{"args":[1,"(hex) "],"fn":"PortRegistryRoundTrip","ok":[true,"(hex) ",1],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":352}}
+{"args":[2,"(hex) "],"fn":"PortRegistryRoundTrip","ok":[true,"(hex) ",2],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":353}}
+{"args":[3,"(hex) "],"fn":"PortRegistryRoundTrip","ok":[false,"",0],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":354}}
+{"args":[4,"(hex) "],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":355}}
+{"args":[7,"(hex) "],"fn":"PortRegistryRoundTrip","ok":[true,"(hex) \u0000",7],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":356}}
+{"args":[11,"(hex) "],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":357}}
+{"args":["(hex)"],"fn":"PortParseHexString","ok":"","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":358}}
+{"args":["(hex)"],"error":"invalid","fn":"PortCoerceToUint32","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":359}}
+{"args":["(hex)"],"error":"invalid","fn":"PortCoerceToUint64","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":360}}
+{"args":["(hex)"],"fn":"PortCoerceToBinary","ok":"","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":361}}
+{"args":[0,"(hex)"],"fn":"PortRegistryRoundTrip","ok":[true,"",3],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":362}}
+{"args":[1,"(hex)"],"fn":"PortRegistryRoundTrip","ok":[true,"(hex)",1],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":363}}
+{"args":[2,"(hex)"],"fn":"PortRegistryRoundTrip","ok":[true,"(hex)",2],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":364}}
+{"args":[3,"(hex)"],"fn":"PortRegistryRoundTrip","ok":[false,"",0],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":365}}
+{"args":[4,"(hex)"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":366}}
+{"args":[7,"(hex)"],"fn":"PortRegistryRoundTrip","ok":[true,"(hex)\u0000",7],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":367}}
+{"args":[11,"(hex)"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":368}}
+{"args":["(hex) 0"],"error":"invalid","fn":"PortParseHexString","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":369}}
+{"args":["(hex) 0"],"error":"invalid","fn":"PortCoerceToUint32","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":370}}
+{"args":["(hex) 0"],"error":"invalid","fn":"PortCoerceToUint64","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":371}}
+{"args":["(hex) 0"],"error":"invalid","fn":"PortCoerceToBinary","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":372}}
+{"args":[0,"(hex) 0"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":373}}
+{"args":[1,"(hex) 0"],"fn":"PortRegistryRoundTrip","ok":[true,"(hex) 0",1],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":374}}
+{"args":[2,"(hex) 0"],"fn":"PortRegistryRoundTrip","ok":[true,"(hex) 0",2],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":375}}
+{"args":[3,"(hex) 0"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":376}}
+{"args":[4,"(hex) 0"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":377}}
+{"args":[7,"(hex) 0"],"fn":"PortRegistryRoundTrip","ok":[true,"(hex) 0\u0000",7],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":378}}
+{"args":[11,"(hex) 0"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":379}}
+{"args":["(hex) xy"],"error":"invalid","fn":"PortParseHexString","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":380}}
+{"args":["(hex) xy"],"error":"invalid","fn":"PortCoerceToUint32","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":381}}
+{"args":["(hex) xy"],"error":"invalid","fn":"PortCoerceToUint64","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":382}}
+{"args":["(hex) xy"],"error":"invalid","fn":"PortCoerceToBinary","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":383}}
+{"args":[0,"(hex) xy"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":384}}
+{"args":[1,"(hex) xy"],"fn":"PortRegistryRoundTrip","ok":[true,"(hex) xy",1],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":385}}
+{"args":[2,"(hex) xy"],"fn":"PortRegistryRoundTrip","ok":[true,"(hex) xy",2],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":386}}
+{"args":[3,"(hex) xy"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":387}}
+{"args":[4,"(hex) xy"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":388}}
+{"args":[7,"(hex) xy"],"fn":"PortRegistryRoundTrip","ok":[true,"(hex) xy\u0000",7],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":389}}
+{"args":[11,"(hex) xy"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":390}}
+{"args":["(hex) 0102030405"],"fn":"PortParseHexString","ok":"0102030405","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":391}}
+{"args":["(hex) 0102030405"],"fn":"PortCoerceToUint32","ok":67305985,"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":392}}
+{"args":["(hex) 0102030405"],"error":"invalid","fn":"PortCoerceToUint64","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":393}}
+{"args":["(hex) 0102030405"],"fn":"PortCoerceToBinary","ok":"0102030405","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":394}}
+{"args":[0,"(hex) 0102030405"],"fn":"PortRegistryRoundTrip","ok":[true,"(hex) 0102030405",3],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":395}}
+{"args":[1,"(hex) 0102030405"],"fn":"PortRegistryRoundTrip","ok":[true,"(hex) 0102030405",1],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":396}}
+{"args":[2,"(hex) 0102030405"],"fn":"PortRegistryRoundTrip","ok":[true,"(hex) 0102030405",2],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":397}}
+{"args":[3,"(hex) 0102030405"],"fn":"PortRegistryRoundTrip","ok":[true,"(hex) 0102030405",3],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":398}}
+{"args":[4,"(hex) 0102030405"],"fn":"PortRegistryRoundTrip","ok":[true,"67305985",4],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":399}}
+{"args":[7,"(hex) 0102030405"],"fn":"PortRegistryRoundTrip","ok":[true,"(hex) 0102030405\u0000",7],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":400}}
+{"args":[11,"(hex) 0102030405"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":401}}
+{"args":["(hex) DEADbeef"],"fn":"PortParseHexString","ok":"deadbeef","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":402}}
+{"args":["(hex) DEADbeef"],"fn":"PortCoerceToUint32","ok":4022250974,"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":403}}
+{"args":["(hex) DEADbeef"],"error":"invalid","fn":"PortCoerceToUint64","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":404}}
+{"args":["(hex) DEADbeef"],"fn":"PortCoerceToBinary","ok":"deadbeef","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":405}}
+{"args":[0,"(hex) DEADbeef"],"fn":"PortRegistryRoundTrip","ok":[true,"(hex) deadbeef",3],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":406}}
+{"args":[1,"(hex) DEADbeef"],"fn":"PortRegistryRoundTrip","ok":[true,"(hex) DEADbeef",1],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":407}}
+{"args":[2,"(hex) DEADbeef"],"fn":"PortRegistryRoundTrip","ok":[true,"(hex) DEADbeef",2],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":408}}
+{"args":[3,"(hex) DEADbeef"],"fn":"PortRegistryRoundTrip","ok":[true,"(hex) deadbeef",3],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":409}}
+{"args":[4,"(hex) DEADbeef"],"fn":"PortRegistryRoundTrip","ok":[true,"4022250974",4],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":410}}
+{"args":[7,"(hex) DEADbeef"],"fn":"PortRegistryRoundTrip","ok":[true,"(hex) DEADbeef\u0000",7],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":411}}
+{"args":[11,"(hex) DEADbeef"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":412}}
+{"args":["aabb"],"fn":"PortParseHexString","ok":"aabb","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":413}}
+{"args":["aabb"],"error":"invalid","fn":"PortCoerceToUint32","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":414}}
+{"args":["aabb"],"error":"invalid","fn":"PortCoerceToUint64","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":415}}
+{"args":["aabb"],"fn":"PortCoerceToBinary","ok":"61616262","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":416}}
+{"args":[0,"aabb"],"fn":"PortRegistryRoundTrip","ok":[true,"aabb",1],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":417}}
+{"args":[1,"aabb"],"fn":"PortRegistryRoundTrip","ok":[true,"aabb",1],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":418}}
+{"args":[2,"aabb"],"fn":"PortRegistryRoundTrip","ok":[true,"aabb",2],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":419}}
+{"args":[3,"aabb"],"fn":"PortRegistryRoundTrip","ok":[true,"(hex) 61616262",3],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":420}}
+{"args":[4,"aabb"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":421}}
+{"args":[7,"aabb"],"fn":"PortRegistryRoundTrip","ok":[true,"aabb\u0000",7],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":422}}
+{"args":[8,"aabb"],"fn":"PortRegistryRoundTrip","ok":[true,"aabb",1],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":423}}
+{"args":[11,"aabb"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":424}}
+{"args":["aa bb"],"fn":"PortParseHexString","ok":"aabb","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":425}}
+{"args":["aa bb"],"error":"invalid","fn":"PortCoerceToUint32","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":426}}
+{"args":["aa bb"],"error":"invalid","fn":"PortCoerceToUint64","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":427}}
+{"args":["aa bb"],"fn":"PortCoerceToBinary","ok":"6161206262","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":428}}
+{"args":[0,"aa bb"],"fn":"PortRegistryRoundTrip","ok":[true,"aa bb",1],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":429}}
+{"args":[1,"aa bb"],"fn":"PortRegistryRoundTrip","ok":[true,"aa bb",1],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":430}}
+{"args":[2,"aa bb"],"fn":"PortRegistryRoundTrip","ok":[true,"aa bb",2],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":431}}
+{"args":[3,"aa bb"],"fn":"PortRegistryRoundTrip","ok":[true,"(hex) 6161206262",3],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":432}}
+{"args":[4,"aa bb"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":433}}
+{"args":[7,"aa bb"],"fn":"PortRegistryRoundTrip","ok":[true,"aa bb\u0000",7],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":434}}
+{"args":[8,"aa bb"],"fn":"PortRegistryRoundTrip","ok":[true,"aa bb",1],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":435}}
+{"args":[11,"aa bb"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":436}}
+{"args":["aa\tbb"],"error":"invalid","fn":"PortParseHexString","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":437}}
+{"args":["aa\tbb"],"error":"invalid","fn":"PortCoerceToUint32","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":438}}
+{"args":["aa\tbb"],"error":"invalid","fn":"PortCoerceToUint64","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":439}}
+{"args":["aa\tbb"],"fn":"PortCoerceToBinary","ok":"6161096262","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":440}}
+{"args":[0,"aa\tbb"],"fn":"PortRegistryRoundTrip","ok":[true,"aa\tbb",1],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":441}}
+{"args":[1,"aa\tbb"],"fn":"PortRegistryRoundTrip","ok":[true,"aa\tbb",1],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":442}}
+{"args":[2,"aa\tbb"],"fn":"PortRegistryRoundTrip","ok":[true,"aa\tbb",2],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":443}}
+{"args":[3,"aa\tbb"],"fn":"PortRegistryRoundTrip","ok":[true,"(hex) 6161096262",3],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":444}}
+{"args":[4,"aa\tbb"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":445}}
+{"args":[7,"aa\tbb"],"fn":"PortRegistryRoundTrip","ok":[true,"aa\tbb\u0000",7],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":446}}
+{"args":[8,"aa\tbb"],"fn":"PortRegistryRoundTrip","ok":[true,"aa\tbb",1],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":447}}
+{"args":[11,"aa\tbb"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":448}}
+{"args":["player one"],"error":"invalid","fn":"PortParseHexString","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":449}}
+{"args":["player one"],"error":"invalid","fn":"PortCoerceToUint32","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":450}}
+{"args":["player one"],"error":"invalid","fn":"PortCoerceToUint64","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":451}}
+{"args":["player one"],"fn":"PortCoerceToBinary","ok":"706c61796572206f6e65","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":452}}
+{"args":[0,"player one"],"fn":"PortRegistryRoundTrip","ok":[true,"player one",1],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":453}}
+{"args":[1,"player one"],"fn":"PortRegistryRoundTrip","ok":[true,"player one",1],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":454}}
+{"args":[2,"player one"],"fn":"PortRegistryRoundTrip","ok":[true,"player one",2],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":455}}
+{"args":[3,"player one"],"fn":"PortRegistryRoundTrip","ok":[true,"(hex) 706c61796572206f6e65",3],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":456}}
+{"args":[4,"player one"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":457}}
+{"args":[7,"player one"],"fn":"PortRegistryRoundTrip","ok":[true,"player one\u0000",7],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":458}}
+{"args":[8,"player one"],"fn":"PortRegistryRoundTrip","ok":[true,"player one",1],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":459}}
+{"args":[11,"player one"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":460}}
+{"args":[" player one "],"error":"invalid","fn":"PortParseHexString","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":461}}
+{"args":[" player one "],"error":"invalid","fn":"PortCoerceToUint32","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":462}}
+{"args":[" player one "],"error":"invalid","fn":"PortCoerceToUint64","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":463}}
+{"args":[" player one "],"fn":"PortCoerceToBinary","ok":"706c61796572206f6e65","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":464}}
+{"args":[0," player one "],"fn":"PortRegistryRoundTrip","ok":[true,"player one",1],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":465}}
+{"args":[1," player one "],"fn":"PortRegistryRoundTrip","ok":[true," player one ",1],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":466}}
+{"args":[2," player one "],"fn":"PortRegistryRoundTrip","ok":[true," player one ",2],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":467}}
+{"args":[3," player one "],"fn":"PortRegistryRoundTrip","ok":[true,"(hex) 706c61796572206f6e65",3],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":468}}
+{"args":[4," player one "],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":469}}
+{"args":[7," player one "],"fn":"PortRegistryRoundTrip","ok":[true," player one \u0000",7],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":470}}
+{"args":[8," player one "],"fn":"PortRegistryRoundTrip","ok":[true,"player one",1],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":471}}
+{"args":[11," player one "],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":472}}
+{"args":["Größe ゲーム 😀"],"error":"invalid","fn":"PortParseHexString","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":473}}
+{"args":["Größe ゲーム 😀"],"error":"invalid","fn":"PortCoerceToUint32","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":474}}
+{"args":["Größe ゲーム 😀"],"error":"invalid","fn":"PortCoerceToUint64","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":475}}
+{"args":["Größe ゲーム 😀"],"fn":"PortCoerceToBinary","ok":"4772c3b6c39f6520e382b2e383bce383a020f09f9880","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":476}}
+{"args":[0,"Größe ゲーム 😀"],"fn":"PortRegistryRoundTrip","ok":[true,"Größe ゲーム 😀",1],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":477}}
+{"args":[1,"Größe ゲーム 😀"],"fn":"PortRegistryRoundTrip","ok":[true,"Größe ゲーム 😀",1],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":478}}
+{"args":[2,"Größe ゲーム 😀"],"fn":"PortRegistryRoundTrip","ok":[true,"Größe ゲーム 😀",2],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":479}}
+{"args":[3,"Größe ゲーム 😀"],"fn":"PortRegistryRoundTrip","ok":[true,"(hex) 4772c3b6c39f6520e382b2e383bce383a020f09f9880",3],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":480}}
+{"args":[4,"Größe ゲーム 😀"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":481}}
+{"args":[7,"Größe ゲーム 😀"],"fn":"PortRegistryRoundTrip","ok":[true,"Größe ゲーム 😀\u0000",7],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":482}}
+{"args":[8,"Größe ゲーム 😀"],"fn":"PortRegistryRoundTrip","ok":[true,"Größe ゲーム 😀",1],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":483}}
+{"args":[11,"Größe ゲーム 😀"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":484}}
+{"args":["%AppData%\\x"],"error":"invalid","fn":"PortParseHexString","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":485}}
+{"args":["%AppData%\\x"],"error":"invalid","fn":"PortCoerceToUint32","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":486}}
+{"args":["%AppData%\\x"],"error":"invalid","fn":"PortCoerceToUint64","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":487}}
+{"args":["%AppData%\\x"],"fn":"PortCoerceToBinary","ok":"2541707044617461255c78","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":488}}
+{"args":[0,"%AppData%\\x"],"fn":"PortRegistryRoundTrip","ok":[true,"%AppData%\\x",1],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":489}}
+{"args":[1,"%AppData%\\x"],"fn":"PortRegistryRoundTrip","ok":[true,"%AppData%\\x",1],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":490}}
+{"args":[2,"%AppData%\\x"],"fn":"PortRegistryRoundTrip","ok":[true,"%AppData%\\x",2],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":491}}
+{"args":[3,"%AppData%\\x"],"fn":"PortRegistryRoundTrip","ok":[true,"(hex) 2541707044617461255c78",3],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":492}}
+{"args":[4,"%AppData%\\x"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":493}}
+{"args":[7,"%AppData%\\x"],"fn":"PortRegistryRoundTrip","ok":[true,"%AppData%\\x\u0000",7],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":494}}
+{"args":[8,"%AppData%\\x"],"fn":"PortRegistryRoundTrip","ok":[true,"%AppData%\\x",1],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":495}}
+{"args":[11,"%AppData%\\x"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":496}}
+{"args":["a\u0000b"],"error":"invalid","fn":"PortParseHexString","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":497}}
+{"args":["a\u0000b"],"error":"invalid","fn":"PortCoerceToUint32","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":498}}
+{"args":["a\u0000b"],"error":"invalid","fn":"PortCoerceToUint64","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":499}}
+{"args":["a\u0000b"],"fn":"PortCoerceToBinary","ok":"610062","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":500}}
+{"args":[0,"a\u0000b"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":501}}
+{"args":[1,"a\u0000b"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":502}}
+{"args":[2,"a\u0000b"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":503}}
+{"args":[3,"a\u0000b"],"fn":"PortRegistryRoundTrip","ok":[true,"(hex) 610062",3],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":504}}
+{"args":[4,"a\u0000b"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":505}}
+{"args":[7,"a\u0000b"],"fn":"PortRegistryRoundTrip","ok":[true,"a\u0000b\u0000",7],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":506}}
+{"args":[8,"a\u0000b"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":507}}
+{"args":[11,"a\u0000b"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":508}}
+{"args":["a\u0000b\u0000"],"error":"invalid","fn":"PortParseHexString","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":509}}
+{"args":["a\u0000b\u0000"],"error":"invalid","fn":"PortCoerceToUint32","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":510}}
+{"args":["a\u0000b\u0000"],"error":"invalid","fn":"PortCoerceToUint64","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":511}}
+{"args":["a\u0000b\u0000"],"fn":"PortCoerceToBinary","ok":"61006200","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":512}}
+{"args":[0,"a\u0000b\u0000"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":513}}
+{"args":[1,"a\u0000b\u0000"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":514}}
+{"args":[2,"a\u0000b\u0000"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":515}}
+{"args":[3,"a\u0000b\u0000"],"fn":"PortRegistryRoundTrip","ok":[true,"(hex) 61006200",3],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":516}}
+{"args":[4,"a\u0000b\u0000"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":517}}
+{"args":[8,"a\u0000b\u0000"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":518}}
+{"args":[11,"a\u0000b\u0000"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":519}}
+{"args":["a\u0000\u0000b\u0000"],"error":"invalid","fn":"PortParseHexString","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":520}}
+{"args":["a\u0000\u0000b\u0000"],"error":"invalid","fn":"PortCoerceToUint32","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":521}}
+{"args":["a\u0000\u0000b\u0000"],"error":"invalid","fn":"PortCoerceToUint64","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":522}}
+{"args":["a\u0000\u0000b\u0000"],"fn":"PortCoerceToBinary","ok":"6100006200","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":523}}
+{"args":[0,"a\u0000\u0000b\u0000"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":524}}
+{"args":[1,"a\u0000\u0000b\u0000"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":525}}
+{"args":[2,"a\u0000\u0000b\u0000"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":526}}
+{"args":[3,"a\u0000\u0000b\u0000"],"fn":"PortRegistryRoundTrip","ok":[true,"(hex) 6100006200",3],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":527}}
+{"args":[4,"a\u0000\u0000b\u0000"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":528}}
+{"args":[8,"a\u0000\u0000b\u0000"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":529}}
+{"args":[11,"a\u0000\u0000b\u0000"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":530}}
+{"args":["\u0000"],"error":"invalid","fn":"PortParseHexString","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":531}}
+{"args":["\u0000"],"error":"invalid","fn":"PortCoerceToUint32","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":532}}
+{"args":["\u0000"],"error":"invalid","fn":"PortCoerceToUint64","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":533}}
+{"args":["\u0000"],"fn":"PortCoerceToBinary","ok":"00","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":534}}
+{"args":[0,"\u0000"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":535}}
+{"args":[1,"\u0000"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":536}}
+{"args":[2,"\u0000"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":537}}
+{"args":[3,"\u0000"],"fn":"PortRegistryRoundTrip","ok":[true,"(hex) 00",3],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":538}}
+{"args":[4,"\u0000"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":539}}
+{"args":[8,"\u0000"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":540}}
+{"args":[11,"\u0000"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":541}}
+{"args":["(hex"],"error":"invalid","fn":"PortParseHexString","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":542}}
+{"args":["(hex"],"error":"invalid","fn":"PortCoerceToUint32","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":543}}
+{"args":["(hex"],"error":"invalid","fn":"PortCoerceToUint64","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":544}}
+{"args":["(hex"],"fn":"PortCoerceToBinary","ok":"28686578","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":545}}
+{"args":[0,"(hex"],"fn":"PortRegistryRoundTrip","ok":[true,"(hex",1],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":546}}
+{"args":[1,"(hex"],"fn":"PortRegistryRoundTrip","ok":[true,"(hex",1],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":547}}
+{"args":[2,"(hex"],"fn":"PortRegistryRoundTrip","ok":[true,"(hex",2],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":548}}
+{"args":[3,"(hex"],"fn":"PortRegistryRoundTrip","ok":[true,"(hex) 28686578",3],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":549}}
+{"args":[4,"(hex"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":550}}
+{"args":[7,"(hex"],"fn":"PortRegistryRoundTrip","ok":[true,"(hex\u0000",7],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":551}}
+{"args":[8,"(hex"],"fn":"PortRegistryRoundTrip","ok":[true,"(hex",1],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":552}}
+{"args":[11,"(hex"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":553}}
+{"args":["(ｈｅｘ) 01"],"error":"invalid","fn":"PortParseHexString","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":554}}
+{"args":["(ｈｅｘ) 01"],"error":"invalid","fn":"PortCoerceToUint32","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":555}}
+{"args":["(ｈｅｘ) 01"],"error":"invalid","fn":"PortCoerceToUint64","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":556}}
+{"args":["(ｈｅｘ) 01"],"fn":"PortCoerceToBinary","ok":"28efbd88efbd85efbd9829203031","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":557}}
+{"args":[0,"(ｈｅｘ) 01"],"fn":"PortRegistryRoundTrip","ok":[true,"(ｈｅｘ) 01",1],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":558}}
+{"args":[1,"(ｈｅｘ) 01"],"fn":"PortRegistryRoundTrip","ok":[true,"(ｈｅｘ) 01",1],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":559}}
+{"args":[2,"(ｈｅｘ) 01"],"fn":"PortRegistryRoundTrip","ok":[true,"(ｈｅｘ) 01",2],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":560}}
+{"args":[3,"(ｈｅｘ) 01"],"fn":"PortRegistryRoundTrip","ok":[true,"(hex) 28efbd88efbd85efbd9829203031",3],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":561}}
+{"args":[4,"(ｈｅｘ) 01"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":562}}
+{"args":[7,"(ｈｅｘ) 01"],"fn":"PortRegistryRoundTrip","ok":[true,"(ｈｅｘ) 01\u0000",7],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":563}}
+{"args":[8,"(ｈｅｘ) 01"],"fn":"PortRegistryRoundTrip","ok":[true,"(ｈｅｘ) 01",1],"post":true,"from":{"source":"inputs","file":"registry.jsonl","line":564}}
+{"args":[11,"(ｈｅｘ) 01"],"error":"invalid","fn":"PortRegistryRoundTrip","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":565}}
+{"args":[1,""],"fn":"PortFormatRegistryValue","ok":"","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":566}}
+{"args":[1,"player one"],"fn":"PortFormatRegistryValue","ok":"player one","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":567}}
+{"args":[1,"Ä\u0000b"],"fn":"PortFormatRegistryValue","ok":"Ä\u0000b","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":568}}
+{"args":[4,"0"],"fn":"PortFormatRegistryValue","ok":"0","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":569}}
+{"args":[4,"4294967295"],"fn":"PortFormatRegistryValue","ok":"4294967295","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":570}}
+{"args":[11,"18446744073709551615"],"fn":"PortFormatRegistryValue","ok":"18446744073709551615","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":571}}
+{"args":[3,""],"fn":"PortFormatRegistryValue","ok":"","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":572}}
+{"args":[3,"00"],"fn":"PortFormatRegistryValue","ok":"(hex) 00","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":573}}
+{"args":[3,"deadbeef01"],"fn":"PortFormatRegistryValue","ok":"(hex) deadbeef01","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":574}}
+{"args":[""],"fn":"PortHexEncodeBinary","ok":"","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":575}}
+{"args":["00"],"fn":"PortHexEncodeBinary","ok":"(hex) 00","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":576}}
+{"args":["deadbeef01"],"fn":"PortHexEncodeBinary","ok":"(hex) deadbeef01","post":true,"from":{"source":"inputs","file":"registry.jsonl","line":577}}

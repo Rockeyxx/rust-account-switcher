@@ -11,7 +11,7 @@ Status: step 1 of the plan in the design, "Code for any system", has begun.
 | The window with made-up accounts, `--demo` | In work |
 | Interfaces: `error.rs`, `launcher.rs`, `os/mod.rs`, and the stand-in `os/fake.rs` | Done |
 | The switch, its note, and the saved data | In work |
-| The other base files of `core` | In work. `fsutil.rs` is done. `safe_delete.rs`, `registry.rs` and `lnk.rs` give the same results as TcNo |
+| The other base files of `core` | Done: `fsutil.rs`, `safe_delete.rs`, `registry.rs` and `lnk.rs` |
 | Steam | Open |
 | The 27 recipes | In work: reading them and the launchers' files. `recipe/catalog.rs` is done |
 | TcNo's functions for the import | Open |

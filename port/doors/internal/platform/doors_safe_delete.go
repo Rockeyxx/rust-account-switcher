@@ -51,3 +51,6 @@ func (f PortFiles) outError(err error) error {
 	}
 	return portError(f.Out(err.Error()))
 }
+
+//port:only-inputs
+func PortValidateDeleteTargetPath(path string) error { return ValidateDeleteTargetPath(path) }
