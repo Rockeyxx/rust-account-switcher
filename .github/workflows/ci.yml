@@ -63,11 +63,15 @@ jobs:
       # Runs the tests of core and measures them. Files in os/windows need real launchers.
       - run: cargo llvm-cov --package raswitcher-core --all-features --locked --ignore-filename-regex "os.windows" --fail-under-lines 85
       - run: cargo test --package raswitcher --all-features --locked
+      # Both programs come from one target folder, so the libraries are compiled once. The second build
+      # replaces the first program, so that one is copied before.
+      - run: cargo build --release --package raswitcher --locked --features demo
+      - shell: bash
+        run: mkdir target/demo && cp target/release/raswitcher.exe target/demo/
       - run: cargo build --release --package raswitcher --locked
       - name: raswitcher.exe needs no Visual C++ package
         shell: bash
         run: if grep -a -i -q vcruntime target/release/raswitcher.exe; then exit 1; fi
-      - run: cargo build --release --package raswitcher --locked --features demo --target-dir target/demo
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: raswitcher
@@ -76,5 +80,5 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: raswitcher-demo
-          path: target/demo/release/raswitcher.exe
+          path: target/demo/raswitcher.exe
           retention-days: 7
