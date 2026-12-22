@@ -213,6 +213,24 @@ mod tests {
     }
 
     #[test]
+    fn linux_errors_are_known_by_number() {
+        let causes = [2, 1, 13, 16, 26, 28, 122, 22].map(Cause::of_linux);
+        assert_eq!(
+            causes,
+            [
+                Cause::NotFound,
+                Cause::AccessDenied,
+                Cause::AccessDenied,
+                Cause::Locked,
+                Cause::Locked,
+                Cause::DiskFull,
+                Cause::DiskFull,
+                Cause::Other,
+            ]
+        );
+    }
+
+    #[test]
     fn a_real_error_of_the_system_has_a_cause_and_a_number() {
         let error = std::fs::read("/no such folder/file")
             .map_err(Error::system(|| "read the file"))

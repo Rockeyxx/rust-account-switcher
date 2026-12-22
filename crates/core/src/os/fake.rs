@@ -802,6 +802,7 @@ impl Clock for Fake {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::error::Cause;
 
     const SECOND: Duration = Duration::from_secs(1);
 
@@ -1033,5 +1034,74 @@ mod tests {
         assert_eq!(fake.variable("SystemRoot"), None);
         fake.set_variable("SystemRoot", r"C:\Windows");
         assert_eq!(fake.variable("systemroot").as_deref(), Some(r"C:\Windows"));
+    }
+
+    #[test]
+    fn a_service_stops_and_starts_only_if_it_exists() {
+        let fake = Fake::new("/unused");
+        fake.set_service("GamingServices", ServiceState::Running);
+        fake.stop_service("gamingservices").unwrap();
+        assert_eq!(
+            fake.service("GamingServices").unwrap(),
+            ServiceState::Stopped
+        );
+        fake.start_service("GamingServices").unwrap();
+        assert_eq!(
+            fake.service("GamingServices").unwrap(),
+            ServiceState::Running
+        );
+
+        assert_eq!(fake.service("Other").unwrap(), ServiceState::Missing);
+        for refused in [fake.stop_service("Other"), fake.start_service("Other")] {
+            assert_eq!(refused.unwrap_err().cause(), Some(Cause::NotFound));
+        }
+    }
+
+    #[test]
+    fn an_opened_store_app_belongs_to_its_package() {
+        let fake = Fake::new("/unused");
+        assert!(fake.open_package("Example_1").is_err());
+        fake.install_package("Example_1", "/packages/example");
+        fake.open_package("Example_1").unwrap();
+        let id = fake.programs().unwrap()[0].id;
+        assert_eq!(fake.package_of(id).as_deref(), Some("Example_1"));
+        assert_eq!(
+            fake.program_file(id),
+            Some(Path::new("/packages/example").join("app.exe"))
+        );
+    }
+
+    #[test]
+    fn only_one_copy_of_the_app_holds_the_job_lock() {
+        let fake = Fake::new("/unused");
+        assert!(fake.begin_job().unwrap().is_some());
+        fake.set_job_elsewhere(true);
+        assert!(fake.begin_job().unwrap().is_none());
+    }
+
+    #[test]
+    fn an_account_without_administrator_rights_cannot_get_them() {
+        let fake = Fake::new("/unused");
+        fake.restart_as_administrator(&[]).unwrap();
+        fake.set_rights(false, false);
+        assert!(matches!(
+            fake.restart_as_administrator(&[]),
+            Err(Error::Problem(Problem::NotAnAdministrator))
+        ));
+    }
+
+    #[test]
+    fn a_deleted_registry_key_takes_only_its_own_keys_with_it() {
+        let fake = Fake::new("/unused");
+        let key = |path: &str| Key::new(Hive::CurrentUser, path);
+        let value = Value::Dword(1);
+        for path in [r"Software\Game", r"Software\Game\Login", r"Software\Game2"] {
+            fake.set_value(&key(path), "a", &value).unwrap();
+        }
+        fake.delete_key(&key(r"software\game")).unwrap();
+        assert_eq!(
+            fake.registry(),
+            [(key(r"Software\Game2"), "a".to_string(), value)]
+        );
     }
 }
