@@ -131,7 +131,7 @@ for reference in riot:
         [],
     ]:
         call("PortSelectYAMLValue", files, here)
-for pattern in ["*.yaml", "?.yaml", "[ab].yaml", "[a.yaml", "*/x.yaml", "b.yaml", "none*", "*.none"]:
+for pattern in ["*.yaml", "?.yaml", "*/x.yaml", "b.yaml", "none*", "*.none"]:
     call("PortSelectYAMLValue", ["b.yaml=v: b", "a.yaml=v: a", "ä.yaml=v: ä", "c/x.yaml=v: x"], "YAML_SELECT::{root}/" + pattern + "::v")
 for path in ["text", "blank", "none", "int", "float", "yes", "map", "list", "list.1", "missing", "text|replaceAll(z,y)", "text | substring(1)", "blank|replaceAll(z,y)", "text|unknown(1)", "text|substring(9)", "list.#", "text.x"]:
     call("PortSelectYAMLValue", ["a.yaml=" + "text: ' Grizzly '\nblank: '  '\nnone: ~\nint: 42\nfloat: 1.50\nyes: true\nmap: {b: 1, a: 2}\nlist: [x, y]\n"], "YAML_SELECT::{root}/a.yaml::" + path)

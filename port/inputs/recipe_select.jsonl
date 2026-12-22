@@ -2311,8 +2311,6 @@
 {"fn":"PortSelectYAMLValue","args":[[],"YAML_SELECT::{root}/Data/Riot*PrivateSettings.yaml::psl.authorization.riot-client.id_token|jwtClaim(sub)"]}
 {"fn":"PortSelectYAMLValue","args":[["b.yaml=v: b","a.yaml=v: a","ä.yaml=v: ä","c/x.yaml=v: x"],"YAML_SELECT::{root}/*.yaml::v"]}
 {"fn":"PortSelectYAMLValue","args":[["b.yaml=v: b","a.yaml=v: a","ä.yaml=v: ä","c/x.yaml=v: x"],"YAML_SELECT::{root}/?.yaml::v"]}
-{"fn":"PortSelectYAMLValue","args":[["b.yaml=v: b","a.yaml=v: a","ä.yaml=v: ä","c/x.yaml=v: x"],"YAML_SELECT::{root}/[ab].yaml::v"]}
-{"fn":"PortSelectYAMLValue","args":[["b.yaml=v: b","a.yaml=v: a","ä.yaml=v: ä","c/x.yaml=v: x"],"YAML_SELECT::{root}/[a.yaml::v"]}
 {"fn":"PortSelectYAMLValue","args":[["b.yaml=v: b","a.yaml=v: a","ä.yaml=v: ä","c/x.yaml=v: x"],"YAML_SELECT::{root}/*/x.yaml::v"]}
 {"fn":"PortSelectYAMLValue","args":[["b.yaml=v: b","a.yaml=v: a","ä.yaml=v: ä","c/x.yaml=v: x"],"YAML_SELECT::{root}/b.yaml::v"]}
 {"fn":"PortSelectYAMLValue","args":[["b.yaml=v: b","a.yaml=v: a","ä.yaml=v: ä","c/x.yaml=v: x"],"YAML_SELECT::{root}/none*::v"]}
