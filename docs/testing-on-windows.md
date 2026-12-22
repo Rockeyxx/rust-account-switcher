@@ -36,7 +36,7 @@ The full text of the numbered checks is in the Verification Plan of [the design]
 
 - Windows 11, and Windows 10 version 22H2 in a virtual machine for checks 5 and 9.
 - The launchers under test, with two accounts each.
-- No build tools. Every pull request has the finished programs: open its page, then Checks, CI and Summary. `raswitcher` is the normal app and `raswitcher-demo` the one with made-up accounts. GitHub deletes them after 7 days. Both programs are called `raswitcher.exe`, and the demo has to be started with `--demo`.
+- No build tools. GitHub builds the finished programs when somebody starts the workflow Programs: `gh workflow run programs.yml --ref <branch>`, or on the page Actions. They are on the summary page of that run. `raswitcher` is the normal app and `raswitcher-demo` the one with made-up accounts. GitHub deletes them after 7 days. Both programs are called `raswitcher.exe`, and the demo has to be started with `--demo`.
 
 ## Rules
 

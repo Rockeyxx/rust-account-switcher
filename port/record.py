@@ -114,7 +114,9 @@ def record(work, unit, package):
     folder = work / inside
     if folder.exists():
         shutil.rmtree(folder)
-    shutil.copytree(CUT, folder / "tcno")
+    folder.mkdir(parents=True)
+    # On Btrfs and XFS both copies share their data, so this writes almost nothing to the disk.
+    subprocess.run(["cp", "-r", "--reflink=auto", CUT, folder / "tcno"], check=True)
     file = PORT / f"inputs/{unit}.jsonl"
     inputs = json_lines(file) if file.exists() else []
     # An empty line for the inputs of other packages, so that the line numbers stay right.

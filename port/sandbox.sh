@@ -18,6 +18,9 @@
 # RASWITCHER_WORK names the work folder. Without it, port/work-folder.sh does.
 #
 # The first run in a work folder sets up Wine there, which takes about 30 seconds.
+# After that, what a program changes in Wine's own folders stays in RAM and is gone at the end. Wine
+# would otherwise write 4 MB of settings to the disk for each program. RASWITCHER_KEEP_WINE=1 keeps
+# the changes, for example to install a Windows tool there.
 # Needs: bubblewrap, wine, go. Uses rust-anything, Cargo's downloads and rustup if they are there.
 set -euo pipefail
 
@@ -105,4 +108,7 @@ if [ ! -e "$work/wine/ready" ]; then
   ) 8>"$work/wine.lock"
 fi
 
-inside "${target[@]}" --chdir "$start_in" "$@"
+layer=()
+[ -n "${RASWITCHER_KEEP_WINE:-}" ] || layer=(--overlay-src "$work/wine" --tmp-overlay /work/wine)
+
+inside "${layer[@]}" "${target[@]}" --chdir "$start_in" "$@"
