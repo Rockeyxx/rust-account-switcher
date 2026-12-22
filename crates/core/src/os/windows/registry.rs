@@ -113,6 +113,10 @@ impl Open {
                 continue;
             }
             let found = unless_missing(result, "RegQueryValue")?;
+            if found.is_some() && was_changed(kind.0, size, data.len()) {
+                data = vec![0; size as usize];
+                continue;
+            }
             data.truncate(size as usize);
             return Ok(found.map(|()| decode(kind.0, data)));
         }
@@ -144,6 +148,10 @@ impl Open {
                 ERROR_MORE_DATA => data = vec![0; larger(data.len(), size)],
                 result => {
                     check(result, "RegEnumValue")?;
+                    if was_changed(kind, size, data.len()) {
+                        data = vec![0; size as usize];
+                        continue;
+                    }
                     let value = decode(kind, data[..size as usize].to_vec());
                     values.push((text(&name[..length as usize])?, value));
                 }
@@ -176,6 +184,12 @@ impl Open {
             keys.push(text(&name[..length as usize])?);
         }
     }
+}
+
+/// Windows writes a zero behind each text if the buffer has room for it. If the text has an odd number
+/// of bytes, that zero replaces its last byte. A buffer without room gets the real bytes.
+fn was_changed(kind: u32, size: u32, room: usize) -> bool {
+    [TEXT, EXPAND_TEXT, TEXTS].contains(&kind) && size % 2 == 1 && room > size as usize
 }
 
 /// The value can grow between two calls, so the size that Windows names may be too small again.
@@ -268,10 +282,14 @@ impl Registry for Windows {
 
     fn set_value(&self, key: &Key, name: &str, value: &Value) -> Result<()> {
         let name = Wide::new(name)?;
-        let (kind, data) = encode(value);
+        let (kind, mut data) = encode(value);
         let key = create(key)?;
+        // Windows looks behind a text that does not end with a zero, and also saves a zero that it
+        // finds there. So there is none.
+        let size = data.len();
+        data.extend([0xff; 4]);
         // The address of an empty list means nothing, and Wine does not take it.
-        let data = (!data.is_empty()).then_some(data.as_slice());
+        let data = (size > 0).then_some(&data[..size]);
         // SAFETY: the name and the data live until after the call.
         let result = unsafe { RegSetValueExW(key.0, name.ptr(), None, REG_VALUE_TYPE(kind), data) };
         check(result, "RegSetValue")

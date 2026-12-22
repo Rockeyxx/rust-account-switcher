@@ -12,8 +12,8 @@ use std::net::TcpListener;
 use std::os::windows::fs::OpenOptionsExt;
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
-use std::sync::Arc;
 use std::sync::atomic::{AtomicU32, Ordering};
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use raswitcher_core::error::{Cause, Error};
@@ -130,7 +130,14 @@ fn dummy_launcher() -> PathBuf {
     let next_to_it = tests.ancestors().nth(3).and_then(|all| all.read_dir().ok());
     let next_to_it = next_to_it.into_iter().flatten().flatten();
     let next_to_it = next_to_it.map(|folder| folder.path().join("out"));
-    let examples = tests.ancestors().map(|folder| folder.join("examples"));
+    // The measurement of the coverage has a build folder of its own inside the normal one, and does
+    // not build the examples.
+    let examples = tests.ancestors().flat_map(|folder| {
+        [
+            folder.join("examples"),
+            folder.join("debug").join("examples"),
+        ]
+    });
     let copies = next_to_it
         .chain(examples)
         .map(|folder| folder.join("dummy_launcher.exe"));
@@ -389,8 +396,12 @@ fn closing_a_launcher_that_does_not_run_is_no_error() {
     }
 }
 
+/// For the tests that need or end programs with the name of the test program.
+static OWN_NAME: Mutex<()> = Mutex::new(());
+
 #[test]
 fn the_app_itself_is_never_ended() {
+    let _guard = OWN_NAME.lock().unwrap_or_else(|e| e.into_inner());
     let mut stage = Stage::new();
     let program = stage.program();
     let own = std::env::current_exe().unwrap();
@@ -403,6 +414,7 @@ fn the_app_itself_is_never_ended() {
 
 #[test]
 fn the_new_copy_waits_for_the_old_one() {
+    let _guard = OWN_NAME.lock().unwrap_or_else(|e| e.into_inner());
     let mut stage = Stage::new();
     let program = stage.program();
     // To the app, a program with another name is a new one that got the ID of the old copy.
@@ -505,11 +517,15 @@ fn every_registry_value_comes_back_as_it_was() {
         ("none", other(0, &[1, 2])),
         ("own type", other(0xffff_0011, &[1, 2, 3])),
     ];
-    for (name, value) in &values {
-        Windows.set_value(&key.0, name, value).unwrap();
-        let back = Windows.value(&key.0, name).unwrap();
-        assert_eq!(back.as_ref(), Some(value), "{name}");
-    }
+    let changed: Vec<_> = values
+        .iter()
+        .filter_map(|(name, value)| {
+            Windows.set_value(&key.0, name, value).unwrap();
+            let back = Windows.value(&key.0, name).unwrap();
+            (back.as_ref() != Some(value)).then_some((name, back))
+        })
+        .collect();
+    assert!(changed.is_empty(), "{changed:?}");
     let mut all = Windows.values(&key.0).unwrap().unwrap();
     let mut expected: Vec<_> = values.map(|(name, value)| (name.to_string(), value)).into();
     all.sort_by(|a, b| a.0.cmp(&b.0));
@@ -723,7 +739,15 @@ fn a_credential_comes_back_as_it_was() {
     for secret in [&b"\0\xff secret"[..], &[], &[7; 2560]] {
         let written = test.with(&test.0, secret);
         Windows.write_credential(&written).unwrap();
-        assert_same(&test.all(), &[written]);
+        let mut all = test.all();
+        // Windows also finds it under the older form of its name, and Wine does not.
+        if let Some(older) = all.get_mut(1) {
+            assert_eq!(older.target, format!("LegacyGeneric:target={}", test.0));
+            older.target.clone_from(&test.0);
+            assert_same(&all, &[written.clone(), written]);
+        } else {
+            assert_same(&all, &[written]);
+        }
     }
     test.delete();
     assert_same(&test.all(), &[]);

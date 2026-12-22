@@ -65,6 +65,8 @@ jobs:
       # temporary folder is, that takes six times as long as on the drive of the runner.
       - shell: bash
         run: printf 'TMP=%s\nTEMP=%s\n' "$RUNNER_TEMP" "$RUNNER_TEMP" >> "$GITHUB_ENV"
+      # The tests of the Windows layer start this program, and the measurement does not build examples.
+      - run: cargo build --package raswitcher-core --example dummy_launcher --all-features --locked
       # Runs the tests of core and measures them. Files in os/windows need real launchers.
       - run: cargo llvm-cov --package raswitcher-core --all-features --locked --ignore-filename-regex "os.windows" --fail-under-lines 85
       - run: cargo test --package raswitcher --all-features --locked

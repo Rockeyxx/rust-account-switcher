@@ -16,6 +16,8 @@
 //!
 //! Only here and in `os/windows` is `unsafe` allowed, because the standard library has no windows.
 #![allow(unsafe_code)]
+// Otherwise Windows gives it a console, whose window would count as one of the launcher.
+#![windows_subsystem = "windows"]
 
 #[cfg(windows)]
 fn main() {
@@ -37,10 +39,11 @@ mod launcher {
     use raswitcher_core::os::windows::Windows;
     use raswitcher_core::os::{Hive, Key, Registry, Session, Value};
     use windows::Win32::Foundation::HWND;
+    use windows::Win32::UI::Input::KeyboardAndMouse::VK_F4;
     use windows::Win32::UI::WindowsAndMessaging::{
         CreateWindowExW, DispatchMessageW, MSG, PM_REMOVE, PeekMessageW, SC_CLOSE,
         SW_SHOWMINNOACTIVE, SW_SHOWNORMAL, SetWindowTextW, ShowWindow, WINDOW_EX_STYLE, WM_CLOSE,
-        WM_SYSCOMMAND, WS_OVERLAPPEDWINDOW,
+        WM_SYSCOMMAND, WM_SYSKEYDOWN, WS_OVERLAPPEDWINDOW,
     };
     use windows::core::{HSTRING, w};
 
@@ -263,7 +266,9 @@ mod launcher {
         // SAFETY: the function writes one message, which is passed on as it is.
         while unsafe { PeekMessageW(&mut message, None, 0, 0, PM_REMOVE) }.as_bool() {
             let menu = message.message == WM_SYSCOMMAND && message.wParam.0 == SC_CLOSE as usize;
-            if menu || message.message == WM_CLOSE {
+            // The window itself would answer Alt+F4, and this program would not notice.
+            let keys = message.message == WM_SYSKEYDOWN && message.wParam.0 == usize::from(VK_F4.0);
+            if menu || keys || message.message == WM_CLOSE {
                 asked = true;
             } else {
                 // SAFETY: as above.
