@@ -122,6 +122,7 @@ impl Jobs {
 
     /// Does one job from start to end. If an earlier job was interrupted, its account is put back
     /// first, and the new job stops with `Interrupted` if this needs a question.
+    /// `PutBack` alone stops with `AlreadySignedIn` if there is nothing to put back.
     pub fn run(
         &self,
         launchers: &mut [Box<dyn Launcher>],
@@ -328,8 +329,13 @@ impl Launchers<'_> {
             previous,
             again: Again::PutBack,
         })?;
-        let done = switch::put_back(work, note)?;
-        Ok((*task == Task::PutBack).then_some(done))
+        match switch::put_back(work, note) {
+            Err(Stopped {
+                error: Error::Problem(Problem::AlreadySignedIn),
+                ..
+            }) if *task != Task::PutBack => Ok(None),
+            done => Ok((*task == Task::PutBack).then_some(done?)),
+        }
     }
 
     /// Nobody knows any more which account has to come back, so the user has to sign in by hand.

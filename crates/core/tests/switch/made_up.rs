@@ -24,13 +24,13 @@ use raswitcher_core::os::{
     Clock, Close, CloseMethod, Folder, Folders, Hive, Key, Owner, Programs, Registry, Start, Value,
     running,
 };
-use raswitcher_core::vault::{Vault, random_name};
+use raswitcher_core::vault::{Vault, WorkFolder, random_name};
 use time::OffsetDateTime;
 
 pub const KEY: &str = "Riot Games";
 pub const PROGRAM: &str = "launcher.exe";
-/// The files of the login, in the order in which they are written.
-const FILES: [&str; 2] = ["login.dat", "settings.ini"];
+/// The files of the login. `login.dat` names the account.
+const FILES: [&str; 2] = ["settings.ini", "login.dat"];
 /// The app's own ID file, for the launchers without a readable ID.
 const ID_FILE: &str = "id.txt";
 const NEEDED: u64 = 1000;
@@ -47,6 +47,8 @@ pub struct Style {
     pub closes_before_save: bool,
     /// The user signs in without "Remember me".
     pub not_remembered: bool,
+    /// `write` cannot write the name of the account last.
+    pub names_halves: bool,
 }
 
 /// What a test does at a moment of the job. An error makes the launcher's function fail there.
@@ -161,7 +163,7 @@ impl Scene {
         self.pc.folder(Folder::Local).unwrap().join("RASwitcher")
     }
 
-    fn launcher(&self) -> PathBuf {
+    pub fn launcher(&self) -> PathBuf {
         self.pc
             .folder(Folder::ProgramFiles)
             .unwrap()
@@ -380,6 +382,17 @@ impl MadeUp {
         self.scene.data().join(name)
     }
 
+    /// Replaces a file with the one of this login, or deletes it if the login has none.
+    fn write_file(&self, login: Option<&WorkFolder>, name: &str) -> Result<()> {
+        let to = self.file(name);
+        fsutil::remove(&to)?;
+        let from = login.map(|folder| folder.path().join(name));
+        if let Some(from) = from.filter(|from| from.is_file()) {
+            fsutil::copy_file(&from, &to)?;
+        }
+        self.scene.moment(&format!("write after {name}"))
+    }
+
     /// The ID of the login that is there, if it is complete.
     fn known(&self) -> Option<Known> {
         let id = if self.scene.style.like_xbox {
@@ -457,6 +470,10 @@ impl Launcher for MadeUp {
 
     fn closes_before_save(&self) -> bool {
         self.scene.style.closes_before_save
+    }
+
+    fn can_name_half_a_login(&self) -> bool {
+        self.scene.style.names_halves
     }
 
     fn check(&mut self, target: Option<&Account>, _job: &Job<'_>) -> Result<()> {
@@ -546,16 +563,16 @@ impl Launcher for MadeUp {
             Some(target) => Some(self.vault.open(KEY, &target.file)?),
             None => None,
         };
-        // The name of the account goes first and comes back last.
-        fsutil::remove(&self.file(ID_FILE))?;
-        for name in FILES.into_iter().chain([ID_FILE]) {
-            let to = self.file(name);
-            fsutil::remove(&to)?;
-            let from = login.as_ref().map(|folder| folder.path().join(name));
-            if let Some(from) = from.filter(|from| from.is_file()) {
-                fsutil::copy_file(&from, &to)?;
-            }
-            self.scene.moment(&format!("write after {name}"))?;
+        // The file with the name of the account goes first and comes back last, after the registry.
+        let own_ids = self.scene.style.own_ids;
+        let (files, name): (&[_], _) = if own_ids {
+            (&FILES, ID_FILE)
+        } else {
+            (&FILES[..1], FILES[1])
+        };
+        fsutil::remove(&self.file(name))?;
+        for file in files {
+            self.write_file(login.as_ref(), file)?;
         }
         match &login {
             Some(folder) => {
@@ -564,6 +581,8 @@ impl Launcher for MadeUp {
             }
             None => registry.delete_value(&user_key(), "User")?,
         }
+        self.scene.moment("write after registry")?;
+        self.write_file(login.as_ref(), name)?;
         self.scene.moment("written")
     }
 

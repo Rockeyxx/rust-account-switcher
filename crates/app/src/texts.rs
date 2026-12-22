@@ -422,6 +422,16 @@ pub fn problem(problem: &Problem, names: Names) -> Question {
                 )
             }
         }
+        P::AlreadySignedIn => tell(
+            Sign::Warning,
+            format!(
+                "You are already signed in as {}",
+                names.active.unwrap_or("this account")
+            ),
+            format!(
+                "Nothing was changed. Always switch here, not in {steam}, so that {APP_NAME} can save the login first."
+            ),
+        ),
         P::OpenForOtherUser => tell(
             Sign::Warning,
             format!("{steam} is open in another Windows account"),
