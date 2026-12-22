@@ -1,8 +1,8 @@
 use raswitcher_core::error::Error;
+use raswitcher_core::fsutil::has_pattern;
 use raswitcher_core::paths::{self, Context};
 use raswitcher_core::safe_delete::{
-    check, fixed_part, has_pattern, has_placeholder, is_in, is_root, matches, placeholder_folders,
-    resolve,
+    check, fixed_part, has_placeholder, is_in, is_root, matches, placeholder_folders, resolve,
 };
 use serde_json::{Value, json};
 

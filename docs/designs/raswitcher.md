@@ -614,6 +614,7 @@ Intended differences to Go. First the direct port is compared and must show none
 | --- | --- |
 | `error.rs` | Windows' errors are recognized by their number, such as 5, 32, 33 and 740. TcNo looks for English words, which are missing on a Windows in another language |
 | `fsutil.rs` | A restored file goes into a temporary file first, gets its old time back and then replaces the live file. Links are not followed. TcNo writes into the live file, and the file gets the current time |
+| `fsutil.rs`, `safe_delete.rs` | Only `*` and `?` make a pattern, as the owner decided. `[` and `]` are normal characters, so a launcher in a folder such as `D:\[Games]` works. In TcNo, `[Games]` stands for one of these letters. No recipe has a `[` in a path |
 | `paths.rs` | The Documents folder is the one that Windows names, so it is found when OneDrive has moved it |
 | `recipe/save.rs`, `recipe/clear.rs`, `recipe/restore.rs` | A file or registry value that exists but cannot be copied, deleted or written fails the step. TcNo often only logs this. Files are handled in a fixed order |
 | `recipe/save.rs` | Two accounts of a launcher may have the same name |

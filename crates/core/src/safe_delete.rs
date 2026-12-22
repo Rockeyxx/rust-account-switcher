@@ -4,7 +4,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use crate::error::{Error, Result};
-use crate::fsutil;
+use crate::fsutil::{self, WILDCARDS, has_pattern};
 use crate::os::{Folder, Folders};
 use crate::paths::{self, Context, folder_placeholders};
 
@@ -184,11 +184,6 @@ fn unsafe_path(why: &str, raw: &str) -> Error {
     Error::unexpected(format!("unsafe cache path {why}: {raw}"))
 }
 
-/// Paths to delete have no `[a-z]`, unlike other patterns.
-pub fn has_pattern(path: &str) -> bool {
-    path.contains(['*', '?'])
-}
-
 /// Whether there can be a placeholder that was not filled in. A single `%` is fine.
 pub fn has_placeholder(path: &str) -> bool {
     path.matches('%').nth(1).is_some()
@@ -196,7 +191,7 @@ pub fn has_placeholder(path: &str) -> bool {
 
 /// The folder in front of a pattern, or the whole path without one.
 pub fn fixed_part(path: &str) -> &str {
-    let Some(pattern) = path.find(['*', '?']) else {
+    let Some(pattern) = path.find(WILDCARDS) else {
         return path;
     };
     match path[..pattern].rfind(['\\', '/']) {
@@ -492,7 +487,48 @@ mod tests {
         assert_eq!(found("%AppData%/Example/*/index").len(), 1);
         assert_eq!(found("%AppData%/Example/missing*").len(), 0);
         assert_eq!(found("%AppData%/Example/missing").len(), 1);
-        assert!(matches(&pc.path("[*")).is_err());
+        // Only on Linux, `\` belongs to the character behind it, and here there is none.
+        assert_eq!(matches(&pc.path(r"*\")).is_err(), cfg!(not(windows)));
+    }
+
+    #[test]
+    fn square_brackets_are_no_pattern() {
+        let pc = Pc::new();
+        let launcher = pc.path("[Games]/Example");
+        // In Go, `[Games]` also stands for `G`.
+        for folder in ["[Games]/Example/logs", "G/Example/logs"] {
+            for name in ["log_1", "[7]_1", "7_1"] {
+                let folder = pc.path(folder);
+                fs::create_dir_all(&folder).unwrap();
+                fs::write(Path::new(&folder).join(name), "").unwrap();
+            }
+        }
+        let resolve = |raw, id| resolve(raw, &pc.system, &pc.context(&launcher, id));
+        let found = |raw, id| matches(&resolve(raw, id).unwrap().unwrap()).unwrap();
+        let file = |name: &str| PathBuf::from(pc.path(&format!("[Games]/Example/logs/{name}")));
+        assert_eq!(found("%Platform_Folder%/logs/log_*", ""), [file("log_1")]);
+        assert_eq!(
+            found("%Platform_Folder%/logs/%UniqueId%_*", "[7]"),
+            [file("[7]_1")]
+        );
+        assert_eq!(
+            found("%Platform_Folder%/logs/%UniqueId%_1", "[7]"),
+            [file("[7]_1")]
+        );
+
+        for id in ["[*]", "[?]", "*", "?"] {
+            assert!(
+                resolve("%Platform_Folder%/logs/%UniqueId%", id).is_err(),
+                "{id}"
+            );
+        }
+        for raw in [
+            "%Platform_Folder%",
+            "%Platform_Folder%/*",
+            "%Platform_Folder%/../*",
+        ] {
+            assert!(resolve(raw, "").is_err(), "{raw}");
+        }
     }
 
     /// Every file that a recipe deletes or replaces.

@@ -216,15 +216,19 @@ fn names_in(folder: &Path) -> io::Result<Vec<OsString>> {
 
 // Patterns
 
+/// What makes a path of a recipe stand for several files. `[` is not one of them, because folders can
+/// have it in their names.
+pub(crate) const WILDCARDS: [char; 2] = ['*', '?'];
+
 /// Whether a path of a recipe stands for several files.
 pub fn has_pattern(path: &str) -> bool {
-    path.contains(['*', '?', '['])
+    path.contains(WILDCARDS)
 }
 
 /// The folder that the files of a pattern are restored to.
 pub fn pattern_folder(path: &str) -> String {
     let path = path.trim();
-    let before = path.find(['*', '?', '[']).map_or(path, |at| &path[..at]);
+    let before = path.find(WILDCARDS).map_or(path, |at| &path[..at]);
     // Not `is_separator`: both count on Linux too, as in TcNo.
     if before.len() < path.len() && before.ends_with(['/', '\\']) {
         paths::clean(before)
@@ -245,11 +249,12 @@ pub fn saved_pattern_folder(account: &str, saved_as: &str) -> String {
     }
 }
 
-/// The files and folders that fit a pattern, in a fixed order. `*` stands for any text, `?` for one
-/// character and `[a-z]` for one of these. The case of letters counts.
+/// The files and folders that fit a pattern, in a fixed order. `*` stands for any text and `?`
+/// for one character. The case of letters counts. On Linux, `\` takes the meaning away from the
+/// character behind it, as in TcNo.
 ///
 /// Folders that cannot be read are left out, and so are folders that a pattern finds and that are
-/// only links. Fails if the pattern is not valid.
+/// only links. Fails if there is nothing behind such a `\`.
 pub fn find(pattern: &str) -> Result<Vec<PathBuf>> {
     let is_plain = |path: &str| {
         let path = &path[paths::volume_len(path)..];
@@ -288,35 +293,17 @@ enum Piece {
     Char(char),
     AnyChar,
     AnyText,
-    /// One character from these ranges, or with `not` one from none of them.
-    Range {
-        not: bool,
-        ranges: Vec<(char, char)>,
-    },
 }
 
 impl NamePattern {
     fn parse(pattern: &str) -> Option<Self> {
-        let mut chars = pattern.chars().peekable();
+        let mut chars = pattern.chars();
         let mut pieces = Vec::new();
         while let Some(c) = chars.next() {
             pieces.push(match c {
                 '*' => Piece::AnyText,
                 '?' => Piece::AnyChar,
                 '\\' if !WINDOWS => Piece::Char(chars.next()?),
-                '[' => {
-                    let not = chars.next_if_eq(&'^').is_some();
-                    let mut ranges = Vec::new();
-                    while ranges.is_empty() || chars.next_if_eq(&']').is_none() {
-                        let first = char_of_range(&mut chars)?;
-                        let last = match chars.next_if_eq(&'-') {
-                            Some(_) => char_of_range(&mut chars)?,
-                            None => first,
-                        };
-                        ranges.push((first, last));
-                    }
-                    Piece::Range { not, ranges }
-                }
                 c => Piece::Char(c),
             });
         }
@@ -325,14 +312,6 @@ impl NamePattern {
 
     fn fits(&self, name: &str) -> bool {
         fits(&self.0, &name.chars().collect::<Vec<_>>())
-    }
-}
-
-fn char_of_range(chars: &mut impl Iterator<Item = char>) -> Option<char> {
-    match chars.next()? {
-        '-' | ']' => None,
-        '\\' if !WINDOWS => chars.next(),
-        c => Some(c),
     }
 }
 
@@ -348,12 +327,6 @@ fn fits(pieces: &[Piece], name: &[char]) -> bool {
     };
     let fits_here = match piece {
         Piece::Char(wanted) => c == *wanted,
-        Piece::Range { not, ranges } => {
-            ranges
-                .iter()
-                .any(|(first, last)| (first..=last).contains(&&c))
-                != *not
-        }
         Piece::AnyChar | Piece::AnyText => true,
     };
     fits_here && fits(pieces, name)
@@ -497,6 +470,43 @@ mod tests {
         let pattern = path("live").join("*").join("data_*");
         let found = find(pattern.to_str().unwrap()).unwrap();
         assert_eq!(found, [path("live").join("real").join("data_1")]);
+    }
+
+    #[test]
+    fn square_brackets_are_normal_characters() {
+        assert!(!has_pattern(r"D:\[Games]\Steam"));
+        assert_eq!(
+            pattern_folder("/[Games]/Steam/*.vdf"),
+            paths::clean("/[Games]/Steam")
+        );
+
+        let folder = tempfile::tempdir().unwrap();
+        let path = |name: &str| {
+            let names = name.split('/');
+            names.fold(folder.path().to_owned(), |path, name| path.join(name))
+        };
+        // `G/a1` is what the first pattern finds in Go.
+        for name in [
+            "[Games]/a1",
+            "[Games]/[a",
+            "[Games]/b]",
+            "[Games]/c",
+            "G/a1",
+        ] {
+            write(&path(name), b"").unwrap();
+        }
+        for (pattern, expected) in [
+            ("[Games]/a*", vec!["[Games]/a1"]),
+            ("[Games]/[*", vec!["[Games]/[a"]),
+            ("[Games]/?]", vec!["[Games]/b]"]),
+            ("[Games]/[a-c]*", vec![]),
+            ("[*]/c", vec!["[Games]/c"]),
+            ("[Games]/[a", vec!["[Games]/[a"]),
+        ] {
+            let found = find(path(pattern).to_str().unwrap()).unwrap();
+            let expected: Vec<_> = expected.into_iter().map(path).collect();
+            assert_eq!(found, expected, "{pattern}");
+        }
     }
 
     #[test]
