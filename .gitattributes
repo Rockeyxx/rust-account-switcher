@@ -1,0 +1,6 @@
+* text=auto eol=lf
+
+# Tests compare these byte by byte.
+/crates/core/tests/cases/** -text
+/crates/core/tests/files/** -text
+/crates/core/data/Platforms.json -text

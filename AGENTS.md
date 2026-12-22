@@ -2,7 +2,17 @@
 
 RASwitcher switches accounts in game launchers. Version 1 is for Windows, and a Linux version comes after it. The app will be a Rust port of [TcNo Account Switcher](https://github.com/TCNOco/TcNo-Acc-Switcher) v4.0.10, with lasting Steam logins and account switching in the Xbox app and the Microsoft Store added.
 
-Status: the design is approved, and there is no product code yet. The next task is step 1 of the plan in the design.
+Status: step 1 of the plan in the design, "Code for any system", has begun.
+
+| Part of step 1 | State |
+| --- | --- |
+| Repository files and CI | Done |
+| Tools for the port, and `internal/paths` as the first unit | Next |
+| The window with made-up accounts, `--demo` | Next |
+| System layer interface and its stand-in, base files | Open |
+| Steam | Open |
+| The 27 recipes | Open |
+| TcNo's functions for the import | Open |
 
 - `docs/designs/raswitcher.md` is the design. Read it before you build anything. `docs/designs/mockup.html` shows the screens, and `docs/feasibility.md` holds the measurements.
 - `port/keep.txt` lists the functions of TcNo to port, and `port/stubs.txt` the ones that get a stand-in.
@@ -13,5 +23,20 @@ Status: the design is approved, and there is no product code yet. The next task 
 - The code will come from a GPL-3.0 project, so this project is GPL-3.0 as well. Keep TcNo's copyright notices. Do not reuse its name or logo.
 - `reference/tcno` is an ignored clone of TcNo at tag `v4.0.10`. Clone it if it is missing. Read it, and never edit or commit it.
 - Product and design decisions belong to the owner. Show options and let them choose.
+
+## Commands
+
+```bash
+cargo fmt --all --check
+cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
+cargo clippy --workspace --all-targets --all-features --locked --target x86_64-pc-windows-gnu -- -D warnings
+cargo test --workspace --all-features --locked
+cargo deny check
+```
+
+On a Linux PC with Wine, a Windows program may start through Wine by itself. So never run `cargo test` or `cargo run` for the Windows target outside a sandbox.
+
+- Versions of all libraries stand in the root `Cargo.toml`, and the design lists which ones to use. Add a library together with the first code that needs it, because Cargo warns about unused ones.
+- Pull requests are squashed. The title is a short conventional message, such as `feat(core): read the shortcuts of the start menu`.
 
 EGM artifact directory: .egm

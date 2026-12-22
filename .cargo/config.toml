@@ -1,0 +1,4 @@
+# Builds the C runtime into raswitcher.exe. Otherwise users would need a Visual C++ package from
+# Microsoft.
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]
