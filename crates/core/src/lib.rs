@@ -4,11 +4,13 @@
 pub mod accounts;
 pub mod dates;
 pub mod error;
+pub mod games;
 pub mod journal;
 pub mod launcher;
 pub mod log;
 pub mod os;
 pub mod paths;
+pub mod picture;
 
 /// The name that users see. The app's own folder has it too.
 pub const APP_NAME: &str = "RASwitcher";
