@@ -1,7 +1,7 @@
 use std::fs;
 
 use raswitcher_core::accounts::Account;
-use raswitcher_core::error::{Cause, Error, Result};
+use raswitcher_core::error::{Error, Problem, Result};
 use raswitcher_core::os::fake::Fake;
 use raswitcher_core::os::{Registry as _, Value as InRegistry};
 use raswitcher_core::steam::login_users::{LoginUsers, User, hide_chooser, is_steam_id, text};
@@ -85,8 +85,8 @@ fn read(steam: &TestFolder, name: &str) -> String {
 fn problem<T>(result: &Result<T>) -> String {
     match result {
         Ok(_) => String::new(),
-        Err(Error::Unexpected(_)) => "damaged".into(),
-        Err(error) => format!("{:?}", error.cause().unwrap()),
+        Err(Error::Problem(Problem::AccountListUnreadable)) => "damaged".into(),
+        Err(error) => format!("{error:?}"),
     }
 }
 
@@ -154,13 +154,10 @@ fn target(
 }
 
 fn preflight(files: &Value, saved: &Value, id: &Value) -> Option<&'static str> {
-    let list = match LoginUsers::read(&steam(files)?.path("")) {
-        Err(error) if error.cause() != Some(Cause::NotFound) => return Some(""),
-        list => list.ok(),
+    let Ok(list) = LoginUsers::read(&steam(files)?.path("")) else {
+        return Some("");
     };
-    let empty = LoginUsers::empty();
-    let list = list.as_ref().unwrap_or(&empty);
-    Some(match target(list, saved, id)? {
+    Some(match target(&list, saved, id)? {
         Ok(Some(account)) if list.login_name(&account).is_none() => "no login name",
         Ok(_) => "",
         Err(problem) => problem,
@@ -171,20 +168,16 @@ fn write(files: &Value, saved: &Value, id: &Value) -> Option<Value> {
     let steam = steam(files)?;
     let folder = steam.path("");
     let registry = Fake::new("/unused");
-    let list = match LoginUsers::read(&folder) {
-        Err(error) if error.cause() == Some(Cause::NotFound) => Ok(LoginUsers::empty()),
-        list => list,
-    };
+    let list = LoginUsers::read(&folder);
     let problem = match &list {
         Err(_) => problem(&list),
         Ok(list) => match target(list, saved, id)? {
             Err(unknown) => unknown.into(),
             Ok(account) => {
-                let new = list.select(account.as_ref()).unwrap();
+                let new = list.select(account.as_ref());
                 let login = account.as_ref().and_then(|a| list.login_name(a));
-                let result = new.write(&folder);
                 write_auto_login(&registry, login.unwrap_or_default()).unwrap();
-                problem(&result)
+                problem(&new.and_then(|new| new.write(&folder)))
             }
         },
     };
@@ -212,10 +205,7 @@ fn remove(files: &Value, id: &str) -> Option<Value> {
         Some(_) => list.without(id)?.write(&folder),
         None => Ok(()),
     });
-    let problem = match problem(&result) {
-        missing if missing == "NotFound" => String::new(),
-        problem => problem,
-    };
+    let problem = problem(&result);
     let rows = problem.is_empty().then(|| rows_in(&steam)).flatten();
     Some(json!([rows, read(&steam, "loginusers.vdf_last"), problem]))
 }

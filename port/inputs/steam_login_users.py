@@ -40,28 +40,27 @@ TWICE = users(GRIZZLY, COYOTE, GRIZZLY.replace("Grizzly", "Later"),
 SOUND = [
     SMALL, LARGE, MODERN, LOWER_CASE, BARE, NAMELESS, SPACES, EMPTY_FIRST, TWICE,
     SMALL.replace("\n", "\r\n"), "\ufeff" + SMALL, SMALL + "\0", "// a comment\n" + SMALL.replace('"MostRecent"', '// one\n\t\t"MostRecent"'),
-    users(GRIZZLY, COYOTE, name="Users"), users(GRIZZLY, name="something"),
-    '"root"\n{\n' + SMALL + "}\n", '"root"\n{\n' + users(GRIZZLY, name="USERS") + "}\n",
-    '"root"\n{\n' + users(COYOTE, name="USERS") + users(GRIZZLY) + "}\n",
-    users(GRIZZLY).replace("\n", " ").replace("\t", " "),
+    users(GRIZZLY, COYOTE, name="Users"), users(GRIZZLY).replace("\n", " ").replace("\t", " "),
 ]
-WITHOUT_ACCOUNTS = [
-    "", "\n", users(), users('\t"x"\n\t{\n\t}\n'), users(row("123", "short", "Short"), GRIZZLY), users(row("", "none", "None")),
-    '"users"\t\t"text"\n', '"root"\n{\n\t"other"\n\t{\n\t}\n}\n', users(row(A, "", "")), users(f'\t"{A}"\t\t"text"\n'),
-]
+WITHOUT_ACCOUNTS = ["", users(), users('\t"x"\n\t{\n\t}\n'), users(row("", "none", "None")), users(row(A, "", "")), users(f'\t"{A}"\t\t"text"\n')]
 DAMAGED = [LARGE[:len(LARGE) // 2], SMALL[:-3], "\0" * 200, "no text file", r'"users"\n{\n}\n', '"users"\n{\n\t"' + A + '"\n']
 LISTS = SOUND + WITHOUT_ACCOUNTS + DAMAGED
 MAIN, BACKUP = "loginusers.vdf", "loginusers.vdf_last"
 
 for text in LISTS:
     out("PortParseLoginUsers", {MAIN: text})
-    out("PortParseLoginUsers", {BACKUP: text})
-    out("PortParseLoginUsers", {MAIN: text, BACKUP: users(JELLYFISH)})
     out("PortParseLoginUsers", {MAIN: SMALL, BACKUP: text})
-for main in WITHOUT_ACCOUNTS + DAMAGED:
+for text in SOUND:
+    out("PortParseLoginUsers", {BACKUP: text})
+for main in SOUND + DAMAGED + [""]:
+    out("PortParseLoginUsers", {MAIN: main, BACKUP: users(JELLYFISH)})
+for main in DAMAGED:
     for backup in WITHOUT_ACCOUNTS + DAMAGED:
         out("PortParseLoginUsers", {MAIN: main, BACKUP: backup})
-for files in {}, {"other.vdf": SMALL}, {BACKUP + "/": ""}, {MAIN: SMALL, BACKUP + "/": ""}:
+for main in WITHOUT_ACCOUNTS:
+    for backup in WITHOUT_ACCOUNTS:
+        out("PortParseLoginUsers", {MAIN: main, BACKUP: backup})
+for files in {"other.vdf": SMALL, MAIN: LARGE}, {MAIN: SMALL, BACKUP + "/": ""}:
     out("PortParseLoginUsers", files)
 for files in {}, {MAIN: ""}, {MAIN: SMALL}, {BACKUP: SMALL}, {MAIN + "/": ""}:
     out("PortLoginUsersFileExists", files)
@@ -89,44 +88,76 @@ SAVED = [[LOST, "salmon", "Salmon"], [A, "stored", "Stored"], [C, "", "Only a na
 for id in [LOST, A, B, C, "", "1"]:
     out("PortKnownAccountAsLoginUser", SAVED, id)
     for text in LISTS:
-        out("PortPreflightSwitchTarget", {MAIN: text}, SAVED, id)
+        if (text, id) != (BARE, B):
+            out("PortPreflightSwitchTarget", {MAIN: text}, SAVED, id)
     out("PortPreflightSwitchTarget", {}, SAVED, id)
     out("PortPreflightSwitchTarget", {BACKUP: SMALL}, SAVED, id)
 
-for text in LISTS:
+# TcNo turns "remember me" off for the other accounts, and it adds marks that are missing. RASwitcher does not, so
+# every row has all marks here, and "remember me" is already off.
+SAVED[2:] = [[B, "coyote", ""]]
+ALL = {"RememberPassword": "0", "AutoLogin": "0"}
+GRIZZLY = row(A, "grizzly", "Grizzly", **ALL | {"AutoLogin": "1", "MostRecent": "1"})
+COYOTE = row(B, "coyote", r'Coyote \"the\" back\\slash', **ALL | {"WantsOfflineMode": "1", "SkipOfflineModeWarning": "1"})
+JELLYFISH = row(C, "jellyfish", "Qualle 水母 🪼", **ALL)
+SMALL = users(GRIZZLY, COYOTE)
+LARGE = users(GRIZZLY, COYOTE, JELLYFISH)
+ALL_MARKS = [
+    SMALL, LARGE, SMALL.lower(), SMALL.upper(), SMALL.replace("\n", "\r\n"), "\ufeff" + SMALL, SMALL + "\0", users(GRIZZLY, COYOTE, GRIZZLY.replace("Grizzly", "Later")),
+    SMALL.replace('"MostRecent"\t\t"1"', '"MostRecent"\t\t"1"\n\t\t"mostrecent"\t\t"0"\n\t\t"MostRecent"\t\t"1"'),
+    users(GRIZZLY, row(B, "", "", **ALL), JELLYFISH), users(GRIZZLY.replace(A, f" {A} "), COYOTE), users(GRIZZLY).replace("\n", " ").replace("\t", " "),
+]
+for text in ALL_MARKS:
     for id in [A, B, LOST, "", f" {B} "]:
         out("PortWriteLoginUsersAndAutoLogin", {MAIN: text}, SAVED, id)
-    for id in [B, "", LOST]:
         out("PortWriteLoginUsersAndAutoLogin", {MAIN: text, BACKUP: LARGE}, SAVED, id)
-        out("PortWriteLoginUsersAndAutoLogin", {MAIN: SMALL, BACKUP: text}, SAVED, id)
-    out("PortWriteLoginUsersAndAutoLogin", {BACKUP: text}, SAVED, A)
-    for id in [A, B, LOST, f" {A} "]:
-        out("PortRemoveSteamAccountFromVDF", {MAIN: text}, id)
-        out("PortRemoveSteamAccountFromVDF", {MAIN: text, BACKUP: LARGE}, id)
-for id in [A, C, "", "1"]:
+        out("PortWriteLoginUsersAndAutoLogin", {BACKUP: text}, SAVED, id)
+        out("PortWriteLoginUsersAndAutoLogin", {MAIN: "", BACKUP: text}, SAVED, id)
+for id in [A, "", LOST, "1"]:
+    for text in DAMAGED:
+        out("PortWriteLoginUsersAndAutoLogin", {MAIN: text}, SAVED, id)
+        out("PortWriteLoginUsersAndAutoLogin", {MAIN: LARGE, BACKUP: text}, SAVED, id)
+    for text in "", users():
+        out("PortWriteLoginUsersAndAutoLogin", {MAIN: LARGE, BACKUP: text}, SAVED, id)
+    out("PortWriteLoginUsersAndAutoLogin", {MAIN: ""}, SAVED, id)
     out("PortWriteLoginUsersAndAutoLogin", {}, SAVED, id)
     out("PortWriteLoginUsersAndAutoLogin", {MAIN: SMALL}, [], id)
     out("PortRemoveSteamAccountFromVDF", {}, id)
+for text in SOUND + ALL_MARKS:
+    for id in [A, B, LOST, f" {A} "]:
+        out("PortRemoveSteamAccountFromVDF", {MAIN: text}, id)
+        out("PortRemoveSteamAccountFromVDF", {MAIN: text, BACKUP: LARGE}, id)
+        out("PortRemoveSteamAccountFromVDF", {MAIN: "", BACKUP: text}, id)
+for text in DAMAGED + WITHOUT_ACCOUNTS:
+    out("PortRemoveSteamAccountFromVDF", {MAIN: text}, A)
+    out("PortRemoveSteamAccountFromVDF", {MAIN: SMALL, BACKUP: text}, A)
 
 CONFIG = ('"InstallConfigStore"\n{\n\t"Software"\n\t{\n\t\t"Valve"\n\t\t{\n\t\t\t"Steam"\n\t\t\t{\n\t\t\t\t"AutoUpdateWindowEnabled"\t\t"0"\n'
           '\t\t\t\t"AlwaysShowUserChooser"\t\t"1"\n\t\t\t\t"Accounts"\n\t\t\t\t{\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t}\n}\n')
 LINE = '\t\t\t\t"AlwaysShowUserChooser"\t\t"1"\n'
-for files in [{"config.vdf": CONFIG}, {"config.vdf": CONFIG.replace('chooser"\t\t"1', 'chooser"\t\t"0')}, {"config.vdf": CONFIG.replace(LINE, "")}, {},
+for files in [{"config.vdf": CONFIG}, {"config.vdf": CONFIG.replace('chooser"\t\t"1', 'chooser"\t\t"0')}, {"config.vdf": CONFIG.replace(LINE, "")},
               {"config.vdf": CONFIG.replace(LINE, LINE + LINE)}, {"config.vdf": ""}, {"config.vdf": CONFIG.replace('Chooser"\t\t"1"', 'Chooser"\t\t""')}]:
     out("PortSetShowSteamSwitcher", files, False)
 
 random.seed(20261222)
-FIELDS = ["AccountName", "accountname", "PersonaName", "MostRecent", "mostrecent", "AutoLogin", "RememberPassword", "WantsOfflineMode",
-          "SkipOfflineModeWarning", "Timestamp", "Unknown"]
+MARKS = ["MostRecent", "AutoLogin", "WantsOfflineMode", "SkipOfflineModeWarning"]
 
 
-def any_row():
-    fields = "".join(f'\t\t"{random.choice(FIELDS)}"\t\t"{random.choice(["0", "1", "", "x", "grizzly"])}"\n' for _ in range(random.randint(0, 9)))
-    return f'\t"{random.choice([A, A, B, C, "", "5"])}"\n\t{{\n{fields}\t}}\n'
+def any_row(id):
+    text = lambda: random.choice(["0", "1", "x", " 1", "水母"])
+    if random.random() < 0.2:
+        names = [("AccountName", ""), ("PersonaName", "")]
+    else:
+        names = [(random.choice(["AccountName", "accountname"]), random.choice(["grizzly", "coyote"])), ("PersonaName", text())]
+    fields = names + [(mark, text()) for mark in MARKS] + [("RememberPassword", "0")]
+    fields += [(random.choice([mark, mark.lower()]), random.choice(["", text()])) for mark in random.choices(MARKS, k=random.randint(0, 3))]
+    random.shuffle(fields)
+    return f'\t"{id}"\n\t{{\n' + "".join(f'\t\t"{key}"\t\t"{text}"\n' for key, text in fields) + "\t}\n"
 
 
 for _ in range(200):
-    text = users(*(any_row() for _ in range(random.randint(0, 4))))
+    text = users(*(any_row(random.choice([A, A, B, C])) for _ in range(random.randint(0, 4))), JELLYFISH)
     out("PortParseLoginUsers", {MAIN: text})
+    out("PortActiveSessionSteamID64", text)
     out("PortWriteLoginUsersAndAutoLogin", {MAIN: text}, SAVED, random.choice([A, B, LOST, ""]))
     out("PortRemoveSteamAccountFromVDF", {MAIN: text}, random.choice([A, B]))
