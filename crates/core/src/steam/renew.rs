@@ -81,9 +81,13 @@ pub fn run(work: Work<'_>, order: &Order<'_>) -> Result<Done, Stopped> {
         ),
         Err(stopped) => !matches!(stopped.error, Error::Cancelled),
     };
-    if order.automatic && !was_stopped {
-        let ended = order.file.has_ended();
-        run.log_error("renew_file", ended);
+    if order.automatic {
+        let written = if was_stopped {
+            order.file.has_stopped(run.work.system.now())
+        } else {
+            order.file.has_ended()
+        };
+        run.log_error("renew_file", written);
     }
     run.log_end(&result);
     result
@@ -269,7 +273,7 @@ pub struct State {
     pub last_check: Option<Date>,
     #[serde(with = "day::option")]
     pub last_notified: Option<Date>,
-    /// When the last automatic renewal began that did not end as planned.
+    /// When the last automatic renewal was stopped. After a crash, when it began.
     #[serde(with = "time::serde::rfc3339::option")]
     pub stopped_at: Option<OffsetDateTime>,
     /// How many of them were stopped in a row.
@@ -407,6 +411,11 @@ impl RenewFile {
             state.stopped_at = Some(now);
             state.stops = state.stops.saturating_add(1);
         })
+    }
+
+    /// The pause begins now, because a renewal can take longer than the pause.
+    fn has_stopped(&self, now: OffsetDateTime) -> Result<()> {
+        self.change(|state| state.stopped_at = Some(now))
     }
 
     fn has_ended(&self) -> Result<()> {

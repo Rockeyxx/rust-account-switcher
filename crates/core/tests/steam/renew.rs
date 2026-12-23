@@ -254,6 +254,27 @@ fn without_a_logon_it_goes_back_and_blames_no_login() {
 }
 
 #[test]
+fn the_pause_begins_when_a_renewal_was_stopped_and_not_when_it_began() {
+    let mut pc = renewable();
+    let pause = |pc: &Pc| {
+        let state = pc.jobs.renewals.read().unwrap();
+        (state.stopped_at, state.stops)
+    };
+    crate::update_begins(&pc.fake);
+    pc.after(50 * 60, crate::update_ends);
+    lock(&pc.plan).offline = true;
+    for stops in [1, 2] {
+        assert_eq!(pc.run(renewal(&[COYOTE], true)), "NotConfirmed");
+        let (stopped_at, counted) = pause(&pc);
+        assert!(pc.fake.now() - stopped_at.unwrap() < Duration::from_secs(60));
+        assert_eq!(counted, stops);
+    }
+    lock(&pc.plan).offline = false;
+    assert_eq!(pc.run(renewal(&[COYOTE], true)), "coyote Renewed, done");
+    assert_eq!(pause(&pc), (None, 0));
+}
+
+#[test]
 fn a_login_can_be_refused_at_the_second_logon() {
     let mut pc = renewable();
     let plan = pc.plan.clone();
