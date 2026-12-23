@@ -16,7 +16,10 @@ workspace = true
 
 [dependencies]
 image.workspace = true
+minisign-verify.workspace = true
 raswitcher-core.workspace = true
+serde.workspace = true
+serde_json.workspace = true
 slint.workspace = true
 time = { workspace = true, features = ["local-offset"] }
 

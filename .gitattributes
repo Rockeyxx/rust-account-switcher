@@ -4,3 +4,4 @@
 /crates/core/tests/cases/** -text
 /crates/core/tests/files/** -text
 /crates/core/data/Platforms.json -text
+/crates/app/tests/update/** -text

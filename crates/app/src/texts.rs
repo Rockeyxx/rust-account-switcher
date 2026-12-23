@@ -8,6 +8,7 @@ use raswitcher_core::{
 use time::{Date, macros::format_description};
 
 use crate::{
+    update::{self, Version},
     views::{Kind, Launcher, Life, RENEWABLE},
     worker::{NewLogin, Task},
 };
@@ -704,6 +705,20 @@ pub fn update_to(version: &str) -> String {
     format!("Update to {version}")
 }
 
+/// The line on the display during an update.
+pub fn update_step(step: update::Step) -> String {
+    match step {
+        update::Step::Downloading(version) => format!("Downloading version {version}"),
+        update::Step::Checking => "Checking that the file is genuine".into(),
+        update::Step::Installing => format!("Installing. {APP_NAME} opens again by itself"),
+    }
+}
+
+/// The note at the first start after an update.
+pub fn updated(version: Version) -> String {
+    format!("{APP_NAME} is now version {version}.")
+}
+
 pub fn signed_in_to(launcher: &str) -> String {
     format!("Signed in to {launcher}")
 }
@@ -877,6 +892,23 @@ mod tests {
             let buttons = yes.map_or(no.into(), |yes| format!("{no}, {yes}"));
             assert_eq!((format!("{title}."), text, buttons), row);
         }
+    }
+
+    #[test]
+    fn an_update_is_told_as_in_the_mockup() {
+        let mockup = include_str!("../../../docs/designs/mockup.html");
+        let version = Version::parse("1.2.3").unwrap();
+        let steps = [
+            update::Step::Downloading(version),
+            update::Step::Checking,
+            update::Step::Installing,
+        ];
+        let steps = steps.map(|step| update_step(step).replace("1.2.3", "${version}"));
+        let [downloading, checking, installing] = steps;
+        let steps = format!("[`{downloading}`, '{checking}', '{installing}']");
+        assert!(mockup.contains(&steps), "{steps}");
+        let note = updated(version).replace("1.2.3.", "${version}.");
+        assert!(mockup.contains(&format!("app.note = `{note}`")), "{note}");
     }
 
     #[test]

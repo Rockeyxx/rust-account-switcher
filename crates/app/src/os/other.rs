@@ -1,6 +1,10 @@
-use std::{path::PathBuf, time::Duration};
+use std::{
+    fs::File,
+    path::{Path, PathBuf},
+    time::Duration,
+};
 
-use raswitcher_core::error::Result;
+use raswitcher_core::error::{Error, Result};
 
 use super::{
     Wanted,
@@ -33,6 +37,13 @@ pub fn sync_daily_task(_: bool) -> Result<(), TaskError> {
 /// The daily check task exists only on Windows.
 pub fn remove_daily_task() -> Result<(), TaskError> {
     Ok(())
+}
+
+/// Opens a file and returns its path without links. Linux cannot keep other programs away from it.
+pub fn hold(path: &Path) -> Result<(File, PathBuf)> {
+    File::open(path)
+        .and_then(|file| Ok((file, path.canonicalize()?)))
+        .map_err(Error::system(|| "hold a file"))
 }
 
 /// Every copy is the only one here.
