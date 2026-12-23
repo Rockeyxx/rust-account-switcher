@@ -27,8 +27,11 @@ use crate::{
     texts::{self, Names, Question, Sign},
     tray::Tray,
     ui::{self, AccountItem, App, Glyphs, LauncherItem, Level, Page, Pin, State, Status},
-    views::{Account, Content, Kind, Launcher, Life, OnClose, RENEWABLE, Renewal, Settings},
-    worker::{Backend, Job, PictureLoader, Report, Task, Wish},
+    views::{
+        Account, Content, Kind, Launcher, Life, OnClose, RENEWABLE, Renewal, Settings,
+        launcher_icon,
+    },
+    worker::{Backend, Job, PictureLoader, Report, Task, TcnoId, Wish},
 };
 
 /// How often the seconds of a running job are painted.
@@ -284,6 +287,14 @@ impl Window {
             if !table.desk.borrow().working() {
                 let chosen = table.backend.choose_launcher_program(&id);
                 table.change(|desk| desk.program_chosen(chosen));
+            }
+        });
+        let table = Rc::clone(&self.table);
+        state.on_choose_tcno_folder(move || {
+            // The dialog comes first, because the window goes on working behind it.
+            if !table.desk.borrow().working() {
+                let chosen = table.backend.choose_tcno_folder();
+                table.change(|desk| desk.tcno_folder_chosen(chosen));
             }
         });
         let table = Rc::clone(&self.table);
@@ -615,9 +626,13 @@ impl Painter<'_> {
                         .import_selected
                         .contains(&(account.launcher.clone(), account.id.clone()));
                 let status = match account.state {
+                    TcnoState::Ready if desk.import_failed.iter().any(|id| account.is(id)) => {
+                        texts::NOT_COPIED
+                    }
                     TcnoState::Ready => account.used.as_str(),
                     TcnoState::AlreadyHere => texts::ALREADY_HERE,
                     TcnoState::NeedsSignIn => texts::NEEDS_SIGN_IN,
+                    TcnoState::NoLauncher => texts::NO_LAUNCHER_HERE,
                 };
                 ImportAccountItem {
                     launcher: account.launcher.as_str().into(),
@@ -634,6 +649,12 @@ impl Painter<'_> {
         let state = &self.state;
         state.set_import_accounts(updated(&state.get_import_accounts(), items));
         state.set_import_error(desk.import_error.as_deref().unwrap_or_default().into());
+        let unreadable = match desk.import_unreadable.as_slice() {
+            [] => String::new(),
+            launchers => texts::tcno_unreadable(launchers),
+        };
+        state.set_import_unreadable(unreadable.into());
+        state.set_import_needs_folder(desk.import_needs_folder);
         state.set_import_count(count as i32);
         state.set_import_button(texts::import_button(count).into());
     }
@@ -744,7 +765,13 @@ impl Painter<'_> {
         let state = &self.state;
         let (mode, status) = match &desk.mode {
             Mode::Idle => (ui::Mode::Idle, self.idle(launcher, desk.note.as_deref())),
-            Mode::Working(working) => (ui::Mode::Job, self.job(launcher, working)),
+            Mode::Working(working) => (
+                ui::Mode::Job,
+                match &working.job.task {
+                    Task::Import(chosen) => self.import(desk, chosen, working),
+                    _ => self.job(launcher, working),
+                },
+            ),
             Mode::Asking(asking) => (ui::Mode::Question, self.question(launcher, asking)),
             Mode::Editing(draft) => (ui::Mode::Edit, self.editor(launcher, draft)),
         };
@@ -793,12 +820,41 @@ impl Painter<'_> {
         }
     }
 
-    fn job(&self, launcher: &Launcher, working: &Working) -> Status {
+    fn progress(&self, working: &Working) {
         let state = &self.state;
         state.set_lit_before(working.lit_before as i32);
         state.set_lit(working.lit as i32);
         state.set_clock(working.seconds().into());
         state.set_waits(working.waits());
+    }
+
+    /// An import shows the account that is being copied. It is not in the list of a launcher yet.
+    fn import(&self, desk: &Desk, chosen: &[TcnoId], working: &Working) -> Status {
+        self.progress(working);
+        let at = working.copying.unwrap_or_default();
+        let id = working.copying.and_then(|at| chosen.get(at));
+        let account = id.and_then(|id| desk.import_accounts.iter().find(|a| a.is(id)));
+        let Some(account) = account else {
+            return Status {
+                title: texts::IMPORT.into(),
+                framed: true,
+                glyph: self.glyphs.get_plus(),
+                ..Status::default()
+            };
+        };
+        let text = texts::copying(&account.launcher_name, at + 1, chosen.len());
+        Status {
+            title: account.name.as_str().into(),
+            text: text.into(),
+            framed: true,
+            icon: svg_icon(launcher_icon(&account.launcher)),
+            ..Status::default()
+        }
+    }
+
+    fn job(&self, launcher: &Launcher, working: &Working) -> Status {
+        let state = &self.state;
+        self.progress(working);
         state.set_asks_for_sign_in(launcher.kind.copies_logins() && working.waits_for_sign_in());
 
         let target = working.target().and_then(|id| launcher.account(id));

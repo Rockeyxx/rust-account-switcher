@@ -25,30 +25,7 @@ use raswitcher_core::os::{Folder, Folders, Hive, Key, Registry, ServiceState, Se
 use raswitcher_core::picture::{MAX_BYTES, Pictures};
 use raswitcher_core::recipe::Installed;
 use raswitcher_core::recipe::catalog::CATALOG;
-use samples::{SAMPLES, Sample};
-
-/// Does something for every launcher, several at once. Reports all launchers for which it fails.
-fn for_each(test: impl Fn(&'static Sample) + Sync) {
-    let next = std::sync::atomic::AtomicUsize::new(0);
-    let failed = std::sync::Mutex::new(Vec::new());
-    let work = || {
-        while let Some(sample) = SAMPLES.get(next.fetch_add(1, std::sync::atomic::Ordering::SeqCst))
-        {
-            let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| test(sample)));
-            if result.is_err() {
-                failed.lock().unwrap().push(sample.key);
-            }
-        }
-    };
-    let threads = std::thread::available_parallelism().map_or(4, usize::from);
-    std::thread::scope(|scope| {
-        for _ in 0..threads {
-            scope.spawn(work);
-        }
-    });
-    let failed = failed.into_inner().unwrap();
-    assert!(failed.is_empty(), "fails for {failed:?}");
-}
+use samples::{SAMPLES, Sample, for_each, sample};
 
 #[test]
 fn the_table_has_every_launcher_with_a_recipe() {
@@ -566,10 +543,6 @@ fn what_stops_a_switch_comes_before_the_first_change() {
         };
         assert_eq!(pc.switch_to("coyote"), expected, "{key}");
     });
-}
-
-fn sample(key: &str) -> &'static Sample {
-    SAMPLES.iter().find(|sample| sample.key == key).unwrap()
 }
 
 /// The owner has decided this differently from TcNo.

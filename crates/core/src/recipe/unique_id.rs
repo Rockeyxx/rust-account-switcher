@@ -285,7 +285,7 @@ pub fn registry_id(registry: &dyn Registry, place: &str) -> Result<String> {
 
 /// Numbers get their type behind them, and of binary data the ID is the SHA-1. The accounts of TcNo
 /// have the same IDs.
-fn id_from_value(value: &Value) -> String {
+pub(crate) fn id_from_value(value: &Value) -> String {
     match value {
         Value::Text(_) | Value::ExpandText(_) | Value::Texts(_) => {
             registry::to_text(value).trim().to_owned()

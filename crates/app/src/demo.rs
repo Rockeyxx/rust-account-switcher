@@ -29,8 +29,8 @@ use crate::{
     },
     window::Window,
     worker::{
-        Address, Backend, Done, Job, KnownAccount, NewLogin, Report, Stopped, Talk, Task,
-        TcnoAccount, TcnoState, Wish,
+        Address, Backend, Done, Imported, Job, KnownAccount, NewLogin, Report, Stopped, Talk, Task,
+        TcnoAccount, TcnoId, TcnoList, TcnoState, Wish,
     },
 };
 
@@ -330,6 +330,37 @@ impl Demo {
         }
     }
 
+    fn import(&self, chosen: &[TcnoId], talk: &Talk) -> Result<Imported> {
+        let mut imported = Imported::default();
+        for (at, id) in chosen.iter().enumerate() {
+            talk.report(Report::Copying(at));
+            thread::sleep(self.second.mul_f64(0.45));
+            let mut store = self.store();
+            let found = store.tcno.iter_mut().find(|account| account.is(id));
+            let Some(found) = found.filter(|account| account.state == TcnoState::Ready) else {
+                imported.failed.push(id.clone());
+                continue;
+            };
+            found.state = TcnoState::AlreadyHere;
+            let (name, launcher) = (found.name.clone(), found.launcher_name.clone());
+            let entries = &mut store.content.all_launchers;
+            let Some(entry) = entries.iter_mut().find(|entry| entry.name == launcher) else {
+                imported.failed.push(id.clone());
+                continue;
+            };
+            entry.shown = true;
+            let (key, icon) = (entry.id.clone(), entry.icon);
+            reveal_launcher(&mut store, &key, launcher, icon);
+            drop(store);
+            self.change(&key, |launcher| {
+                let id = format!("tcno-{}", launcher.accounts.len() + 1);
+                launcher.accounts.push(account(&id, &name, &name));
+            })?;
+            imported.launcher.get_or_insert(key);
+        }
+        Ok(imported)
+    }
+
     fn renew(&self, launcher: &Launcher, due: &[String], talk: &Talk, task: &Task) -> Result<Done> {
         let until = end_of(LIFE.into(), self.clock.now());
         for id in due {
@@ -520,41 +551,11 @@ impl Backend for Demo {
         Ok(account_id)
     }
 
-    fn tcno_accounts(&self) -> Result<Vec<TcnoAccount>> {
-        Ok(self.store().tcno.clone())
-    }
-
-    fn import_tcno(&self, accounts: &[(String, String)]) -> Result<usize> {
-        let mut guard = self.store();
-        let store = &mut *guard;
-        let mut copied = 0;
-        for (launcher_key, id) in accounts {
-            let Some(entry) = store
-                .tcno
-                .iter_mut()
-                .find(|entry| entry.launcher == *launcher_key && entry.id == *id)
-            else {
-                continue;
-            };
-            if entry.state != TcnoState::Ready {
-                continue;
-            }
-            entry.state = TcnoState::AlreadyHere;
-            let name = entry.name.clone();
-            let target_name = shown_name(launcher_key);
-            let target = store
-                .content
-                .launchers
-                .iter_mut()
-                .chain(store.hidden.iter_mut())
-                .find(|launcher| launcher.name == target_name);
-            if let Some(launcher) = target {
-                let account_id = format!("tcno-{}", launcher.accounts.len() + 1);
-                launcher.accounts.push(account(&account_id, &name, &name));
-            }
-            copied += 1;
-        }
-        Ok(copied)
+    fn tcno_accounts(&self) -> Result<TcnoList> {
+        Ok(TcnoList {
+            accounts: self.store().tcno.clone(),
+            unreadable: vec![],
+        })
     }
 
     fn choose_picture(&self) -> Option<Vec<u8>> {
@@ -574,6 +575,9 @@ impl Backend for Demo {
     }
 
     fn run(&self, job: &Job, talk: &Talk) -> Result<Done, Stopped> {
+        if let Task::Import(chosen) = &job.task {
+            return Ok(Done::Imported(self.import(chosen, talk)?));
+        }
         let content = self.content();
         let launcher = content
             .launcher(&job.launcher)

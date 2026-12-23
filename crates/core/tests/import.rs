@@ -1,15 +1,28 @@
 //! Reads made-up folders of TcNo Account Switcher, one of version 4 and one of the C# version. They
 //! must stay as they are.
 
+#[path = "import/launchers.rs"]
+mod launchers;
+#[path = "recipes/pc.rs"]
+#[allow(dead_code)]
+mod pc;
+#[path = "import/rules.rs"]
+mod rules;
+#[path = "recipes/samples.rs"]
+#[allow(dead_code)]
+mod samples;
+#[path = "import/tcno.rs"]
+mod tcno;
+
 use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::time::SystemTime;
 
 use raswitcher_core::import::riot::{Login, convert};
 use raswitcher_core::import::{find, index};
 use raswitcher_core::os::fake::Fake;
 use raswitcher_core::recipe::catalog::CATALOG;
+use tcno::{Everything, everything_in};
 use tempfile::TempDir;
 
 /// A PC on which TcNo has the data from `tests/files/tcno/<version>` in its usual folder.
@@ -36,22 +49,8 @@ impl Pc {
         self.data.to_str().unwrap()
     }
 
-    /// Every file and folder with its content and time.
-    fn all(&self) -> BTreeMap<PathBuf, (Option<Vec<u8>>, SystemTime)> {
-        let mut found = BTreeMap::new();
-        let mut folders = vec![self.root.path().to_owned()];
-        while let Some(folder) = folders.pop() {
-            for entry in fs::read_dir(folder).unwrap() {
-                let path = entry.unwrap().path();
-                let time = path.metadata().unwrap().modified().unwrap();
-                let content = path.is_file().then(|| fs::read(&path).unwrap());
-                if content.is_none() {
-                    folders.push(path.clone());
-                }
-                found.insert(path, (content, time));
-            }
-        }
-        found
+    fn all(&self) -> Everything {
+        everything_in(self.root.path())
     }
 }
 

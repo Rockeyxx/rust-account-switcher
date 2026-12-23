@@ -431,7 +431,7 @@ impl Launcher {
             Task::Open(_) => &[Starting],
             Task::PutBack(_) => &[GoingBack],
             // An update has steps of its own.
-            Task::Remove(_) | Task::LeaveIt | Task::Update(_) => &[],
+            Task::Remove(_) | Task::LeaveIt | Task::Update(_) | Task::Import(_) => &[],
         }
     }
 }

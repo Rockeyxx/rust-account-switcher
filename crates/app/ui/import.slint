@@ -55,11 +55,19 @@ export component ImportPage inherits Rectangle {
                 item: item;
                 shown => { scroller.show(self.y, self.height); }
             }
-            if State.import-accounts.length == 0: Words {
+            if State.import-accounts.length == 0 && State.import-unreadable == "": Words {
                 x: 16px;
                 height: 60px;
                 width: parent.width - 32px;
                 text: State.import-error != "" ? State.import-error : "No saved accounts were found in TcNo.";
+                color: Theme.muted;
+                wrap: word-wrap;
+            }
+            if State.import-unreadable != "": Words {
+                x: 16px;
+                height: 60px;
+                width: parent.width - 32px;
+                text: State.import-unreadable;
                 color: Theme.muted;
                 wrap: word-wrap;
             }
@@ -85,7 +93,14 @@ export component ImportFoot inherits HorizontalLayout {
         alignment: center;
         QuietButton { text: "Cancel"; clicked => { State.open-page(Page.settings); } }
     }
-    VerticalLayout {
+    if State.import-needs-folder: VerticalLayout {
+        alignment: center;
+        MainButton {
+            text: "Choose folder";
+            clicked => { State.choose-tcno-folder(); }
+        }
+    }
+    if !State.import-needs-folder: VerticalLayout {
         alignment: center;
         MainButton {
             text: State.import-button;

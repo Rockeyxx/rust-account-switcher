@@ -171,6 +171,8 @@ export global State {
     in property <string> known-error;
     in property <[ImportAccountItem]> import-accounts;
     in property <string> import-error;
+    in property <string> import-unreadable;
+    in property <bool> import-needs-folder;
     in property <int> import-count;
     in property <string> import-button;
     in property <string> page-note;
@@ -220,6 +222,7 @@ export global State {
     callback sign-in-another;
     callback open-import;
     callback toggle-import(launcher: string, id: string);
+    callback choose-tcno-folder;
     callback run-import;
 
     // From another copy of the app, which has no way into the window but this.

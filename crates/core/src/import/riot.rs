@@ -2,7 +2,7 @@
 
 use std::collections::BTreeMap;
 use std::fs;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use crate::error::{Error, Result};
 use crate::fsutil;
@@ -46,6 +46,25 @@ pub enum Login {
     Converted(String),
 }
 
+/// Whether an older version of TcNo has saved this login of Riot.
+pub fn is_old(saved: &Path) -> bool {
+    saved.join(OLD_DATA).is_dir()
+}
+
+fn data_folder(saved: &Path) -> PathBuf {
+    saved.join(if is_old(saved) { OLD_DATA } else { "Data" })
+}
+
+/// The ID in a saved login of either layout. `unique_id_file` is the one of the recipe.
+pub fn id(saved: &Path, unique_id_file: &str) -> Result<String> {
+    id_by(&YamlSelector::parse(unique_id_file)?, saved)
+}
+
+fn id_by(selector: &YamlSelector, saved: &Path) -> Result<String> {
+    let file = selector.file.rsplit(['\\', '/']).next().unwrap_or_default();
+    selector.select(&data_folder(saved).join(file).to_string_lossy())
+}
+
 /// Converts the saved login of an account with this ID. The new files go to the empty folder `into`,
 /// and the saved ones stay as they are.
 ///
@@ -61,12 +80,9 @@ pub fn convert(
         return Ok(Login::Current);
     }
     let selector = YamlSelector::parse(unique_id_file)?;
-    let is_old = saved.join(OLD_DATA).is_dir();
-    let data = saved.join(if is_old { OLD_DATA } else { "Data" });
-    let file = selector.file.rsplit(['\\', '/']).next().unwrap_or_default();
-    let new_id = match selector.select(&data.join(file).to_string_lossy()) {
+    let new_id = match id_by(&selector, saved) {
         Ok(id) => id,
-        Err(_) if !data.is_dir() => return Ok(Login::Current),
+        Err(_) if !data_folder(saved).is_dir() => return Ok(Login::Current),
         Err(error) => {
             let problem = format!("no signed-in session in the saved files: {error}");
             return Err(Error::unexpected(problem));
@@ -79,7 +95,7 @@ pub fn convert(
         let problem = "this Riot account is already saved under a newer entry";
         return Err(Error::unexpected(problem));
     }
-    if !is_old {
+    if !is_old(saved) {
         return Ok(Login::OtherId(new_id));
     }
 

@@ -74,18 +74,16 @@ pub trait Backend: Send + Sync {
         Err(Problem::LauncherNotFound.into())
     }
 
-    /// Lists the accounts found in TcNo's folder without changing anything there.
-    /// The real version locates TcNo with `raswitcher_core::import::find`, reads each launcher's
-    /// `index::read` and `index::read_order`, and marks accounts that are already here or need a
-    /// new sign-in.
-    fn tcno_accounts(&self) -> Result<Vec<TcnoAccount>> {
-        Ok(Vec::new())
+    /// The accounts that TcNo has saved. `Task::Import` copies them.
+    fn tcno_accounts(&self) -> Result<TcnoList> {
+        Ok(TcnoList::default())
     }
 
-    /// Copies the selected TcNo accounts (`(launcher, id)`) into RASwitcher without writing to
-    /// TcNo's folder, returning how many accounts were copied.
-    fn import_tcno(&self, _accounts: &[(String, String)]) -> Result<usize> {
-        Ok(0)
+    /// Lets the user choose TcNo's folder. Says no if they chose none, and fails if TcNo has no
+    /// accounts in there. The window goes on working behind the dialog, so nothing may be borrowed
+    /// during this call.
+    fn choose_tcno_folder(&self) -> Result<bool> {
+        Ok(false)
     }
 
     /// Lets the user choose a picture file. Nothing means that they chose none.
@@ -140,7 +138,17 @@ pub struct KnownAccount {
     pub here: bool,
 }
 
-/// One account found in TcNo's saved data. Matches `raswitcher_core::import::index::List`.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct TcnoList {
+    pub accounts: Vec<TcnoAccount>,
+    /// The shown names of the launchers whose list in TcNo cannot be read.
+    pub unreadable: Vec<String>,
+}
+
+/// An account in TcNo, by the key of its launcher and its ID there.
+pub type TcnoId = (String, String);
+
+/// One account found in TcNo's saved data. Matches `raswitcher_core::import::accounts::Found`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct TcnoAccount {
     /// Launcher key (`Platforms.json` name or `"Steam"`).
@@ -151,7 +159,7 @@ pub struct TcnoAccount {
     pub id: String,
     /// Name from TcNo's `ids.json`, which becomes the label after import.
     pub name: String,
-    /// Last-used text from TcNo's `lastused` map.
+    /// When TcNo has switched to it last, such as "3 months ago". Empty if TcNo does not know it.
     pub used: String,
     pub state: TcnoState,
 }
@@ -161,6 +169,14 @@ pub enum TcnoState {
     Ready,
     AlreadyHere,
     NeedsSignIn,
+    /// The launcher is not on this PC.
+    NoLauncher,
+}
+
+impl TcnoAccount {
+    pub fn is(&self, (launcher, id): &TcnoId) -> bool {
+        self.launcher == *launcher && self.id == *id
+    }
 }
 
 /// An account and the launcher it belongs to.
@@ -198,6 +214,8 @@ pub enum Task {
     LeaveIt,
     /// Installs this version of the app, or a newer one. It has nothing to do with the launcher.
     Update(Version),
+    /// Copies these accounts from TcNo. They can belong to any launcher.
+    Import(Vec<TcnoId>),
 }
 
 impl Task {
@@ -206,7 +224,7 @@ impl Task {
         match self {
             Self::Switch(account) | Self::SignIn(account) | Self::Remove(account) => Some(account),
             Self::Open(account) | Self::PutBack(account) => account.as_deref(),
-            Self::Add | Self::Renew(_) | Self::LeaveIt | Self::Update(_) => None,
+            Self::Add | Self::Renew(_) | Self::LeaveIt | Self::Update(_) | Self::Import(_) => None,
         }
     }
 }
@@ -226,6 +244,7 @@ pub enum Done {
     Removed(String),
     /// The ID of the account from before the interrupted job, or nobody.
     PutBack(Option<String>),
+    Imported(Imported),
     /// The launcher is open, or everything was left as it is.
     Nothing,
     /// A copy with administrator rights does the job, or the installer of an update has started. So
@@ -246,6 +265,17 @@ pub struct NewLogin {
     pub instead_of: Option<String>,
     /// Steam only: without "Remember me" the login lasts only 30 days.
     pub not_remembered: bool,
+}
+
+/// How an import from TcNo ended.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Imported {
+    /// The accounts that were chosen but not copied.
+    pub failed: Vec<TcnoId>,
+    /// Another copy of the app has added these since the page was opened.
+    pub already_here: Vec<TcnoId>,
+    /// The launcher in the window with the first new account.
+    pub launcher: Option<String>,
 }
 
 /// Why a job has stopped.
@@ -281,6 +311,8 @@ pub enum Report {
     Update(update::Step),
     /// A renewal has reached this account.
     Account(String),
+    /// An import has reached the account at this place, counted from 0.
+    Copying(usize),
     Ended(Result<Done, Stopped>),
     /// The accounts were read again.
     Read,

@@ -18,8 +18,8 @@ use crate::{
     update,
     views::{Account, Content, Kind, Launcher, Life, Settings, Stage},
     worker::{
-        Address, Backend, Done, Job, KnownAccount, NewLogin, Report, Stopped, Talk, Task,
-        TcnoAccount, TcnoState, Wish, Worker,
+        Address, Backend, Done, Imported, Job, KnownAccount, NewLogin, Report, Stopped, Talk, Task,
+        TcnoAccount, TcnoId, TcnoState, Wish, Worker,
     },
 };
 
@@ -58,8 +58,15 @@ pub struct Desk {
     pub import_accounts: Vec<TcnoAccount>,
     /// Read error shown in place of the empty-list line on the import page.
     pub import_error: Option<String>,
-    /// `(launcher, id)` pairs selected for import.
-    pub import_selected: BTreeSet<(String, String)>,
+    /// The launchers whose list in TcNo cannot be read.
+    pub import_unreadable: Vec<String>,
+    /// There is nothing to import, so the page offers to choose TcNo's folder.
+    pub import_needs_folder: bool,
+    pub import_selected: BTreeSet<TcnoId>,
+    /// The last import could not copy these.
+    pub import_failed: Vec<TcnoId>,
+    /// The user has to turn the encryption off for the import, and is reminded afterwards.
+    tcno_was_encrypted: bool,
     /// Error note shown in the bottom bar of list pages (`launchers`, `known`, `import`).
     pub page_note: Option<String>,
 }
@@ -80,6 +87,8 @@ pub struct Working {
     pub update: Option<update::Step>,
     /// The account that a renewal has reached.
     pub account: Option<String>,
+    /// The place of the account that an import has reached.
+    pub copying: Option<usize>,
     /// Dots that are lit now, and those that were lit before the last step.
     pub lit: usize,
     pub lit_before: usize,
@@ -183,6 +192,14 @@ impl Working {
         self.light(Stage { at, of: 4 });
     }
 
+    fn reach_copy(&mut self, at: usize) {
+        self.copying = Some(at);
+        if let Task::Import(accounts) = &self.job.task {
+            let of = accounts.len().max(1);
+            self.light(Stage { at: at + 1, of });
+        }
+    }
+
     fn light(&mut self, stage: Stage) {
         self.lit_before = self.lit;
         self.lit = (stage.at * DOTS + stage.of / 2) / stage.of;
@@ -218,7 +235,11 @@ impl Desk {
             known_error: None,
             import_accounts: Vec::new(),
             import_error: None,
+            import_unreadable: Vec::new(),
+            import_needs_folder: false,
             import_selected: BTreeSet::new(),
+            import_failed: Vec::new(),
+            tcno_was_encrypted: false,
             page_note: None,
         }
     }
@@ -637,52 +658,70 @@ impl Desk {
         self.mode = Mode::Idle;
         self.page_note = None;
         self.stats_clear_armed = false;
+        self.import_failed.clear();
         match self.backend.tcno_accounts() {
-            Ok(accounts) => {
-                self.import_selected = accounts
+            Ok(list) => {
+                let ready = list
+                    .accounts
                     .iter()
-                    .filter(|account| account.state == TcnoState::Ready)
-                    .map(|account| (account.launcher.clone(), account.id.clone()))
-                    .collect();
-                self.import_accounts = accounts;
+                    .filter(|a| a.state == TcnoState::Ready)
+                    .map(|a| (a.launcher.clone(), a.id.clone()));
+                self.import_selected = ready.collect();
+                self.import_needs_folder = list.accounts.is_empty() && list.unreadable.is_empty();
+                self.import_accounts = list.accounts;
+                self.import_unreadable = list.unreadable;
                 self.import_error = None;
             }
-            Err(error) => {
-                self.import_accounts.clear();
-                self.import_selected.clear();
-                self.import_error = Some(texts::tcno_problem(&error));
-            }
+            Err(error) => self.show_import_error(&error),
         }
         self.page = Page::Import;
         self.focus = Some(Focus::Window);
+    }
+
+    /// Nothing can be imported before the user has done something about this.
+    fn show_import_error(&mut self, error: &Error) {
+        let is = |problem| matches!(error, Error::Problem(p) if *p == problem);
+        self.tcno_was_encrypted |= is(Problem::TcnoEncrypted);
+        self.import_needs_folder = is(Problem::TcnoNotFound);
+        self.import_accounts.clear();
+        self.import_unreadable.clear();
+        self.import_selected.clear();
+        self.import_error = Some(texts::tcno_problem(error));
+    }
+
+    /// The user has closed the dialog for TcNo's folder.
+    pub fn tcno_folder_chosen(&mut self, chosen: Result<bool>) {
+        if self.working() || self.page != Page::Import {
+            return;
+        }
+        match chosen {
+            Ok(true) => self.open_import(),
+            Ok(false) => {}
+            Err(error) => self.show_import_error(&error),
+        }
     }
 
     pub fn toggle_import(&mut self, launcher: &str, id: &str) {
         if !self.idle() || self.page != Page::Import {
             return;
         }
-        let ready = self.import_accounts.iter().any(|account| {
-            account.launcher == launcher && account.id == id && account.state == TcnoState::Ready
-        });
-        if !ready {
+        let wanted = (launcher.to_owned(), id.to_owned());
+        let mut accounts = self.import_accounts.iter();
+        if !accounts.any(|a| a.is(&wanted) && a.state == TcnoState::Ready) {
             return;
         }
-        let key = (launcher.to_owned(), id.to_owned());
-        if !self.import_selected.remove(&key) {
-            self.import_selected.insert(key);
+        if !self.import_selected.remove(&wanted) {
+            self.import_selected.insert(wanted);
         }
     }
 
-    fn chosen_imports(&self) -> Vec<(String, String)> {
-        self.import_accounts
-            .iter()
-            .filter(|account| {
-                account.state == TcnoState::Ready
-                    && self
-                        .import_selected
-                        .contains(&(account.launcher.clone(), account.id.clone()))
-            })
-            .map(|account| (account.launcher.clone(), account.id.clone()))
+    /// In the order of the page.
+    fn chosen_imports(&self) -> Vec<TcnoId> {
+        let ready = self.import_accounts.iter();
+        let ready = ready.filter(|a| a.state == TcnoState::Ready);
+        ready
+            .map(|a| (a.launcher.clone(), a.id.clone()))
+            .filter(|id| self.import_selected.contains(id))
             .collect()
     }
 
@@ -695,31 +734,63 @@ impl Desk {
             return;
         }
         let chosen = self.chosen_imports();
-        if chosen.is_empty() {
+        if !chosen.is_empty() {
+            self.page_note = None;
+            self.begin_task(Task::Import(chosen));
+        }
+    }
+
+    /// If an account is missing, the page of the import comes back and shows which one.
+    fn end_import(&mut self, chosen: &[TcnoId], ended: Result<Imported, Stopped>) {
+        let imported = match ended {
+            Ok(imported) => imported,
+            Err(stopped) => return self.stop_import(stopped),
+        };
+        let failed = imported.failed;
+        for account in &mut self.import_accounts {
+            if chosen.iter().any(|id| account.is(id)) && !failed.iter().any(|id| account.is(id)) {
+                account.state = TcnoState::AlreadyHere;
+            }
+        }
+        let copied = chosen.len() - failed.len() - imported.already_here.len();
+        let remind = |text: String| match self.tcno_was_encrypted {
+            true => format!("{text} {}", texts::ENCRYPT_AGAIN),
+            false => text,
+        };
+        if copied == 0 || !failed.is_empty() {
+            let text = texts::partly_imported(copied, failed.len());
+            self.page_note = (!failed.is_empty()).then(|| remind(text));
+            self.import_failed = failed;
+            self.page = Page::Import;
             return;
         }
-        match self.backend.import_tcno(&chosen) {
-            Ok(copied) => {
-                self.page_note = None;
-                self.content = self.backend.content();
-                let target = chosen.first().and_then(|(key, _)| {
-                    self.content
-                        .launchers
-                        .iter()
-                        .find(|l| l.name == raswitcher_core::recipe::catalog::shown_name(key))
-                        .map(|l| l.id.clone())
-                });
-                if let Some(id) = target {
-                    self.open = id;
-                    self.picked = self.launcher().and_then(Launcher::first_choice);
-                }
-                self.query.clear();
-                self.before_search = None;
-                self.page = Page::Accounts;
-                self.note = Some(texts::imported(copied));
-                self.focus = Some(Focus::Window);
+        let note = remind(texts::imported(copied));
+        self.tcno_was_encrypted = false;
+        if let Some(launcher) = imported.launcher {
+            self.turn_to(&launcher);
+        }
+        self.note = Some(note);
+    }
+
+    fn stop_import(&mut self, stopped: Stopped) {
+        use Problem::{BusyForOtherUser, DataFromNewerVersion, TcnoEncrypted, TcnoNotFound};
+        self.page = Page::Import;
+        match stopped.error {
+            Error::Problem(TcnoEncrypted | TcnoNotFound) => self.show_import_error(&stopped.error),
+            Error::Problem(problem @ (BusyForOtherUser | DataFromNewerVersion)) => {
+                let again = Job {
+                    launcher: self.open.clone(),
+                    task: Task::Import(self.chosen_imports()),
+                    answers: Answers::default(),
+                };
+                self.stop(problem, again);
             }
-            Err(_) => self.page_note = Some(texts::NOT_SAVED.into()),
+            // The texts of the other problems speak of a switch. After a crash, some of the accounts
+            // can be here, so the page reads the list again.
+            _ => {
+                self.open_import();
+                self.page_note = Some(texts::NOT_ALL_COPIED.into());
+            }
         }
     }
 
@@ -768,6 +839,7 @@ impl Desk {
             step: None,
             update: None,
             account: None,
+            copying: None,
             lit: 0,
             lit_before: 0,
             since: Instant::now(),
@@ -797,6 +869,7 @@ impl Desk {
             Report::Read | Report::Picture => {}
             Report::Account(id) => working.account = Some(id),
             Report::Update(step) => working.reach_in_update(step),
+            Report::Copying(at) => working.reach_copy(at),
             Report::Step(step) => {
                 let waited = working.waits();
                 if let Some(launcher) = self.content.launcher(&self.open) {
@@ -834,6 +907,13 @@ impl Desk {
     }
 
     fn end(&mut self, working: Working, ended: Result<Done, Stopped>) {
+        if let Task::Import(chosen) = &working.job.task {
+            let ended = ended.map(|done| match done {
+                Done::Imported(imported) => imported,
+                _ => Imported::default(),
+            });
+            return self.end_import(chosen, ended);
+        }
         let Some(launcher) = self.launcher() else {
             return;
         };
@@ -870,7 +950,7 @@ impl Desk {
                 self.note = Some(texts::put_back(previous.as_deref().and_then(name)));
                 self.pick_after_job(next);
             }
-            Ok(Done::Nothing) => self.pick_after_job(launcher.first_choice()),
+            Ok(Done::Nothing | Done::Imported(_)) => self.pick_after_job(launcher.first_choice()),
             Ok(Done::HandedOver) => self.quits = true,
             #[cfg(feature = "demo")]
             Ok(Done::Updated(version)) => self.note = Some(texts::updated(version)),
@@ -1606,17 +1686,11 @@ mod tests {
                 _ => Err(Problem::AccountListUnreadable.into()),
             }
         }
-        fn tcno_accounts(&self) -> Result<Vec<TcnoAccount>> {
+        fn tcno_accounts(&self) -> Result<crate::worker::TcnoList> {
             match &self.1 {
                 Fails::All { .. } => Err(Problem::AccountListUnreadable.into()),
                 Fails::Actions => self.0.tcno_accounts(),
                 Fails::Tcno(problem) => Err(problem.clone().into()),
-            }
-        }
-        fn import_tcno(&self, a: &[(String, String)]) -> Result<usize> {
-            match self.1 {
-                Fails::Tcno(_) => self.0.import_tcno(a),
-                _ => Err(Problem::AccountListUnreadable.into()),
             }
         }
         fn choose_picture(&self) -> Option<Vec<u8>> {
@@ -1756,9 +1830,6 @@ mod tests {
 
         test.desk.open_import();
         assert_eq!(test.desk.page_note, None);
-        test.desk.run_import();
-        assert_eq!(test.desk.page, Page::Import);
-        assert_eq!(test.desk.page_note.as_deref(), Some(texts::NOT_SAVED));
     }
 
     #[test]

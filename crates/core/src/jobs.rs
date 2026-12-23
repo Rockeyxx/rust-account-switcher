@@ -14,7 +14,7 @@ use crate::fsutil;
 use crate::journal::{Journal, Note};
 use crate::launcher::{Answers, Forgotten, Launcher, Progress, SignedIn};
 use crate::log::{Detail, Log};
-use crate::os::System;
+use crate::os::{JobGuard, System};
 use crate::picture::Pictures;
 use crate::settings::{DataFile, Settings};
 use crate::steam;
@@ -143,21 +143,7 @@ impl Jobs {
         request: &Request,
         progress: &dyn Progress,
     ) -> Result<Done, Stopped> {
-        let _guard = match self.system.begin_job() {
-            Ok(Some(guard)) => guard,
-            Ok(None) => return Err(Stopped::new(Problem::BusyForOtherUser)),
-            Err(error) if error.cause() == Some(Cause::AccessDenied) => {
-                return Err(Stopped::new(Problem::BusyForOtherUser));
-            }
-            Err(error) => return Err(Stopped::new(error)),
-        };
-        if let Err(error) = self.vault.empty_work() {
-            let details = [
-                ("doing", Detail::Text("empty_work")),
-                ("code", (&error).into()),
-            ];
-            self.log.write(self.system.now(), "ignored", &details);
-        }
+        let _guard = self.begin().map_err(Stopped::new)?;
         let mut jobs = Launchers {
             jobs: self,
             launchers,
@@ -193,6 +179,25 @@ impl Jobs {
             }
             Task::PutBack | Task::LeaveIt => Ok(Done::Nothing),
         }
+    }
+
+    /// Takes the lock for one job, and deletes what an interrupted one has left in the work folder.
+    pub(crate) fn begin(&self) -> Result<Box<dyn JobGuard>> {
+        let guard = match self.system.begin_job() {
+            Ok(guard) => guard.ok_or(Problem::BusyForOtherUser)?,
+            Err(error) if error.cause() == Some(Cause::AccessDenied) => {
+                return Err(Problem::BusyForOtherUser.into());
+            }
+            Err(error) => return Err(error),
+        };
+        if let Err(error) = self.vault.empty_work() {
+            let details = [
+                ("doing", Detail::Text("empty_work")),
+                ("code", (&error).into()),
+            ];
+            self.log.write(self.system.now(), "ignored", &details);
+        }
+        Ok(guard)
     }
 
     fn remove(&self, launcher: &mut dyn Launcher, id: &str) -> Result<Done> {
