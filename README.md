@@ -28,6 +28,15 @@ Everything is on your PC, in `%LocalAppData%\RASwitcher`. The saved logins there
 
 [`SECURITY.md`](SECURITY.md) lists what the app reads, writes and deletes, and which servers it contacts.
 
+## Windows may call it dangerous
+
+Windows or an antivirus program can warn you about RASwitcher, or even call it malicious and remove it. There are two reasons:
+
+- **It is not signed with a certificate that Windows knows.** So Windows can show "Windows protected your PC" when you open the installer. Click **More info**, then **Run anyway**. On some Windows 11 PCs, Smart App Control is on and can block the app without such a button.
+- **It copies saved logins.** That is how it switches accounts, and programs that steal logins do the same thing. RASwitcher keeps the copies on your PC, encrypted, and sends them nowhere. It never sees a password. You can check this in the code.
+
+Download RASwitcher only from [the releases of this repository](https://github.com/Rockeyxx/rust-account-switcher/releases). Leave your antivirus program on. If it blocks the app, please open an issue with the name that it gives to the problem.
+
 ## Limits
 
 - The app never sees a password and cannot get around a sign-in or a two-factor code.
