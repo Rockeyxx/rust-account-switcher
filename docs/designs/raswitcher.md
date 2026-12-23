@@ -910,7 +910,7 @@ Five recipes do not restore everything, and `tests/recipes.rs` expects this:
 | `src/main.rs` | Reads the start option and passes it on if another copy runs. Otherwise it looks for the note of an interrupted job and then starts the window, the icon or the daily check |
 | `src/start.rs` | The start options as data, with tests. An unknown option or link opens the window, and so does a Renew link with a wrong, old or used code |
 | `src/worker.rs` | The second thread. It does one job at a time and reports each step to the window. A Renew that arrives during a job waits until the job has ended. A third thread loads the missing pictures, one after the other and only while the window is open, so that no job waits for them |
-| `src/window.rs` | Connects the window to jobs and settings. It reads the accounts again when the window gets the focus, so nothing runs on a timer |
+| `src/window.rs` | Connects the window to jobs and settings. It reads the accounts again when the window gets the focus, but not twice within 3 seconds, so nothing runs on a timer |
 | `src/views.rs` | Turns accounts and settings into rows for the window: search in labels and names, order, color by days left, stats |
 | `src/texts.rs` | All texts that do not stand in a `.slint` file: steps, problems, notes, notifications |
 | `src/tray.rs` | The icon next to the clock with the 5 accounts used last, Open RASwitcher and Quit. Signed-in accounts, ended logins and hidden launchers are left out |
@@ -1011,6 +1011,6 @@ The rules of the daily check. `steam/daily.rs` in `core` decides by them, and `s
 7.  **Update.** A good update installs itself and keeps all accounts, and so does one signed with the spare key. An installer with a wrong signature, an older version and a changed file are refused.
 8.  **Install and uninstall.** Both work in a Windows account without administrator rights. After uninstalling, the daily task, the entry for Start with Windows, the link type and the Start menu entry are gone.
 9.  **Window.** Every action with the keyboard only, Narrator, display scales from 100% to 200%, snapping to a screen edge, and animations turned off in Windows. On Windows 11, and on Windows 10 in a virtual machine. The owner compares every page with the mockup.
-10. **Speed and RAM.** The app's own part of a Steam switch is below 1 second in ten switches. It is the total time minus the time Steam needs to close, start and log on, which the log shows. `tests/speed.rs` checks the same with 30 accounts. With the 30 accounts of `--demo` and its window open, Task Manager shows less than 30 MB for the app. In 5 minutes without input, the app's CPU time grows by less than 0.1 seconds. The highest RAM value during a switch is written down.
+10. **Speed and RAM.** The app's own part of a Steam switch is below 1 second in ten switches. It is the total time minus the time Steam needs to close, start and log on, which the log shows. `tests/speed.rs` checks the same with 30 accounts. With the 30 accounts of `--demo` and its window open, Task Manager shows less than 30 MB for the app. In 5 minutes in which nobody uses the PC, the app's CPU time grows by less than 0.1 seconds. The highest RAM value during a switch is written down.
 
 *Drafted with EGM*
