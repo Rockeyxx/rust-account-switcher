@@ -2,6 +2,8 @@
 
 RASwitcher switches between saved accounts in game launchers such as Steam, Epic Games and Riot, without typing a password each time. It is a native Windows app without a browser inside, so it needs little RAM.
 
+<p align="center"><img src="docs/images/accounts.png" width="640" alt="The window of RASwitcher with 7 made-up Steam accounts, when each was used last, and how many days its login lasts"></p>
+
 The app is being built and there is no release yet. [The design](docs/designs/raswitcher.md) describes version 1, and [`AGENTS.md`](AGENTS.md) says how far the work is.
 
 ## What version 1 will do
@@ -11,6 +13,8 @@ The app is being built and there is no release yet. [The design](docs/designs/ra
 - Switch the account in the Microsoft Store, which holds the bought games and Game Pass. The Xbox profile stays as it is.
 - Show how many days each saved Steam login has left, and renew it before it ends.
 - Import the accounts saved in TcNo Account Switcher.
+
+<p align="center"><img src="docs/images/switch.png" width="380" alt="A switch to another account, with a bar for the progress and the seconds since it began"> <img src="docs/images/settings.png" width="380" alt="The settings, with a slider for how many days before the end of a login a warning comes"></p>
 
 It runs on Windows 10 version 22H2 and Windows 11. A Linux version comes after it.
 

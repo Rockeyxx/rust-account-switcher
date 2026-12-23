@@ -2,7 +2,7 @@
 
 RASwitcher switches accounts in game launchers. Version 1 is for Windows, and a Linux version comes after it. The app will be a Rust port of [TcNo Account Switcher](https://github.com/TCNOco/TcNo-Acc-Switcher) v4.0.10, with lasting Steam logins and account switching in the Xbox app and the Microsoft Store added.
 
-Status: step 1 of the plan in the design, "Code for any system", is done. Steps 2 to 6 are in work at the same time, and step 7, the first release, follows.
+Status: step 1 of the plan in the design, "Code for any system", is done. Steps 2 to 6 are written except for the daily check of the Steam logins, and step 7, the first release, is in work.
 
 | Part of step 1 | State |
 | --- | --- |
@@ -29,10 +29,12 @@ Parts of steps 2 to 6:
 | Installer | 4 | Done. `installer/check.ps1` tests it on GitHub's Windows machine when a file of the installer changes |
 | Notification and daily task | 4 | Done: `os/toast.rs`, `os/task.rs`, and `--uninstall` removes the task. No code of the app shows the notification or creates the task yet. That comes with the daily check |
 | Stats page | 6 | Done |
-| Import from TcNo | 6 | The page is done, with made-up accounts. Copying the accounts is in work |
-| Renewing Steam logins, and the daily check | 4 | In work |
-| The Update button | 7 | In work |
-| Pictures from the internet | 3 | In work |
+| Import from TcNo | 6 | Done. `crates/core/tests/import.rs` imports made-up accounts of all 27 recipes from TcNo 4, and the ones that the C# version knew, and switches them. `crates/app/tests/import.rs` does the same on the page |
+| Renewing Steam logins, and the daily check | 4 | The renewal and the rules of the check are done in `core` with the stand-in: `steam/renew.rs` and `steam/daily.rs`. In work: `src/daily.rs`, the Renew button and the notification |
+| The Update button | 7 | Done with made-up keys. `update.rs` finds a newer release, and downloads, checks and starts its installer, and `real.rs` connects it with the window. `tests/update.rs` and `tests/update_button.rs` test it with signed files. Only a build with the feature `demo` offers updates, because the project has no keys yet: `Source::of_this_build` in `update.rs` gets them before the first release. `programs.yml` checks that a normal program neither reads the variables for tests nor has the key of the tests |
+| Pictures of the accounts | 3 | Done, also the copies of the pictures that GOG Galaxy and Origin keep on the PC. `worker.rs` of the app has the thread that loads them |
+| Release files | 7 | `release.yml` builds a draft release from a version tag, and `installer/sign.sh` signs its installer on the owner's PC. `installer/scripts-test.sh` tests the scripts. No release was made yet, and `release.yml` has not run. Missing: the real keys `crates/app/assets/update.pub` and `update-spare.pub`, and their use in `Source::of_this_build`. Until the keys are in the program, `release.yml` stops by itself |
+| Script and list for the final tests | 7 | In work |
 
 - `docs/designs/raswitcher.md` is the design. Read it before you build anything. `docs/designs/mockup.html` shows the screens, and `docs/feasibility.md` holds the measurements.
 - `port/README.md` tells how to port a function and compare it with TcNo. Read it before you port anything. `port/keep.txt` lists the functions to port, and `port/stubs.txt` the ones that get a stand-in.
@@ -56,8 +58,13 @@ cargo test --workspace --all-features --locked --target x86_64-pc-windows-gnu
 cargo build --package raswitcher-core --example dummy_launcher --locked --target x86_64-pc-windows-gnu
 cargo test --package raswitcher --test program --locked --target x86_64-pc-windows-gnu -- --ignored
 cargo deny check
+installer/scripts-test.sh   # after a change to a script in installer/, needs git, jq and minisign
 cargo run --all-features -- --demo
 cargo run --all-features --example picture -- window.png 2   # draws the window without a screen
+# the pictures of the README, after a change of the look
+cargo run --all-features --example picture -- docs/images/accounts.png 2 mockup
+cargo run --all-features --example picture -- docs/images/switch.png 2 mockup pick:night switch wait:1.2
+cargo run --all-features --example picture -- docs/images/settings.png 2 mockup page:settings
 ```
 
 On a Linux PC with Wine, a Windows program may start through Wine by itself. `cargo test` and `cargo run` for the Windows target are safe, because `.cargo/config.toml` sends them through `port/sandbox.sh`. Never start a built `.exe` directly.
