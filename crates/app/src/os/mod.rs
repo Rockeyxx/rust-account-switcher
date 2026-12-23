@@ -4,7 +4,7 @@
 //! Slint does the rest: it moves and resizes the window, and it leaves out all animations if they
 //! are turned off in Windows.
 
-use std::sync::Arc;
+use std::{borrow::Cow, sync::Arc};
 
 use raswitcher_core::{jobs::Jobs, os::System, settings::Settings};
 
@@ -22,15 +22,33 @@ mod other;
 #[cfg(windows)]
 #[allow(unsafe_code)]
 mod pipe;
+pub mod task;
+pub mod toast;
 
 #[cfg(not(windows))]
-pub use other::{Held, Listening, Pipe, choose, round_corners, to_front};
+pub use other::{
+    Held, Listening, Pipe, choose, remove_daily_task, round_corners, show_toast, sync_daily_task,
+    to_front,
+};
 #[cfg(windows)]
 pub use {
     dialog::choose,
     frame::{round_corners, to_front},
     pipe::{Held, Listening, Pipe},
+    task::{remove_daily_task, sync_daily_task},
+    toast::show_toast,
 };
+
+/// Removes Windows' extended-length (`\\?\`) prefix while keeping UNC shares as `\\server\share`.
+pub(super) fn strip_verbatim_prefix(path: &str) -> Cow<'_, str> {
+    if let Some(rest) = path.strip_prefix(r"\\?\UNC\") {
+        Cow::Owned(format!(r"\\{rest}"))
+    } else if let Some(rest) = path.strip_prefix(r"\\?\") {
+        Cow::Borrowed(rest)
+    } else {
+        Cow::Borrowed(path)
+    }
+}
 
 /// The system layer of `core`, or nothing if this system has none yet.
 pub fn system() -> Option<Arc<dyn System>> {
@@ -65,5 +83,43 @@ fn failed(
             tried: tried.into(),
             source: std::io::Error::from_raw_os_error(number),
         }
+    }
+}
+
+#[cfg(all(test, windows))]
+#[allow(unsafe_code)]
+pub(super) fn is_wine() -> bool {
+    use windows::{
+        Win32::System::LibraryLoader::{GetModuleHandleW, GetProcAddress},
+        core::{s, w},
+    };
+    // SAFETY: Queries whether ntdll exports Wine's version marker.
+    unsafe {
+        GetModuleHandleW(w!("ntdll.dll"))
+            .ok()
+            .and_then(|module| GetProcAddress(module, s!("wine_get_version")))
+            .is_some()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::strip_verbatim_prefix;
+
+    #[test]
+    fn strips_windows_verbatim_and_unc_prefixes() {
+        assert_eq!(
+            strip_verbatim_prefix(r"\\?\C:\Apps\a.exe"),
+            r"C:\Apps\a.exe"
+        );
+        assert_eq!(
+            strip_verbatim_prefix(r"\\?\UNC\server\share\a.exe"),
+            r"\\server\share\a.exe"
+        );
+        assert_eq!(
+            strip_verbatim_prefix(r"\\server\share\a.exe"),
+            r"\\server\share\a.exe"
+        );
+        assert_eq!(strip_verbatim_prefix(r"C:\Apps\a.exe"), r"C:\Apps\a.exe");
     }
 }

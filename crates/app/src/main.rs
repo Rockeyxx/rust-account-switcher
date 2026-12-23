@@ -1,11 +1,12 @@
 #![cfg_attr(windows, windows_subsystem = "windows")]
 
-use std::{error::Error, process::ExitCode, sync::Arc};
+use std::{error::Error, path::Path, process::ExitCode, sync::Arc};
 
 use raswitcher::{
     app::{Next, OnlyProblem, next},
     clock::PcClock,
-    os::{Held, Pipe, launchers, system},
+    copies::end_others,
+    os::{Held, Pipe, autostart, launchers, remove_daily_task, system},
     real::Real,
     start::Start,
     window::{Opening, Window},
@@ -53,6 +54,17 @@ fn run(start: &Start) -> Result<bool> {
         return Ok(true);
     };
     let pipe = Pipe::of(&system.user_id()?);
+    if *start == Start::Uninstall {
+        // Keep the place of the running copy held until the task and autostart entry are gone.
+        let Some(_place) = end_others(&pipe, &*system) else {
+            return Ok(false);
+        };
+        let task = remove_daily_task();
+        let autostart = autostart::start_with_windows(&*system, Path::new(""), false);
+        task?;
+        autostart?;
+        return Ok(true);
+    }
     match next(start, &system, &pipe)? {
         Next::End(in_time) => return Ok(in_time),
         Next::Window(place) => open(real(&system)?, Opening::Window, place)?,

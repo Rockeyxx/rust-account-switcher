@@ -1,5 +1,18 @@
 //! The start options as data, and what a new copy passes on to the running one.
 
+/// Protocol link that opens the window.
+pub const OPEN_LINK: &str = "raswitcher:open";
+/// Prefix of the protocol link opened by the Renew button of a notification.
+pub const RENEW_LINK_PREFIX: &str = "raswitcher:renew?code=";
+
+/// The code of a notification. The app makes it up, so it is never longer.
+const LONGEST_CODE: usize = 64;
+
+/// Accepts only non-empty ASCII alphanumeric renewal codes up to `LONGEST_CODE` bytes.
+pub fn is_valid_renew_code(code: &str) -> bool {
+    (1..=LONGEST_CODE).contains(&code.len()) && code.bytes().all(|c| c.is_ascii_alphanumeric())
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Start {
     /// Opens the window. Everything that the app does not understand ends here as well.
@@ -45,8 +58,8 @@ impl Start {
 
     /// Any program and any web page can open such a link, so only this exact form counts.
     fn of_link(address: &str) -> Self {
-        match address.strip_prefix("raswitcher:renew?code=") {
-            Some(code) if is_code(code) => Self::Renew(code.into()),
+        match address.strip_prefix(RENEW_LINK_PREFIX) {
+            Some(code) if is_valid_renew_code(code) => Self::Renew(code.into()),
             _ => Self::Window,
         }
     }
@@ -63,13 +76,6 @@ impl Start {
             Self::Demo => None,
         }
     }
-}
-
-/// The code of a notification. The app makes it up, so it is never longer.
-const LONGEST_CODE: usize = 64;
-
-fn is_code(code: &str) -> bool {
-    (1..=LONGEST_CODE).contains(&code.len()) && code.bytes().all(|c| c.is_ascii_alphanumeric())
 }
 
 /// Everything that a copy can ask of the running one. Any program of the user can send these too,
@@ -104,7 +110,7 @@ impl Message {
             "quit" => Some(Self::Quit),
             other => {
                 let code = other.strip_prefix("renew ")?;
-                is_code(code).then(|| Self::Renew(code.into()))
+                is_valid_renew_code(code).then(|| Self::Renew(code.into()))
             }
         }
     }
