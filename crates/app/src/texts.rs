@@ -209,6 +209,7 @@ pub fn short_name(name: &str) -> &str {
 pub fn renewed(
     launcher: &str,
     count: usize,
+    not_needed: &[&str],
     until: Date,
     failed: &[&str],
     refused: &[&str],
@@ -216,12 +217,16 @@ pub fn renewed(
 ) -> String {
     let mut parts = vec![];
     if count > 0 {
-        let last = if count == 1 { "It lasts" } else { "They last" };
-        parts.push(format!(
-            "{} renewed. {last} until {}.",
-            plural(count, "login"),
-            date(until)
-        ));
+        parts.push(format!("{} renewed.", plural(count, "login")));
+    }
+    if !not_needed.is_empty() {
+        let names = not_needed.join(", ");
+        parts.push(format!("{names} did not need a renewal."));
+    }
+    match count + not_needed.len() {
+        0 => {}
+        1 => parts.push(format!("It lasts until {}.", date(until))),
+        _ => parts.push(format!("They last until {}.", date(until))),
     }
     if !failed.is_empty() {
         parts.push(format!("{launcher} did not renew {}.", failed.join(", ")));
@@ -939,11 +944,6 @@ mod tests {
     }
 
     #[test]
-    fn a_renewal_names_what_it_did_and_what_not() {
-        let until = date!(2027 - 07 - 21);
-        assert_eq!(
-            renewed("Steam", 2, until, &[], &[], None),
-    #[test]
     fn a_screen_reader_gets_whole_sentences() {
         let texts = spoken(["Remove Pug?", "It is gone then.", " "]);
         assert_eq!(texts, "Remove Pug? It is gone then.");
@@ -970,28 +970,57 @@ mod tests {
         }
     }
 
+    #[test]
+    fn a_renewal_names_what_it_did_and_what_not() {
+        let until = date!(2027 - 07 - 21);
+        assert_eq!(
+            renewed("Steam", 2, &[], until, &[], &[], None),
             "2 logins renewed. They last until 21 July 2027."
         );
         assert_eq!(
-            renewed("Steam", 1, until, &["LAN spare"], &[], None),
+            renewed("Steam", 1, &[], until, &["LAN spare"], &[], None),
             "1 login renewed. It lasts until 21 July 2027. Steam did not renew LAN spare."
         );
         assert_eq!(
-            renewed("Steam", 0, until, &["LAN spare", "Garage sale"], &[], None),
+            renewed(
+                "Steam",
+                0,
+                &[],
+                until,
+                &["LAN spare", "Garage sale"],
+                &[],
+                None
+            ),
             "Steam did not renew LAN spare, Garage sale."
         );
-        let refused = |names| renewed("Steam", 0, until, &[], names, None);
+        assert_eq!(
+            renewed("Steam", 0, &["Pug"], until, &[], &[], None),
+            "Pug did not need a renewal. It lasts until 21 July 2027."
+        );
+        assert_eq!(
+            renewed("Steam", 1, &["Pug"], until, &[], &[], None),
+            "1 login renewed. Pug did not need a renewal. They last until 21 July 2027."
+        );
+        let refused = |names| renewed("Steam", 0, &[], until, &[], names, None);
         assert_eq!(refused(&["LAN spare"]), "LAN spare needs a new sign-in.");
         assert_eq!(
             refused(&["LAN spare", "Garage sale"]),
             "LAN spare, Garage sale need a new sign-in."
         );
         assert_eq!(
-            renewed("Steam", 0, until, &[], &[], Some(Early::NotConfirmed)),
+            renewed("Steam", 0, &[], until, &[], &[], Some(Early::NotConfirmed)),
             "Steam did not sign in in time. Try again later."
         );
         assert_eq!(
-            renewed("Steam", 1, until, &[], &["Pug"], Some(Early::Cancelled)),
+            renewed(
+                "Steam",
+                1,
+                &[],
+                until,
+                &[],
+                &["Pug"],
+                Some(Early::Cancelled)
+            ),
             "1 login renewed. It lasts until 21 July 2027. Pug needs a new sign-in. The renewal was \
              cancelled."
         );

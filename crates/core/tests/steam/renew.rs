@@ -136,21 +136,21 @@ fn the_login_that_ends_first_comes_first() {
     assert_eq!(*lock(&pc.shown.accounts), [JELLYFISH, COYOTE]);
     is_back(&pc);
     // An account that is not in the list is left out, and the signed-in one can be renewed too.
-    assert_eq!(pc.renew(&["1", GRIZZLY]), "grizzly Renewed, done");
+    assert_eq!(pc.renew(&["1", GRIZZLY]), "grizzly NotNeeded, done");
     is_back(&pc);
 }
 
 #[test]
 fn a_login_that_already_has_60_days_needs_no_second_start() {
     // The PC is 3 hours ahead of UTC, and the logon is some seconds after 09:00.
-    for (ends, starts) in [
-        ("Sat Feb 20 09:30:00 2027", 2),
-        ("Sat Feb 20 08:30:00 2027", 3),
+    for (ends, starts, result) in [
+        ("Sat Feb 20 09:30:00 2027", 2, "coyote NotNeeded, done"),
+        ("Sat Feb 20 08:30:00 2027", 3, "coyote Renewed, done"),
     ] {
         let mut pc = renewable();
         lock(&pc.plan).ends.insert("coyote", ends);
         let before = pc.starts();
-        assert_eq!(pc.renew(&[COYOTE]), "coyote Renewed, done");
+        assert_eq!(pc.renew(&[COYOTE]), result);
         assert_eq!(pc.starts() - before, starts, "{ends}");
         is_back(&pc);
     }
@@ -498,6 +498,6 @@ fn a_new_sign_in_is_not_a_renewal() {
     assert_eq!(left(&pc, COYOTE), Some(209));
     // Steam logs the date at the first logon now, and nothing is left to do.
     lock(&pc.plan).ends.insert("coyote", LONG);
-    assert_eq!(pc.renew(&[COYOTE]), "coyote Renewed, done");
+    assert_eq!(pc.renew(&[COYOTE]), "coyote NotNeeded, done");
     assert_eq!(pc.row(COYOTE).ends_from, Some(EndsFrom::Logged));
 }
