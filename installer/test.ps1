@@ -408,9 +408,9 @@ function Get-MustSteps {
         'Does RASwitcher say that it now has the new version?'
         'Are all your accounts still in RASwitcher?'
     )
-    New-Step 'uninstall' 1 'Uninstall, keep the accounts, and install again' 4 8 'app' 'every saved account, if you answer the question wrongly' -Run 'Invoke-UninstallStep' -Do @(
+    New-Step 'uninstall' 1 'Uninstall, keep the accounts, and install again' 3 8 'app' -Run 'Invoke-UninstallStep' -Do @(
         'With Steam on this PC, the script first asks you to turn on the warning in Settings. Then there is a daily task that has to go.'
-        'The script starts the uninstaller. It asks whether to delete your saved accounts. ANSWER "NO". Yes would delete all saved logins.'
+        'The script starts the uninstaller in a way that asks nothing and always keeps your saved accounts.'
         'Then the script looks for leftovers and starts the installer of the version for users.'
     ) -Ask 'Are all your accounts in RASwitcher again?'
     New-Step 'measure' 1 'RAM and CPU time of the open window' 6 10 'app' -Run 'Invoke-MeasureStep' -Do @(
@@ -620,11 +620,14 @@ function Get-CouldSteps {
     New-Step 'windows10' 3 'Windows 10 in a virtual machine' 20 5, 9 'app' -Do @(
         'Do the steps for the Xbox app, the Microsoft Store and the looks on Windows 10, version 22H2.'
     ) -Ask 'Did everything work there, with square corners?'
-    New-Step 'standard' 3 'A Windows account without administrator rights' 15 8, 4 'app' -Do @(
-        'Sign in to a Windows account without administrator rights. Install RASwitcher there, open it, and uninstall it.'
+    New-Step 'standard' 3 'A second Windows account without administrator rights' 20 8, 4 'app' -Do @(
+        'Sign in to another Windows account that has no administrator rights and no accounts in RASwitcher. Do this whole step there, and never in your own Windows account.'
+        'Install RASwitcher there with the installer that has the higher number, from the folder "files". Open it and turn off "Keep usage stats" in Settings.'
+        'Uninstall it in the Settings of Windows, Apps. It asks "Delete your saved accounts and settings?". Answer No, install it again and look at the setting. Then uninstall it once more, answer Yes, and install it again.'
         'With a Steam account there, turn on "Warn me ... days before a login ends" in Settings. Look at 12:00, 16:00 or 20:00 whether "RASwitcher login check" has run in the Task Scheduler.'
     ) -Ask @(
         'Did it work without the question of Windows for administrator rights?'
+        'After No, was "Keep usage stats" still off, and after Yes, was it on again?'
         'Did the daily task run there?'
     )
     New-Step 'other-user' 3 'A launcher that is open in another Windows account' 10 3 'app' 'the launcher of this step' -Do @(
@@ -729,6 +732,7 @@ function Get-CouldSteps {
         'Did the page say that TcNo has encrypted its accounts, and remind you of the encryption after the import?'
         'Could the window be moved during the copy, and did the seconds go on?'
         'Did the folder of the portable TcNo and the one of the C# version work?'
+        'Did the pictures of the accounts come along, without the default pictures of TcNo?'
     )
     New-Step 'update-rare' 3 'Update: when something is in the way' 10 7 'app' -Do @(
         'Install the test version again from the folder "files", and start this update by hand as in part 1. Hold raswitcher.exe with a second Windows account that runs it, so that the installer cannot replace it.'
@@ -1668,11 +1672,11 @@ function Invoke-UninstallStep($Step, $Report) {
         if ((Get-Here) -contains 'Steam') { Enable-Warning $Report }
         $hadTask = (Get-DailyTaskCount) -gt 0
         $hadData = Test-Path -LiteralPath $script:Files.Data
-        Say 'IMPORTANT: when it asks "Delete your saved accounts and settings?", answer NO.' 'Yellow'
-        $null = Read-Line 'Press Enter to start the uninstaller.'
-        $null = Start-Program $uninstaller
-        $null = Wait-Until { -not (Test-RegistryKey $UninstallKey) } 900
-        $null = Read-Line 'Press Enter when all windows of the uninstaller are closed.'
+        Say 'The uninstaller runs now. It asks nothing. If RASwitcher still has something to do, this can take 3 minutes.' 'White'
+        # Never without /SILENT. The uninstaller would ask whether to delete the saved accounts, and one
+        # wrong click would lose every login. Its last act is to delete itself.
+        $null = Start-Program $uninstaller '/SILENT /NORESTART'
+        $null = Wait-Until { -not (Test-RegistryKey $UninstallKey) -and -not (Test-Path -LiteralPath $uninstaller) } 300
         if (Test-RegistryKey $UninstallKey) {
             Add-Fact $Report 'bad' 'RASwitcher is still installed after the uninstaller'
             return $true
