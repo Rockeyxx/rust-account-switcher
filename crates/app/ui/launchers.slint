@@ -79,5 +79,8 @@ export component LaunchersPage inherits Rectangle {
 }
 
 export component LaunchersFoot inherits HorizontalLayout {
-    Words { text: "A launcher that you turn off keeps its accounts."; color: Theme.muted; }
+    Words {
+        text: State.page-note != "" ? State.page-note : "A launcher that you turn off keeps its accounts.";
+        color: Theme.muted;
+    }
 }

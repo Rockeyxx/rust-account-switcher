@@ -91,7 +91,7 @@ export component Sidebar inherits Rectangle {
         SidebarItem {
             glyph: Glyphs.settings;
             text: "Settings";
-            current: State.page == Page.settings;
+            current: State.page == Page.settings || State.page == Page.import;
             clicked => { State.open-page(Page.settings); }
         }
     }

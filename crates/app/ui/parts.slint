@@ -16,6 +16,7 @@ export global Glyphs {
     out property <string> warning: "M8 2.5 14.5 13.5h-13ZM8 6.5v3.5M8 11.8v.1";
     out property <string> shield: "M8 1.8 13.5 4v4c0 3-2.3 5.3-5.5 6.3C4.8 13.3 2.5 11 2.5 8V4Z";
     out property <string> stats: "M3.5 13V9M8 13V3M12.5 13V6";
+    out property <string> tick: "M3.5 8.5l3 3 6-7";
 }
 
 export component Glyph inherits Rectangle {
@@ -170,6 +171,7 @@ export component Switch inherits Pressable {
     border-width: 1px;
     border-color: self.on ? Theme.text : #ffffff66;
     background: self.on ? Theme.text : transparent;
+    opacity: self.enabled ? 1 : 0.45;
     ring-gap: 2px;
     animate background, border-color { duration: Theme.quick; }
     Rectangle {
@@ -205,6 +207,29 @@ component Option inherits Pressable {
         overflow: clip;
         accessible-role: none;
         animate color { duration: Theme.quick; }
+    }
+}
+
+// A checkbox for selecting rows such as accounts to import.
+export component CheckBox inherits Pressable {
+    in property <bool> checked;
+    accessible-role: checkbox;
+    accessible-checkable: true;
+    accessible-checked: checked;
+    width: 18px;
+    height: 18px;
+    border-radius: 4px;
+    border-width: 1px;
+    border-color: self.checked ? Theme.text : #ffffff66;
+    background: self.checked ? Theme.text : transparent;
+    opacity: self.enabled ? 1 : 0.3;
+    ring-gap: 2px;
+    animate background, border-color { duration: Theme.quick; }
+    if checked: Glyph {
+        path: Glyphs.tick;
+        size: 12px;
+        weight: 2.0;
+        tone: Theme.ink;
     }
 }
 

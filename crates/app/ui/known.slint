@@ -73,7 +73,7 @@ export component KnownPage inherits Rectangle {
                 x: 16px;
                 height: 60px;
                 width: parent.width - 32px;
-                text: "Windows does not know any Microsoft accounts yet.";
+                text: State.known-error != "" ? State.known-error : "Windows does not know any Microsoft accounts yet.";
                 color: Theme.muted;
                 wrap: word-wrap;
             }
@@ -83,7 +83,11 @@ export component KnownPage inherits Rectangle {
 
 export component KnownFoot inherits HorizontalLayout {
     spacing: 8px;
-    Words { horizontal-stretch: 1; text: "Your account is not in the list?"; color: Theme.muted; }
+    Words {
+        horizontal-stretch: 1;
+        text: State.page-note != "" ? State.page-note : "Your account is not in the list?";
+        color: Theme.muted;
+    }
     QuietButton { text: "Cancel"; clicked => { State.open-page(Page.accounts); } }
     MainButton { text: "Sign in to another account"; clicked => { State.sign-in-another(); } }
 }

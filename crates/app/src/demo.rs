@@ -28,7 +28,8 @@ use crate::{
     },
     window::Window,
     worker::{
-        Address, Backend, Done, Job, KnownAccount, NewLogin, Report, Stopped, Talk, Task, Wish,
+        Address, Backend, Done, Job, KnownAccount, NewLogin, Report, Stopped, Talk, Task,
+        TcnoAccount, TcnoState, Wish,
     },
 };
 
@@ -70,11 +71,52 @@ const KNOWN_MAILS: [(&str, &str, Option<Picture>); 3] = [
     ("puid-lioness", "lioness@example.com", Some(LIONESS)),
 ];
 
+/// The accounts saved in TcNo in the mockup.
+const TCNO_ACCOUNTS: [(&str, &str, &str, &str, TcnoState); 6] = [
+    (
+        "Epic Games",
+        "0",
+        "Coyote",
+        "Yesterday",
+        TcnoState::AlreadyHere,
+    ),
+    (
+        "Epic Games",
+        "1",
+        "Raccoon",
+        "2 months ago",
+        TcnoState::Ready,
+    ),
+    (
+        "Riot Games",
+        "2",
+        "macaque#EUW",
+        "Last week",
+        TcnoState::AlreadyHere,
+    ),
+    (
+        "Riot Games",
+        "3",
+        "night owl#EUW",
+        "Last month",
+        TcnoState::Ready,
+    ),
+    ("Ubisoft", "4", "Grizzly", "3 months ago", TcnoState::Ready),
+    (
+        "GOG Galaxy",
+        "5",
+        "Buffalo",
+        "5 months ago",
+        TcnoState::Ready,
+    ),
+];
+
 struct Store {
     content: Content,
     /// Accounts and stats of launchers that are currently turned off.
     hidden: Vec<Launcher>,
     known: Vec<(String, String, Option<Picture>)>,
+    tcno: Vec<TcnoAccount>,
 }
 
 pub struct Demo {
@@ -109,6 +151,17 @@ impl Demo {
                     .into_iter()
                     .map(|(id, mail, pic)| (id.into(), mail.into(), pic))
                     .collect(),
+                tcno: TCNO_ACCOUNTS
+                    .into_iter()
+                    .map(|(launcher, id, name, used, state)| TcnoAccount {
+                        launcher: launcher.into(),
+                        launcher_name: shown_name(launcher).into(),
+                        id: id.into(),
+                        name: name.into(),
+                        used: used.into(),
+                        state,
+                    })
+                    .collect(),
             }),
             clock,
             second: Duration::from_secs(1),
@@ -130,6 +183,40 @@ impl Demo {
             ("puid-emoji", "🐻bear@example.com"),
         ] {
             store.known.push((id.into(), mail.into(), None));
+        }
+        drop(store);
+        self
+    }
+
+    /// Adds long, Arabic, emoji and NeedsSignIn import rows for screenshot checks.
+    #[must_use]
+    pub fn with_edge_import(self) -> Self {
+        let mut store = self.store();
+        for (launcher, id, name, used, state) in [
+            (
+                "Epic Games",
+                "long",
+                "The account with the very longest TcNo name",
+                "4 months ago",
+                TcnoState::Ready,
+            ),
+            (
+                "Riot Games",
+                "ar",
+                "دب رمادي#EUW",
+                "Last month",
+                TcnoState::Ready,
+            ),
+            ("Steam", "emoji", "🐻 Bear cub", "", TcnoState::NeedsSignIn),
+        ] {
+            store.tcno.push(TcnoAccount {
+                launcher: launcher.into(),
+                launcher_name: shown_name(launcher).into(),
+                id: id.into(),
+                name: name.into(),
+                used: used.into(),
+                state,
+            });
         }
         drop(store);
         self
@@ -430,6 +517,43 @@ impl Backend for Demo {
             ..account(&account_id, &mail, &mail)
         });
         Ok(account_id)
+    }
+
+    fn tcno_accounts(&self) -> Result<Vec<TcnoAccount>> {
+        Ok(self.store().tcno.clone())
+    }
+
+    fn import_tcno(&self, accounts: &[(String, String)]) -> Result<usize> {
+        let mut guard = self.store();
+        let store = &mut *guard;
+        let mut copied = 0;
+        for (launcher_key, id) in accounts {
+            let Some(entry) = store
+                .tcno
+                .iter_mut()
+                .find(|entry| entry.launcher == *launcher_key && entry.id == *id)
+            else {
+                continue;
+            };
+            if entry.state != TcnoState::Ready {
+                continue;
+            }
+            entry.state = TcnoState::AlreadyHere;
+            let name = entry.name.clone();
+            let target_name = shown_name(launcher_key);
+            let target = store
+                .content
+                .launchers
+                .iter_mut()
+                .chain(store.hidden.iter_mut())
+                .find(|launcher| launcher.name == target_name);
+            if let Some(launcher) = target {
+                let account_id = format!("tcno-{}", launcher.accounts.len() + 1);
+                launcher.accounts.push(account(&account_id, &name, &name));
+            }
+            copied += 1;
+        }
+        Ok(copied)
     }
 
     fn choose_picture(&self) -> Option<Vec<u8>> {

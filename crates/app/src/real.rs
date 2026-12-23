@@ -472,6 +472,16 @@ impl Backend for Real {
         Ok(known.id)
     }
 
+    // Step 6 of the design reads TcNo's saved accounts and copies the selected ones. Until then
+    // nothing is found.
+    fn tcno_accounts(&self) -> Result<Vec<crate::worker::TcnoAccount>> {
+        Ok(Vec::new())
+    }
+
+    fn import_tcno(&self, _accounts: &[(String, String)]) -> Result<usize> {
+        Ok(0)
+    }
+
     fn first_job(&self) -> Result<Option<Job>, Problem> {
         let settings = self.jobs.settings.read().map(|_| ());
         let files = settings.and_then(|()| self.jobs.accounts.read().map(|_| ()));

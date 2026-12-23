@@ -1,6 +1,6 @@
 import { Theme } from "theme.slint";
 import { State, Pin } from "state.slint";
-import { Choice, Portrait, Scroller, Slider, Switch, Words } from "parts.slint";
+import { Choice, Portrait, QuietButton, Scroller, Slider, Switch, Words } from "parts.slint";
 
 component Name inherits Words {
     height: 20px;
@@ -208,6 +208,17 @@ export component SettingsPage inherits Rectangle {
                     turned => {
                         State.settings.stats = !State.settings.stats;
                         State.save-settings();
+                    }
+                }
+            }
+            Setting {
+                name: "Import from TcNo";
+                about: "Copies the accounts you saved there. TcNo's own files stay as they are.";
+                VerticalLayout {
+                    alignment: center;
+                    QuietButton {
+                        text: "Import";
+                        clicked => { State.open-import(); }
                     }
                 }
             }
