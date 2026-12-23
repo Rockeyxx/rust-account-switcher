@@ -69,6 +69,10 @@ Test 'the script never does what it promises not to do' {
     }
     # A program is only ended by its process, in one place.
     Assert-Equal ([regex]::Matches($text, '\.Kill\(').Count) 1 'the number of places that end a program'
+    # The question of the uninstaller could lose every login, so it is started only in one place and never asks.
+    $starts = @($tree.FindAll({ param($node) $node -is [Management.Automation.Language.CommandAst] -and $node.Extent.Text -like '*unins*' }, $true) |
+        Where-Object { 'Start-Program', 'Start-App', 'Start-Process' -contains $_.GetCommandName() } | ForEach-Object { $_.Extent.Text })
+    Assert-Equal $starts @("Start-Program `$uninstaller '/SILENT /NORESTART'") 'the start of the uninstaller'
 }
 
 . $ScriptPath
@@ -214,7 +218,7 @@ Test 'the words of the app are the ones in the steps' {
     foreach ($words in 'Add account', 'Remove account', 'Add launcher', 'Renew now', 'Renew both', 'Later', 'Switch anyway',
         'Restart as administrator', 'This update is not genuine', 'Show an example', "While you're away", 'Renew automatically',
         'Start with Windows', 'Choose program', 'Choose folder', 'Clear', 'Already here', 'Needs a new sign-in', 'Login lasts',
-        'A game is running', 'before a login ends', 'Quit completely', 'When I close this window', 'Import', 'Change', 'Stats', 'Cancel') {
+        'A game is running', 'before a login ends', 'Quit completely', 'Keep usage stats', 'When I close this window', 'Import', 'Change', 'Stats', 'Cancel') {
         Assert-True ($app.Contains($words)) "the app says: $words"
         Assert-True ($text.Contains($words)) "the script says: $words"
     }
@@ -343,7 +347,11 @@ function Start-Program([string]$Path, [string]$Arguments = '', [hashtable]$Varia
     $names = @($Variables.Keys | Sort-Object | ForEach-Object { $_.Replace('RASWITCHER_', '') }) -join ' '
     $script:World.Starts += "$name $Arguments [$names]"
     if ($name -match '-(\d.*)-setup') { Set-Installed $Matches[1] }
-    elseif ($name -eq 'unins000.exe') { Set-Installed '' }
+    elseif ($name -eq 'unins000.exe') {
+        Set-Installed ''
+        # Without /SILENT it asks, and this owner always answers Yes.
+        if (@($Arguments -split ' ') -notcontains '/SILENT') { [IO.Directory]::Delete($script:Files.Data, $true) }
+    }
     elseif ($Arguments -eq '--quit') { $script:World.Runs = $false }
     elseif ($Arguments -eq '--daily') { return New-Process $true }
     elseif ($Arguments -ne '--demo') {
@@ -464,6 +472,8 @@ Test 'part 1 on a made-up PC where everything works' {
     Assert-Equal ([regex]::Matches($results, 'With the warning turned off, the daily task is gone').Count) 2 'the setting is put back'
     Assert-True ($results.Contains('+ The daily task is gone as well')) 'the task after the uninstaller'
     Assert-Equal $script:World.Warns $false 'the warning is off again'
+    Assert-Equal @($script:World.Starts | Where-Object { $_ -like 'unins*' }) @('unins000.exe /SILENT /NORESTART []') 'the uninstaller that asks nothing'
+    Assert-True ($results.Contains('+ The saved accounts are still there')) 'the saved accounts'
     Assert-Equal @($script:World.Starts | Where-Object { $_ -like '*DAYS*' }) @('raswitcher.exe --daily [DAYS UPDATE_KEY UPDATE_URL]') 'the copy with other days'
 }
 
