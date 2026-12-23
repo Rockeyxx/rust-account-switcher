@@ -378,6 +378,18 @@ impl Fake {
         all
     }
 
+    /// The running programs with their owners, and all services with their states.
+    pub fn programs_and_services(&self) -> Vec<String> {
+        let state = self.state();
+        let programs = state.running.values();
+        let programs = programs.map(|p| format!("{:?} {:?}", p.file.file_name(), p.owner));
+        let services = state.services.iter();
+        let services = services.map(|(name, state)| format!("{name} {state:?}"));
+        let mut all: Vec<_> = programs.chain(services).collect();
+        all.sort();
+        all
+    }
+
     // What the calls share
 
     fn step_in(&self, call: Call) -> Result<()> {

@@ -128,6 +128,7 @@ enum Place<'a> {
 impl Pc {
     /// Nobody is signed in to the launcher.
     pub fn new(sample: &'static Sample) -> Self {
+        fsutil::do_not_wait_for_disk();
         let root = tempfile::tempdir().unwrap();
         let system = Fake::new(root.path());
         let pc = Self::with(sample, root, system);
@@ -305,6 +306,43 @@ impl Pc {
             registry: registry.collect(),
             credentials: credentials.map(|c| (c.target, c.secret)).collect(),
         }
+    }
+
+    /// Everything that the next job finds: the launcher's side, the app's own files, what was left aside
+    /// or half written, every folder, the whole registry, and which programs and services run. The
+    /// saved logins are unpacked, because their encryption is different each time. The log is left out,
+    /// because no job reads it.
+    pub fn everything(&self) -> (Snapshot, BTreeMap<String, Vec<u8>>) {
+        let files_in = |folder: &Path| {
+            let mut files = BTreeMap::new();
+            add_files(folder, folder, Path::new(""), &mut files);
+            files
+        };
+        let key = self.sample.key;
+        let vault = format!("Vault/{}/", paths::windows_file_name(key, None));
+        let registry = self.system.registry().into_iter();
+        let others = registry.map(|value| format!("{value:?}"));
+        let others = others.chain(self.system.programs_and_services());
+        let mut found: BTreeMap<_, _> = others.map(|name| (name, Vec::new())).collect();
+        for (name, path) in self.paths() {
+            if path.is_dir() {
+                found.insert(format!("{name}/"), Vec::new());
+            } else if is_unfinished(&name) {
+                found.insert(name, fs::read(path).unwrap());
+            }
+        }
+        for (name, (data, _)) in files_in(&self.app()) {
+            if let Some(login) = name.strip_prefix(&vault) {
+                let opened = self.jobs.vault.open(key, login).unwrap();
+                for (file, (data, time)) in files_in(opened.path()) {
+                    let data = [&data[..], format!("{time:?}").as_bytes()].concat();
+                    found.insert(format!("{name}/{file}"), data);
+                }
+            } else if !name.starts_with("Logs/") {
+                found.insert(name, data);
+            }
+        }
+        (self.snapshot(), found)
     }
 
     /// The PC with this account after its login was away and has come back. If the user has cancelled
@@ -513,18 +551,21 @@ impl Pc {
 
     /// What a job must not leave behind: files aside, half written ones, and unencrypted logins.
     pub fn unfinished(&self) -> Vec<String> {
+        let names = self.paths().into_iter().map(|(name, _)| name);
+        names.filter(|name| is_unfinished(name)).collect()
+    }
+
+    /// All files and folders on the PC with their names.
+    fn paths(&self) -> Vec<(String, PathBuf)> {
         let mut found = Vec::new();
         let mut folders = vec![self.root.path().to_owned()];
         while let Some(folder) = folders.pop() {
             for entry in fs::read_dir(folder).unwrap() {
                 let path = entry.unwrap().path();
-                let name = self.name_of(&path);
-                if name.contains(".raswitcher") || name.contains("Vault/work/") {
-                    found.push(name);
-                }
                 if path.is_dir() {
-                    folders.push(path);
+                    folders.push(path.clone());
                 }
+                found.push((self.name_of(&path), path));
             }
         }
         found
@@ -921,6 +962,10 @@ fn copy_folder(from: &Path, to: &Path) {
             write_file(&target, &fs::read(entry.path()).unwrap(), time);
         }
     }
+}
+
+fn is_unfinished(name: &str) -> bool {
+    name.contains(".raswitcher") || name.contains("Vault/work/")
 }
 
 fn add_files(

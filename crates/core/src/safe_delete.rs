@@ -58,9 +58,10 @@ pub fn matches(path: &str) -> Result<Vec<PathBuf>> {
 ///
 /// Fails if it is no full path, a drive, a folder of the user or the system such as Documents, or
 /// if such a folder or the one of the launcher is inside of it. This also looks through links and
-/// short names such as `C:\PROGRA~1`.
+/// short names such as `C:\PROGRA~1`. A link counts as itself, but with a separator at the end it
+/// counts as its target, because deleting that path empties the target.
 pub fn check(path: &str, folders: &dyn Folders, launcher_folder: &str) -> Result<()> {
-    match danger(&paths::clean(path.trim()), folders, launcher_folder) {
+    match danger(path.trim(), folders, launcher_folder) {
         Some(danger) => Err(Error::unexpected(format!("unsafe delete target {danger}"))),
         None => Ok(()),
     }
@@ -79,7 +80,11 @@ fn danger(path: &str, folders: &dyn Folders, launcher_folder: &str) -> Option<&'
         return Some("is written in a way that hides what it is");
     }
     let is_folder_of_pattern = path.ends_with(paths::is_separator);
-    let real = real_path(Path::new(&clean), is_folder_of_pattern).map(|real| parts(&real));
+    // Nothing can be inside of a file. To look through the links of all protected folders for each file
+    // took a fifth of the time of a switch.
+    let real = real_path(Path::new(&clean), is_folder_of_pattern)
+        .filter(|real| !Path::new(real).is_file())
+        .map(|real| parts(&real));
     let named = parts(&clean);
     let is_inside = |folder: &String| {
         let is_in_real = |real: &Vec<String>| {
@@ -426,6 +431,31 @@ mod tests {
         pc.refuses(&pc.path("Disk"));
         pc.refuses(&pc.path("Users/test/Documents"));
         pc.check(&pc.path("Disk/My documents/Example")).unwrap();
+    }
+
+    #[test]
+    fn a_link_to_a_file_is_only_a_file_and_one_to_a_folder_is_not() {
+        let pc = Pc::new();
+        let example = pc.path("Users/test/AppData/Roaming/Example");
+        let file = pc.path("Windows/file");
+        fs::write(&file, "").unwrap();
+        let to_file = format!("{example}/to a file");
+        #[cfg(unix)]
+        std::os::unix::fs::symlink(&file, &to_file).unwrap();
+        #[cfg(windows)]
+        std::os::windows::fs::symlink_file(&file, &to_file).unwrap();
+        for file in [&file, &to_file] {
+            pc.check(file).unwrap();
+        }
+
+        let to_all = format!("{example}/to everything");
+        link(pc.root.path().to_str().unwrap(), &to_all);
+        pc.check(&format!("{to_all}/Windows/file")).unwrap();
+        for folder in ["Windows", "Users", "Launchers", "Launchers/Example"] {
+            pc.refuses(&format!("{to_all}/{folder}"));
+        }
+        assert!(pc.check(&format!("{to_all}/")).is_err());
+        assert!(pc.resolve("%AppData%/Example/to everything/*", "").is_err());
     }
 
     #[cfg(windows)]
