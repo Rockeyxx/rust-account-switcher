@@ -536,17 +536,37 @@ fn the_buttons_of_the_title_bar_work() {
         assert!(window.is_maximized());
         screen.choose("Restore");
         assert!(!window.is_maximized());
-        screen.choose("Update to 1.1");
-        assert_eq!(
-            screen.text(),
-            "This early version cannot install updates yet."
-        );
         screen.choose("Minimize");
         assert!(window.is_minimized());
         window.set_minimized(false);
         screen.choose("Close");
         assert!(!window.is_visible());
     });
+}
+
+#[test]
+fn the_update_button_installs_the_new_version() {
+    with_both(|screen| {
+        screen.choose("Settings");
+        screen.choose("Update to 1.1.0");
+        assert_eq!(screen.state().get_page(), Page::Accounts);
+        screen.until_idle();
+        assert_eq!(screen.text(), "RASwitcher is now version 1.1.0.");
+        assert_eq!(screen.state().get_update(), "");
+    });
+}
+
+#[test]
+fn the_display_names_the_new_version_and_the_step() {
+    let slow = Demo::mockup().with_second(Duration::from_millis(200));
+    let screen = open_with(slow, Mouse, LogicalSize::new(712.0, 1000.0));
+    screen.choose("Update to 1.1.0");
+    screen.until(|state| !state.get_status().text.is_empty());
+    assert_eq!(screen.title(), "Version 1.1.0");
+    assert_eq!(screen.state().get_switch(), "Updating");
+    assert!(!screen.state().get_waits());
+    let installs = "Installing. RASwitcher opens again by itself";
+    screen.until(|state| state.get_status().text == installs);
 }
 
 // Finding and selecting.

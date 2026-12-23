@@ -1,6 +1,6 @@
 #![cfg_attr(windows, windows_subsystem = "windows")]
 
-use std::{error::Error, path::Path, process::ExitCode, sync::Arc};
+use std::{error::Error, path::Path, process::ExitCode, sync::Arc, thread};
 
 use raswitcher::{
     app::{Next, OnlyProblem, next},
@@ -9,6 +9,7 @@ use raswitcher::{
     os::{Held, Pipe, autostart, launchers, remove_daily_task, system},
     real::Real,
     start::Start,
+    update::Source,
     window::{Opening, Window},
     worker::{Backend, Nothing},
 };
@@ -67,17 +68,17 @@ fn run(start: &Start) -> Result<bool> {
     }
     match next(start, &system, &pipe)? {
         Next::End(in_time) => return Ok(in_time),
-        Next::Window(place) => open(real(&system)?, Opening::Window, place)?,
-        Next::Icon(place) => open(real(&system)?, Opening::Icon, place)?,
+        Next::Window(place) => open_normally(&system, Opening::Window, place)?,
+        Next::Icon(place) => open_normally(&system, Opening::Icon, place)?,
         Next::OneJob(place, request) => {
             let real = real(&system)?;
             let job = real.job_of(request);
-            open(real, Opening::OneJob(Some(job)), place)?;
+            open(Arc::new(real), Opening::OneJob(Some(job)), place)?;
             start_normally(&*system)?;
         }
         Next::Tell(problem) => {
             let window = OnlyProblem { system, problem };
-            open(window, Opening::OneJob(None), None)?;
+            open(Arc::new(window), Opening::OneJob(None), None)?;
         }
         Next::StartNormally => start_normally(&*system)?,
     }
@@ -86,13 +87,24 @@ fn run(start: &Start) -> Result<bool> {
 
 fn real(system: &Arc<dyn System>) -> Result<Real> {
     let program = std::env::current_exe()?;
-    Ok(Real::new(Arc::clone(system), Box::new(launchers), program)?)
+    let real = Real::new(Arc::clone(system), Box::new(launchers), program)?;
+    Ok(real.with_updates(Source::of_this_build(&**system)))
+}
+
+fn open_normally(system: &Arc<dyn System>, opening: Opening, place: Option<Held>) -> Result<()> {
+    let real = Arc::new(real(system)?);
+    if place.is_some() {
+        let real = Arc::clone(&real);
+        // The installer of an update can still be there for a moment, and the window does not wait.
+        thread::spawn(move || real.empty_update_folder());
+    }
+    open(real, opening, place)
 }
 
 /// Returns when the app has nothing left to do. The place is free after that, so a new copy can
 /// start.
-fn open(backend: impl Backend + 'static, opening: Opening, place: Option<Held>) -> Result<()> {
-    let window = Window::new(Arc::new(backend))?;
+fn open(backend: Arc<dyn Backend>, opening: Opening, place: Option<Held>) -> Result<()> {
+    let window = Window::new(backend)?;
     let _listening = match place {
         Some(place) => Some(place.listen(window.listener())?),
         None => None,

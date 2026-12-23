@@ -30,13 +30,16 @@ jobs:
       - name: raswitcher.exe needs no Visual C++ package
         shell: bash
         run: if grep -a -i -q vcruntime target/release/raswitcher.exe; then exit 1; fi
-      # RASWITCHER_UPDATE_KEY would let anybody on the PC choose whose updates count. The first line
-      # shows that the search finds such names.
-      - name: raswitcher.exe reads no variables for tests
+      # RASWITCHER_UPDATE_KEY would let anybody on the PC choose whose updates count, and the key of the
+      # tests must not decide it either. The searches in the demo show that both can be found.
+      - name: raswitcher.exe reads no variables for tests and has no key of the tests
         shell: bash
         run: |
+          key=$(tail -n 1 crates/app/tests/update/main.pub)
           grep -a -q RASWITCHER_DAYS demo/raswitcher.exe
+          grep -a -q -F "$key" demo/raswitcher.exe
           if grep -a -o 'RASWITCHER_[A-Z_]*' target/release/raswitcher.exe; then exit 1; fi
+          if grep -a -q -F "$key" target/release/raswitcher.exe; then exit 1; fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: raswitcher

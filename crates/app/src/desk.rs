@@ -15,6 +15,7 @@ use crate::{
     pictures::Picture,
     texts,
     ui::Page,
+    update,
     views::{Account, Content, Kind, Launcher, Life, Settings, Stage},
     worker::{
         Address, Backend, Done, Job, KnownAccount, NewLogin, Report, Stopped, Talk, Task,
@@ -75,6 +76,8 @@ pub struct Working {
     pub job: Job,
     talk: Arc<Talk>,
     pub step: Option<Step>,
+    /// The step of an update, which has no other ones.
+    pub update: Option<update::Step>,
     /// The account that a renewal has reached.
     pub account: Option<String>,
     /// Dots that are lit now, and those that were lit before the last step.
@@ -153,12 +156,36 @@ impl Working {
         format!("{:.1}", self.since.elapsed().as_secs_f32())
     }
 
+    /// Nothing is on the disk yet, so the app can end at any moment.
+    fn downloads(&self) -> bool {
+        matches!(self.update, Some(update::Step::Downloading(_)))
+    }
+
     fn reach(&mut self, step: Step, launcher: &Launcher) {
         self.step = Some(step);
         if let Some(stage) = Stage::of(launcher, &self.job, step, self.account.as_deref()) {
-            self.lit_before = self.lit;
-            self.lit = (stage.at * DOTS + stage.of / 2) / stage.of;
+            self.light(stage);
         }
+    }
+
+    fn reach_in_update(&mut self, step: update::Step) {
+        let at = match step {
+            update::Step::Downloading(version) => {
+                // It can be newer than the one on the button.
+                self.job.task = Task::Update(version);
+                1
+            }
+            update::Step::Checking => 2,
+            update::Step::Installing => 3,
+        };
+        self.update = Some(step);
+        // The installer still has to do its part after the last step.
+        self.light(Stage { at, of: 4 });
+    }
+
+    fn light(&mut self, stage: Stage) {
+        self.lit_before = self.lit;
+        self.lit = (stage.at * DOTS + stage.of / 2) / stage.of;
     }
 }
 
@@ -213,6 +240,8 @@ impl Desk {
     /// If an earlier job was interrupted, this puts its account back before anything else.
     pub fn begin(&mut self) {
         match self.backend.first_job() {
+            // The end of an interrupted job is told first, and the update at the next start.
+            Ok(None) if self.note.is_none() => self.note = self.backend.first_note(),
             Ok(None) => {}
             Ok(Some(job)) => self.start(job),
             Err(problem) => {
@@ -236,7 +265,7 @@ impl Desk {
     }
 
     /// The user leaves the app. A job that waits for them counts as cancelled, and any other one
-    /// goes on to its end.
+    /// goes on to its end. Only a download is not worth the wait.
     pub fn quit(&mut self) {
         self.store();
         self.wish(Wish::Cancel);
@@ -263,13 +292,24 @@ impl Desk {
 
     /// Nothing is left to do, so the app can end.
     pub fn is_over(&self) -> bool {
-        self.quits && !self.working()
+        self.quits
+            && match &self.mode {
+                Mode::Working(working) => working.downloads(),
+                _ => true,
+            }
     }
 
     /// The window has the focus again. Somebody may have used a launcher in the meantime.
     pub fn read_again(&self) {
         if !self.working() {
             self.worker.read_again();
+        }
+    }
+
+    /// The window is open. At most once a day this asks for a newer version.
+    pub fn look_for_update(&self) {
+        if !self.only_one_job {
+            self.worker.look_for_update();
         }
     }
 
@@ -696,9 +736,12 @@ impl Desk {
     }
 
     pub fn update(&mut self) {
-        if self.idle() {
-            self.page = Page::Accounts;
-            self.note = Some(texts::NO_UPDATES_YET.into());
+        if self.working() || self.needs_answer() {
+            return;
+        }
+        if let Some(version) = self.content.update {
+            self.store();
+            self.begin_task(Task::Update(version));
         }
     }
 
@@ -723,6 +766,7 @@ impl Desk {
             talk: self.worker.send(job.clone()),
             job,
             step: None,
+            update: None,
             account: None,
             lit: 0,
             lit_before: 0,
@@ -749,6 +793,7 @@ impl Desk {
         match report {
             Report::Read => {}
             Report::Account(id) => working.account = Some(id),
+            Report::Update(step) => working.reach_in_update(step),
             Report::Step(step) => {
                 let waited = working.waits();
                 if let Some(launcher) = self.content.launcher(&self.open) {
@@ -824,6 +869,8 @@ impl Desk {
             }
             Ok(Done::Nothing) => self.pick_after_job(launcher.first_choice()),
             Ok(Done::HandedOver) => self.quits = true,
+            #[cfg(feature = "demo")]
+            Ok(Done::Updated(version)) => self.note = Some(texts::updated(version)),
             Err(Stopped {
                 error: Error::Cancelled,
                 previous,

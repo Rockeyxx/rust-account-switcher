@@ -10,7 +10,7 @@ use std::{
         Arc, Mutex, MutexGuard, PoisonError,
         atomic::{AtomicBool, Ordering},
     },
-    time::SystemTime,
+    time::{Duration, SystemTime},
 };
 
 use raswitcher_core::{
@@ -35,8 +35,9 @@ use time::OffsetDateTime;
 use crate::{
     os::{self, Wanted, autostart},
     pictures::Picture,
+    update::{self, Source, Updates, Version},
     views::{self, Content, Kind, LauncherEntry, OnClose, Renewal, launcher_icon},
-    worker::{Address, Backend, Done, Job, KnownAccount, NewLogin, Stopped, Talk, Task},
+    worker::{Address, Backend, Done, Job, KnownAccount, NewLogin, Report, Stopped, Talk, Task},
 };
 
 pub type Launchers = Vec<Box<dyn Launcher>>;
@@ -50,6 +51,9 @@ const WITHOUT_ID: &str = "?";
 pub const STEAM: &str = "Steam";
 const STORE: &str = "Microsoft Store";
 
+/// How long the last line of an update stays before the window closes. The mockup has the same.
+const LAST_LINE: Duration = Duration::from_millis(1500);
+
 pub struct Real {
     system: Arc<dyn System>,
     jobs: Jobs,
@@ -62,6 +66,10 @@ pub struct Real {
     pictures: Mutex<HashMap<PathBuf, (Stamp, Option<Picture>)>>,
     /// The account list was damaged at the start, and the user does not know it yet.
     list_lost: AtomicBool,
+    /// Nothing for a build that offers no updates.
+    updates: Option<Source>,
+    /// Only one at a time may work in the folder of the update.
+    update_folder: Mutex<()>,
 }
 
 /// A picture is read again only if this has changed.
@@ -92,6 +100,8 @@ impl Real {
             reading: Mutex::default(),
             pictures: Mutex::default(),
             list_lost: AtomicBool::default(),
+            updates: None,
+            update_folder: Mutex::default(),
         };
         let lost = real.note_error("look_at_list", lost).unwrap_or_default();
         real.list_lost.store(lost, Ordering::Relaxed);
@@ -99,6 +109,69 @@ impl Real {
         real.note_error("first_look", looked);
         real.read_again();
         Ok(real)
+    }
+
+    /// Lets the app offer updates from there.
+    pub fn with_updates(mut self, source: Option<Source>) -> Self {
+        self.updates = source;
+        let settings = self.jobs.settings.read().ok();
+        let update = settings.and_then(|settings| self.offered(&settings));
+        self.show(|content| content.update = update);
+        self
+    }
+
+    /// Nothing if this build has no source, or if the app runs with administrator rights. Everything
+    /// it downloads would get these rights as well.
+    fn updates(&self) -> Option<Updates<'_>> {
+        let source = self
+            .updates
+            .clone()
+            .filter(|_| !self.system.is_elevated())?;
+        let folder = self.jobs.folder();
+        Some(Updates::new(&*self.system, source, folder, Version::own()))
+    }
+
+    /// The version for the Update button.
+    fn offered(&self, settings: &settings::Settings) -> Option<Version> {
+        self.updates()?;
+        update::offered(settings, Version::own())
+    }
+
+    /// Deletes the installer of the last update. Only the copy that has the place may do this, because
+    /// another one could be downloading. It waits for up to 5 seconds if the installer still runs.
+    pub fn empty_update_folder(&self) {
+        if let Some(updates) = self.updates() {
+            let _one_at_a_time = lock(&self.update_folder);
+            self.note_error("empty_update_folder", updates.empty_folder());
+        }
+    }
+
+    fn update(&self, version: Version, talk: &Talk) -> Result<Done, Stopped> {
+        let updates = self.updates().ok_or(Problem::UpdateNotDownloaded)?;
+        let _one_at_a_time = lock(&self.update_folder);
+        let installed = updates.install(version, |step| talk.report(Report::Update(step)));
+        if let Err(failed) = installed {
+            self.note_error::<()>("update", Err(failed.error));
+            return Err(failed.problem.into());
+        }
+        self.system.sleep(LAST_LINE);
+        Ok(Done::HandedOver)
+    }
+
+    /// Notes that today's look for a new version has begun, or says no if it is not time for one. Two
+    /// clicks on the window never lead to two looks, because this happens before the look.
+    fn begin_look(&self) -> Result<bool> {
+        let now = self.system.now();
+        if !update::is_due(&self.jobs.settings.read()?, now) {
+            return Ok(false);
+        }
+        self.jobs.settings.change(|settings| {
+            let is_due = update::is_due(settings, now);
+            if is_due {
+                settings.last_update_check = Some(now);
+            }
+            is_due
+        })
     }
 
     fn launchers(&self, settings: &settings::Settings) -> Launchers {
@@ -163,7 +236,7 @@ impl Real {
             launchers: shown,
             settings: known.map(|settings| self.settings(settings)),
             stats_since: since.map(|since| self.system.utc_to_local(since).date()),
-            update: None,
+            update: known.and_then(|settings| self.offered(settings)),
             renews: false,
         }
     }
@@ -519,6 +592,43 @@ impl Backend for Real {
             .map_err(|_| Problem::AccountListUnreadable)
     }
 
+    fn first_note(&self) -> Option<String> {
+        let own = Version::own();
+        let settings = &self.jobs.settings;
+        let last = self
+            .note_error("last_version", settings.read())?
+            .last_version;
+        if last == Some(own.to_string()) {
+            return None;
+        }
+        let note = settings.change(|settings| update::note(settings, own));
+        self.note_error("last_version", note)?
+    }
+
+    fn look_for_update(&self) -> bool {
+        let Some(updates) = self.updates() else {
+            return false;
+        };
+        if self.note_error("begin_look", self.begin_look()) != Some(true) {
+            return false;
+        }
+        let looked = updates.look();
+        let now = self.system.now();
+        let settings = &self.jobs.settings;
+        let saved = settings.change(|settings| {
+            update::remember(settings, now, &looked);
+            self.offered(settings)
+        });
+        self.note_error("look_for_update", looked);
+        let Some(update) = self.note_error("remember_update", saved) else {
+            return false;
+        };
+        // A reading that began before would bring back the old version.
+        let _one_at_a_time = lock(&self.reading);
+        self.show(|content| content.update = update);
+        true
+    }
+
     fn opened_last(&self) -> (Option<String>, Option<WindowPlace>) {
         let settings = self.jobs.settings.read().unwrap_or_default();
         (settings.last_launcher, settings.window)
@@ -540,6 +650,9 @@ impl Backend for Real {
     }
 
     fn run(&self, job: &Job, talk: &Talk) -> Result<Done, Stopped> {
+        if let Task::Update(version) = job.task {
+            return self.update(version, talk);
+        }
         let Some(task) = task(job) else {
             // Step 4 of the design renews logins. Until then the window has no button for it.
             return Err(Problem::SwitchFailed.into());
@@ -634,7 +747,7 @@ impl Real {
     }
 }
 
-/// The job for `core`. Nothing for a renewal.
+/// The job for `core`. Nothing for a renewal or an update.
 fn task(job: &Job) -> Option<jobs::Task> {
     let launcher = job.launcher.clone();
     Some(match &job.task {
@@ -654,7 +767,7 @@ fn task(job: &Job) -> Option<jobs::Task> {
         Task::Open(_) => jobs::Task::Open { launcher },
         Task::PutBack(_) => jobs::Task::PutBack,
         Task::LeaveIt => jobs::Task::LeaveIt,
-        Task::Renew(_) => return None,
+        Task::Renew(_) | Task::Update(_) => return None,
     })
 }
 

@@ -18,6 +18,7 @@ use time::OffsetDateTime;
 use crate::{
     clock::PcClock,
     pictures::Picture,
+    update::{self, Version},
     views::{Content, Settings},
 };
 
@@ -90,6 +91,17 @@ pub trait Backend: Send + Sync {
     /// problem is not lost.
     fn first_job(&self) -> Result<Option<Job>, Problem> {
         Ok(None)
+    }
+
+    /// The note at the first start after an update. It is given only once.
+    fn first_note(&self) -> Option<String> {
+        None
+    }
+
+    /// Looks for a newer version if it is time for that, and says whether `content` has changed.
+    /// This can take 10 seconds, so it has a thread of its own.
+    fn look_for_update(&self) -> bool {
+        false
     }
 
     /// The launcher and the place of the window when it was closed last.
@@ -174,6 +186,8 @@ pub enum Task {
     PutBack(Option<String>),
     /// Leaves everything as the interrupted job has left it.
     LeaveIt,
+    /// Installs this version of the app, or a newer one. It has nothing to do with the launcher.
+    Update(Version),
 }
 
 impl Task {
@@ -182,7 +196,7 @@ impl Task {
         match self {
             Self::Switch(account) | Self::SignIn(account) | Self::Remove(account) => Some(account),
             Self::Open(account) | Self::PutBack(account) => account.as_deref(),
-            Self::Add | Self::Renew(_) | Self::LeaveIt => None,
+            Self::Add | Self::Renew(_) | Self::LeaveIt | Self::Update(_) => None,
         }
     }
 }
@@ -204,8 +218,12 @@ pub enum Done {
     PutBack(Option<String>),
     /// The launcher is open, or everything was left as it is.
     Nothing,
-    /// A copy with administrator rights does the job, so this one has to end.
+    /// A copy with administrator rights does the job, or the installer of an update has started. So
+    /// this copy has to end.
     HandedOver,
+    /// Only the demo gets here. The real app has ended by then and tells this at its next start.
+    #[cfg(feature = "demo")]
+    Updated(Version),
 }
 
 /// The user has signed in to an account, and its login is saved.
@@ -250,6 +268,7 @@ impl From<Problem> for Stopped {
 #[derive(Debug)]
 pub enum Report {
     Step(Step),
+    Update(update::Step),
     /// A renewal has reached this account.
     Account(String),
     Ended(Result<Done, Stopped>),
@@ -259,6 +278,7 @@ pub enum Report {
 
 /// The jobs of the window. Jobs that arrive during another one wait.
 pub struct Worker {
+    backend: Arc<dyn Backend>,
     orders: mpsc::Sender<Order>,
     reports: mpsc::Sender<Report>,
     wake: Arc<dyn Fn() + Send + Sync>,
@@ -278,17 +298,18 @@ impl Worker {
         wake: impl Fn() + Send + Sync + 'static,
     ) -> Self {
         let (orders, waiting) = mpsc::channel();
+        let does = Arc::clone(&backend);
         thread::spawn(move || {
             for order in waiting {
                 match order {
                     Order::Job(job, talk) => {
                         // A crash must not leave the window in a job that never ends.
-                        let ended = catch_unwind(AssertUnwindSafe(|| backend.run(&job, &talk)))
+                        let ended = catch_unwind(AssertUnwindSafe(|| does.run(&job, &talk)))
                             .unwrap_or_else(|_| Err(Problem::SwitchFailed.into()));
                         talk.report(Report::Ended(ended));
                     }
                     Order::ReadAgain(reports, wake) => {
-                        let read = catch_unwind(AssertUnwindSafe(|| backend.read_again()));
+                        let read = catch_unwind(AssertUnwindSafe(|| does.read_again()));
                         if read.is_ok() && reports.send(Report::Read).is_ok() {
                             wake();
                         }
@@ -297,6 +318,7 @@ impl Worker {
             }
         });
         Self {
+            backend,
             orders,
             reports,
             wake: Arc::new(wake),
@@ -319,6 +341,17 @@ impl Worker {
     pub fn read_again(&self) {
         let order = Order::ReadAgain(self.reports.clone(), Arc::clone(&self.wake));
         let _ = self.orders.send(order);
+    }
+
+    /// A slow network must not hold up a switch, so the second thread has nothing to do with this.
+    pub fn look_for_update(&self) {
+        let backend = Arc::clone(&self.backend);
+        let (reports, wake) = (self.reports.clone(), Arc::clone(&self.wake));
+        thread::spawn(move || {
+            if backend.look_for_update() && reports.send(Report::Read).is_ok() {
+                wake();
+            }
+        });
     }
 }
 

@@ -27,6 +27,9 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
+      # Each test program holds all of Slint with its debug information, and together they no longer
+      # fit on the disk of this machine. The Android tools are the largest thing that nobody needs here.
+      - run: sudo rm -rf /usr/local/lib/android
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -43,6 +46,9 @@ jobs:
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - run: cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
       - run: cargo test --workspace --all-features --locked
+      - name: Space that is left on the disk
+        if: always()
+        run: df -h /
 
   windows:
     runs-on: windows-2025

@@ -23,6 +23,7 @@ use crate::{
     clock::PcClock,
     pictures::Picture,
     ui::State,
+    update::{self, Version},
     views::{
         Account, Content, Kind, LIFE, Launcher, LauncherEntry, RENEWABLE, Settings, launcher_icon,
     },
@@ -580,6 +581,18 @@ impl Backend for Demo {
         if let Task::Renew(due) = &job.task {
             return Ok(self.renew(launcher, due, talk, &job.task)?);
         }
+        if let Task::Update(version) = job.task {
+            for (step, seconds) in [
+                (update::Step::Downloading(version), 1.4),
+                (update::Step::Checking, 0.6),
+                (update::Step::Installing, 1.5),
+            ] {
+                talk.report(Report::Update(step));
+                thread::sleep(self.second.mul_f64(seconds));
+            }
+            self.store().content.update = None;
+            return Ok(Done::Updated(version));
+        }
         for &step in launcher.steps(&job.task) {
             talk.step(step);
             if !matches!(step, Step::WaitingForSignIn | Step::WaitingForSignOut) {
@@ -799,7 +812,7 @@ fn mockup(now: OffsetDateTime) -> Content {
         all_launchers: all_launchers(),
         launchers,
         settings: Some(Settings::default()),
-        update: Some("1.1".into()),
+        update: Version::parse("1.1.0"),
         renews: true,
         stats_since: Some(Date::from_calendar_date(now.year(), Month::October, 3).unwrap()),
     }
