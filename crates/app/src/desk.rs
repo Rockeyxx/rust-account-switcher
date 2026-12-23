@@ -8,13 +8,14 @@ use std::{
 
 use raswitcher_core::{
     error::{Error, Problem, Result},
-    launcher::{Answers, Step},
+    launcher::{self, Answers, Step},
 };
 
 use crate::{
+    menu::{self, Menu},
     pictures::Picture,
     texts,
-    ui::Page,
+    ui::{MenuAction, Page},
     update,
     views::{Account, Content, Kind, Launcher, Life, Settings, Stage},
     worker::{
@@ -42,6 +43,8 @@ pub struct Desk {
     pub mode: Mode,
     /// The line on the display that tells how the last job ended.
     pub note: Option<String>,
+    /// The open menu of an account.
+    pub menu: Option<Menu>,
     /// Where the keyboard goes next. The window takes it.
     pub focus: Option<Focus>,
     /// The user leaves the app. It ends as soon as no job is running.
@@ -187,6 +190,10 @@ impl Working {
 
     fn reach(&mut self, step: Step, launcher: &Launcher) {
         self.step = Some(step);
+        if step == Step::FinishingSignIn {
+            // The time before was the user's.
+            self.since = Instant::now();
+        }
         if let Some(stage) = Stage::of(launcher, &self.job, step, self.account.as_deref()) {
             self.light(stage);
         }
@@ -242,6 +249,7 @@ impl Desk {
             page: Page::Accounts,
             mode: Mode::Idle,
             note: None,
+            menu: None,
             focus: None,
             quits: false,
             only_one_job: false,
@@ -413,6 +421,13 @@ impl Desk {
 
     /// Does what had to wait, as soon as nothing else is there.
     pub fn go_on(&mut self) {
+        let has_place = |menu: &Menu| {
+            self.idle() && self.page == Page::Accounts && self.account(&menu.account).is_some()
+        };
+        if self.menu.as_ref().is_some_and(|menu| !has_place(menu)) {
+            self.menu = None;
+            self.focus.get_or_insert(Focus::Window);
+        }
         if self.idle() && !self.looking && !self.quits && std::mem::take(&mut self.begins_later) {
             self.begin();
         }
@@ -508,6 +523,7 @@ impl Desk {
         }
         self.store();
         self.mode = Mode::Idle;
+        self.menu = None;
         self.open = id.into();
         self.page = Page::Accounts;
         self.query.clear();
@@ -690,6 +706,58 @@ impl Desk {
         self.picked = Some(id);
     }
 
+    // The menu of an account.
+
+    pub fn open_menu(&mut self, id: &str) {
+        if self.working() || self.asking() || !self.is_visible(id) {
+            return;
+        }
+        self.pick(id);
+        self.menu = Some(Menu {
+            account: id.into(),
+            page: menu::Page::Actions,
+        });
+        // The menu takes the keyboard by itself.
+        self.focus = None;
+    }
+
+    pub fn close_menu(&mut self) {
+        if let Some(menu) = self.menu.take() {
+            self.focus_row(menu.account);
+        }
+    }
+
+    /// `game` is the number of the game, for the entry of a game.
+    pub fn do_in_menu(&mut self, action: MenuAction, game: i32) {
+        let Some(open) = &mut self.menu else {
+            return;
+        };
+        match action {
+            MenuAction::Games => {
+                open.page = menu::Page::Reading;
+                self.worker.read_games();
+                return;
+            }
+            MenuAction::Back => {
+                open.page = menu::Page::Actions;
+                return;
+            }
+            _ => {}
+        }
+        let id = open.account.clone();
+        self.close_menu();
+        let name = self.account(&id).map(Account::shown_name);
+        let name = name.unwrap_or_default();
+        match action {
+            MenuAction::CopyLink => self.note = Some(texts::link_copied(name)),
+            MenuAction::CopyId => self.note = Some(texts::id_copied(name)),
+            MenuAction::Edit => self.edit(&id),
+            MenuAction::Remove if !self.is_active(&id) => self.ask(Asking::Remove(id)),
+            MenuAction::Remove => {}
+            _ => self.switch_with(&id, menu::wish(action, game)),
+        }
+    }
+
     // The jobs.
 
     /// Enter and the main button.
@@ -702,22 +770,26 @@ impl Desk {
     }
 
     pub fn switch(&mut self, id: &str) {
+        self.switch_with(id, None);
+    }
+
+    fn switch_with(&mut self, id: &str, wish: Option<launcher::Wish>) {
         if self.working() || self.asking() || self.is_active(id) {
             return;
         }
         self.store();
-        if let Some(task) = self.task_for(id) {
+        if let Some(task) = self.task_for(id, wish) {
             self.begin_task(task);
         }
     }
 
-    fn task_for(&self, id: &str) -> Option<Task> {
+    fn task_for(&self, id: &str, wish: Option<launcher::Wish>) -> Option<Task> {
         let launcher = self.launcher()?;
         let life = launcher.life(launcher.account(id)?, self.backend.clock().now());
         Some(if life == Life::Ended {
             Task::SignIn(id.into())
         } else {
-            Task::Switch(id.into())
+            Task::Switch(id.into(), wish)
         })
     }
 
@@ -987,6 +1059,13 @@ impl Desk {
         match report {
             Report::Checked(goes_on) => self.looked(goes_on),
             Report::TaskFits => self.syncs -= 1,
+            Report::Games(games) => {
+                if let Some(menu) = &mut self.menu
+                    && matches!(menu.page, menu::Page::Reading)
+                {
+                    menu.page = menu::Page::Games(games);
+                }
+            }
             _ => self.take_report(report),
         }
         self.go_on();
@@ -1001,7 +1080,11 @@ impl Desk {
             return;
         };
         match report {
-            Report::Read | Report::Picture | Report::Checked(_) | Report::TaskFits => {}
+            Report::Read
+            | Report::Picture
+            | Report::Games(_)
+            | Report::Checked(_)
+            | Report::TaskFits => {}
             Report::Account(id) => working.account = Some(id),
             Report::Update(step) => working.reach_in_update(step),
             Report::Copying(at) => working.reach_copy(at),
@@ -1054,26 +1137,48 @@ impl Desk {
         };
         let name = |id: &str| launcher.account(id).map(Account::shown_name);
         match ended {
-            Ok(Done::Switched(confirmation)) => {
+            Ok(Done::Switched {
+                confirmation,
+                game_started,
+            }) => {
                 let seconds = working.seconds();
-                self.note = Some(texts::switched(launcher, confirmation, &seconds));
+                let text = match working.job.task {
+                    Task::Switch(_, Some(launcher::Wish::OfflineMode)) => {
+                        texts::in_offline_mode(&launcher.name)
+                    }
+                    Task::Switch(_, Some(launcher::Wish::Game(_))) => {
+                        texts::with_game(launcher, confirmation, game_started, &seconds)
+                    }
+                    _ => texts::switched(launcher, confirmation, &seconds),
+                };
+                self.note = Some(text);
                 // Going back to the last account is the most likely next step.
                 self.pick_after_job(working.from);
             }
-            Ok(Done::SignedIn(login)) => self.end_sign_in(login, working.from),
+            Ok(Done::SignedIn(login)) => {
+                self.end_sign_in(login, working.from);
+                // Steam has refused the login, and the user has signed in again.
+                if let Task::Switch(_, Some(launcher::Wish::Game(_))) = working.job.task {
+                    let note = self.note.take();
+                    self.note = Some(texts::without_game(note));
+                }
+            }
             Ok(Done::Renewed {
                 until,
                 renewed,
+                not_needed,
                 failed,
                 refused,
                 early,
             }) => {
+                let not_needed: Vec<_> = not_needed.iter().filter_map(|id| name(id)).collect();
                 let failed: Vec<_> = failed.iter().filter_map(|id| name(id)).collect();
                 let refused: Vec<_> = refused.iter().filter_map(|id| name(id)).collect();
                 let until = self.backend.clock().utc_to_local(until).date();
                 self.note = Some(texts::renewed(
                     &launcher.name,
                     renewed.len(),
+                    &not_needed,
                     until,
                     &failed,
                     &refused,
@@ -1219,7 +1324,7 @@ impl Desk {
                     problem,
                     Problem::LoginUnusable | Problem::AccountUnknownToWindows
                 );
-                if let (true, Task::Switch(id)) = (signs_in, &job.task) {
+                if let (true, Task::Switch(id, _)) = (signs_in, &job.task) {
                     job.task = Task::SignIn(id.clone());
                 }
                 job.answers.agree(problem);
@@ -1358,7 +1463,7 @@ impl Desk {
             return;
         }
         self.mode = Mode::Idle;
-        let target = self.picked.clone().and_then(|id| self.task_for(&id));
+        let target = self.picked.clone().and_then(|id| self.task_for(&id, None));
         let job = Job {
             launcher: self.open.clone(),
             task: target.unwrap_or(Task::Add),
@@ -1548,7 +1653,7 @@ mod tests {
         let Mode::Working(working) = &test.desk.mode else {
             panic!("no job")
         };
-        assert_eq!(working.job.task, Task::Switch("jelly".into()));
+        assert_eq!(working.job.task, Task::Switch("jelly".into(), None));
         assert!(working.job.answers.ask(Problem::GameRuns).is_ok());
         test.finish();
 
@@ -1880,7 +1985,10 @@ mod tests {
             .recv_timeout(Duration::from_secs(10))
             .is_ok_and(|report| !matches!(report, Report::Ended(_)))
         {}
-        let done = Done::Switched(Confirmation::NotConfirmed);
+        let done = Done::Switched {
+            confirmation: Confirmation::NotConfirmed,
+            game_started: false,
+        };
         test.desk.report(Report::Ended(Ok(done)));
         assert_eq!(
             test.note(),

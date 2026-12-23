@@ -289,6 +289,7 @@ mod tests {
         let request = Request::new(Task::Switch {
             launcher: "Steam".into(),
             account: "1".into(),
+            wish: None,
         });
         real::jobs(&pc.system).unwrap().hand_over(&request).unwrap();
         (request, resumed(pc))

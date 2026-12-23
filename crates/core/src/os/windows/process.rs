@@ -25,9 +25,10 @@ use ::windows::Win32::System::Threading::{
     QueryFullProcessImageNameW, TerminateProcess, WaitForSingleObject,
 };
 use ::windows::Win32::System::WindowsProgramming::SYSTEM_PROCESS_INFORMATION;
+use ::windows::Win32::UI::Input::KeyboardAndMouse::IsWindowEnabled;
 use ::windows::Win32::UI::WindowsAndMessaging::{
-    EnumWindows, GW_OWNER, GetShellWindow, GetWindow, GetWindowTextW, GetWindowThreadProcessId,
-    IsWindowVisible, PostMessageW, SC_CLOSE, WM_CLOSE, WM_SYSCOMMAND,
+    EnumWindows, GW_ENABLEDPOPUP, GW_OWNER, GetShellWindow, GetWindow, GetWindowTextW,
+    GetWindowThreadProcessId, IsWindowVisible, PostMessageW, SC_CLOSE, WM_CLOSE, WM_SYSCOMMAND,
 };
 use ::windows::core::{BOOL, PWSTR};
 
@@ -38,6 +39,9 @@ use crate::os::{Close, CloseMethod, Owner, Program, Programs, Session, Start, be
 /// How long programs may take after the close message, and after they were ended.
 const PATIENCE: Duration = Duration::from_secs(5);
 const PAUSE: Duration = Duration::from_millis(100);
+/// How long the visible windows alone may take to close the programs. Some programs use hidden windows
+/// for themselves and break if somebody else closes one. OBS Studio needs 0.6 seconds this way.
+const VISIBLE_FIRST: Duration = Duration::from_secs(2);
 /// Some programs with an icon next to the clock make a new hidden window when the first one closes.
 /// The second message reaches that one.
 const SECOND_MESSAGE: Duration = Duration::from_millis(200);
@@ -315,6 +319,28 @@ pub(super) fn shell() -> Option<u32> {
     program_of(unsafe { GetShellWindow() })
 }
 
+/// The visible windows of these programs that the user could close now. For a window that waits for a
+/// question in front of it, this is the question.
+fn windows_to_close(programs: &[u32]) -> Vec<HWND> {
+    let own = top_windows()
+        .into_iter()
+        .filter(|(_, program)| programs.contains(program));
+    own.filter_map(|(window, _)| {
+        // SAFETY: these functions only read, and check whether the window still exists.
+        unsafe {
+            if !IsWindowVisible(window).as_bool() {
+                None
+            } else if IsWindowEnabled(window).as_bool() {
+                Some(window)
+            } else {
+                let front = GetWindow(window, GW_ENABLEDPOPUP).ok()?;
+                (front != window && IsWindowVisible(front).as_bool()).then_some(front)
+            }
+        }
+    })
+    .collect()
+}
+
 /// Sends Windows' normal close message to all windows of these programs, as the X in the corner of
 /// a window does. Says whether there was any window.
 pub(super) fn ask_to_close(programs: &[u32]) -> bool {
@@ -334,9 +360,12 @@ pub(super) fn ask_to_close(programs: &[u32]) -> bool {
 
 // Closing
 
-/// A launcher's programs and everything that they have started.
+/// Programs, such as those of a launcher, and everything that they have started.
 pub(super) struct Family<'a> {
-    close: &'a Close,
+    /// Whether a program is meant itself, and not only because one of the others has started it.
+    is_own: &'a dyn Fn(&Seen) -> bool,
+    /// Whether the programs that they have started are members too.
+    takes_started: bool,
     session: u32,
     members: Vec<Member>,
 }
@@ -369,9 +398,10 @@ impl Member {
 }
 
 impl<'a> Family<'a> {
-    fn new(close: &'a Close) -> Result<Self> {
+    fn new(is_own: &'a dyn Fn(&Seen) -> bool) -> Result<Self> {
         Ok(Self {
-            close,
+            is_own,
+            takes_started: true,
             session: own_session()?,
             members: Vec::new(),
         })
@@ -390,7 +420,7 @@ impl<'a> Family<'a> {
                 seen.session == self.session
                     && !spared.contains(&Some(seen.id))
                     && !self.members.iter().any(|m| m.seen.is(seen))
-                    && (self.is_named(seen) || self.has_started(seen, &all))
+                    && ((self.is_own)(seen) || self.takes_started && self.has_started(seen, &all))
             });
             let Some(new) = new else {
                 return Ok(());
@@ -403,16 +433,6 @@ impl<'a> Family<'a> {
                 seen: new.clone(),
             });
         }
-    }
-
-    fn is_named(&self, seen: &Seen) -> bool {
-        let program = seen.describe(self.session);
-        belongs_to(&program, &self.close.names, &self.close.folder, || {
-            // Another program can have the ID by now, so the same handle has to name both.
-            let program = open(seen.id, PROCESS_QUERY_LIMITED_INFORMATION).ok()??;
-            let same = start_time(program.0).ok()? == seen.started;
-            same.then(|| file_of(&program)).flatten()
-        })
     }
 
     /// The ID of the parent can be old: if another program has it now, that one counts, and only if
@@ -429,7 +449,7 @@ impl<'a> Family<'a> {
         let own = self
             .members
             .iter()
-            .filter(|m| m.runs() && self.is_named(&m.seen));
+            .filter(|m| m.runs() && (self.is_own)(&m.seen));
         own.map(|m| m.seen.id).collect()
     }
 
@@ -457,10 +477,10 @@ impl<'a> Family<'a> {
             }
         })?;
         if ended {
-            Ok(())
-        } else {
-            Err(Problem::DidNotClose.into())
+            return Ok(());
         }
+        let left = self.members.iter().filter(|m| m.runs());
+        Err(Problem::did_not_close(left.map(|m| m.seen.name.clone())).into())
     }
 
     fn until_ended(&mut self, at_most: Duration, each_time: impl Fn(&mut Self)) -> Result<bool> {
@@ -477,6 +497,28 @@ impl<'a> Family<'a> {
             std::thread::sleep(PAUSE);
         }
     }
+}
+
+/// Whether the recipe or the app names this program as one of the launcher.
+fn is_named(seen: &Seen, close: &Close) -> bool {
+    let program = seen.describe(seen.session);
+    belongs_to(&program, &close.names, &close.folder, || {
+        file_of(&look_into(seen)?)
+    })
+}
+
+/// Opens a program to read from it. Another one can have the ID by now, and then this is nothing.
+fn look_into(seen: &Seen) -> Option<Handle> {
+    let program = open(seen.id, PROCESS_QUERY_LIMITED_INFORMATION).ok()??;
+    (start_time(program.0).ok()? == seen.started).then_some(program)
+}
+
+/// Ends the programs of this Windows user that `is_own` picks. What they have started stays.
+pub(super) fn end(is_own: impl Fn(&Handle) -> bool) -> Result<()> {
+    let is_own = |seen: &Seen| look_into(seen).is_some_and(|program| is_own(&program));
+    let mut family = Family::new(&is_own)?;
+    family.takes_started = false;
+    family.end()
 }
 
 fn could_be_parent(parent: &Seen, child: &Seen) -> bool {
@@ -500,7 +542,7 @@ fn hold(seen: &Seen) -> Result<Option<Handle>> {
         Err(error) if is_denied(&error) => {
             // Even an administrator may not end the programs that Windows protects.
             let problem = match Windows.is_elevated() {
-                true => Problem::DidNotClose,
+                true => Problem::did_not_close([seen.name.clone()]),
                 false => Problem::RunsAsAdministrator,
             };
             return Err(problem.into());
@@ -511,7 +553,7 @@ fn hold(seen: &Seen) -> Result<Option<Handle>> {
         return Ok(None);
     }
     match is_critical(&handle)? {
-        true => Err(Problem::DidNotClose.into()),
+        true => Err(Problem::did_not_close([seen.name.clone()]).into()),
         false => Ok(Some(handle)),
     }
 }
@@ -540,7 +582,8 @@ impl Programs for Windows {
     }
 
     fn close(&self, close: &Close) -> Result<()> {
-        let mut family = Family::new(close)?;
+        let is_own = |seen: &Seen| is_named(seen, close);
+        let mut family = Family::new(&is_own)?;
         family.update()?;
         if family.running().is_empty() {
             return Ok(());
@@ -549,9 +592,9 @@ impl Programs for Windows {
             CloseMethod::End => false,
             CloseMethod::Ask { quit } => {
                 // If the launcher's own command cannot be started, its windows are asked.
-                let asked = quit.as_ref().is_some_and(|quit| self.start(quit).is_ok())
-                    || ask_twice(&family);
-                asked && family.wait(PATIENCE)?
+                let quits = quit.as_ref().is_some_and(|quit| self.start(quit).is_ok());
+                (!quits && ask_visible(&mut family)?)
+                    || ((quits || ask_twice(&family)) && family.wait(PATIENCE)?)
             }
             CloseMethod::AltF4 { open } => super::electron::close(&mut family, open)?,
         };
@@ -563,6 +606,32 @@ impl Programs for Windows {
     }
 }
 
+/// Asks each visible window once, also those that appear meanwhile. Says whether the programs have
+/// ended. Without a visible window it returns at once.
+fn ask_visible(family: &mut Family<'_>) -> Result<bool> {
+    let end = Instant::now() + VISIBLE_FIRST;
+    let mut asked = Vec::new();
+    loop {
+        family.update()?;
+        let running = family.running();
+        if running.is_empty() {
+            return Ok(true);
+        }
+        for window in windows_to_close(&running) {
+            if !asked.contains(&window) {
+                // SAFETY: the message carries no address, and the call does not wait for the program.
+                let _ = unsafe { PostMessageW(Some(window), WM_CLOSE, WPARAM(0), LPARAM(0)) };
+                asked.push(window);
+            }
+        }
+        if asked.is_empty() || Instant::now() >= end {
+            return Ok(false);
+        }
+        std::thread::sleep(PAUSE);
+    }
+}
+
+/// Reaches the programs that have only an icon next to the clock, and those that did not close.
 fn ask_twice(family: &Family<'_>) -> bool {
     let first = ask_to_close(&family.running());
     std::thread::sleep(SECOND_MESSAGE);
@@ -571,6 +640,8 @@ fn ask_twice(family: &Family<'_>) -> bool {
 
 #[cfg(test)]
 mod tests {
+    use ::windows::Win32::System::Threading::GetProcessId;
+
     use super::*;
 
     fn seen(id: u32, parent: u32, started: u64) -> Seen {
@@ -585,13 +656,9 @@ mod tests {
 
     /// Whether a child counts, if this launcher ended at the time 200 and `all` still runs.
     fn counts(launcher: &Seen, child: &Seen, all: &[Seen]) -> bool {
-        let close = Close {
-            names: vec![],
-            folder: PathBuf::new(),
-            method: CloseMethod::End,
-        };
         let family = Family {
-            close: &close,
+            is_own: &|_| false,
+            takes_started: true,
             session: 1,
             members: vec![Member {
                 seen: launcher.clone(),
@@ -634,6 +701,40 @@ mod tests {
             ..program.clone()
         };
         assert!(hold(&older).unwrap().is_none());
+    }
+
+    #[test]
+    fn only_the_program_that_is_meant_ends() {
+        use std::process::{Child, Command, Stdio};
+        // The inner one waits until somebody writes to it, and the outer one waits for the inner one.
+        let start = || {
+            let mut program = Command::new("cmd.exe");
+            program.args(["/c", "cmd.exe /c set /p answer="]);
+            let program = program.stdin(Stdio::piped()).stdout(Stdio::null());
+            program.spawn().unwrap()
+        };
+        let runs = |program: &mut Child| program.try_wait().unwrap().is_none();
+        let [mut meant, mut other] = [start(), start()];
+        let id = meant.id();
+        let begin = Instant::now();
+        let started = loop {
+            let all = look().unwrap();
+            if let Some(started) = all.into_iter().find(|p| p.parent == id) {
+                break hold(&started).unwrap().unwrap();
+            }
+            assert!(begin.elapsed() < 4 * PATIENCE);
+            std::thread::sleep(PAUSE);
+        };
+        // SAFETY: the handle is open.
+        end(|program| unsafe { GetProcessId(program.0) } == id).unwrap();
+        assert!(!runs(&mut meant));
+        assert!(!has_ended(&started), "what it has started stays");
+        assert!(runs(&mut other), "another one with the same name stays");
+        // Both read the end of their input now and end.
+        for mut program in [meant, other] {
+            drop(program.stdin.take());
+            program.wait().unwrap();
+        }
     }
 
     #[test]

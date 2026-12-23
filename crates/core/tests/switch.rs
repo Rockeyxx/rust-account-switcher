@@ -123,6 +123,7 @@ impl App {
         Request::new(Task::Switch {
             launcher: KEY.into(),
             account: self.id(user),
+            wish: None,
         })
     }
 
@@ -229,7 +230,9 @@ fn shown(account: &raswitcher_core::accounts::Account) -> String {
 
 fn in_words(result: &Result<Done, Stopped>) -> String {
     match result {
-        Ok(Done::Switched { account, confirmed }) => {
+        Ok(Done::Switched {
+            account, confirmed, ..
+        }) => {
             let sure = if *confirmed { "" } else { ", not confirmed" };
             format!("switched to {}{sure}", shown(account))
         }
@@ -1411,6 +1414,20 @@ fn an_unknown_account_is_saved_before_the_switch() {
         assert_eq!(scene.state(), "jellyfish", "{style:?}");
         app.is_settled("unknown account");
     }
+}
+
+#[test]
+fn an_account_that_was_there_before_the_app_was_used_as_well() {
+    let app = App::with_two_accounts(PLAIN);
+    let accounts = app.jobs.accounts.read().unwrap();
+    let used = |user: &str| {
+        accounts
+            .find(KEY, &app.id(user))
+            .unwrap()
+            .last_used
+            .is_some()
+    };
+    assert!(used("grizzly") && used("coyote"), "{accounts:?}");
 }
 
 #[test]

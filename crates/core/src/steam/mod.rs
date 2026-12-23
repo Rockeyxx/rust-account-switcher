@@ -11,7 +11,8 @@ use crate::error::{Problem, Result};
 use crate::games::{self, Closes, ask_before_closing};
 use crate::journal::{Before, Journal, Note};
 use crate::launcher::{
-    Confirmation, Forgotten, Found, Job, Known, Launcher, LoginNow, Picture, Saving, SignedIn, Step,
+    Confirmation, Forgotten, Found, How, Job, Known, Launcher, LoginNow, Offline, Picture, Saving,
+    SignedIn, Step, Wish,
 };
 use crate::os::{Folder, Owner, Registry, System, Value};
 use crate::settings::DataFile;
@@ -20,6 +21,8 @@ use crate::vault::random_name;
 pub mod connect_cache;
 pub mod daily;
 pub mod end_dates;
+pub mod library;
+pub mod local_config;
 pub mod login_users;
 pub mod process;
 pub mod renew;
@@ -359,6 +362,18 @@ impl Launcher for Steam {
             if self.logins().is_some_and(|l| l.checksum(login).is_none()) {
                 return Err(Problem::LoginUnusable.into());
             }
+            match job.how {
+                // Without its servers Steam cannot say that a login has ended.
+                How::Wish(Wish::OfflineMode) if daily::has_ended(target, self.system.now()) => {
+                    return Err(Problem::LoginUnusable.into());
+                }
+                How::Wish(Wish::Appear(status)) => {
+                    let can_be_set =
+                        local_config::can_set_status(&steam.folder, &target.id, status);
+                    can_be_set.or_else(|_| job.answers.ask(Problem::StatusNotSet))?;
+                }
+                _ => {}
+            }
         }
         if !programs.iter().any(|p| p.owner == Owner::User) {
             return Ok(());
@@ -398,8 +413,14 @@ impl Launcher for Steam {
         Ok([(AUTO_LOGIN_USER.into(), self.auto_login()?)].into())
     }
 
-    fn write(&mut self, target: Option<&Account>, _job: &Job<'_>) -> Result<()> {
+    fn write(&mut self, target: Option<&Account>, job: &Job<'_>) -> Result<()> {
         let steam = self.steam()?;
+        // Before the login, or a switch that ends in between could start the account with a status
+        // that the user does not want.
+        if let (How::Wish(Wish::Appear(status)), Some(target)) = (job.how, target) {
+            let set = local_config::set_status(&steam.folder, &target.id, status);
+            set.or_else(|_| job.answers.ask(Problem::StatusNotSet))?;
+        }
         // If this fails, the switch goes on. The accounts stay hidden, and it is tried again.
         if let Ok(mut removed) = self.removed(&steam) {
             removed.retain(|account| target.is_none_or(|target| target.id != account.id));
@@ -409,7 +430,21 @@ impl Launcher for Steam {
         }
         let list = LoginUsers::read(&steam.folder)?;
         let login = target.and_then(|target| list.login_name(target));
-        let selected = list.select(target)?;
+        let mut selected = list.select(target)?;
+        if let Some(target) = target {
+            let as_it_is = || list.find(&target.id).map(User::offline);
+            let offline = match job.how {
+                How::Wish(Wish::OfflineMode) => Some(Offline {
+                    wanted: true,
+                    without_question: true,
+                }),
+                How::AsBefore(before) => before.or_else(as_it_is),
+                How::Usual | How::Wish(_) => None,
+            };
+            if let Some(offline) = offline {
+                selected = selected.with_offline(&target.id, offline)?;
+            }
+        }
         keep_time(&root::login_users(&steam.folder), || {
             selected.write(&steam.folder)
         })?;
@@ -453,6 +488,10 @@ impl Launcher for Steam {
     }
 
     fn confirm(&mut self, target: &Account, job: &Job<'_>) -> Result<Confirmation> {
+        if job.how == How::Wish(Wish::OfflineMode) {
+            // Nothing in Steam's logs says that it runs in offline mode.
+            return Ok(Confirmation::NotConfirmed);
+        }
         let mut end = self.system.now() + LOGS_ON_WITHIN;
         let mut updates = false;
         loop {
@@ -483,6 +522,10 @@ impl Launcher for Steam {
             }
             self.system.sleep(PAUSE);
         }
+    }
+
+    fn start_game(&mut self, number: u32) -> Result<()> {
+        process::start_game(&*self.system, &self.steam()?, number)
     }
 
     fn finish(&mut self, _settled: bool) -> Result<()> {
@@ -532,6 +575,7 @@ fn known(steam: &Found, user: &User<'_>) -> Known {
         name: user.name().into(),
         picture: picture.is_file().then_some(Picture::File(picture)),
         not_remembered: !is_remembered(user),
+        offline: Some(user.offline()),
         ..Known::default()
     }
 }

@@ -300,7 +300,7 @@ export component Display inherits Rectangle {
     clip: true;
     accessible-role: region;
     accessible-live-region: State.mode == Mode.edit ? off : polite;
-    accessible-label: State.status.title + ". " + State.status.text + (State.status.number == "" ? "" : ". " + State.status.number + " " + State.status.unit);
+    accessible-label: State.status.spoken;
     HorizontalLayout {
         height: 131px;
         y: 0;

@@ -82,7 +82,7 @@ pub fn switch_to(name: &str, life: Life) -> String {
 /// The main button during a job.
 pub fn busy(task: &Task) -> &'static str {
     match task {
-        Task::Switch(_) | Task::SignIn(_) => "Switching",
+        Task::Switch(_, _) | Task::SignIn(_) => "Switching",
         Task::Add => "Adding",
         Task::Renew(_) => "Renewing",
         Task::Open(_) => "Starting",
@@ -122,6 +122,9 @@ pub fn step(step: Step, task: &Task, names: Names) -> String {
             Some(active) if !signs_in => format!("Saving {} login", whose(active)),
             _ => "Saving the login".into(),
         },
+        Step::Writing if signs_in && names.launcher.kind == Kind::Xbox => {
+            "Signing out in the Xbox app".into()
+        }
         Step::Writing => match names.target {
             Some(target) => format!("Setting {target}"),
             None => "Clearing the login".into(),
@@ -139,6 +142,14 @@ pub fn step(step: Step, task: &Task, names: Names) -> String {
         }
         Step::Confirming if names.launcher.kind.shows_sign_in() => "Checking the sign-in".into(),
         Step::Confirming => "Checking the account".into(),
+        Step::WaitingForSignIn if names.launcher.kind == Kind::Xbox => match names.target {
+            Some(target) => format!("Sign in to {target} in the Xbox app"),
+            None => "Sign in with the new account in the Xbox app".into(),
+        },
+        Step::WaitingForSignIn if names.launcher.kind == Kind::Store => {
+            let who = names.target.unwrap_or("the new account");
+            format!("Step 2 of 3: Now sign in to {who}")
+        }
         Step::WaitingForSignIn if *task == Task::Add => {
             format!(
                 "Sign in to the new account in {} own window",
@@ -147,22 +158,17 @@ pub fn step(step: Step, task: &Task, names: Names) -> String {
         }
         Step::WaitingForSignIn => "Waiting for you to sign in".into(),
         Step::NoLoginYet => format!("{APP_NAME} finds no login yet. Finish the sign-in first."),
-        Step::WaitingForSignOut => sign_out(names.launcher),
+        // The app cannot sign out of the Store, so the user does that there.
+        Step::WaitingForSignOut => "Step 1 of 3: Sign out in the Store".into(),
+        Step::FinishingSignIn if names.launcher.kind == Kind::Store => {
+            "Step 3 of 3: Keeping your Xbox account signed in".into()
+        }
+        Step::FinishingSignIn => "The Xbox app is loading the account".into(),
         Step::GoingBack => match names.active {
             Some(active) => format!("Going back to {active}"),
             None => format!("Going back to {launcher} without an account"),
         },
     }
-}
-
-/// The app cannot sign out of the Xbox app and the Store, so the user does that there.
-fn sign_out(launcher: &Launcher) -> String {
-    let place = match launcher.kind {
-        Kind::Xbox => "the Xbox app",
-        Kind::Store => "the Store",
-        Kind::Steam | Kind::Recipe => launcher.name.as_str(),
-    };
-    format!("Sign out in {place}, then sign in with the other account")
 }
 
 /// The line below the account after a switch.
@@ -182,11 +188,84 @@ pub fn switched(launcher: &Launcher, confirmation: Confirmation, seconds: &str) 
     }
 }
 
-/// The line after a renewal. `failed` holds the names of the logins that were not renewed, and
-/// `refused` those that have ended.
+/// One text for a screen reader, with a full stop after each part that has no end of its own.
+pub fn spoken(parts: [&str; 3]) -> String {
+    let parts = parts.iter().map(|part| part.trim());
+    let whole = parts.filter(|part| !part.is_empty()).map(|part| {
+        let has_end = part.ends_with(['.', '?', '!', '…']);
+        format!("{part}{}", if has_end { "" } else { "." })
+    });
+    whole.collect::<Vec<_>>().join(" ")
+}
+
+/// The name of a launcher in the list on the left, where the longest ones do not fit.
+pub fn short_name(name: &str) -> &str {
+    match name {
+        "Arena Breakout: Infinite" => "Arena Breakout",
+        "Epic Games (Legacy)" => "Epic (Legacy)",
+        "Escape from Tarkov" => "Tarkov",
+        "Meta Horizon Link" => "Horizon Link",
+        "Telegram Desktop" => "Telegram",
+        name => name,
+    }
+}
+
+/// Steam does not say whether it runs in offline mode.
+pub fn in_offline_mode(launcher: &str) -> String {
+    format!("{launcher} starts in offline mode with this account.")
+}
+
+/// After a switch that should start a game.
+pub fn with_game(
+    launcher: &Launcher,
+    confirmation: Confirmation,
+    started: bool,
+    seconds: &str,
+) -> String {
+    match confirmation {
+        Confirmation::Confirmed if started => {
+            format!(
+                "{}. The game starts now.",
+                switched(launcher, confirmation, seconds)
+            )
+        }
+        Confirmation::Confirmed => format!(
+            "{}, but the game did not start.",
+            switched(launcher, confirmation, seconds)
+        ),
+        _ => format!(
+            "{} has not confirmed the account, so the game was not started.",
+            launcher.name
+        ),
+    }
+}
+
+/// After a sign-in in place of a switch that should start a game.
+pub fn without_game(note: Option<String>) -> String {
+    let text = "The game was not started.";
+    note.map_or_else(
+        || text.into(),
+        |note| format!("{}. {text}", note.trim_end_matches('.')),
+    )
+}
+
+pub fn link_copied(name: &str) -> String {
+    format!("The profile link of {name} was copied")
+}
+
+pub fn id_copied(name: &str) -> String {
+    format!("The Steam ID of {name} was copied")
+}
+
+/// Follows the question about a login that cannot be used, if the menu of Steam has started the job.
+pub const WISH_DOES_NOT_COUNT: &str = "Your choice in the menu does not count for the sign-in.";
+
+/// The line after a renewal, with the names of the logins that were long enough, that Steam did not
+/// renew (`failed`) and that have ended (`refused`).
 pub fn renewed(
     launcher: &str,
     count: usize,
+    not_needed: &[&str],
     until: Date,
     failed: &[&str],
     refused: &[&str],
@@ -194,12 +273,16 @@ pub fn renewed(
 ) -> String {
     let mut parts = vec![];
     if count > 0 {
-        let last = if count == 1 { "It lasts" } else { "They last" };
-        parts.push(format!(
-            "{} renewed. {last} until {}.",
-            plural(count, "login"),
-            date(until)
-        ));
+        parts.push(format!("{} renewed.", plural(count, "login")));
+    }
+    if !not_needed.is_empty() {
+        let names = not_needed.join(", ");
+        parts.push(format!("{names} did not need a renewal."));
+    }
+    match count + not_needed.len() {
+        0 => {}
+        1 => parts.push(format!("It lasts until {}.", date(until))),
+        _ => parts.push(format!("They last until {}.", date(until))),
     }
     if !failed.is_empty() {
         parts.push(format!("{launcher} did not renew {}.", failed.join(", ")));
@@ -601,8 +684,11 @@ pub fn problem(problem: &Problem, names: Names) -> Question {
             "An Xbox game is running".into(),
             "Close it first. The switch restarts a part of Windows that the game needs.".into(),
         ),
-        P::DidNotClose => retry(
-            format!("{steam} did not close"),
+        P::DidNotClose(_) | P::XboxDidNotClose(_) => retry(
+            match problem {
+                P::XboxDidNotClose(_) => "The Xbox app did not close".into(),
+                _ => format!("{steam} did not close"),
+            },
             match names.active {
                 Some(active) => {
                     format!("Nothing was changed. You are still signed in as {active}.")
@@ -643,6 +729,12 @@ pub fn problem(problem: &Problem, names: Names) -> Question {
             format!("{target} needs a new sign-in"),
             "Its saved login is missing or damaged.".into(),
             "Sign in",
+        ),
+        P::StatusNotSet => ask(
+            Sign::Warning,
+            format!("The status of {target} can't be set"),
+            format!("{steam} has no readable settings for it on this PC. Friends would see its last status."),
+            "Switch anyway",
         ),
         P::AccountUnknownToWindows => ask(
             Sign::Warning,
@@ -835,6 +927,10 @@ pub fn empty_list(launcher: &str, query: &str, has_accounts: bool) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use skrifa::{
+        FontRef, MetadataProvider,
+        instance::{LocationRef, Size},
+    };
     use time::macros::date;
 
     fn epic() -> Launcher {
@@ -863,7 +959,7 @@ mod tests {
             active: Some("Coyote"),
             target: Some("Bulldog"),
         };
-        let switch = Task::Switch("e2".into());
+        let switch = Task::Switch("e2".into(), None);
         let line = |at, task: &Task| step(at, task, names(&epic));
         assert_eq!(line(Step::Closing, &switch), "Closing Epic Games");
         assert_eq!(line(Step::Saving, &switch), "Saving Coyote's login");
@@ -878,6 +974,32 @@ mod tests {
             step(Step::Starting, &Task::Renew(vec![]), names(&steam)),
             "Renewing: opening Steam"
         );
+    }
+
+    #[test]
+    fn a_new_xbox_account_is_shown_step_by_step() {
+        let xbox = Launcher {
+            name: "Xbox".into(),
+            kind: Kind::Xbox,
+            ..epic()
+        };
+        let names = Names {
+            launcher: &xbox,
+            active: Some("Grizzly"),
+            target: None,
+        };
+        for (at, text) in [
+            (Step::Closing, "Closing Xbox"),
+            (Step::Writing, "Signing out in the Xbox app"),
+            (Step::Starting, "Opening the Xbox app"),
+            (
+                Step::WaitingForSignIn,
+                "Sign in with the new account in the Xbox app",
+            ),
+            (Step::FinishingSignIn, "The Xbox app is loading the account"),
+        ] {
+            assert_eq!(step(at, &Task::Add, names), text);
+        }
     }
 
     #[test]
@@ -917,32 +1039,87 @@ mod tests {
     }
 
     #[test]
+    fn a_screen_reader_gets_whole_sentences() {
+        let texts = spoken(["Remove Pug?", "It is gone then.", " "]);
+        assert_eq!(texts, "Remove Pug? It is gone then.");
+        let texts = spoken(["Grizzly", "Signed in to Steam", "198 days left"]);
+        assert_eq!(texts, "Grizzly. Signed in to Steam. 198 days left.");
+    }
+
+    /// The list is 184 pixels wide. Its margins, the icon and the gaps take 75 of them, and the number
+    /// of accounts takes the rest.
+    #[test]
+    fn every_launcher_fits_in_the_list_next_to_two_digits() {
+        let font = include_bytes!("../assets/fonts/Archivo-450.ttf");
+        let font = FontRef::new(font).unwrap();
+        let width = |text: &str, size: f32| {
+            let widths = font.glyph_metrics(Size::new(size), LocationRef::default());
+            let letters = text
+                .chars()
+                .map(|letter| font.charmap().map(letter).unwrap());
+            letters
+                .map(|l| widths.advance_width(l).unwrap())
+                .sum::<f32>()
+        };
+        for name in
+            raswitcher_core::launcher::KEYS.map(raswitcher_core::recipe::catalog::shown_name)
+        {
+            let needed = width(short_name(name), 13.0) + width("88", 12.0);
+            assert!(needed <= 184.0 - 75.0, "{name}: {needed}");
+        }
+    }
+
+    #[test]
     fn a_renewal_names_what_it_did_and_what_not() {
         let until = date!(2027 - 07 - 21);
         assert_eq!(
-            renewed("Steam", 2, until, &[], &[], None),
+            renewed("Steam", 2, &[], until, &[], &[], None),
             "2 logins renewed. They last until 21 July 2027."
         );
         assert_eq!(
-            renewed("Steam", 1, until, &["LAN spare"], &[], None),
+            renewed("Steam", 1, &[], until, &["LAN spare"], &[], None),
             "1 login renewed. It lasts until 21 July 2027. Steam did not renew LAN spare."
         );
         assert_eq!(
-            renewed("Steam", 0, until, &["LAN spare", "Garage sale"], &[], None),
+            renewed(
+                "Steam",
+                0,
+                &[],
+                until,
+                &["LAN spare", "Garage sale"],
+                &[],
+                None
+            ),
             "Steam did not renew LAN spare, Garage sale."
         );
-        let refused = |names| renewed("Steam", 0, until, &[], names, None);
+        assert_eq!(
+            renewed("Steam", 0, &["Pug"], until, &[], &[], None),
+            "Pug did not need a renewal. It lasts until 21 July 2027."
+        );
+        assert_eq!(
+            renewed("Steam", 1, &["Pug"], until, &[], &[], None),
+            "1 login renewed. Pug did not need a renewal. They last until 21 July 2027."
+        );
+        let refused = |names| renewed("Steam", 0, &[], until, &[], names, None);
         assert_eq!(refused(&["LAN spare"]), "LAN spare needs a new sign-in.");
         assert_eq!(
             refused(&["LAN spare", "Garage sale"]),
             "LAN spare, Garage sale need a new sign-in."
         );
         assert_eq!(
-            renewed("Steam", 0, until, &[], &[], Some(Early::NotConfirmed)),
+            renewed("Steam", 0, &[], until, &[], &[], Some(Early::NotConfirmed)),
             "Steam did not sign in in time. Try again later."
         );
         assert_eq!(
-            renewed("Steam", 1, until, &[], &["Pug"], Some(Early::Cancelled)),
+            renewed(
+                "Steam",
+                1,
+                &[],
+                until,
+                &[],
+                &["Pug"],
+                Some(Early::Cancelled)
+            ),
             "1 login renewed. It lasts until 21 July 2027. Pug needs a new sign-in. The renewal was \
              cancelled."
         );
@@ -1046,6 +1223,29 @@ mod tests {
     }
 
     #[test]
+    fn a_store_job_names_the_xbox_app_that_did_not_close() {
+        let store = Launcher {
+            kind: Kind::Store,
+            name: "Microsoft Store".into(),
+            ..epic()
+        };
+        let names = Names {
+            launcher: &store,
+            active: None,
+            target: None,
+        };
+        let title = |kind: Problem| problem(&kind, names).title;
+        assert_eq!(
+            title(Problem::DidNotClose(vec![])),
+            "Microsoft Store did not close"
+        );
+        assert_eq!(
+            title(Problem::XboxDidNotClose(vec![])),
+            "The Xbox app did not close"
+        );
+    }
+
+    #[test]
     fn a_problem_leaves_out_the_name_if_nobody_was_signed_in() {
         let epic = epic();
         let text = |active, kind: &Problem| {
@@ -1056,7 +1256,7 @@ mod tests {
             };
             problem(kind, names).text
         };
-        let closed = Problem::DidNotClose;
+        let closed = Problem::DidNotClose(vec![]);
         assert_eq!(
             text(Some("Coyote"), &closed),
             "Nothing was changed. You are still signed in as Coyote."

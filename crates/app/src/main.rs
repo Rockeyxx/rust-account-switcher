@@ -41,7 +41,8 @@ fn told(error: &(dyn Error + 'static)) -> String {
     match error.downcast_ref().map(<Detail as From<&CoreError>>::from) {
         Some(Detail::Text(kind)) => kind.into(),
         Some(Detail::Number(code)) => format!("error {code} of the system"),
-        None => error.to_string(),
+        // An error alone never becomes this one.
+        Some(Detail::Programs(_)) | None => error.to_string(),
     }
 }
 

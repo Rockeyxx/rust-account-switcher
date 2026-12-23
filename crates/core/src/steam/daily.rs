@@ -127,7 +127,7 @@ pub fn is_due(account: &Account, warn_days: u32, now: OffsetDateTime) -> bool {
     can_be_renewed(account, now) && left.is_none_or(|left| left <= warn_days)
 }
 
-fn has_ended(account: &Account, now: OffsetDateTime) -> bool {
+pub(super) fn has_ended(account: &Account, now: OffsetDateTime) -> bool {
     account.ends.is_some_and(|ends| ends <= now)
 }
 

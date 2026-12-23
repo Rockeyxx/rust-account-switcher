@@ -187,7 +187,7 @@ About 3 min, check 8.
 
 About 6 min, check 10.
 
-- The script opens RASwitcher, and a second window with 30 made-up accounts. For 5 minutes nobody touches the PC.
+- The script opens RASwitcher, and a second window with 30 made-up accounts. For 5 minutes nobody touches the PC. A minute in which somebody does is not counted.
 - The limits are 30 MB of RAM and 0.1 seconds of CPU time.
 
 ### 18. Is everything signed in as before?
@@ -252,7 +252,27 @@ About 3 min, check 1.
 - [ ] Does RASwitcher show the right account as signed in?
 - [ ] Do the pictures of the Steam accounts appear in RASwitcher?
 
-### 25. Steam: RASwitcher is ended in the middle of a switch
+### 25. Steam: the menu of an account
+
+About 6 min, check 1.
+
+- Right-click an account that is not signed in and choose "Invisible". When Steam is open, look at your status in the list of friends.
+- Right-click the other account and choose "Switch in offline mode". After that, switch to the first account with the normal button.
+- Right-click the other account, choose "Switch and start a game" and take a small game without anti-cheat. Close the game and switch back.
+- [ ] Were you invisible from the start, and never online for a moment?
+- [ ] Did Steam start in offline mode without a question, and was it online again after the normal switch?
+- [ ] Were all installed games in the list, and did the game start by itself with the right account?
+
+### 26. Steam and Discord while Wallpaper Engine runs
+
+About 2 min, check 1 and 3.
+
+- This needs Wallpaper Engine. If you do not have it, skip this step. Close all games.
+- Switch Discord there and back, if you have it. Then try to switch Steam, and press "Switch anyway".
+- [ ] Did the switch of Discord ask nothing about a game?
+- [ ] Did the question before the switch of Steam name Wallpaper Engine?
+
+### 27. Steam: RASwitcher is ended in the middle of a switch
 
 About 2 min, check 2.
 
@@ -260,7 +280,7 @@ About 2 min, check 2.
 - [ ] Did RASwitcher put the account from before back?
 - [ ] Open the Steam yourself. Is the account from before signed in, without a password?
 
-### 26. Epic Games: RASwitcher is ended in the middle of a switch
+### 28. Epic Games: RASwitcher is ended in the middle of a switch
 
 About 2 min, check 2.
 
@@ -268,7 +288,7 @@ About 2 min, check 2.
 - [ ] Did RASwitcher put the account from before back?
 - [ ] Open the Epic Games yourself. Is the account from before signed in, without a password?
 
-### 27. Xbox app: RASwitcher is ended in the middle of a switch
+### 29. Xbox app: RASwitcher is ended in the middle of a switch
 
 About 2 min, check 2.
 
@@ -276,7 +296,7 @@ About 2 min, check 2.
 - [ ] Did RASwitcher put the account from before back?
 - [ ] Open the Xbox app yourself. Is the account from before signed in, without a password?
 
-### 28. Microsoft Store: RASwitcher is ended in the middle of a switch
+### 30. Microsoft Store: RASwitcher is ended in the middle of a switch
 
 About 2 min, check 2.
 
@@ -284,7 +304,7 @@ About 2 min, check 2.
 - [ ] Did RASwitcher put the account from before back?
 - [ ] Open the Microsoft Store yourself. Is the account from before signed in, without a password?
 
-### 29. Xbox app: five switches in each direction
+### 31. Xbox app: five switches in each direction
 
 About 4 min, check 5.
 
@@ -293,7 +313,7 @@ About 4 min, check 5.
 - [ ] Open the other one of the two apps. Does it still have its account?
 - [ ] Was an open Xbox app open again after each switch?
 
-### 30. Microsoft Store: five switches in each direction
+### 32. Microsoft Store: five switches in each direction
 
 About 4 min, check 5.
 
@@ -302,7 +322,17 @@ About 4 min, check 5.
 - [ ] Open the other one of the two apps. Does it still have its account?
 - [ ] Was an open Xbox app open again after each switch?
 
-### 31. Xbox app: change the account in its own window
+### 33. Xbox app: add an account and cancel it
+
+About 2 min, check 5.
+
+- Press "Add account" for the Xbox app. RASwitcher signs the Xbox app out by itself.
+- When the Xbox app asks for a sign-in, press "Cancel" in RASwitcher.
+- [ ] Did the display say what happens, from closing the app to the sign-in?
+- [ ] Is the Xbox app open again with the account from before, without a password?
+- [ ] Does the Microsoft Store still have the same account as before?
+
+### 34. Xbox app: change the account in its own window
 
 About 3 min, check 5.
 
@@ -311,13 +341,13 @@ About 3 min, check 5.
 - [ ] Did the account of the Xbox app stay the same when you changed the one of the Store?
 - [ ] Does RASwitcher show the right accounts for both?
 
-### 32. Programs of the Xbox app and the Microsoft Store
+### 35. Programs of the Xbox app and the Microsoft Store
 
 About 1 min, check 5.
 
 - Open the Xbox app and the Microsoft Store. The script writes down the names of their programs.
 
-### 33. Albion Online
+### 36. Albion Online
 
 About 6 min, check 3.
 
@@ -326,7 +356,7 @@ About 6 min, check 3.
 - [ ] Did the launcher open with the right account each time, without a password?
 - [ ] Is the other thing to look at right, as far as you could try it?
 
-### 34. Arena Breakout: Infinite
+### 37. Arena Breakout: Infinite
 
 About 6 min, check 3.
 
@@ -335,7 +365,7 @@ About 6 min, check 3.
 - [ ] Did the launcher open with the right account each time, without a password?
 - [ ] Is the other thing to look at right, as far as you could try it?
 
-### 35. Battle.net
+### 38. Battle.net
 
 About 6 min, check 3.
 
@@ -344,7 +374,7 @@ About 6 min, check 3.
 - [ ] Did the launcher open with the right account each time, without a password?
 - [ ] Is the other thing to look at right, as far as you could try it?
 
-### 36. Delta Force
+### 39. Delta Force
 
 About 6 min, check 3.
 
@@ -353,7 +383,7 @@ About 6 min, check 3.
 - [ ] Did the launcher open with the right account each time, without a password?
 - [ ] Is the other thing to look at right, as far as you could try it?
 
-### 37. Discord
+### 40. Discord
 
 About 6 min, check 3.
 
@@ -362,7 +392,7 @@ About 6 min, check 3.
 - [ ] Did the launcher open with the right account each time, without a password?
 - [ ] Is the other thing to look at right, as far as you could try it?
 
-### 38. Discord Canary
+### 41. Discord Canary
 
 About 6 min, check 3.
 
@@ -371,7 +401,7 @@ About 6 min, check 3.
 - [ ] Did the launcher open with the right account each time, without a password?
 - [ ] Is the other thing to look at right, as far as you could try it?
 
-### 39. Discord PTB
+### 42. Discord PTB
 
 About 6 min, check 3.
 
@@ -380,7 +410,7 @@ About 6 min, check 3.
 - [ ] Did the launcher open with the right account each time, without a password?
 - [ ] Is the other thing to look at right, as far as you could try it?
 
-### 40. EA app
+### 43. EA app
 
 About 6 min, check 3.
 
@@ -389,7 +419,7 @@ About 6 min, check 3.
 - [ ] Did the launcher open with the right account each time, without a password?
 - [ ] Is the other thing to look at right, as far as you could try it?
 
-### 41. Epic Games
+### 44. Epic Games
 
 About 6 min, check 3.
 
@@ -398,7 +428,7 @@ About 6 min, check 3.
 - [ ] Did the launcher open with the right account each time, without a password?
 - [ ] Is the other thing to look at right, as far as you could try it?
 
-### 42. Epic Games (Legacy)
+### 45. Epic Games (Legacy)
 
 About 6 min, check 3.
 
@@ -407,7 +437,7 @@ About 6 min, check 3.
 - [ ] Did the launcher open with the right account each time, without a password?
 - [ ] Is the other thing to look at right, as far as you could try it?
 
-### 43. Escape from Tarkov
+### 46. Escape from Tarkov
 
 About 6 min, check 3.
 
@@ -416,7 +446,7 @@ About 6 min, check 3.
 - [ ] Did the launcher open with the right account each time, without a password?
 - [ ] Is the other thing to look at right, as far as you could try it?
 
-### 44. GeForce NOW
+### 47. GeForce NOW
 
 About 6 min, check 3.
 
@@ -425,7 +455,7 @@ About 6 min, check 3.
 - [ ] Did the launcher open with the right account each time, without a password?
 - [ ] Is the other thing to look at right, as far as you could try it?
 
-### 45. GOG Galaxy
+### 48. GOG Galaxy
 
 About 6 min, check 3.
 
@@ -434,7 +464,7 @@ About 6 min, check 3.
 - [ ] Did the launcher open with the right account each time, without a password?
 - [ ] Is the other thing to look at right, as far as you could try it?
 
-### 46. Jagex
+### 49. Jagex
 
 About 6 min, check 3.
 
@@ -443,7 +473,7 @@ About 6 min, check 3.
 - [ ] Did the launcher open with the right account each time, without a password?
 - [ ] Is the other thing to look at right, as far as you could try it?
 
-### 47. Magic Arena
+### 50. Magic Arena
 
 About 6 min, check 3.
 
@@ -452,7 +482,7 @@ About 6 min, check 3.
 - [ ] Did the launcher open with the right account each time, without a password?
 - [ ] Is the other thing to look at right, as far as you could try it?
 
-### 48. Meta Horizon Link
+### 51. Meta Horizon Link
 
 About 6 min, check 3.
 
@@ -461,7 +491,7 @@ About 6 min, check 3.
 - [ ] Did the launcher open with the right account each time, without a password?
 - [ ] Is the other thing to look at right, as far as you could try it?
 
-### 49. OBS Studio
+### 52. OBS Studio
 
 About 6 min, check 3.
 
@@ -470,7 +500,7 @@ About 6 min, check 3.
 - [ ] Did the launcher open with the right account each time, without a password?
 - [ ] Is the other thing to look at right, as far as you could try it?
 
-### 50. Oculus
+### 53. Oculus
 
 About 6 min, check 3.
 
@@ -479,7 +509,7 @@ About 6 min, check 3.
 - [ ] Did the launcher open with the right account each time, without a password?
 - [ ] Is the other thing to look at right, as far as you could try it?
 
-### 51. Origin
+### 54. Origin
 
 About 6 min, check 3.
 
@@ -488,7 +518,7 @@ About 6 min, check 3.
 - [ ] Did the launcher open with the right account each time, without a password?
 - [ ] Is the other thing to look at right, as far as you could try it?
 
-### 52. PS Remote Play
+### 55. PS Remote Play
 
 About 6 min, check 3.
 
@@ -497,7 +527,7 @@ About 6 min, check 3.
 - [ ] Did the launcher open with the right account each time, without a password?
 - [ ] Is the other thing to look at right, as far as you could try it?
 
-### 53. Riot Games
+### 56. Riot Games
 
 About 6 min, check 3.
 
@@ -506,7 +536,7 @@ About 6 min, check 3.
 - [ ] Did the launcher open with the right account each time, without a password?
 - [ ] Is the other thing to look at right, as far as you could try it?
 
-### 54. Roblox
+### 57. Roblox
 
 About 6 min, check 3.
 
@@ -515,7 +545,7 @@ About 6 min, check 3.
 - [ ] Did the launcher open with the right account each time, without a password?
 - [ ] Is the other thing to look at right, as far as you could try it?
 
-### 55. Rockstar
+### 58. Rockstar
 
 About 6 min, check 3.
 
@@ -524,7 +554,7 @@ About 6 min, check 3.
 - [ ] Did the launcher open with the right account each time, without a password?
 - [ ] Is the other thing to look at right, as far as you could try it?
 
-### 56. Spotify
+### 59. Spotify
 
 About 6 min, check 3.
 
@@ -533,7 +563,7 @@ About 6 min, check 3.
 - [ ] Did the launcher open with the right account each time, without a password?
 - [ ] Is the other thing to look at right, as far as you could try it?
 
-### 57. Telegram Desktop
+### 60. Telegram Desktop
 
 About 6 min, check 3.
 
@@ -542,7 +572,7 @@ About 6 min, check 3.
 - [ ] Did the launcher open with the right account each time, without a password?
 - [ ] Is the other thing to look at right, as far as you could try it?
 
-### 58. Ubisoft Connect
+### 61. Ubisoft Connect
 
 About 6 min, check 3.
 
@@ -551,7 +581,7 @@ About 6 min, check 3.
 - [ ] Did the launcher open with the right account each time, without a password?
 - [ ] Is the other thing to look at right, as far as you could try it?
 
-### 59. WhatsApp
+### 62. WhatsApp
 
 About 6 min, check 3.
 
@@ -560,7 +590,7 @@ About 6 min, check 3.
 - [ ] Did the launcher open with the right account each time, without a password?
 - [ ] Is the other thing to look at right, as far as you could try it?
 
-### 60. Notification: the example in Settings
+### 63. Notification: the example in Settings
 
 About 1 min, check 4.
 
@@ -570,7 +600,7 @@ About 1 min, check 4.
 - [ ] Did the second example take the place of the first one in the notification center (Win+N)?
 - [ ] Is the text complete, with the name and the icon of RASwitcher?
 
-### 61. Notification: a real one, with a special name
+### 64. Notification: a real one, with a special name
 
 About 5 min, check 4.
 
@@ -580,7 +610,7 @@ About 5 min, check 4.
 - [ ] Does the notification show the label correctly, and the picture of the account?
 - [ ] Did the click only open the window, without a renewal?
 
-### 62. While you're away: a locked PC renews by itself
+### 65. While you're away: a locked PC renews by itself
 
 About 6 min, check 4.
 
@@ -591,7 +621,7 @@ About 6 min, check 4.
 - [ ] Is the account from before signed in to Steam?
 - [ ] Does RASwitcher show more days for the renewed login? (If you came back early, "I cannot tell".)
 
-### 63. Looks: corners, icon, names and pictures
+### 66. Looks: corners, icon, names and pictures
 
 About 3 min, check 9.
 
@@ -601,7 +631,7 @@ About 3 min, check 9.
 - [ ] Are Arabic, Chinese and Japanese names and emoji shown correctly?
 - [ ] Do all pages look like the pictures that you know from the design?
 
-### 64. Looks: scales of the screen
+### 67. Looks: scales of the screen
 
 About 3 min, check 9.
 
@@ -609,7 +639,7 @@ About 3 min, check 9.
 - Choose the scale from before again.
 - [ ] Were text and pictures sharp each time, and was everything inside of the window?
 
-### 65. Everything with the keyboard
+### 68. Everything with the keyboard
 
 About 5 min, check 9.
 
@@ -619,7 +649,7 @@ About 5 min, check 9.
 - [ ] Could you always see which button has the keyboard?
 - [ ] Were the messages easy to understand?
 
-### 66. The pages in the smallest window
+### 69. The pages in the smallest window
 
 About 5 min, check 9.
 
@@ -631,7 +661,7 @@ About 5 min, check 9.
 - [ ] Did the import page show "Already here", "Needs a new sign-in" and the right number on its button?
 - [ ] Did the page with the Microsoft accounts show "Already here" or "Add" for each account?
 
-### 67. Animations turned off in Windows
+### 70. Animations turned off in Windows
 
 About 2 min, check 9.
 
@@ -639,14 +669,14 @@ About 2 min, check 9.
 - Turn the animations on again afterwards, if they were on.
 - [ ] Did the dots and bars of the display jump to their new state, without moving?
 
-### 68. Coming back to the window
+### 71. Coming back to the window
 
 About 1 min, check 9.
 
 - Open a launcher and RASwitcher. Go to another window and come back to RASwitcher a few times.
 - [ ] Did the window react at once each time, with the right signed-in account?
 
-### 69. Choosing a picture and a program
+### 72. Choosing a picture and a program
 
 About 2 min, check 9.
 
@@ -654,7 +684,7 @@ About 2 min, check 9.
 - [ ] Did the window of Windows open above RASwitcher each time, and did RASwitcher go on working behind it?
 - [ ] Did your picture appear, and the old one come back?
 
-### 70. The icon next to the clock
+### 73. The icon next to the clock
 
 About 3 min, check 9.
 
@@ -664,14 +694,14 @@ About 3 min, check 9.
 - [ ] Did the switch work without the window?
 - [ ] Did the icon come back after the restart of Explorer, and did the click open the window?
 
-### 71. Start RASwitcher twice
+### 74. Start RASwitcher twice
 
 About 1 min, check 9.
 
 - Minimize RASwitcher and start it from the Start menu. Then close its window and start it once more.
 - [ ] Did the window come to the front each time, with only one icon next to the clock?
 
-### 72. Start with Windows
+### 75. Start with Windows
 
 About 4 min, check 8.
 
@@ -680,7 +710,7 @@ About 4 min, check 8.
 - [ ] Was only the icon there after the sign-in to Windows, without a window?
 - [ ] Did the setting still work after you had turned it off in Task Manager?
 
-### 73. Task Manager ends RASwitcher with "End process tree"
+### 76. Task Manager ends RASwitcher with "End process tree"
 
 About 1 min, check 2.
 
@@ -688,7 +718,7 @@ About 1 min, check 2.
 - Start RASwitcher again, and switch back if needed.
 - [ ] Did the launcher stay open?
 
-### 74. Quit during a switch
+### 77. Quit during a switch
 
 About 2 min, check 2.
 
@@ -696,7 +726,7 @@ About 2 min, check 2.
 - RASwitcher may end only after the switch. Then the script opens it again, and you switch back.
 - [ ] Did the launcher open with the right account both times, without a password?
 
-### 75. A full-screen game, a borderless game and a maximized window
+### 78. A full-screen game, a borderless game and a maximized window
 
 About 4 min, check 1.
 
@@ -705,7 +735,7 @@ About 4 min, check 1.
 - [ ] Did RASwitcher ask before it did something, both with the full-screen game and with the borderless one?
 - [ ] Did it not ask because of the maximized browser?
 
-### 76. Pictures from the internet
+### 79. Pictures from the internet
 
 About 2 min, check 3.
 
@@ -715,7 +745,7 @@ About 2 min, check 3.
 
 ## Part 3. Could: a second Windows account, a virtual machine, and rare cases
 
-### 77. Narrator reads the window
+### 80. Narrator reads the window
 
 About 10 min, check 9.
 
@@ -724,14 +754,14 @@ About 10 min, check 9.
 - [ ] Did it read the steps of a switch?
 - [ ] Were the pages Stats, Add launcher, Microsoft accounts and Import from TcNo read completely?
 
-### 78. Windows 10 in a virtual machine
+### 81. Windows 10 in a virtual machine
 
 About 20 min, check 5 and 9.
 
 - Do the steps for the Xbox app, the Microsoft Store and the looks on Windows 10, version 22H2.
 - [ ] Did everything work there, with square corners?
 
-### 79. A second Windows account without administrator rights
+### 82. A second Windows account without administrator rights
 
 About 20 min, check 8 and 4.
 
@@ -743,7 +773,7 @@ About 20 min, check 8 and 4.
 - [ ] After No, was "Keep usage stats" still off, and after Yes, was it on again?
 - [ ] Did the daily task run there?
 
-### 80. A launcher that is open in another Windows account
+### 83. A launcher that is open in another Windows account
 
 About 10 min, check 3.
 
@@ -752,7 +782,7 @@ About 10 min, check 3.
 - [ ] Did the launcher in the other account stay open, and did RASwitcher say why it did nothing?
 - [ ] Did it say that it is busy in the other account?
 
-### 81. Restart as administrator with the password of another Windows account
+### 84. Restart as administrator with the password of another Windows account
 
 About 10 min, check 3.
 
@@ -761,7 +791,7 @@ About 10 min, check 3.
 - [ ] Did nothing change for the wrong Windows user?
 - [ ] Did the launcher never start with administrator rights or for the other user?
 
-### 82. RASwitcher itself runs as administrator
+### 85. RASwitcher itself runs as administrator
 
 About 5 min, check 3.
 
@@ -770,35 +800,35 @@ About 5 min, check 3.
 - [ ] Was the launcher not elevated?
 - [ ] Without Explorer, did the launcher not start at all?
 
-### 83. The question for administrator rights stays open for a long time
+### 86. The question for administrator rights stays open for a long time
 
 About 4 min, check 3.
 
 - Run Steam as administrator and switch. Press "Restart as administrator", wait almost 2 minutes at the question of Windows, and then press Yes.
 - [ ] Did RASwitcher start normally and do nothing, with the login as before?
 
-### 84. A launcher that always needs administrator rights
+### 87. A launcher that always needs administrator rights
 
 About 3 min, check 3.
 
 - If one of your launchers asks for administrator rights at each start, switch it. Answer No once, and Yes once.
 - [ ] Did Yes start it, and did RASwitcher say after No that Windows did not allow it?
 
-### 85. Services with and without administrator rights
+### 88. Services with and without administrator rights
 
 About 5 min, check 3.
 
 - Switch a launcher with a service (EA app, GOG Galaxy, Meta Horizon Link, Rockstar, Ubisoft Connect), once normally and once with RASwitcher as administrator.
 - [ ] Did the launcher work afterwards both times?
 
-### 86. Empty and missing registry values
+### 89. Empty and missing registry values
 
 About 5 min, check 3.
 
 - Look at the values of Albion Online in regedit before and after a switch there and back. Do not write them down.
 - [ ] Is a value that was empty still empty, and is one that was missing still missing?
 
-### 87. Steam: without "Remember me"
+### 90. Steam: without "Remember me"
 
 About 6 min, check 1 and 4.
 
@@ -807,7 +837,7 @@ About 6 min, check 1 and 4.
 - [ ] Without "Remember me", did RASwitcher say that the login lasts only 30 days, or ask for a new sign-in at the next switch?
 - [ ] With "Remember me", did it show a number of days after the next start of Steam?
 
-### 88. Steam: a login that Steam refuses
+### 91. Steam: a login that Steam refuses
 
 About 6 min, check 1 and 4.
 
@@ -818,14 +848,14 @@ About 6 min, check 1 and 4.
 - [ ] Did Steam show no window during the renewal?
 - [ ] Did both notifications stay next to each other?
 
-### 89. Steam: a switch while Steam updates itself
+### 92. Steam: a switch while Steam updates itself
 
 About 5 min, check 1.
 
 - When Steam loads an update of itself, try to switch.
 - [ ] Did RASwitcher wait for the update and then go on by itself?
 
-### 90. Steam: names of its own files
+### 93. Steam: names of its own files
 
 About 2 min, check 1.
 
@@ -833,14 +863,14 @@ About 2 min, check 1.
 - [ ] Is there a file "connection\_log.previous.txt" in "logs", if the log was full once?
 - [ ] Are the pictures in "avatarcache" named with a number of 17 digits and ".png"?
 
-### 91. Steam: renew a login with 60 days or more
+### 94. Steam: renew a login with 60 days or more
 
 About 4 min, check 4.
 
 - If the renewal in part 1 was done with such a login, look at its days now.
 - [ ] Did RASwitcher say that Steam did not renew it, and are the days as before?
 
-### 92. Coming back during an automatic renewal
+### 95. Coming back during an automatic renewal
 
 About 5 min, check 4.
 
@@ -848,7 +878,7 @@ About 5 min, check 4.
 - At the end, choose "Off" for "Renew automatically" again if it was off before.
 - [ ] Did the renewal end after the current account, with the account from before signed in again?
 
-### 93. "Quit completely" while a check waits, and during a renewal
+### 96. "Quit completely" while a check waits, and during a renewal
 
 About 5 min, check 4.
 
@@ -858,7 +888,7 @@ About 5 min, check 4.
 - [ ] While the check waited, did RASwitcher end at once?
 - [ ] During the renewal, did it end only after the account from before was signed in to Steam again?
 
-### 94. Renew from the notification while Steam runs as administrator
+### 97. Renew from the notification while Steam runs as administrator
 
 About 5 min, check 4.
 
@@ -866,7 +896,7 @@ About 5 min, check 4.
 - Run Steam as administrator, and press "Renew now" in a warning. Agree to the restart as administrator.
 - [ ] Did the renewal run, and does Steam run without administrator rights afterwards?
 
-### 95. The daily task on normal days
+### 98. The daily task on normal days
 
 About 5 min, check 4.
 
@@ -877,7 +907,7 @@ About 5 min, check 4.
 - [ ] After "Later", did it come again on the next day?
 - [ ] Does the button of an old notification only open the window?
 
-### 96. Xbox: a running game and a running installation
+### 99. Xbox: a running game and a running installation
 
 About 10 min, check 5.
 
@@ -886,7 +916,7 @@ About 10 min, check 5.
 - [ ] Did RASwitcher refuse the switch while the game was running?
 - [ ] Did the installation go on after the switch?
 
-### 97. Import: more kinds of TcNo
+### 100. Import: more kinds of TcNo
 
 About 10 min, check 6.
 
@@ -899,7 +929,7 @@ About 10 min, check 6.
 - [ ] Did the folder of the portable TcNo and the one of the C# version work?
 - [ ] Did the pictures of the accounts come along, without the default pictures of TcNo?
 
-### 98. Update: when something is in the way
+### 101. Update: when something is in the way
 
 About 10 min, check 7.
 
@@ -909,14 +939,14 @@ About 10 min, check 7.
 - [ ] Did the installer go on when RASwitcher was ended?
 - [ ] Did Microsoft Defender not stand in the way?
 
-### 99. Update from the real GitHub
+### 102. Update from the real GitHub
 
 About 3 min, check 7.
 
 - After the first public release, install an older version and wait for the button "Update to ...". A window that stays open shows it a day later, when you come back to it.
 - [ ] Did the button come by itself, and did the update work?
 
-### 100. Behind a proxy, and with a slow connection
+### 103. Behind a proxy, and with a slow connection
 
 About 5 min, check 3.
 
@@ -924,14 +954,14 @@ About 5 min, check 3.
 - [ ] Did the pictures come through the proxy?
 - [ ] Did the connection end within 10 seconds, and did no new one follow?
 
-### 101. The PC stays awake during a job
+### 104. The PC stays awake during a job
 
 About 3 min, check 3.
 
 - Press "Add account" in RASwitcher and wait. In a terminal with administrator rights, run "powercfg /requests". Then press "Cancel" and run it again.
 - [ ] Was raswitcher.exe in the list during the job, and gone afterwards?
 
-### 102. The window was on a screen that is gone
+### 105. The window was on a screen that is gone
 
 About 2 min, check 9.
 
@@ -942,13 +972,13 @@ About 2 min, check 9.
 
 | Check | Steps |
 | --- | --- |
-| 1 | 3, 4, 19, 20, 21, 22, 23, 24, 75, 87, 88, 89, 90 |
-| 2 | 10, 25, 26, 27, 28, 73, 74 |
-| 3 | 2, 6, 7, 8, 9, 11, 12, 13, 18, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 76, 80, 81, 82, 83, 84, 85, 86, 100, 101 |
-| 4 | 5, 60, 61, 62, 79, 87, 88, 91, 92, 93, 94, 95 |
-| 5 | 12, 13, 29, 30, 31, 32, 78, 96 |
-| 6 | 14, 97 |
-| 7 | 15, 98, 99 |
-| 8 | 1, 16, 72, 79 |
-| 9 | 63, 64, 65, 66, 67, 68, 69, 70, 71, 77, 78, 102 |
+| 1 | 3, 4, 19, 20, 21, 22, 23, 24, 25, 26, 78, 90, 91, 92, 93 |
+| 2 | 10, 27, 28, 29, 30, 76, 77 |
+| 3 | 2, 6, 7, 8, 9, 11, 12, 13, 18, 26, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 79, 83, 84, 85, 86, 87, 88, 89, 103, 104 |
+| 4 | 5, 63, 64, 65, 82, 90, 91, 94, 95, 96, 97, 98 |
+| 5 | 12, 13, 31, 32, 33, 34, 35, 81, 99 |
+| 6 | 14, 100 |
+| 7 | 15, 101, 102 |
+| 8 | 1, 16, 75, 82 |
+| 9 | 66, 67, 68, 69, 70, 71, 72, 73, 74, 80, 81, 105 |
 | 10 | 2, 3, 17, 19 |

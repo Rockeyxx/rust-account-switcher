@@ -80,8 +80,8 @@ pub struct Start {
 /// How the programs of a launcher are ended.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum CloseMethod {
-    /// The launcher's own quit command if it has one, otherwise Windows' normal close message. What
-    /// still runs after 5 seconds is ended.
+    /// The launcher's own quit command if it has one, otherwise Windows' normal close message. The
+    /// visible windows get it first. What still runs after that is ended.
     Ask { quit: Option<Start> },
     /// Ended at once, without a message.
     End,
@@ -293,6 +293,11 @@ pub trait Packages {
     fn package_folder(&self, family: &str) -> Option<PathBuf>;
     /// The family name of the Store package that a running program belongs to.
     fn package_of(&self, program: u32) -> Option<String>;
+    /// Ends every program of these packages, for this Windows user only. All others stay, also if they
+    /// have the same name or were started by one of these.
+    ///
+    /// Fails with `DidNotClose` or `RunsAsAdministrator`.
+    fn end_packages(&self, families: &[&str]) -> Result<()>;
     /// Opens an app of an installed package.
     fn open_package(&self, family: &str) -> Result<()>;
 }

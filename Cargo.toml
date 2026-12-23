@@ -32,6 +32,8 @@ serde = { version = "1.0.230", features = ["derive"] }
 serde_json = "1.0.157"
 serde_yaml_ng = "0.10.0"
 sha1 = { version = "0.11.0", default-features = false }
+# Only for a test of the texts
+skrifa = "0.44.0"
 slint = { version = "=1.19.1", default-features = false, features = ["std", "compat-1-2", "backend-winit", "renderer-software", "accessibility", "system-tray", "unstable-winit-030"] }
 slint-build = "=1.19.1"
 tar = { version = "0.4.47", default-features = false }

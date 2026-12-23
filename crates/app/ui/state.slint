@@ -14,6 +14,8 @@ export enum Focus { window, row, label, answer }
 export struct LauncherItem {
     id: string,
     name: string,
+    // For the list on the left, which is narrow.
+    short: string,
     icon: image,
     count: int,
 }
@@ -59,10 +61,34 @@ export struct AccountItem {
     letter: string,
 }
 
+// What an entry in the menu of an account does.
+export enum MenuAction {
+    switch, online, away, invisible, offline-mode, games, copy-link, copy-id, edit, remove,
+    // In the list of the games
+    back, game,
+}
+
+export struct MenuItem {
+    text: string,
+    // The key that does the same.
+    hint: string,
+    // Above the entry: a line, and then a heading.
+    line: bool,
+    heading: string,
+    strong: bool,
+    action: MenuAction,
+    // Steam's number of the game.
+    game: int,
+    // What the window puts into the clipboard.
+    copies: string,
+}
+
 // The account, job or question on the black display.
 export struct Status {
     title: string,
     text: string,
+    // Both and the number, for a screen reader.
+    spoken: string,
     picture: image,
     letter: string,
     // Without an account, a dashed frame with a launcher's icon or one of the symbols takes the
@@ -126,6 +152,18 @@ export global State {
     // The line in place of an empty list.
     in property <string> nothing;
     in-out property <string> query;
+
+    // The menu of an account, and where the window opens it.
+    in property <bool> menu-open;
+    in property <bool> menu-games;
+    in property <[MenuItem]> menu;
+    in property <string> menu-name;
+    in property <string> menu-note;
+    in-out property <length> menu-x;
+    in-out property <length> menu-y;
+    // With every new round, this account row opens its menu.
+    in-out property <int> menu-round;
+    in-out property <string> menu-row;
 
     in property <Mode> mode;
     in property <Status> status;
@@ -198,6 +236,11 @@ export global State {
     // Without an ID, the selected account.
     callback switch-to(id: string);
     callback edit(id: string);
+    callback open-menu(id: string);
+    callback close-menu;
+    callback do-in-menu(action: MenuAction, game: int);
+    // The place of the game that these letters mean, or less than 0.
+    callback find-game(typed: string, at: int) -> int;
 
     callback add;
     callback renew-all;

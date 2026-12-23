@@ -189,6 +189,7 @@ impl Backend for Script {
             Task::Renew(_) => Ok(Done::Renewed {
                 until: OffsetDateTime::UNIX_EPOCH,
                 renewed: vec!["coyote".into()],
+                not_needed: vec![],
                 failed: vec![],
                 refused: vec![],
                 early: None,
@@ -454,7 +455,7 @@ fn a_job_of_the_user_ends_a_renewal() {
     app.settle();
     assert_eq!(script.count("looked"), 0);
     script.holds.store(false, Ordering::SeqCst);
-    let switch = "Switch(\"coyote\")";
+    let switch = "Switch(\"coyote\", None)";
     app.until(|app| app.script.count(switch) == 1);
     let heard = script.heard();
     let at = |what: &str| heard.iter().position(|heard| heard == what);
@@ -479,7 +480,10 @@ fn the_first_question_waits_for_a_job_of_the_user() {
     assert_eq!(app.state().get_mode(), Mode::Question);
     let heard = script.heard();
     let at = |what: &str| heard.iter().position(|heard| heard == what).unwrap();
-    assert!(at("Switch(\"coyote\")") < at("first job"), "{heard:?}");
+    assert!(
+        at("Switch(\"coyote\", None)") < at("first job"),
+        "{heard:?}"
+    );
 }
 
 fn a_link_renews_only_with_its_code() {

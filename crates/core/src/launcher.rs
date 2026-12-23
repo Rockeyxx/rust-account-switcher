@@ -28,7 +28,7 @@ use serde::{Deserialize, Serialize};
 use time::OffsetDateTime;
 
 use crate::accounts::Account;
-use crate::error::{Problem, Result};
+use crate::error::{Error, Problem, Result};
 use crate::journal::{Before, Note};
 
 /// The keys of all launchers: Steam and the 27 others as `Platforms.json` names them, Xbox and the
@@ -88,10 +88,16 @@ pub trait Launcher {
     /// Whether one of its programs runs for this Windows user.
     fn is_open(&self) -> Result<bool>;
 
-    /// Whether the app can write an empty login. It cannot for the Xbox app and the Store, so the
-    /// user signs out there by hand.
+    /// Whether the app can write an empty login. It cannot for the Store, so the user signs out there
+    /// by hand.
     fn can_sign_out(&self) -> bool {
         true
+    }
+
+    /// Whether the way back changes nothing if `signed_in` names the previous account. The Xbox app
+    /// and the Store need a Windows service for each change, and a game can need it at that moment.
+    fn stays_if_signed_in(&self) -> bool {
+        false
     }
 
     /// Whether the launcher has to be closed before its new login can be saved after "I'm signed
@@ -149,11 +155,18 @@ pub trait Launcher {
     fn start(&mut self, quietly: bool, job: &Job<'_>) -> Result<()>;
 
     /// The account that has signed in since the job began. The 27 launchers never know. While a job
-    /// waits for a sign-in, it asks once a second.
+    /// waits for a sign-in, it asks once a second. A launcher that sees what the user does shows the
+    /// next step on the display.
     fn new_sign_in(&mut self, job: &Job<'_>) -> Result<Option<Known>>;
 
     /// Step 6. Waits until the launcher shows the account, but no longer than its limit.
     fn confirm(&mut self, target: &Account, job: &Job<'_>) -> Result<Confirmation>;
+
+    /// Steam only: starts the game with this number. It runs with the account that is signed in, so
+    /// this comes only after a confirmed switch.
+    fn start_game(&mut self, _number: u32) -> Result<()> {
+        Err(Error::unexpected("this launcher starts no games"))
+    }
 
     /// Ends the job, however it went: starts a service that is still stopped, and deletes files that
     /// were moved aside. The next start of the app calls it as well if the app was ended in between.
@@ -191,6 +204,46 @@ pub struct Known {
     pub picture: Option<Picture>,
     /// Steam only: the user has signed in without "Remember me", so the login lasts only 30 days.
     pub not_remembered: bool,
+    /// Steam only.
+    pub offline: Option<Offline>,
+}
+
+/// What Steam's list says about the offline mode of an account.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Offline {
+    /// Steam starts without signing in to its servers.
+    pub wanted: bool,
+    /// It does that without asking at each start.
+    pub without_question: bool,
+}
+
+/// How the user wants to start an account, besides the usual way. Only Steam knows these wishes.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Wish {
+    Appear(Status),
+    OfflineMode,
+    /// Starts the game with this number after the account is confirmed.
+    Game(u32),
+}
+
+/// What friends see.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Status {
+    Online,
+    Away,
+    Invisible,
+}
+
+/// How the launcher has to start the account that a job sets. Only Steam looks at it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum How {
+    /// Online, and with the status that the account had last.
+    Usual,
+    Wish(Wish),
+    /// On the way back: in offline mode if it was before. Nothing if an older note does not say it.
+    AsBefore(Option<Offline>),
 }
 
 /// What Steam's files say about a saved login while a renewal runs.
@@ -249,6 +302,7 @@ pub enum Confirmation {
 /// The job that a launcher works for.
 pub struct Job<'a> {
     pub started: OffsetDateTime,
+    pub how: How,
     pub answers: &'a Answers,
     pub progress: &'a dyn Progress,
 }
@@ -280,6 +334,9 @@ pub enum Step {
     NoLoginYet,
     /// The user has to sign out in the launcher first, because the app cannot do it.
     WaitingForSignOut,
+    /// Xbox and the Store only: the user has done their part. The Xbox app loads the new account, or
+    /// the app protects the Xbox profile after a sign-in to the Store.
+    FinishingSignIn,
     /// The previous account is put back after a failure, a renewal or Cancel.
     GoingBack,
 }
@@ -298,6 +355,7 @@ impl Step {
             Self::WaitingForSignIn => "WaitingForSignIn",
             Self::NoLoginYet => "NoLoginYet",
             Self::WaitingForSignOut => "WaitingForSignOut",
+            Self::FinishingSignIn => "FinishingSignIn",
             Self::GoingBack => "GoingBack",
         }
     }

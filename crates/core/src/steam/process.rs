@@ -47,6 +47,15 @@ pub fn is_open(system: &dyn System, steam: &Found) -> Result<bool> {
     Ok(programs.iter().any(|program| program.owner == Owner::User))
 }
 
+/// Tells the running Steam to start a game.
+pub fn start_game(system: &dyn System, steam: &Found, number: u32) -> Result<()> {
+    system.start(&Start {
+        program: steam.program.clone(),
+        args: vec![format!("steam://rungameid/{number}")],
+        hidden: false,
+    })
+}
+
 /// Closes Steam with its own command. After a normal close message it would only go to the tray.
 pub fn close(system: &dyn System, steam: &Found, progress: &dyn Progress) -> Result<()> {
     if is_open(system, steam)? {

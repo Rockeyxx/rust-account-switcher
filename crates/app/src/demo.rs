@@ -12,9 +12,10 @@ use std::{
 
 use raswitcher_core::{
     error::{Error, Problem, Result},
-    launcher::{Confirmation, KEYS, Progress, Step},
+    launcher::{self, Confirmation, KEYS, Progress, Step},
     os::Clock,
     recipe::{catalog::shown_name, install::successor},
+    steam::library::Game,
 };
 use slint::ComponentHandle;
 use time::{Date, Duration as Days, Month, OffsetDateTime};
@@ -283,7 +284,7 @@ impl Demo {
         id: &str,
         confirmation: Confirmation,
     ) -> Result<()> {
-        if confirmation != Confirmation::Confirmed || !matches!(task, Task::Switch(_)) {
+        if confirmation != Confirmation::Confirmed || !matches!(task, Task::Switch(_, _)) {
             return Ok(());
         }
         if !self
@@ -380,6 +381,7 @@ impl Demo {
         Ok(Done::Renewed {
             until,
             renewed: due.to_vec(),
+            not_needed: vec![],
             failed: vec![],
             refused: vec![],
             early: None,
@@ -513,6 +515,16 @@ impl Backend for Demo {
         Ok(true)
     }
 
+    fn games(&self) -> Vec<Game> {
+        let games = GAMES.into_iter();
+        games
+            .map(|(number, name)| Game {
+                number,
+                name: name.into(),
+            })
+            .collect()
+    }
+
     fn known_microsoft_accounts(&self) -> Result<Vec<KnownAccount>> {
         let store = self.store();
         let saved = store
@@ -608,10 +620,23 @@ impl Backend for Demo {
             }
         }
         match &job.task {
-            Task::Switch(id) | Task::SignIn(id) => {
+            Task::Switch(id, _) | Task::SignIn(id) => {
                 self.set_signed_in(&launcher.id, id)?;
                 self.record_switch(launcher, &job.task, id, Confirmation::Confirmed)?;
-                Ok(Done::Switched(Confirmation::Confirmed))
+                // As with the real Steam, nothing confirms offline mode.
+                let confirmation = match &job.task {
+                    Task::Switch(_, Some(launcher::Wish::OfflineMode)) => {
+                        Confirmation::NotConfirmed
+                    }
+                    _ => Confirmation::Confirmed,
+                };
+                Ok(Done::Switched {
+                    confirmation,
+                    game_started: matches!(
+                        job.task,
+                        Task::Switch(_, Some(launcher::Wish::Game(_)))
+                    ),
+                })
             }
             Task::Remove(id) => {
                 let name = launcher.account(id).map(Account::shown_name);
@@ -627,6 +652,34 @@ impl Backend for Demo {
     }
 }
 
+/// Games of Steam, by name.
+const GAMES: [(u32, &str); 24] = [
+    (945_360, "Among Us"),
+    (2_379_780, "Balatro"),
+    (504_230, "Celeste"),
+    (730, "Counter-Strike 2"),
+    (268_910, "Cuphead"),
+    (588_650, "Dead Cells"),
+    (548_430, "Deep Rock Galactic"),
+    (570, "Dota 2"),
+    (427_520, "Factorio"),
+    (323_190, "Frostpunk"),
+    (1_145_360, "Hades"),
+    (367_520, "Hollow Knight"),
+    (400, "Portal"),
+    (620, "Portal 2"),
+    (294_100, "RimWorld"),
+    (632_360, "Risk of Rain 2"),
+    (252_950, "Rocket League"),
+    (646_570, "Slay the Spire"),
+    (413_150, "Stardew Valley"),
+    (264_710, "Subnautica"),
+    (440, "Team Fortress 2"),
+    (105_600, "Terraria"),
+    (250_900, "The Binding of Isaac: Rebirth"),
+    (391_540, "Undertale"),
+];
+
 /// Every problem of the design's table.
 pub fn problems() -> Vec<Problem> {
     vec![
@@ -635,13 +688,15 @@ pub fn problems() -> Vec<Problem> {
         Problem::FullScreen,
         Problem::GameNoticesKeys,
         Problem::XboxGameRuns,
-        Problem::DidNotClose,
+        Problem::DidNotClose(vec![]),
+        Problem::XboxDidNotClose(vec![]),
         Problem::RunsAsAdministrator,
         Problem::NeedsAdministrator,
         Problem::AdministratorRefused,
         Problem::NotAnAdministrator,
         Problem::LauncherNotFound,
         Problem::LoginUnusable,
+        Problem::StatusNotSet,
         Problem::AccountUnknownToWindows,
         Problem::AccountListUnreadable,
         Problem::DiskFull {
@@ -963,7 +1018,7 @@ mod tests {
         let steam = content.launcher("steam").unwrap();
         let before = steam.switches;
         let uses_before = steam.account("jelly").unwrap().uses;
-        let switch = Task::Switch("jelly".into());
+        let switch = Task::Switch("jelly".into(), None);
 
         demo.record_switch(steam, &switch, "jelly", Confirmation::NotConfirmed)
             .unwrap();

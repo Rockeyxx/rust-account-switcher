@@ -13,7 +13,7 @@ use ::windows::Win32::System::Threading::PROCESS_QUERY_LIMITED_INFORMATION;
 use ::windows::core::{PCWSTR, PWSTR, WIN32_ERROR};
 
 use super::process::open;
-use super::{Wide, Windows, failed};
+use super::{Handle, Wide, Windows, failed};
 use crate::error::{Error, Result};
 use crate::os::{Folders, Packages, Programs, Start};
 
@@ -24,12 +24,14 @@ impl Packages for Windows {
     }
 
     fn package_of(&self, program: u32) -> Option<String> {
-        let program = open(program, PROCESS_QUERY_LIMITED_INFORMATION).ok()??;
-        // SAFETY: `filled` passes a buffer with its length, and the handle is open.
-        let family = filled("GetPackageFamilyName", |length, buffer| unsafe {
-            GetPackageFamilyName(program.0, length, buffer)
-        });
-        String::from_utf16(first(&family.ok()?)).ok()
+        family_of(&open(program, PROCESS_QUERY_LIMITED_INFORMATION).ok()??)
+    }
+
+    fn end_packages(&self, families: &[&str]) -> Result<()> {
+        super::process::end(|program| {
+            let family = family_of(program);
+            family.is_some_and(|family| families.iter().any(|f| f.eq_ignore_ascii_case(&family)))
+        })
     }
 
     /// The desktop opens it, so it gets the user's normal rights.
@@ -48,6 +50,14 @@ impl Packages for Windows {
             hidden: false,
         })
     }
+}
+
+fn family_of(program: &Handle) -> Option<String> {
+    // SAFETY: `filled` passes a buffer with its length, and the handle is open.
+    let family = filled("GetPackageFamilyName", |length, buffer| unsafe {
+        GetPackageFamilyName(program.0, length, buffer)
+    });
+    String::from_utf16(first(&family.ok()?)).ok()
 }
 
 /// Calls a function twice: it first says how much it wants to write.

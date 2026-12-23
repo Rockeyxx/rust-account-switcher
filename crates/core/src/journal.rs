@@ -10,6 +10,7 @@ use time::OffsetDateTime;
 use crate::accounts::Account;
 use crate::error::{Cause, Error, Problem, Result};
 use crate::fsutil;
+use crate::launcher::Offline;
 
 const VERSION: u32 = 1;
 
@@ -24,6 +25,9 @@ pub struct Note {
     pub launcher: String,
     /// The account that was signed in before the job, or nobody.
     pub previous: Option<Account>,
+    /// Steam only: whether that account was in offline mode. An older note does not say it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub offline: Option<Offline>,
     /// The account whose login the job writes. Nothing means an empty login.
     pub target: Option<Account>,
     /// When the note was written, right before the first change. A login file that the launcher has
@@ -124,6 +128,10 @@ mod tests {
                 file: "a1".into(),
                 label: "Main".into(),
                 ..Account::default()
+            }),
+            offline: Some(Offline {
+                wanted: true,
+                without_question: false,
             }),
             target: None,
             started: datetime!(2026-12-22 06:00:01.123456789 UTC),

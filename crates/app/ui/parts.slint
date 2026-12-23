@@ -64,6 +64,8 @@ export component Pressable inherits Rectangle {
     out property <bool> ring: focused && State.by-keys;
     callback clicked;
     callback double-clicked;
+    // A right-click, with its place in the window.
+    callback right-clicked(x: length, y: length);
 
     public function take-focus() { keys.focus(); }
 
@@ -80,6 +82,8 @@ export component Pressable inherits Rectangle {
         pointer-event(event) => {
             if (event.kind == PointerEventKind.down) {
                 State.by-keys = false;
+            } else if (event.kind == PointerEventKind.up && event.button == PointerEventButton.right) {
+                root.right-clicked(self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y);
             }
         }
     }
@@ -405,6 +409,20 @@ export component AccountRow inherits Pressable {
         }
     }
 
+    function open-menu(x: length, y: length) {
+        State.menu-x = x;
+        State.menu-y = y;
+        State.open-menu(self.account.id);
+    }
+    right-clicked(x, y) => { self.open-menu(x, y); }
+    property <int> menu-round: State.menu-round;
+    changed menu-round => {
+        if (State.menu-row == self.account.id) {
+            self.shown();
+            self.open-menu(self.absolute-position.x + 60px, self.absolute-position.y + 40px);
+        }
+    }
+
     height: 52px;
     name: account.name;
     ring-radius: 0px;
@@ -491,6 +509,7 @@ export component AccountRow inherits Pressable {
         background: self.hover ? #ffffff1a : transparent;
         animate opacity, background { duration: 120ms; }
         clicked => { root.edit(); }
+        right-clicked(x, y) => { root.open-menu(x, y); }
         Glyph { path: Glyphs.pen; size: 15px; weight: 1.4; tone: pen.hover ? Theme.text : Theme.muted; }
     }
 }

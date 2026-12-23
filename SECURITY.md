@@ -12,6 +12,7 @@ There is no release yet. This is what version 1 does according to [its design](d
 
 - The login files, registry values and Windows credentials of a launcher, as named in its recipe in `crates/core/data/Platforms.json`.
 - Steam's account list `loginusers.vdf`, its logs, and `local.vdf`. The app compares the saved logins in `local.vdf` and never opens them.
+- Steam's `libraryfolders.vdf` and `appmanifest_*.acf`, for the list of installed games in the menu of an account.
 - The pictures of accounts that Steam, GOG Galaxy and Origin keep on the PC.
 - The Microsoft accounts that Windows knows, with mail address and ID.
 - The names and folders of running programs, which program started which one, and whether one runs as administrator. It never reads the memory of another program.
@@ -21,6 +22,7 @@ There is no release yet. This is what version 1 does according to [its design](d
 
 - Its own files in `%LocalAppData%\RASwitcher`. The saved logins there are encrypted with a key that Windows protects for your Windows account.
 - The same launcher files, registry values and credentials that it reads, when you switch an account.
+- The status that Steam friends see, in the `localconfig.vdf` of a Steam account, if you choose Online, Away or Invisible in its menu.
 - A small ID file next to the login of the 11 launchers that do not show who is signed in. It holds a random number.
 - One line in Ubisoft Connect's settings, so that Ubisoft Connect ends when its window is closed.
 - A daily task in Windows, while a Steam account is saved and the warning or the automatic renewal is on. It starts the app for the check of the logins.

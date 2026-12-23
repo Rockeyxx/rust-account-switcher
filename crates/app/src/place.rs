@@ -1,5 +1,7 @@
 //! The place of the window on the screen, and when it gets the focus.
 
+use std::time::{Duration, Instant};
+
 use raswitcher_core::settings::WindowPlace;
 use slint::{
     PhysicalPosition, PhysicalSize,
@@ -9,10 +11,30 @@ use slint::{
 /// At least this much of the title bar has to be on a screen, so that the window can be moved.
 const GRIP: i32 = 80;
 
-/// Calls `focused` each time the user comes back to the window.
+/// The user can go back and forth between two windows. Not each time is a reason to read all launchers.
+const READ_AGAIN_AFTER: Duration = Duration::from_secs(3);
+
+/// Says no to everything that comes too soon after the last yes.
+#[derive(Default)]
+struct Pause(Option<Instant>);
+
+impl Pause {
+    fn is_over(&mut self, now: Instant) -> bool {
+        let over = self.0.is_none_or(|last| now - last >= READ_AGAIN_AFTER);
+        if over {
+            self.0 = Some(now);
+        }
+        over
+    }
+}
+
+/// Calls `focused` when the user comes back to the window, but not twice within 3 seconds.
 pub fn watch_focus(window: &slint::Window, mut focused: impl FnMut() + 'static) {
+    let mut pause = Pause::default();
     window.on_winit_window_event(move |_, event| {
-        if let WindowEvent::Focused(true) = event {
+        if let WindowEvent::Focused(true) = event
+            && pause.is_over(Instant::now())
+        {
             focused();
         }
         EventResult::Propagate
@@ -85,6 +107,15 @@ fn can_be_moved(window: WindowPlace, screens: &[WindowPlace]) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_quick_way_back_to_the_window_reads_nothing_again() {
+        let begin = Instant::now();
+        let mut pause = Pause::default();
+        let at = [0, 1, 2, 3, 5, 6].map(|second| begin + Duration::from_secs(second));
+        let read = at.map(|now| pause.is_over(now));
+        assert_eq!(read, [true, false, false, true, false, true]);
+    }
 
     const fn place(x: i32, y: i32, width: u32, height: u32) -> WindowPlace {
         WindowPlace {

@@ -14,10 +14,10 @@ use std::{
 
 use raswitcher_core::{
     error::{Error, Problem, Result},
-    launcher::{Answers, Confirmation, Progress, Step},
+    launcher::{self, Answers, Confirmation, Progress, Step},
     os::Clock,
     settings::WindowPlace,
-    steam::renew::Early,
+    steam::{library::Game, renew::Early},
 };
 use time::OffsetDateTime;
 
@@ -115,6 +115,11 @@ pub trait Backend: Send + Sync {
 
     /// Keeps these two for the next time. Without a place, the last one stays.
     fn remember(&self, _launcher: &str, _place: Option<WindowPlace>) {}
+
+    /// The games that Steam has installed. A drive can be slow, so this has a thread of its own.
+    fn games(&self) -> Vec<Game> {
+        Vec::new()
+    }
 
     /// Reads the launchers and accounts again. Until then, `content` gives the ones from before.
     /// Only the second thread calls it.
@@ -216,8 +221,8 @@ pub struct Job {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Task {
-    /// Signs in to this account with its saved login.
-    Switch(String),
+    /// Signs in to this account with its saved login, and starts it as the menu of Steam offers.
+    Switch(String, Option<launcher::Wish>),
     /// The same, but the login has ended or cannot be used, so the user signs in to the account.
     SignIn(String),
     /// Adds the account that the user signs in to.
@@ -242,7 +247,9 @@ impl Task {
     /// The one account that the job is about.
     pub fn account(&self) -> Option<&str> {
         match self {
-            Self::Switch(account) | Self::SignIn(account) | Self::Remove(account) => Some(account),
+            Self::Switch(account, _) | Self::SignIn(account) | Self::Remove(account) => {
+                Some(account)
+            }
             Self::Open(account) | Self::PutBack(account) => account.as_deref(),
             Self::Add | Self::Renew(_) | Self::LeaveIt | Self::Update(_) | Self::Import(_) => None,
         }
@@ -252,12 +259,18 @@ impl Task {
 /// How a job ended that met no problem.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Done {
-    Switched(Confirmation),
+    Switched {
+        confirmation: Confirmation,
+        /// The game was started that the user has chosen for this switch.
+        game_started: bool,
+    },
     SignedIn(NewLogin),
     Renewed {
-        /// The end of the renewed logins.
+        /// The end of the renewed logins and of those that did not need it.
         until: OffsetDateTime,
         renewed: Vec<String>,
+        /// These had 60 days or more already.
+        not_needed: Vec<String>,
         /// Steam did not renew these.
         failed: Vec<String>,
         /// These have ended, because Steam refused them.
@@ -343,6 +356,8 @@ pub enum Report {
     Read,
     /// The picture of an account was loaded.
     Picture,
+    /// The installed games of Steam.
+    Games(Vec<Game>),
     /// The daily check has had a look, and it wants another one in a minute or not.
     Checked(bool),
     /// The daily task fits the settings and the accounts.
@@ -482,6 +497,20 @@ impl Worker {
         let (reports, wake) = (self.reports.clone(), Arc::clone(&self.wake));
         thread::spawn(move || {
             if backend.look_for_update() && reports.send(Report::Read).is_ok() {
+                wake();
+            }
+        });
+    }
+}
+
+impl Worker {
+    /// Reports the installed games.
+    pub fn read_games(&self) {
+        let backend = Arc::clone(&self.backend);
+        let (reports, wake) = (self.reports.clone(), Arc::clone(&self.wake));
+        thread::spawn(move || {
+            let games = catch_unwind(AssertUnwindSafe(|| backend.games())).unwrap_or_default();
+            if reports.send(Report::Games(games)).is_ok() {
                 wake();
             }
         });

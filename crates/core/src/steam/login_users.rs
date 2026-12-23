@@ -10,6 +10,7 @@ use super::vdf::{Change, Document, Entry, without_repeated};
 use crate::accounts::Account;
 use crate::error::{Cause, Error, Problem, Result};
 use crate::fsutil;
+use crate::launcher::Offline;
 
 const MOST_RECENT: &str = "MostRecent";
 const AUTO_LOGIN: &str = "AutoLogin";
@@ -53,6 +54,14 @@ impl<'a> User<'a> {
         self.text("PersonaName")
     }
 
+    pub fn offline(self) -> Offline {
+        let is_on = |mark| self.text(mark).trim() == "1";
+        Offline {
+            wanted: is_on(OFFLINE),
+            without_question: is_on(NO_OFFLINE_WARNING),
+        }
+    }
+
     /// Nothing if the field is missing or empty.
     pub fn text(self, field: &str) -> &'a str {
         text(self.row, field)
@@ -68,7 +77,7 @@ pub fn text<'a>(section: &'a Entry, name: &str) -> &'a str {
         .unwrap_or_default()
 }
 
-fn same(one: &str, other: &str) -> bool {
+pub(super) fn same(one: &str, other: &str) -> bool {
     one.to_lowercase() == other.to_lowercase()
 }
 
@@ -165,19 +174,16 @@ impl LoginUsers {
         for row in section.entries().iter().filter(|row| row.text().is_none()) {
             if account.is_none_or(|account| row.key.trim() != account.id) {
                 for mark in [MOST_RECENT, AUTO_LOGIN] {
-                    changes.extend(replace(row, mark, "0"));
+                    changes.extend(self.mark(row, mark, false));
                 }
             } else if lost.is_some() {
                 changes.push(self.document.remove(row));
             } else {
                 for mark in [REMEMBER, MOST_RECENT, AUTO_LOGIN] {
-                    if fields(row, mark).next().is_none() {
-                        changes.push(self.document.add_text(row, mark, "1"));
-                    }
-                    changes.extend(replace(row, mark, "1"));
+                    changes.extend(self.mark(row, mark, true));
                 }
                 for mark in [OFFLINE, NO_OFFLINE_WARNING] {
-                    changes.extend(replace(row, mark, "0"));
+                    changes.extend(self.mark(row, mark, false));
                 }
             }
         }
@@ -194,6 +200,29 @@ impl LoginUsers {
             changes.push(self.document.add_section(section, &lost.id, &fields));
         }
         self.with(changes)
+    }
+
+    /// The same list, but Steam starts this account in offline mode or not.
+    pub fn with_offline(&self, id: &str, offline: Offline) -> Result<Self> {
+        let marks = [
+            (OFFLINE, offline.wanted),
+            (NO_OFFLINE_WARNING, offline.without_question),
+        ];
+        let rows = self.section().map_or(&[][..], Entry::entries).iter();
+        let rows = rows.filter(|row| row.key.trim() == id && row.text().is_none());
+        let changes = rows.flat_map(|row| {
+            let marks = marks.into_iter();
+            marks.flat_map(|(mark, on)| self.mark(row, mark, on))
+        });
+        self.with(changes.collect())
+    }
+
+    /// Turns a mark on or off. A mark that is not there is off, and stays away then.
+    fn mark(&self, row: &Entry, name: &str, on: bool) -> Vec<Change> {
+        if on && fields(row, name).next().is_none() {
+            return vec![self.document.add_text(row, name, "1")];
+        }
+        replace(row, name, if on { "1" } else { "0" }).collect()
     }
 
     /// The same list without this account.

@@ -7,6 +7,11 @@
 //! --login <folder>    signs in with the login in this folder, see `Login`
 //! --key <path>        the registry key of the login, below HKEY_CURRENT_USER
 //! --tray              has only a hidden window, as a program next to the clock does
+//! --helper            has a hidden window besides, as programs made with Qt do. If anybody closes that
+//!                     one, it can never close by itself any more
+//! --dialog            its window waits for a question in front of it, and breaks in the same way if it
+//!                     is closed before the question
+//! --hides             the X of its window only hides it, and its hidden window closes it
 //! --close <time>      closes so many milliseconds after it was asked, or `never`. Otherwise at once
 //! --child <program>   starts another copy that never closes by itself
 //! --quits-for <file>  closes as soon as this file exists
@@ -42,11 +47,11 @@ mod launcher {
     use raswitcher_core::os::windows::Windows;
     use raswitcher_core::os::{Hive, Key, Registry, Session, Value};
     use windows::Win32::Foundation::HWND;
-    use windows::Win32::UI::Input::KeyboardAndMouse::VK_F4;
+    use windows::Win32::UI::Input::KeyboardAndMouse::{EnableWindow, VK_F4};
     use windows::Win32::UI::WindowsAndMessaging::{
-        CreateWindowExW, DispatchMessageW, MSG, PM_REMOVE, PeekMessageW, SC_CLOSE,
-        SW_SHOWMINNOACTIVE, SW_SHOWNORMAL, SetWindowTextW, ShowWindow, WINDOW_EX_STYLE, WM_CLOSE,
-        WM_SYSCOMMAND, WM_SYSKEYDOWN, WS_OVERLAPPEDWINDOW,
+        CreateWindowExW, DestroyWindow, DispatchMessageW, MSG, PM_REMOVE, PeekMessageW, SC_CLOSE,
+        SW_HIDE, SW_SHOWMINNOACTIVE, SW_SHOWNOACTIVATE, SW_SHOWNORMAL, SetWindowTextW, ShowWindow,
+        WINDOW_EX_STYLE, WM_CLOSE, WM_SYSCOMMAND, WM_SYSKEYDOWN, WS_OVERLAPPEDWINDOW,
     };
     use windows::core::{HSTRING, w};
 
@@ -59,6 +64,9 @@ mod launcher {
         login: Option<PathBuf>,
         key: String,
         tray: bool,
+        helper: bool,
+        dialog: bool,
+        hides: bool,
         /// Nothing means never.
         close: Option<Duration>,
         child: Option<PathBuf>,
@@ -84,6 +92,9 @@ mod launcher {
                 "--login" => options.login = Some(next().into()),
                 "--key" => options.key = next(),
                 "--tray" => options.tray = true,
+                "--helper" => options.helper = true,
+                "--dialog" => options.dialog = true,
+                "--hides" => options.hides = true,
                 "--close" => options.close = next().parse().ok().map(Duration::from_millis),
                 "--child" => options.child = Some(next().into()),
                 "--quits-for" => options.quits_for = Some(next().into()),
@@ -102,8 +113,11 @@ mod launcher {
             fs::write(file, "").unwrap();
             return;
         }
+        let mut main = None;
+        let mut dialog = None;
         if let Some(title) = &options.window {
             let window = make_window(title);
+            main = Some(window);
             // SAFETY: the window was just made by this thread.
             let _ = unsafe { ShowWindow(window, SW_SHOWMINNOACTIVE) };
         }
@@ -121,6 +135,19 @@ mod launcher {
         if options.tray {
             make_window("RASwitcher-test hidden");
         }
+        let helper = options
+            .helper
+            .then(|| make_window("RASwitcher-test helper"));
+        if options.dialog {
+            let window = make_owned_window("RASwitcher-test question", main);
+            // SAFETY: both windows were just made by this thread.
+            unsafe {
+                let _ = ShowWindow(window, SW_SHOWNOACTIVATE);
+                let _ = EnableWindow(main.unwrap(), false);
+            }
+            dialog = Some(window);
+        }
+        let mut broken = false;
         if let Some(child) = &options.child {
             start(child);
         }
@@ -133,11 +160,30 @@ mod launcher {
             if let Some(login) = &mut login {
                 login.take_password();
             }
-            if close_was_asked() || options.quits_for.as_deref().is_some_and(Path::exists) {
+            let mut closes = false;
+            for window in asked_to_close() {
+                if Some(window) == dialog {
+                    // SAFETY: both windows belong to this thread.
+                    unsafe {
+                        let _ = EnableWindow(main.unwrap(), true);
+                        DestroyWindow(window).unwrap();
+                    }
+                    dialog = None;
+                } else if Some(window) == helper || (Some(window) == main && dialog.is_some()) {
+                    broken = true;
+                } else if options.hides && Some(window) == main {
+                    // SAFETY: as above.
+                    let _ = unsafe { ShowWindow(window, SW_HIDE) };
+                } else {
+                    closes = true;
+                }
+            }
+            if closes || options.quits_for.as_deref().is_some_and(Path::exists) {
                 asked.get_or_insert_with(Instant::now);
             }
             if let (Some(asked), Some(time)) = (asked, options.close)
                 && asked.elapsed() >= time
+                && !broken
             {
                 if let Some(folder) = &options.report {
                     fs::write(folder.join("closed"), "").unwrap();
@@ -245,6 +291,10 @@ mod launcher {
     }
 
     fn make_window(title: &str) -> HWND {
+        make_owned_window(title, None)
+    }
+
+    fn make_owned_window(title: &str, owner: Option<HWND>) -> HWND {
         // SAFETY: the class is one that Windows has itself, and both texts live until after the call.
         unsafe {
             CreateWindowExW(
@@ -256,7 +306,7 @@ mod launcher {
                 0,
                 200,
                 100,
-                None,
+                owner,
                 None,
                 None,
                 None,
@@ -265,9 +315,10 @@ mod launcher {
         .unwrap()
     }
 
-    /// Reads all waiting messages. The one that closes a window is not passed on to it.
-    fn close_was_asked() -> bool {
-        let mut asked = false;
+    /// Reads all waiting messages, and returns the windows that were asked to close. The message is
+    /// not passed on to them.
+    fn asked_to_close() -> Vec<HWND> {
+        let mut asked = Vec::new();
         let mut message = MSG::default();
         // SAFETY: the function writes one message, which is passed on as it is.
         while unsafe { PeekMessageW(&mut message, None, 0, 0, PM_REMOVE) }.as_bool() {
@@ -275,7 +326,7 @@ mod launcher {
             // The window itself would answer Alt+F4, and this program would not notice.
             let keys = message.message == WM_SYSKEYDOWN && message.wParam.0 == usize::from(VK_F4.0);
             if menu || keys || message.message == WM_CLOSE {
-                asked = true;
+                asked.push(message.hwnd);
             } else {
                 // SAFETY: as above.
                 unsafe { DispatchMessageW(&message) };

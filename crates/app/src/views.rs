@@ -410,17 +410,27 @@ impl Launcher {
     /// The steps of a job that the display counts. The others happen inside of these.
     pub fn steps(&self, task: &Task) -> &'static [Step] {
         use Step::{
-            Closing, Confirming, GoingBack, Saving, Starting, WaitingForSignIn, WaitingForSignOut,
-            Writing,
+            Closing, Confirming, FinishingSignIn, GoingBack, Saving, Starting, WaitingForSignIn,
+            WaitingForSignOut, Writing,
         };
         match task {
-            Task::Switch(_) if self.kind.copies_logins() && self.active().is_some() => {
+            Task::Switch(_, _) if self.kind.copies_logins() && self.active().is_some() => {
                 &[Closing, Saving, Writing, Starting, Confirming]
             }
-            Task::Switch(_) => &[Closing, Writing, Starting, Confirming],
-            Task::SignIn(_) | Task::Add if self.kind.uses_windows_accounts() => {
-                &[Starting, WaitingForSignOut]
-            }
+            Task::Switch(_, _) => &[Closing, Writing, Starting, Confirming],
+            Task::SignIn(_) | Task::Add if self.kind == Kind::Xbox => &[
+                Closing,
+                Writing,
+                Starting,
+                WaitingForSignIn,
+                FinishingSignIn,
+            ],
+            Task::SignIn(_) | Task::Add if self.kind == Kind::Store => &[
+                Starting,
+                WaitingForSignOut,
+                WaitingForSignIn,
+                FinishingSignIn,
+            ],
             Task::SignIn(_) => &[Closing, Starting, WaitingForSignIn],
             Task::Add if self.kind.copies_logins() => {
                 &[Closing, Starting, WaitingForSignIn, Saving]
@@ -625,7 +635,7 @@ mod tests {
             Stage::of(l, &job(task), step, account).map(|p| (p.at, p.of))
         };
 
-        let switch = || Task::Switch("b".into());
+        let switch = || Task::Switch("b".into(), None);
         assert_eq!(place(&steam, switch(), Step::Writing, None), Some((2, 4)));
         assert_eq!(place(&recipe, switch(), Step::Writing, None), Some((3, 5)));
         assert_eq!(place(&steam, switch(), Step::WaitingForUpdate, None), None);

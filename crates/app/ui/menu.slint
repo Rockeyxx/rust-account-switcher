@@ -1,0 +1,163 @@
+import { Theme } from "theme.slint";
+import { State, MenuAction, MenuItem } from "state.slint";
+import { Pressable, Scroller, Words } from "parts.slint";
+
+// The menu of an account, or the games that it can start. Slint's own `ContextMenuArea` has neither
+// headings nor a list that one can search, and it would not look like the rest of the window.
+export component AccountMenu inherits Rectangle {
+    property <length> gap: 6px;
+    // The entry that the mouse or the keyboard has reached. Below 0 there is none yet.
+    property <int> at;
+    // With every new round, the entry at this place takes the keyboard.
+    property <int> round;
+    // Where the way back from the games leads to.
+    property <int> from;
+    // The letters of the last second.
+    property <string> typed;
+
+    function go(place: int) {
+        root.at = place;
+        root.round += 1;
+        if (place < 0) { keys.focus(); }
+    }
+    function press(item: MenuItem) {
+        if (item.copies != "") {
+            copier.text = item.copies;
+            copier.select-all();
+            copier.copy();
+        }
+        if (item.action == MenuAction.games) { root.from = root.at; }
+        State.do-in-menu(item.action, item.game);
+    }
+    function search(text: string) -> EventResult {
+        let found = State.find-game(root.typed + text, root.at);
+        if (found < 0) { return reject; }
+        root.typed += text;
+        forgets.restart();
+        root.go(found);
+        return accept;
+    }
+    init => { root.go(State.by-keys ? 0 : -1); }
+    property <bool> games: State.menu-games;
+    changed games => { root.go(root.games ? 0 : root.from); }
+
+    TouchArea {
+        pointer-event(event) => {
+            if (event.kind == PointerEventKind.down) { State.close-menu(); }
+        }
+        scroll-event(event) => { return accept; }
+    }
+    forgets := Timer {
+        interval: 1s;
+        running: root.typed != "";
+        triggered => { root.typed = ""; }
+    }
+    // Only this can write into the clipboard.
+    copier := TextInput { visible: false; accessible-role: none; }
+    keys := FocusScope {
+        focus-on-tab-navigation: false;
+        capture-key-pressed(event) => {
+            // Otherwise a blank in a name would press the entry.
+            return root.typed != "" && event.text == " " ? root.search(event.text) : reject;
+        }
+        key-pressed(event) => {
+            let count = State.menu.length;
+            if (event.text == Key.Escape) {
+                if (root.games) { State.do-in-menu(MenuAction.back, 0); } else { State.close-menu(); }
+            } else if (event.text == Key.DownArrow) {
+                root.go(mod(root.at + 1, count));
+            } else if (event.text == Key.UpArrow) {
+                root.go(root.at <= 0 ? count - 1 : root.at - 1);
+            } else if (event.text == Key.Home) {
+                root.go(0);
+            } else if (event.text == Key.End) {
+                root.go(count - 1);
+            } else if (event.text == Key.Return && root.at < 0) {
+                // The menu says that Enter switches, also before an entry was reached.
+                if (State.menu[0].action == MenuAction.switch) { root.press(State.menu[0]); }
+            } else if (event.text == Key.F2 && !root.games) {
+                State.do-in-menu(MenuAction.edit, 0);
+            } else if (root.games && !event.modifiers.control && !event.modifiers.alt) {
+                root.search(event.text);
+            }
+            return accept;
+        }
+        Rectangle {
+            x: clamp(State.menu-x, root.gap, root.width - self.width - root.gap);
+            y: clamp(State.menu-y, root.gap, root.height - self.height - root.gap);
+            width: root.games ? 300px : 232px;
+            height: min(content.preferred-height + 12px, root.height - 2 * root.gap, root.games ? 386px : 10000px);
+            border-radius: 7px;
+            border-width: 1px;
+            border-color: Theme.edge;
+            background: #1d201f;
+            TouchArea { }
+            scroller := Scroller {
+                x: 6px;
+                y: 6px;
+                width: parent.width - 12px;
+                height: parent.height - 12px;
+                content-height: content.preferred-height;
+                accessible-role: list;
+                accessible-label: State.menu-name;
+                content := VerticalLayout {
+                    y: 0;
+                    height: self.preferred-height;
+                    for item[i] in State.menu: entry := Rectangle {
+                        property <length> line: item.line ? 11px : 0px;
+                        property <length> top: self.line + (item.heading == "" ? 0px : 24px);
+                        height: self.top + 30px;
+                        if item.line: Rectangle { y: 5px; height: 1px; background: Theme.line; }
+                        if item.heading != "": Words {
+                            x: 10px;
+                            y: entry.line + 4px;
+                            width: parent.width - 20px;
+                            height: 20px;
+                            text: item.heading;
+                            font-size: Theme.small;
+                            color: Theme.dim;
+                        }
+                        button := Pressable {
+                            y: entry.top;
+                            height: 30px;
+                            border-radius: 4px;
+                            name: item.text;
+                            tab-stop: false;
+                            ring-gap: -2px;
+                            background: root.at == i ? Theme.hover : transparent;
+                            clicked => { root.press(item); }
+                            changed hover => { if (self.hover && root.at != i) { root.go(i); } }
+                            property <int> round: root.round;
+                            function look() {
+                                if (root.at == i) {
+                                    self.take-focus();
+                                    scroller.show(entry.y, entry.height);
+                                }
+                            }
+                            changed round => { self.look(); }
+                            init => { self.look(); }
+                            HorizontalLayout {
+                                padding-left: 10px;
+                                padding-right: 10px;
+                                spacing: 10px;
+                                Words {
+                                    horizontal-stretch: 1;
+                                    text: item.text;
+                                    font-weight: item.strong ? Theme.bold : Theme.plain;
+                                    accessible-role: none;
+                                }
+                                if item.hint != "": Words { text: item.hint; font-size: Theme.small; color: Theme.dim; }
+                            }
+                        }
+                    }
+                    if State.menu-note != "": Words {
+                        height: 30px;
+                        width: parent.width;
+                        text: "  " + State.menu-note;
+                        color: Theme.dim;
+                    }
+                }
+            }
+        }
+    }
+}

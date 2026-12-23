@@ -300,7 +300,7 @@ function New-World([string]$Folder) {
     $script:World = @{
         Folder = $Folder; Installed = ''; Runs = $false; Starts = @(); Copy = $null; Given = @{}
         Answers = @{}; Asked = @(); Keys = @{}; UpdateWorks = $true; Interrupted = $false; Stops = ''
-        Warns = $false; FailsFirst = $false
+        Warns = $false; FailsFirst = $false; Busy = 1
     }
 }
 
@@ -309,6 +309,7 @@ function Test-AppRuns { $script:World.Runs }
 function Test-KeyPressed { $false }
 function Test-TcNoRuns { $false }
 function Get-Ram([int]$Id) { 21.5 }
+function Get-IdleSeconds { if ($script:World.Busy -gt 0) { $script:World.Busy--; 5 } else { 3600 } }
 function Get-DailyTaskCount { [int]($script:World.Warns -and $script:World.Installed -ne '') }
 function Get-ServiceText([string]$Program) { '' }
 function Remove-UserVariables { }

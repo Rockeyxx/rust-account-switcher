@@ -16,7 +16,9 @@ use time::OffsetDateTime;
 use crate::accounts::{Account, Accounts};
 use crate::error::{Cause, Error, Problem, Result};
 use crate::journal::{Before, Journal, Kind, Note};
-use crate::launcher::{Answers, Confirmation, Known, Launcher, Progress, Saving, SignedIn, Step};
+use crate::launcher::{
+    Answers, Confirmation, How, Known, Launcher, Offline, Progress, Saving, SignedIn, Step, Wish,
+};
 use crate::log::{Detail, Log};
 use crate::os::System;
 use crate::settings::{DataFile, Settings};
@@ -28,6 +30,7 @@ macro_rules! launcher_call {
     ($run:expr, $function:ident($($argument:expr),*)) => {
         $run.work.launcher.$function($($argument,)* &$crate::launcher::Job {
             started: $run.started,
+            how: $run.how(),
             answers: $run.work.answers,
             progress: &$run.display,
         })
@@ -58,7 +61,7 @@ pub struct Work<'a> {
 /// What the user wants. The text is the ID of an account.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Goal<'a> {
-    Switch(&'a str),
+    Switch(&'a str, Option<Wish>),
     /// A new account.
     Add,
     /// A new sign-in to a saved account.
@@ -71,6 +74,8 @@ pub enum Done {
         account: Account,
         /// Whether the launcher has shown the account. If not, the display says so.
         confirmed: bool,
+        /// Whether the game was started that the user has chosen for this switch.
+        game_started: bool,
     },
     SignedIn {
         account: Account,
@@ -164,6 +169,7 @@ pub fn put_back(work: Work<'_>, note: Note) -> Result<Done, Stopped> {
     let mut run = Run::new(work);
     run.renews = note.kind == Kind::Renew;
     run.previous.clone_from(&note.previous);
+    run.offline = note.offline;
     let launcher = &*run.work.launcher;
     let used = note.opened
         || launcher.find().is_none()
@@ -205,8 +211,12 @@ pub(crate) struct Run<'a> {
     /// A renewal goes back while the user can already have started a game. It leaves the launcher
     /// without its window, and closed if nobody was signed in.
     pub(crate) renews: bool,
+    /// How the user wants to start the target.
+    wish: Option<Wish>,
     /// Who was signed in before the job.
     previous: Option<Account>,
+    /// Whether that account was in offline mode.
+    offline: Option<Offline>,
     /// Somebody was signed in, but the app cannot save this login. The user knows that.
     previous_is_lost: bool,
     note: Option<Note>,
@@ -270,7 +280,9 @@ impl<'a> Run<'a> {
             reached: Reached::Start,
             was_open: false,
             renews: false,
+            wish: None,
             previous: None,
+            offline: None,
             previous_is_lost: false,
             note: None,
         }
@@ -284,7 +296,7 @@ impl<'a> Run<'a> {
             return Err(Problem::LauncherNotFound.into());
         }
         let (target, not_listed) = match goal {
-            Goal::Switch(id) | Goal::SignIn(id) => {
+            Goal::Switch(id, _) | Goal::SignIn(id) => {
                 let (account, known) = self.account(id)?;
                 (Some(account), known)
             }
@@ -293,9 +305,14 @@ impl<'a> Run<'a> {
         // The user can also agree to a new sign-in after `check` has found that the login is lost.
         let lost = [Problem::LoginUnusable, Problem::AccountUnknownToWindows];
         let signs_in = match goal {
-            Goal::Switch(_) => lost.iter().any(|p| self.work.answers.agreed(p)),
+            Goal::Switch(..) => lost.iter().any(|p| self.work.answers.agreed(p)),
             Goal::Add | Goal::SignIn(_) => true,
         };
+        if let Goal::Switch(_, wish) = goal {
+            // Nobody knows yet to which account the user signs in then. The question says that the
+            // wish does not count.
+            self.wish = wish.filter(|_| !signs_in);
+        }
         if self.work.launcher.signed_in()? == SignedIn::Unreadable {
             self.work.answers.ask(Problem::SignedInUnreadable)?;
         }
@@ -371,6 +388,11 @@ impl<'a> Run<'a> {
             }
         }
         let (saved, _) = self.save(known.as_ref(), None, Saving::BeforeSwitch)?;
+        self.offline = known.and_then(|known| known.offline);
+        let (key, now) = (self.key(), self.work.system.now());
+        self.work
+            .accounts
+            .change(|accounts| accounts.was_signed_in(key, &saved.id, now))?;
         self.previous = Some(saved);
         Ok(())
     }
@@ -435,6 +457,7 @@ impl<'a> Run<'a> {
             kind,
             launcher: self.key().into(),
             previous: self.previous.clone(),
+            offline: self.offline,
             target: target.cloned(),
             before,
             started: self.work.system.now(),
@@ -485,11 +508,25 @@ impl<'a> Run<'a> {
             return self.wait_for_sign_in(Step::WaitingForSignIn, Some(target));
         }
         let confirmed = confirmed == Confirmation::Confirmed;
+        // Before the logon Steam would drop the game, or start it with another account.
+        let game_started = confirmed && self.start_game();
         self.count(&target.id, confirmed);
         Ok(Done::Switched {
             account: target,
             confirmed,
+            game_started,
         })
+    }
+
+    fn start_game(&mut self) -> bool {
+        let Some(Wish::Game(game)) = self.wish else {
+            return false;
+        };
+        let details = [("number", Detail::Number(game.into()))];
+        let now = self.work.system.now();
+        self.work.log.write(now, "game", &details);
+        let started = caught(|| self.work.launcher.start_game(game));
+        self.log_error("start_game", started).is_some()
     }
 
     /// Notes the use of the account, and the time of a confirmed switch if the user wants stats.
@@ -506,7 +543,7 @@ impl<'a> Run<'a> {
         self.log_error("count", written);
     }
 
-    /// For the Xbox app and the Store. The user signs out there, so nothing is written, and the
+    /// For the Store. The user signs out there, so nothing is written, and the
     /// launcher does not have to close.
     fn sign_in_by_hand(&mut self, kind: Kind, asked_for: Option<Account>) -> Result<Done> {
         self.save_previous()?;
@@ -717,11 +754,15 @@ impl<'a> Run<'a> {
         result
     }
 
-    /// The Xbox app and the Store cannot go back to nobody, so a new sign-in stays there. They are
-    /// also left alone if the previous account is still signed in.
+    /// The Store cannot go back to nobody, so a new sign-in stays there. The Xbox app and the Store
+    /// are also left alone if nothing has changed.
     fn stays_as_it_is(&self) -> bool {
-        let stays = self.previous.is_none() || self.previous_is_signed_in();
-        !self.work.launcher.can_sign_out() && stays
+        let launcher = &self.work.launcher;
+        if self.previous.is_some() {
+            return launcher.stays_if_signed_in() && self.previous_is_signed_in();
+        }
+        let nobody = || matches!(caught(|| launcher.signed_in()), Ok(SignedIn::Nobody));
+        !launcher.can_sign_out() || (launcher.stays_if_signed_in() && nobody())
     }
 
     /// Whether the launcher itself names the previous account. It does that only for a whole login.
@@ -752,6 +793,14 @@ impl<'a> Run<'a> {
     }
 
     // What both ways share
+
+    pub(crate) fn how(&self) -> How {
+        if self.display.going_back.get() {
+            How::AsBefore(self.offline)
+        } else {
+            self.wish.map_or(How::Usual, How::Wish)
+        }
+    }
 
     pub(crate) fn key(&self) -> &str {
         self.work.launcher.key()
@@ -828,9 +877,13 @@ impl<'a> Run<'a> {
     // The log
 
     fn log_failure(&self, error: &Error) {
-        self.work
-            .log
-            .write(self.work.system.now(), "failed", &[("code", error.into())]);
+        let mut details = vec![("code", error.into())];
+        if let Error::Problem(Problem::DidNotClose(names) | Problem::XboxDidNotClose(names)) = error
+        {
+            details.push(("running", Detail::Programs(names)));
+        }
+        let now = self.work.system.now();
+        self.work.log.write(now, "failed", &details);
     }
 
     /// For an error that does not change what the job does.

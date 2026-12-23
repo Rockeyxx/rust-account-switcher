@@ -4,6 +4,7 @@ import { Pressable, Scroller, Glyph, Glyphs, Words } from "parts.slint";
 
 component SidebarItem inherits Pressable {
     in property <string> text;
+    in property <string> short: text;
     in property <image> icon;
     in property <string> glyph;
     in property <string> count;
@@ -12,8 +13,8 @@ component SidebarItem inherits Pressable {
     name: text;
     height: 34px;
     border-radius: 5px;
-    accessible-item-selectable: true;
-    accessible-item-selected: current;
+    // Windows offers no way to press a button that can be selected.
+    accessible-description: current ? "Open" : "";
     animate tone { duration: Theme.quick; }
     changed focused => { State.in-sidebar = self.focused; }
 
@@ -40,7 +41,7 @@ component SidebarItem inherits Pressable {
             if root.glyph == "": Image { width: 16px; height: 16px; source: root.icon; colorize: root.tone; }
             if root.glyph != "": Glyph { path: root.glyph; size: 16px; tone: root.tone; }
         }
-        Words { horizontal-stretch: 1; text: root.text; color: root.tone; }
+        Words { horizontal-stretch: 1; text: root.short; color: root.tone; }
         Words { text: root.count; font-size: Theme.small; color: Theme.dim; overflow: clip; }
     }
 }
@@ -64,6 +65,7 @@ export component Sidebar inherits Rectangle {
             for launcher in State.launchers: SidebarItem {
                 icon: launcher.icon;
                 text: launcher.name;
+                short: launcher.short;
                 count: launcher.count == 0 ? "" : launcher.count;
                 current: (State.page == Page.accounts || State.page == Page.known) && launcher.id == State.launcher;
                 clicked => { State.open-launcher(launcher.id); }

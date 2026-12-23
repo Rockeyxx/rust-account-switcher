@@ -7,6 +7,8 @@ mod log_sample;
 mod pc;
 #[path = "steam/renew.rs"]
 mod renew;
+#[path = "steam/wishes.rs"]
+mod wishes;
 
 use std::fs;
 use std::sync::{Arc, Mutex};
@@ -31,6 +33,7 @@ fn switch_with(id: &str, answers: &[Problem]) -> Request {
     let mut request = Request::new(Task::Switch {
         launcher: STEAM.into(),
         account: id.into(),
+        wish: None,
     });
     for answer in answers {
         request.answers.agree(answer.clone());
@@ -948,8 +951,7 @@ fn without_steam_the_list_shows_what_was_saved() {
 // An app that was ended in the middle of a switch
 
 /// Ends the app when it writes the registry, the last thing of a switch.
-fn cut_off() -> Pc {
-    let mut pc = Pc::new();
+fn cut_off(mut pc: Pc) -> Pc {
     let mut first = true;
     pc.fake.before(Call::SetValue, move |fake| {
         if std::mem::take(&mut first) {
@@ -979,7 +981,7 @@ fn cut_off() -> Pc {
 
 #[test]
 fn an_interrupted_switch_is_undone_without_a_question() {
-    let mut pc = cut_off();
+    let mut pc = cut_off(Pc::new());
     assert!(pc.selected().starts_with("a mix"));
     assert_eq!(pc.run(Task::PutBack), "put back grizzly");
     assert_eq!(pc.selected(), "grizzly");
@@ -1011,7 +1013,7 @@ fn a_steam_that_was_used_since_an_interrupted_switch_leads_to_a_question() {
         },
     ];
     for use_steam in used {
-        let mut pc = cut_off();
+        let mut pc = cut_off(Pc::new());
         use_steam(&pc);
         assert_eq!(pc.run(Task::PutBack), "Interrupted, then PutBack");
     }
@@ -1020,7 +1022,7 @@ fn a_steam_that_was_used_since_an_interrupted_switch_leads_to_a_question() {
 #[test]
 fn half_a_login_is_never_taken_for_the_earlier_account() {
     // The app was ended on the way back: the list names Grizzly again, and the registry not yet.
-    let mut pc = cut_off();
+    let mut pc = cut_off(Pc::new());
     let grizzly = users(&[
         row(GRIZZLY, "grizzly", "Grizzly", true, true),
         row(COYOTE, "coyote", "Coyote", true, false),
