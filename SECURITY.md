@@ -12,8 +12,10 @@ There is no release yet. This is what version 1 does according to [its design](d
 
 - The login files, registry values and Windows credentials of a launcher, as named in its recipe in `crates/core/data/Platforms.json`.
 - Steam's account list `loginusers.vdf`, its logs, and `local.vdf`. The app compares the saved logins in `local.vdf` and never opens them.
+- The pictures of accounts that Steam, GOG Galaxy and Origin keep on the PC.
 - The Microsoft accounts that Windows knows, with mail address and ID.
 - The names and folders of running programs, which program started which one, and whether one runs as administrator. It never reads the memory of another program.
+- The accounts that TcNo Account Switcher has saved, when you open the page Import from TcNo. The app changes nothing there.
 
 ### Writes
 

@@ -15,7 +15,7 @@ The full text of the numbered checks is in the Verification Plan of [the design]
 | Narrator reads the name of every button, the accounts with their dates, and the steps of a job | 2026-12-22 | the same |
 | Names in Arabic, Chinese and Japanese, and the emoji, which Windows draws with its own fonts | 2026-12-22 | the same |
 | Stats page: switches per launcher, most used accounts, no switches, stats off, long, Arabic and emoji names, Clear asking first, and scrolling in the smallest window, with keyboard and Narrator | 2026-12-22 | the same |
-| Add launcher page: all 30 launchers with their icons, switches for found launchers, the last shown launcher disabled, Choose program for missing launchers, and scrolling in the smallest window, with keyboard and Narrator | 2026-12-23 | the same |
+| Add launcher page: all launchers with their icons (29, and Oculus only if the old program is there without Meta Horizon Link), switches for found launchers, the last shown launcher disabled, Choose program for missing launchers, and scrolling in the smallest window, with keyboard and Narrator | 2026-12-23 | the same |
 | Microsoft accounts page (Microsoft Store only): known accounts with Already here or Add, Cancel, Sign in to another account, and long, Arabic and emoji addresses, with keyboard and Narrator | 2026-12-23 | the same |
 | Import from TcNo page: check boxes, accounts that are Already here or Need a new sign-in, the number on the Import button, Cancel, the message after copying and after an error, and long, Arabic and emoji names, with keyboard and Narrator | 2026-12-23 | the same |
 | Animations turned off in Windows: the dots and bars jump to their new state | 2026-12-22 | the same |
@@ -74,6 +74,32 @@ The full text of the numbered checks is in the Verification Plan of [the design]
 | What a restart of the service `GamingServices` does to a running Xbox game and to a running installation. Ask the owner first | 2026-12-23 | an Xbox game |
 | How a running installation of an Xbox game can be noticed from outside | 2026-12-23 | an Xbox game |
 | The names of the programs in the packages of the Xbox app and the Store, and whether one of them runs as administrator. An open Store must not count as a running game | 2026-12-23 | Both apps open |
+| One real account from TcNo 4: note the hashes and times of all files in TcNo's folder, import the account, switch to it and back. There is no new sign-in, and every hash and time is as before | 2026-12-23 | TcNo 4 with a second account of a launcher |
+| The same with a folder of the C# version | 2026-12-23 | the last C# version of TcNo |
+| Import while TcNo's window is open: the accounts come, and TcNo works as before | 2026-12-23 | TcNo 4 |
+| Import a large login, such as one of Discord: the window can be moved during the copy, and the seconds go on | 2026-12-23 | TcNo 4 with a Discord account |
+| "Choose folder" opens the dialog of Windows above the window, and the folder of a portable TcNo works | 2026-12-23 | TcNo 4 without its installer |
+| Turn on the encryption of saved accounts in TcNo and open the page, then turn it off, open the page again and import: first the page says that TcNo has encrypted its accounts, and after the import it reminds of the encryption | 2026-12-23 | TcNo 4 |
+| Steam: renew a login with fewer than 60 days left. The entry in `local.vdf` changes within 60 seconds after the logon, and the second start logs a new date. The earlier account is signed in again, without Steam's window | 2026-12-23 | Steam, and a login with fewer than 60 days left |
+| Steam: the same with a login that has 60 days or more. Does its entry in `local.vdf` change as well? The app must not count that as a renewal | 2026-12-23 | Steam |
+| Steam: the same with a locked screen. If Steam does not renew it then, While you're away needs an unlocked screen | 2026-12-23 | a login with fewer than 60 days left |
+| Steam: does `steam.exe -silent` stay without a window when the login is refused? | 2026-12-23 | an account that may be signed out |
+| Check 4, the notification: set the variable `RASWITCHER_DAYS` for the Windows user (for example 190) and start the daily task with a demo build. The notification names the login. Later: it comes back the next day. Its Renew opens Steam as that account and goes back. A second click on an old notification only opens the window | 2026-12-23 | Steam with two accounts, a demo build that is installed |
+| Check 4, While you're away: lock the PC. The renewal begins within a minute, and the earlier account is signed in again. The same with an unlocked screen after 5 minutes without input | 2026-12-23 | Steam, a login with fewer than 60 days left |
+| Daily check: come back during an automatic renewal. It ends after the current account, and the earlier one is signed in again | 2026-12-23 | the same |
+| Daily check right after the sign-in to Windows: does the notification appear at the first try? Otherwise `show_notification` is in the log, and it comes up to 10 minutes later | 2026-12-23 | Steam, a login that is due |
+| Daily check: two notifications (a warning and "needs a new sign-in") stay next to each other in the notification center | 2026-12-23 | a login that Steam refuses |
+| Settings, "Show an example": the notification appears, and its button only opens the window | 2026-12-23 | Steam |
+| Renew from the notification while Steam runs as administrator: after the question, the renewal runs in the copy with administrator rights, and Steam runs with normal rights afterwards | 2026-12-23 | Steam as administrator |
+| Pictures of the accounts of Riot Games, Ubisoft Connect, Discord and Rockstar: they appear a few seconds after the window opens, and stay after a restart without internet | 2026-12-23 | Accounts with a picture |
+| Pictures of the accounts of GOG Galaxy and Origin appear after a switch | 2026-12-23 | the same |
+| A picture that is just loading when the window closes: the open connection ends after 10 seconds at the latest, and no new one follows | 2026-12-23 | A slow connection, and Resource Monitor |
+| Check 7: an installed test build updates itself from a server on the same PC and keeps all accounts, also with the spare key. The app ends by itself, opens again and shows "RASwitcher is now version ...". A wrong signature, an older version and a changed file are refused | 2026-12-23 | A demo build with `RASWITCHER_UPDATE_URL` and `RASWITCHER_UPDATE_KEY` |
+| An update with Microsoft Defender on: it does not block the start of the installer, and the short scan of the new file does not stop the update | 2026-12-23 | the same |
+| An update that cannot finish, such as with a program file that is locked: the installer shows its message, although it runs without a window | 2026-12-23 | the same |
+| Ending RASwitcher in Task Manager while the installer waits: the installer goes on | 2026-12-23 | the same |
+| The Update button appears when the window opens, without a click, and again a day later when the user comes back to a window that stayed open | 2026-12-23 | the same |
+| Looking for a version and downloading from the real GitHub, with its redirect to `githubusercontent.com` | 2026-12-23 | The first public release |
 
 What to look at in each launcher, besides check 3:
 
@@ -91,7 +117,7 @@ What to look at in each launcher, besides check 3:
 | GeForce NOW | The program `GeForceNOWContainer.exe` ends too |
 | Jagex Launcher | The file in `Microsoft\Credentials` is encrypted by Windows. The login has to work after it was away |
 | Magic: The Gathering Arena | The launcher starts the game. Only the game counts as open |
-| Meta Horizon Link, Oculus | The service `OVRService` stops and starts again. A headset that is connected |
+| Meta Horizon Link, Oculus | The service `OVRService` stops and starts again. A headset that is connected. With both programs or only the new one, Oculus does not appear anywhere. The Start menu entry "Meta Quest Link" leads to `Client.exe` for the new program and to `OculusClient.exe` for the old one |
 | OBS Studio | Scenes and profiles come back. A new account begins with the scenes that are there |
 | Origin | The service `OriginWebHelperService.exe`, if Origin still starts at all |
 | PS Remote Play | Signing out inside the program, then a switch: the saved login stays |
