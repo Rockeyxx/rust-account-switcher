@@ -235,6 +235,10 @@ impl Progress for Display<'_> {
         self.shown.step(step);
     }
 
+    fn account(&self, id: &str) {
+        self.shown.account(id);
+    }
+
     fn cancelled(&self) -> bool {
         if self.going_back.get() {
             let since = self.updates_since.get();

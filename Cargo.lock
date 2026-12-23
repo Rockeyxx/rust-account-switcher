@@ -3682,6 +3682,7 @@ checksum = "ca45419789ae5a7899559e9512e58ca889e41f04f1f2445e9f4b290ceccd1d08"
 name = "raswitcher"
 version = "0.1.0"
 dependencies = [
+ "crc32fast",
  "i-slint-backend-testing",
  "i-slint-core",
  "image",

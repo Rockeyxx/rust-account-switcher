@@ -67,6 +67,18 @@ pub struct Desk {
     pub import_failed: Vec<TcnoId>,
     /// The user has to turn the encryption off for the import, and is reminded afterwards.
     tcno_was_encrypted: bool,
+    /// The daily check goes on.
+    checks: bool,
+    /// The second thread has a look at the logins, and an automatic renewal can be a part of that.
+    looking: bool,
+    /// Windows has started the check again during a look.
+    check_again: bool,
+    /// The daily check has just ended.
+    check_over: bool,
+    /// `begin` waits for the end of a look, because its renewal looks like an interrupted job.
+    begins_later: bool,
+    /// The code of the notification whose Renew button was pressed.
+    link: Option<String>,
     /// Error note shown in the bottom bar of list pages (`launchers`, `known`, `import`).
     pub page_note: Option<String>,
 }
@@ -241,6 +253,12 @@ impl Desk {
             import_failed: Vec::new(),
             tcno_was_encrypted: false,
             page_note: None,
+            checks: false,
+            looking: false,
+            check_again: false,
+            check_over: false,
+            begins_later: false,
+            link: None,
         }
     }
 
@@ -260,6 +278,10 @@ impl Desk {
 
     /// If an earlier job was interrupted, this puts its account back before anything else.
     pub fn begin(&mut self) {
+        if self.looking {
+            self.begins_later = true;
+            return;
+        }
         match self.backend.first_job() {
             // The end of an interrupted job is told first, and the update at the next start.
             Ok(None) if self.note.is_none() => self.note = self.backend.first_note(),
@@ -290,12 +312,19 @@ impl Desk {
     pub fn quit(&mut self) {
         self.store();
         self.wish(Wish::Cancel);
+        self.leave();
+    }
+
+    /// The app ends when nothing is left to do.
+    pub fn leave(&mut self) {
         self.quits = true;
+        self.worker.quit(true);
     }
 
     /// The user has opened the window again, so the app goes on after the job.
     pub fn stay(&mut self) {
         self.quits = false;
+        self.worker.quit(false);
     }
 
     pub fn leaves(&self) -> bool {
@@ -314,6 +343,7 @@ impl Desk {
     /// Nothing is left to do, so the app can end.
     pub fn is_over(&self) -> bool {
         self.quits
+            && !self.looking
             && match &self.mode {
                 Mode::Working(working) => working.downloads(),
                 _ => true,
@@ -332,6 +362,99 @@ impl Desk {
         if !self.only_one_job {
             self.worker.look_for_update();
         }
+    }
+
+    // The daily check.
+
+    /// Windows has started the daily check.
+    pub fn begin_check(&mut self) {
+        self.checks = true;
+        self.check_again = self.looking;
+        if !self.looking {
+            self.send_look(true);
+        }
+    }
+
+    /// Once a minute while the check goes on.
+    pub fn look_at_logins(&mut self) {
+        if self.checks && !self.looking && !self.quits {
+            self.send_look(false);
+        }
+    }
+
+    fn send_look(&mut self, begins: bool) {
+        self.looking = true;
+        self.worker.check_logins(begins);
+    }
+
+    pub fn checks(&self) -> bool {
+        self.checks
+    }
+
+    pub fn looking(&self) -> bool {
+        self.looking
+    }
+
+    /// Says once that the daily check has ended.
+    pub fn check_is_over(&mut self) -> bool {
+        std::mem::take(&mut self.check_over)
+    }
+
+    fn looked(&mut self, goes_on: bool) {
+        self.looking = false;
+        if std::mem::take(&mut self.check_again) && !self.quits {
+            self.send_look(true);
+        } else if !goes_on {
+            self.checks = false;
+            self.check_over = true;
+        }
+    }
+
+    /// Does what had to wait, as soon as nothing else is there.
+    pub fn go_on(&mut self) {
+        if self.idle() && !self.looking && !self.quits && std::mem::take(&mut self.begins_later) {
+            self.begin();
+        }
+        self.follow_link();
+    }
+
+    /// Asks what the check could not ask. A job or a question that is there now comes first.
+    pub fn begin_after_check(&mut self) {
+        if self.idle() && !self.quits && !self.only_one_job {
+            self.begin();
+        }
+    }
+
+    /// Makes or removes the daily task, whichever fits.
+    pub fn sync_daily_task(&self) {
+        self.worker.sync_daily_task();
+    }
+
+    /// Somebody pressed Renew in the notification with this code. A job or a question that is there
+    /// now comes first.
+    pub fn renew_by_link(&mut self, code: &str) {
+        self.link = Some(code.into());
+        self.store();
+        self.follow_link();
+    }
+
+    /// The code works only once, so it is not taken before the renewal can begin.
+    fn follow_link(&mut self) {
+        let is_free = self.idle() && !self.looking && !self.begins_later && !self.quits;
+        if !is_free {
+            return;
+        }
+        let Some(code) = self.link.take() else {
+            return;
+        };
+        if let Some(job) = self.backend.renewal_of(&code) {
+            self.content = self.backend.content();
+            self.start(job);
+        }
+    }
+
+    pub fn show_example(&self) {
+        self.backend.show_example();
     }
 
     fn idle(&self) -> bool {
@@ -465,6 +588,7 @@ impl Desk {
             self.note = Some(texts::NOT_SAVED.into());
         }
         self.content = self.backend.content();
+        self.sync_daily_task();
     }
 
     pub fn search(&mut self, query: &str) {
@@ -858,6 +982,15 @@ impl Desk {
         if matches!(report, Report::Picture) {
             return;
         }
+        if let Report::Checked(goes_on) = report {
+            self.looked(goes_on);
+        } else {
+            self.take_report(report);
+        }
+        self.go_on();
+    }
+
+    fn take_report(&mut self, report: Report) {
         if let (Report::Read, false) = (&report, self.working()) {
             self.after_reading();
             return;
@@ -866,7 +999,7 @@ impl Desk {
             return;
         };
         match report {
-            Report::Read | Report::Picture => {}
+            Report::Read | Report::Picture | Report::Checked(_) => {}
             Report::Account(id) => working.account = Some(id),
             Report::Update(step) => working.reach_in_update(step),
             Report::Copying(at) => working.reach_copy(at),
@@ -930,14 +1063,19 @@ impl Desk {
                 until,
                 renewed,
                 failed,
+                refused,
+                early,
             }) => {
                 let failed: Vec<_> = failed.iter().filter_map(|id| name(id)).collect();
+                let refused: Vec<_> = refused.iter().filter_map(|id| name(id)).collect();
                 let until = self.backend.clock().utc_to_local(until).date();
                 self.note = Some(texts::renewed(
                     &launcher.name,
                     renewed.len(),
                     until,
                     &failed,
+                    &refused,
+                    early,
                 ));
             }
             Ok(Done::Removed(name)) => {
@@ -1059,6 +1197,7 @@ impl Desk {
             Asking::Remove(_) => {}
         }
         self.quits |= self.only_one_job && !self.working();
+        self.go_on();
     }
 
     pub fn yes(&mut self) {

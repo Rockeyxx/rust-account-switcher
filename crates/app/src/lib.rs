@@ -3,6 +3,7 @@
 pub mod app;
 pub mod clock;
 pub mod copies;
+pub mod daily;
 #[cfg(feature = "demo")]
 pub mod demo;
 pub mod desk;

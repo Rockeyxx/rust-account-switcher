@@ -6,6 +6,7 @@ use raswitcher::{
     app::{Next, OnlyProblem, next},
     clock::PcClock,
     copies::end_others,
+    daily::RealShell,
     os::{Held, Pipe, autostart, launchers, remove_daily_task, system},
     real::Real,
     start::Start,
@@ -68,7 +69,14 @@ fn run(start: &Start) -> Result<bool> {
     }
     match next(start, &system, &pipe)? {
         Next::End(in_time) => return Ok(in_time),
-        Next::Window(place) => open_normally(&system, Opening::Window, place)?,
+        Next::Window(place) => {
+            let opening = match start {
+                Start::Renew(code) => Opening::Renew(code.clone()),
+                _ => Opening::Window,
+            };
+            open_normally(&system, opening, place)?;
+        }
+        Next::Daily(place) => open_normally(&system, Opening::Daily, Some(place))?,
         Next::Icon(place) => open_normally(&system, Opening::Icon, place)?,
         Next::OneJob(place, request) => {
             let real = real(&system)?;
@@ -92,7 +100,7 @@ fn real(system: &Arc<dyn System>) -> Result<Real> {
 }
 
 fn open_normally(system: &Arc<dyn System>, opening: Opening, place: Option<Held>) -> Result<()> {
-    let real = Arc::new(real(system)?);
+    let real = Arc::new(real(system)?.with_shell(Box::new(RealShell)));
     if place.is_some() {
         let real = Arc::clone(&real);
         // The installer of an update can still be there for a moment, and the window does not wait.

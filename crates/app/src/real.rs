@@ -16,7 +16,7 @@ use std::{
 
 use raswitcher_core::{
     APP_NAME,
-    accounts::{self, Account, Accounts, Row},
+    accounts::{self, Accounts, Row},
     dates::Ago,
     error::{Error, Problem, Result},
     fsutil,
@@ -43,7 +43,11 @@ use raswitcher_core::{
 use time::{OffsetDateTime, format_description::well_known::Rfc3339};
 
 use crate::{
-    os::{self, Wanted, autostart},
+    daily::{self, Check, Shell},
+    os::{
+        self, Wanted, autostart,
+        toast::{Toast, ToastAction},
+    },
     pictures::Picture,
     update::{self, Source, Updates, Version},
     views::{self, Content, Kind, LauncherEntry, OnClose, Renewal, launcher_icon},
@@ -87,6 +91,12 @@ pub struct Real {
     failed: Mutex<HashSet<Missing>>,
     /// TcNo's folder, if the user has chosen it.
     tcno: Mutex<Option<PathBuf>>,
+    /// Nothing for a copy that neither shows notifications nor changes the daily task.
+    shell: Option<Box<dyn Shell>>,
+    /// The daily check that goes on now.
+    check: Mutex<Option<Check>>,
+    /// Whether the daily task is there. Nothing before the first look.
+    has_task: Mutex<Option<bool>>,
 }
 
 /// A picture is read again only if this has changed.
@@ -121,6 +131,9 @@ impl Real {
             update_folder: Mutex::default(),
             failed: Mutex::default(),
             tcno: Mutex::default(),
+            shell: None,
+            check: Mutex::default(),
+            has_task: Mutex::default(),
         };
         let lost = real.note_error("look_at_list", lost).unwrap_or_default();
         real.list_lost.store(lost, Ordering::Relaxed);
@@ -128,6 +141,12 @@ impl Real {
         real.note_error("first_look", looked);
         real.read_again();
         Ok(real)
+    }
+
+    /// Lets the app check the Steam logins every day.
+    pub fn with_shell(mut self, shell: Box<dyn Shell>) -> Self {
+        self.shell = Some(shell);
+        self
     }
 
     /// Lets the app offer updates from there.
@@ -263,7 +282,7 @@ impl Real {
             settings: known.map(|settings| self.settings(settings)),
             stats_since: since.map(|since| self.system.utc_to_local(since).date()),
             update: known.and_then(|settings| self.offered(settings)),
-            renews: false,
+            renews: true,
         }
     }
 
@@ -757,6 +776,101 @@ impl Backend for Real {
         }
     }
 
+    fn check_logins(&self, begins: bool, stops: &dyn Fn() -> bool) -> bool {
+        let Some(shell) = &self.shell else {
+            return false;
+        };
+        let mut check = lock(&self.check);
+        // The task starts three times a day, and a check of the same day goes on.
+        let is_new = |check: &Check| check.day != daily::today(&*self.system);
+        if begins && check.as_ref().is_none_or(is_new) {
+            *check = Some(Check::new(&*self.system));
+        }
+        let Some(running) = &mut *check else {
+            return false;
+        };
+        let pc = daily::Pc {
+            system: &self.system,
+            jobs: &self.jobs,
+            make: &|settings| self.launchers(settings),
+            shell: &**shell,
+            stops,
+        };
+        let looked = pc.look(running);
+        if !looked.goes_on {
+            *check = None;
+            // The check can have removed the task.
+            *lock(&self.has_task) = None;
+        }
+        if looked.has_worked {
+            self.read_again();
+        }
+        looked.goes_on
+    }
+
+    fn sync_daily_task(&self) {
+        let Some(shell) = &self.shell else {
+            return;
+        };
+        let Some(wanted) = daily::task_is_wanted(&self.jobs) else {
+            return;
+        };
+        let mut has_task = lock(&self.has_task);
+        if *has_task == Some(wanted) {
+            return;
+        }
+        match shell.sync_task(wanted) {
+            Ok(()) => *has_task = Some(wanted),
+            Err(error) => {
+                let details = [
+                    ("doing", Detail::Text("sync_task")),
+                    ("code", daily::task_code(error)),
+                ];
+                self.jobs.log.write(self.system.now(), "ignored", &details);
+            }
+        }
+    }
+
+    fn renewal_of(&self, code: &str) -> Option<Job> {
+        let accounts = self.note_error("take_code", self.jobs.renewals.take(code))??;
+        if self.content().launcher(STEAM).is_none() {
+            // The display shows only launchers of the list.
+            let shown = self.show_launcher(STEAM, true);
+            self.note_error("show_steam", shown);
+        }
+        Some(Job {
+            launcher: STEAM.into(),
+            task: Task::Renew(accounts),
+            answers: Default::default(),
+        })
+    }
+
+    fn show_example(&self) {
+        let content = self.content();
+        let warn_days = content.settings.unwrap_or_default().warn_days;
+        let steam = content.launcher(STEAM);
+        let notice = steam.and_then(|steam| daily::example(steam, warn_days, &*self.system));
+        let (Some(shell), Some(notice)) = (&self.shell, notice) else {
+            return;
+        };
+        let shown = shell.show(&Toast {
+            title: &notice.title,
+            body: &notice.body,
+            picture: None,
+            action: ToastAction::Open {
+                label: notice.action.clone().unwrap_or_default(),
+            },
+            dismiss: notice.dismiss,
+        });
+        if let Err(error) = shown {
+            let details = [
+                ("doing", Detail::Text("show_example")),
+                ("code", daily::toast_code(error)),
+            ];
+            self.jobs.log.write(self.system.now(), "ignored", &details);
+        }
+    }
+
     fn run(&self, job: &Job, talk: &Talk) -> Result<Done, Stopped> {
         if let Task::Update(version) = job.task {
             return self.update(version, talk);
@@ -765,7 +879,6 @@ impl Backend for Real {
             return Ok(Done::Imported(self.import(chosen, talk)?));
         }
         let Some(task) = task(job) else {
-            // Step 4 of the design renews logins. Until then the window has no button for it.
             return Err(Problem::SwitchFailed.into());
         };
         let request = Request {
@@ -805,6 +918,10 @@ impl raswitcher_core::launcher::Progress for Slow<'_> {
             std::thread::sleep(std::time::Duration::from_secs(30));
         }
         self.0.step(step);
+    }
+
+    fn account(&self, id: &str) {
+        self.0.account(id);
     }
 
     fn cancelled(&self) -> bool {
@@ -942,7 +1059,7 @@ impl Real {
     }
 }
 
-/// The job for `core`. Nothing for a renewal, an update or an import.
+/// The job for `core`. Nothing for an update or an import.
 fn task(job: &Job) -> Option<jobs::Task> {
     let launcher = job.launcher.clone();
     Some(match &job.task {
@@ -962,7 +1079,11 @@ fn task(job: &Job) -> Option<jobs::Task> {
         Task::Open(_) => jobs::Task::Open { launcher },
         Task::PutBack(_) => jobs::Task::PutBack,
         Task::LeaveIt => jobs::Task::LeaveIt,
-        Task::Renew(_) | Task::Update(_) | Task::Import(_) => return None,
+        Task::Renew(accounts) => jobs::Task::Renew {
+            accounts: accounts.clone(),
+            automatic: false,
+        },
+        Task::Update(_) | Task::Import(_) => return None,
     })
 }
 
@@ -984,17 +1105,20 @@ fn translated(done: switch::Done) -> Done {
             instead_of: instead_of.map(|account| account.id),
             not_remembered,
         }),
-        switch::Done::Renewed { logins, .. } => {
-            let (renewed, failed): (Vec<_>, Vec<_>) = logins
-                .into_iter()
-                .partition(|(_, outcome)| *outcome == Outcome::Renewed);
-            let ends = renewed.iter().filter_map(|(account, _)| account.ends);
-            let ids = |logins: Vec<(Account, _)>| logins.into_iter().map(|(a, _)| a.id).collect();
+        switch::Done::Renewed { logins, early } => {
+            let of = |wanted| {
+                let logins = logins.iter().filter(move |(_, outcome)| *outcome == wanted);
+                logins.map(|(account, _)| account)
+            };
+            let ids = |wanted| of(wanted).map(|account| account.id.clone()).collect();
+            let ends = of(Outcome::Renewed).filter_map(|account| account.ends);
             Done::Renewed {
                 // Without a renewed login, nobody reads the date.
                 until: ends.min().unwrap_or(OffsetDateTime::UNIX_EPOCH),
-                renewed: ids(renewed),
-                failed: ids(failed),
+                renewed: ids(Outcome::Renewed),
+                failed: ids(Outcome::NotRenewed),
+                refused: ids(Outcome::Refused),
+                early,
             }
         }
         switch::Done::PutBack(account) => Done::PutBack(account.map(|account| account.id)),

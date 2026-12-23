@@ -133,6 +133,7 @@ fn the_login_that_ends_first_comes_first() {
     lock(&pc.plan).saves = [("coyote", (4, LONG)), ("jellyfish", (4, LONG))].into();
     let renewed = "jellyfish Renewed, coyote Renewed, done";
     assert_eq!(pc.renew(&[COYOTE, JELLYFISH]), renewed);
+    assert_eq!(*lock(&pc.shown.accounts), [JELLYFISH, COYOTE]);
     is_back(&pc);
     // An account that is not in the list is left out, and the signed-in one can be renewed too.
     assert_eq!(pc.renew(&["1", GRIZZLY]), "grizzly Renewed, done");

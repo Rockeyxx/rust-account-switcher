@@ -5,7 +5,7 @@ use std::{
     panic::{AssertUnwindSafe, catch_unwind},
     sync::{
         Arc, Condvar, Mutex, MutexGuard, PoisonError,
-        atomic::{AtomicBool, Ordering},
+        atomic::{AtomicBool, AtomicUsize, Ordering},
         mpsc,
     },
     thread,
@@ -17,6 +17,7 @@ use raswitcher_core::{
     launcher::{Answers, Confirmation, Progress, Step},
     os::Clock,
     settings::WindowPlace,
+    steam::renew::Early,
 };
 use time::OffsetDateTime;
 
@@ -123,6 +124,25 @@ pub trait Backend: Send + Sync {
     /// the window is open. It calls `loaded` after each one that is in `content` now. Only the third
     /// thread calls it.
     fn load_pictures(&self, _is_open: &dyn Fn() -> bool, _loaded: &dyn Fn()) {}
+
+    /// Does what the daily check of the Steam logins wants now, and says whether it wants another
+    /// look in a minute. `begins` means that Windows has started the check of this day. Only the
+    /// second thread calls it. A renewal ends after the current account as soon as `stops` says yes.
+    fn check_logins(&self, _begins: bool, _stops: &dyn Fn() -> bool) -> bool {
+        false
+    }
+
+    /// Makes or removes the daily task, whichever fits the settings and the accounts. Only the second
+    /// thread calls it.
+    fn sync_daily_task(&self) {}
+
+    /// The launcher and the logins of the notification with this code. A code works only once.
+    fn renewal_of(&self, _code: &str) -> Option<Job> {
+        None
+    }
+
+    /// Shows what a warning looks like.
+    fn show_example(&self) {}
 
     /// Does a job. Only the second thread calls it.
     fn run(&self, job: &Job, talk: &Talk) -> Result<Done, Stopped>;
@@ -238,7 +258,12 @@ pub enum Done {
         /// The end of the renewed logins.
         until: OffsetDateTime,
         renewed: Vec<String>,
+        /// Steam did not renew these.
         failed: Vec<String>,
+        /// These have ended, because Steam refused them.
+        refused: Vec<String>,
+        /// Why it stopped before the last login.
+        early: Option<Early>,
     },
     /// The name of the account.
     Removed(String),
@@ -318,6 +343,8 @@ pub enum Report {
     Read,
     /// The picture of an account was loaded.
     Picture,
+    /// The daily check has had a look, and it wants another one in a minute or not.
+    Checked(bool),
 }
 
 /// The jobs of the window. Jobs that arrive during another one wait.
@@ -326,12 +353,31 @@ pub struct Worker {
     orders: mpsc::Sender<Order>,
     reports: mpsc::Sender<Report>,
     wake: Arc<dyn Fn() + Send + Sync>,
+    wanted: Arc<Wanted>,
 }
 
 /// What the second thread has to do.
 enum Order {
     Job(Box<Job>, Arc<Talk>),
     ReadAgain(mpsc::Sender<Report>, Arc<dyn Fn() + Send + Sync>),
+    /// The daily check. Yes means that it begins.
+    Check(bool, mpsc::Sender<Report>, Arc<dyn Fn() + Send + Sync>),
+    SyncDailyTask,
+}
+
+/// What ends an automatic renewal.
+#[derive(Default)]
+struct Wanted {
+    /// The jobs that wait for the second thread.
+    jobs: AtomicUsize,
+    /// The app has to end.
+    quit: AtomicBool,
+}
+
+impl Wanted {
+    fn anything(&self) -> bool {
+        self.jobs.load(Ordering::SeqCst) > 0 || self.quit.load(Ordering::SeqCst)
+    }
 }
 
 impl Worker {
@@ -343,21 +389,39 @@ impl Worker {
     ) -> Self {
         let (orders, waiting) = mpsc::channel();
         let does = Arc::clone(&backend);
+        let wanted = Arc::new(Wanted::default());
+        let wants = Arc::clone(&wanted);
         thread::spawn(move || {
+            let sync = || {
+                let _ = catch_unwind(AssertUnwindSafe(|| does.sync_daily_task()));
+            };
             for order in waiting {
                 match order {
                     Order::Job(job, talk) => {
+                        wants.jobs.fetch_sub(1, Ordering::SeqCst);
                         // A crash must not leave the window in a job that never ends.
                         let ended = catch_unwind(AssertUnwindSafe(|| does.run(&job, &talk)))
                             .unwrap_or_else(|_| Err(Problem::SwitchFailed.into()));
                         talk.report(Report::Ended(ended));
+                        sync();
                     }
                     Order::ReadAgain(reports, wake) => {
                         let read = catch_unwind(AssertUnwindSafe(|| does.read_again()));
                         if read.is_ok() && reports.send(Report::Read).is_ok() {
                             wake();
                         }
+                        // A new sign-in in Steam brings an account into the list without a job, and
+                        // the first one needs the daily task.
+                        sync();
                     }
+                    Order::Check(begins, reports, wake) => {
+                        let stops = || wants.anything();
+                        let look = AssertUnwindSafe(|| does.check_logins(begins, &stops));
+                        let goes_on = catch_unwind(look).unwrap_or(false);
+                        let _ = reports.send(Report::Checked(goes_on));
+                        wake();
+                    }
+                    Order::SyncDailyTask => sync(),
                 }
             }
         });
@@ -366,6 +430,7 @@ impl Worker {
             orders,
             reports,
             wake: Arc::new(wake),
+            wanted,
         }
     }
 
@@ -377,9 +442,25 @@ impl Worker {
             wish: Mutex::new(None),
             wished: Condvar::new(),
         });
+        self.wanted.jobs.fetch_add(1, Ordering::SeqCst);
         // The thread catches every crash of a job, so it is still there.
         let _ = self.orders.send(Order::Job(job.into(), Arc::clone(&talk)));
         talk
+    }
+
+    /// Has a look at the logins for the daily check.
+    pub fn check_logins(&self, begins: bool) {
+        let order = Order::Check(begins, self.reports.clone(), Arc::clone(&self.wake));
+        let _ = self.orders.send(order);
+    }
+
+    pub fn sync_daily_task(&self) {
+        let _ = self.orders.send(Order::SyncDailyTask);
+    }
+
+    /// With yes, an automatic renewal stops after the current account.
+    pub fn quit(&self, quit: bool) {
+        self.wanted.quit.store(quit, Ordering::SeqCst);
     }
 
     pub fn read_again(&self) {
@@ -504,6 +585,10 @@ impl Talk {
 impl Progress for Talk {
     fn step(&self, step: Step) {
         self.report(Report::Step(step));
+    }
+
+    fn account(&self, id: &str) {
+        self.report(Report::Account(id.into()));
     }
 
     fn cancelled(&self) -> bool {

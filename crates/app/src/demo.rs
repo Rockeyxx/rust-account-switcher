@@ -381,6 +381,8 @@ impl Demo {
             until,
             renewed: due.to_vec(),
             failed: vec![],
+            refused: vec![],
+            early: None,
         })
     }
 

@@ -915,7 +915,7 @@ Five recipes do not restore everything, and `tests/recipes.rs` expects this:
 | `src/update.rs` | Looks for a new release once a day while the window is open, downloads the installer, checks its signature, version and file name, starts it and ends the app. It does nothing while the app has administrator rights |
 | `src/pictures.rs` | Loads pictures in the sizes of the window with rounded corners |
 | `src/real.rs` | The launchers and the saved accounts of this PC, for the window. It loads missing pictures only with normal rights and for launchers that are shown. A picture that fails is tried again after the next start of the app |
-| `src/demo.rs` | Made-up accounts for `--demo`, with pictures drawn in code. For the checks, builds with the feature `demo` also read four variables: `RASWITCHER_PAUSE` makes a switch wait 30 seconds while it writes the login, `RASWITCHER_DAYS` moves today's date forward by that many days, `RASWITCHER_UPDATE_URL` and `RASWITCHER_UPDATE_KEY` replace the address and the key for updates |
+| `src/demo.rs` | Made-up accounts for `--demo`, with pictures drawn in code. For the checks, builds with the feature `demo` also read four variables: `RASWITCHER_PAUSE` makes a switch wait 30 seconds while it writes the login, `RASWITCHER_DAYS` moves today's date forward by that many days with `--demo`, and with real accounts the daily check sees every end date that many days earlier, `RASWITCHER_UPDATE_URL` and `RASWITCHER_UPDATE_KEY` replace the address and the key for updates |
 | `src/os/mod.rs` | The Windows parts that need no launcher, and `other.rs` in their place on Linux. It also reads whether animations are turned off in Windows |
 | `src/os/pipe.rs` | The named pipe. It knows four messages: show, daily, renew with a code, quit. Every running copy holds it, also the daily one and one with administrator rights |
 | `src/os/toast.rs` | The notification with picture, Renew and Later. In the example that Settings can show, Renew only opens the window |
@@ -935,6 +935,8 @@ The rules of the daily check. `steam/daily.rs` in `core` decides by them, and `s
 6.  If a login is due although Renew automatically is on, the notification appears as well, also with the warning turned off, and the app goes on trying.
 7.  An automatic renewal never asks and never opens the window. A question or a problem, such as a running game or missing administrator rights, only means that the moment is wrong, and the app closes nothing. If Steam refuses a login, one notification says that this account needs a new sign-in.
 8.  It ends when no login is left to renew, or after 23 hours. The next day's start goes on. Waiting is not a job, so the user can switch accounts in the meantime.
+9.  A switch, Quit, or a key or mouse press ends an automatic renewal after the current account. If the user closes the window with "Quit completely", a check that still waits goes on without a window and an icon, and then the app ends.
+10. If Windows does not show a notification, for example right after the sign-in, the app tries again each minute, 10 times. Then the check goes on without it, and this day does not count as done.
 
 #### 11. The window
 

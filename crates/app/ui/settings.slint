@@ -129,9 +129,14 @@ component Early inherits Rectangle {
             Words { horizontal-stretch: 1; text: "Login ends"; font-size: Theme.small; color: Theme.dim; }
             Words { text: "60 days left, Steam can renew from here"; font-size: Theme.small; color: Theme.dim; overflow: clip; }
         }
-        VerticalLayout {
+        HorizontalLayout {
             padding-top: 10px;
-            About { min-height: 36px; text: State.warnings; color: Theme.text; }
+            spacing: 12px;
+            About { horizontal-stretch: 1; min-height: 36px; text: State.warnings; color: Theme.text; }
+            if State.warnings != "": VerticalLayout {
+                alignment: center;
+                QuietButton { text: "Show an example"; enabled: State.settings.warn; clicked => { State.show-example(); } }
+            }
         }
     }
 }

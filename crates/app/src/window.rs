@@ -37,6 +37,9 @@ use crate::{
 /// How often the seconds of a running job are painted.
 const TICK: Duration = Duration::from_millis(100);
 
+/// How often the daily check looks at the logins.
+const LOOK: Duration = Duration::from_secs(60);
+
 /// How long a new copy of the app waits until this one has done what it asked for.
 const HEARD: Duration = Duration::from_secs(2);
 
@@ -45,8 +48,12 @@ const HEARD: Duration = Duration::from_secs(2);
 pub enum Opening {
     /// The window, and the icon next to the clock if the user wants that.
     Window,
+    /// The window, for the Renew button of the notification with this code.
+    Renew(String),
     /// Only the icon.
     Icon,
+    /// Nothing to see. The app does the daily check and ends.
+    Daily,
     /// Only the window, for this one job or for the problem that the backend begins with.
     OneJob(Option<Job>),
 }
@@ -82,9 +89,15 @@ struct Table {
     tray: RefCell<Option<Tray>>,
     /// Not in the tests, which would put an icon on the PC of the developer.
     has_taskbar: Cell<bool>,
-    /// Windows has started the app at the sign-in, so a question waits until the user opens the
-    /// window.
+    /// Nobody has asked for anything, because Windows has started the app or the daily check. So a
+    /// question waits until the user opens the window.
     is_quiet: Cell<bool>,
+    /// Runs only during the daily check.
+    looks: Timer,
+    /// The app is there only for the daily check, without a window and without an icon.
+    only_checks: Cell<bool>,
+    /// The first question of this start was not asked yet.
+    has_to_begin: Cell<bool>,
     /// The app is ending and cannot do anything for a new copy any more.
     is_gone: Arc<AtomicBool>,
 }
@@ -110,6 +123,9 @@ impl Window {
             tray: RefCell::default(),
             has_taskbar: Cell::new(false),
             is_quiet: Cell::new(false),
+            looks: Timer::default(),
+            only_checks: Cell::new(false),
+            has_to_begin: Cell::new(false),
             is_gone: Arc::default(),
         });
         let window = Self { ui, table };
@@ -161,12 +177,30 @@ impl Window {
                 table.icon.set(Icon::AsSet);
                 table.open_window()?;
             }
+            Opening::Renew(code) => {
+                table.icon.set(Icon::AsSet);
+                table.open_window()?;
+                table.change(|desk| {
+                    desk.begin();
+                    desk.renew_by_link(&code);
+                });
+                table.desk.borrow().sync_daily_task();
+                return Ok(());
+            }
+            Opening::Daily => {
+                table.only_checks.set(true);
+                table.has_to_begin.set(true);
+                table.is_quiet.set(true);
+                table.begin_check();
+                return Ok(());
+            }
             Opening::Icon => {
                 table.icon.set(Icon::Always);
                 table.is_quiet.set(true);
             }
         }
         table.change(Desk::begin);
+        table.desk.borrow().sync_daily_task();
         Ok(())
     }
 
@@ -185,16 +219,17 @@ impl Window {
                 }
                 let state = ui.global::<State>();
                 match message {
-                    // Step 4 of the design renews the logins of this notification here.
                     Message::Show | Message::Renew(_) => {
                         state.invoke_open_window();
                         if !ui.window().is_visible() {
                             return;
                         }
+                        if let Message::Renew(code) = message {
+                            state.invoke_renew_by_link(code.into());
+                        }
                     }
                     Message::Quit => state.invoke_quit(),
-                    // Step 4 of the design checks the Steam logins here.
-                    Message::Daily => {}
+                    Message::Daily => state.invoke_begin_check(),
                 }
                 let _ = done.send(());
             });
@@ -244,6 +279,8 @@ impl Window {
             on_edit(id: SharedString) => |desk: &mut Desk, id: SharedString| desk.edit(&id);
             on_add() => Desk::add;
             on_renew_all() => Desk::renew;
+            on_renew_by_link(code: SharedString) => |desk: &mut Desk, code: SharedString| desk.renew_by_link(&code);
+            on_show_example() => |desk: &mut Desk| desk.show_example();
             on_install_update() => Desk::update;
             on_cancel_job() => |desk: &mut Desk| desk.wish(Wish::Cancel);
             on_signed_in() => |desk: &mut Desk| desk.wish(Wish::SignedIn);
@@ -277,6 +314,8 @@ impl Window {
         });
         let table = Rc::clone(&self.table);
         state.on_quit(move || table.change(Desk::quit));
+        let table = Rc::clone(&self.table);
+        state.on_begin_check(move || table.begin_check());
         let table = Rc::clone(&self.table);
         self.ui.window().on_close_requested(move || {
             table.close_window();
@@ -322,11 +361,15 @@ impl Window {
 
 impl Table {
     fn change(self: &Rc<Self>, change: impl FnOnce(&mut Desk)) {
-        change(&mut self.desk.borrow_mut());
+        let mut desk = self.desk.borrow_mut();
+        change(&mut desk);
+        desk.go_on();
+        drop(desk);
         let Some(ui) = self.ui.upgrade() else {
             return;
         };
         self.paint(&ui);
+        self.after_check(&ui);
         let desk = self.desk.borrow();
         let (leaves, over, asks) = (desk.leaves(), desk.is_over(), desk.asking());
         drop(desk);
@@ -341,6 +384,35 @@ impl Table {
             // In the tests there is no event loop.
             let _ = slint::quit_event_loop();
         }
+    }
+
+    /// Windows has started the daily check.
+    fn begin_check(self: &Rc<Self>) {
+        let table = Rc::downgrade(self);
+        self.looks.start(TimerMode::Repeated, LOOK, move || {
+            if let Some(table) = table.upgrade() {
+                table.change(Desk::look_at_logins);
+            }
+        });
+        self.change(Desk::begin_check);
+    }
+
+    /// What follows when the daily check has ended.
+    fn after_check(self: &Rc<Self>, ui: &App) {
+        if !self.desk.borrow_mut().check_is_over() {
+            return;
+        }
+        self.looks.stop();
+        if self.only_checks.get() {
+            self.desk.borrow_mut().leave();
+            return;
+        }
+        // An automatic renewal can have left something that only the user can put right.
+        if !ui.window().is_visible() {
+            self.is_quiet.set(true);
+        }
+        self.desk.borrow_mut().begin_after_check();
+        self.paint(ui);
     }
 
     /// The answer to the question on the display.
@@ -365,7 +437,15 @@ impl Table {
             return Ok(());
         };
         self.is_quiet.set(false);
+        if self.only_checks.take() && self.icon.get() == Icon::Never {
+            self.icon.set(Icon::AsSet);
+        }
         self.desk.borrow_mut().stay();
+        if self.has_to_begin.take() {
+            let mut desk = self.desk.borrow_mut();
+            desk.begin();
+            desk.sync_daily_task();
+        }
         self.paint(&ui);
         let window = ui.window();
         if !window.is_visible() {
@@ -388,6 +468,13 @@ impl Table {
     /// The user has pressed Close.
     fn close_window(self: &Rc<Self>) {
         if self.icon.get() != Icon::Never && self.keeps_running() {
+            self.change(Desk::put_away);
+            if let Some(ui) = self.ui.upgrade() {
+                self.hide(&ui);
+            }
+        } else if self.desk.borrow().checks() {
+            // The check can wait for the night, and the task does not start it again before tomorrow.
+            self.only_checks.set(true);
             self.change(Desk::put_away);
             if let Some(ui) = self.ui.upgrade() {
                 self.hide(&ui);
@@ -769,7 +856,7 @@ impl Painter<'_> {
                 ui::Mode::Job,
                 match &working.job.task {
                     Task::Import(chosen) => self.import(desk, chosen, working),
-                    _ => self.job(launcher, working),
+                    _ => self.job(launcher, working, desk.looking()),
                 },
             ),
             Mode::Asking(asking) => (ui::Mode::Question, self.question(launcher, asking)),
@@ -837,6 +924,10 @@ impl Painter<'_> {
         let Some(account) = account else {
             return Status {
                 title: texts::IMPORT.into(),
+                text: match desk.looking() {
+                    true => texts::RENEWAL_FIRST.into(),
+                    false => SharedString::default(),
+                },
                 framed: true,
                 glyph: self.glyphs.get_plus(),
                 ..Status::default()
@@ -852,7 +943,7 @@ impl Painter<'_> {
         }
     }
 
-    fn job(&self, launcher: &Launcher, working: &Working) -> Status {
+    fn job(&self, launcher: &Launcher, working: &Working, waits: bool) -> Status {
         let state = &self.state;
         self.progress(working);
         state.set_asks_for_sign_in(launcher.kind.copies_logins() && working.waits_for_sign_in());
@@ -867,6 +958,7 @@ impl Painter<'_> {
         let text = match (working.step, working.update) {
             (Some(step), _) => texts::step(step, task, names),
             (None, Some(step)) => texts::update_step(step),
+            (None, None) if waits => texts::RENEWAL_FIRST.into(),
             // The second thread has not begun yet. This lasts less than one frame.
             (None, None) => String::new(),
         };

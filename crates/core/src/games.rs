@@ -108,12 +108,7 @@ pub fn user_is_away(
     system: &(impl Programs + Registry + Session + Packages + ?Sized),
     launchers: &[Closes<'_>],
 ) -> Result<bool> {
-    let quiet = match system.screen() {
-        Screen::Locked => true,
-        Screen::Full => false,
-        Screen::Normal => system.idle_for() >= AWAY_AFTER,
-    };
-    if !quiet || steam_runs_a_game(system)? {
+    if user_is_here(system) || system.screen() == Screen::Full || steam_runs_a_game(system)? {
         return Ok(false);
     }
     let programs = own_programs(system)?;
@@ -121,6 +116,12 @@ pub fn user_is_away(
         return Ok(false);
     }
     Ok(!any_has_started(system, launchers, &programs)?)
+}
+
+/// Whether somebody has used the keyboard or the mouse in the last 5 minutes. With a locked screen,
+/// nobody has.
+pub fn user_is_here(system: &(impl Session + ?Sized)) -> bool {
+    system.screen() != Screen::Locked && system.idle_for() < AWAY_AFTER
 }
 
 /// Stops an Xbox or Store job while a game from the Xbox app runs, because the job restarts a service

@@ -89,7 +89,7 @@ pub fn next(moment: &Moment<'_>) -> Action {
     if !due.is_empty() && state.last_notified != Some(moment.day) {
         return Action::Notify(due);
     }
-    if !automatic || !is_near(moment.began, moment.now, GIVES_UP_AFTER) {
+    if !automatic || gives_up(moment.began, moment.now) {
         return Action::End;
     }
     let left = ids_of(&|account| {
@@ -114,6 +114,11 @@ pub fn next(moment: &Moment<'_>) -> Action {
 pub fn can_be_renewed(account: &Account, now: OffsetDateTime) -> bool {
     let is_near_its_end = |ends| ends - now < RENEWED_BEFORE_END;
     !has_ended(account, now) && account.ends.is_none_or(is_near_its_end)
+}
+
+/// Whether a check that began then has waited long enough. A renewal of it stops then as well.
+pub fn gives_up(began: OffsetDateTime, now: OffsetDateTime) -> bool {
+    !is_near(began, now, GIVES_UP_AFTER)
 }
 
 /// Can be renewed, and has reached the warning setting or has an unknown date.
