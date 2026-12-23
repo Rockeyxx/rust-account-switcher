@@ -643,6 +643,7 @@ pub fn problems() -> Vec<Problem> {
         Problem::UpdateNotDownloaded,
         Problem::UpdateNotGenuine,
         Problem::PictureUnusable,
+        Problem::AccountListLost,
         Problem::DataFromNewerVersion,
     ]
 }

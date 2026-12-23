@@ -534,7 +534,7 @@ A job stops when it meets a problem. The display then shows a title, one sentenc
 | A program that the launcher has started has a window open | **Fortnite is still open.** Epic Games started it, and the switch closes both. | Cancel, Switch anyway |
 | A program fills the whole screen | **A full-screen program is running.** If it is a game from Steam, the switch closes it. | Cancel, Switch anyway |
 | A game runs, and the launcher is Discord or Spotify | **A game is running.** RASwitcher closes Discord with Alt+F4, and the game could notice that key press. | Cancel, Switch anyway |
-| An Xbox game runs | **An Xbox game is running.** Close it first. The switch restarts a Windows service that it needs. | OK |
+| An Xbox game runs | **An Xbox game is running.** Close it first. The switch restarts a part of Windows that the game needs. | OK |
 | The launcher did not close | **Steam did not close.** Nothing was changed. You are still signed in as Grizzly. | Leave it, Try again |
 | It runs as administrator | **Steam runs as administrator.** RASwitcher needs the same rights to close it. Windows will ask you. | Cancel, Restart as administrator |
 | Its Windows service does not stop, or Windows does not let the app change its files | **EA app needs administrator rights.** RASwitcher cannot switch it without them. Windows will ask you. | Cancel, Restart as administrator |
@@ -548,7 +548,7 @@ A job stops when it meets a problem. The display then shows a title, one sentenc
 | A step failed after the writing began | **The switch failed.** You are signed in as Grizzly again. | Leave it, Try again |
 | The previous account could not be put back | **Grizzly could not be put back.** Sign in in Steam's own window. | OK |
 | The launcher does not start | **Steam did not start.** The switch is done, and Steam will open as Jellyfish. | Leave it, Try again |
-| `GamingServices` does not start again | **A Windows service did not start.** Games from the Xbox app need Gaming Services. | Leave it, Try again |
+| A Windows service of the launcher does not start again | **Part of Ubisoft Connect did not start.** It runs in the background, and Ubisoft Connect may need it. If Try again does not help, restart your PC. | Leave it, Try again |
 | The app was ended during the last job, and the launcher may have been used since | **The last switch was interrupted.** RASwitcher can close Steam and sign Grizzly in again. | Leave it, Sign Grizzly in |
 | The same, but the launcher already shows the account from before that job | **You are already signed in as Grizzly.** Nothing was changed. Always switch here, not in Steam, so that RASwitcher can save the login first. | OK |
 | The launcher is open for another Windows user, and all users share its login files | **Steam is open in another Windows account.** Both use the same files. Close it there first. | OK |
@@ -559,9 +559,12 @@ A job stops when it meets a problem. The display then shows a title, one sentenc
 | An update cannot be downloaded | **The update could not be downloaded.** You still have version 1.2.2. | Leave it, Try again |
 | Its signature is wrong | **This update is not genuine.** RASwitcher did not install it. | OK |
 | A picture cannot be used | **This picture can't be used.** It is damaged or larger than 20 MB. | OK |
+| `accounts.json` is damaged and has no good copy | **Your account list is damaged.** There is no good backup, so please add your accounts again. Your launchers stay signed in. | OK |
 | `settings.json` or `accounts.json` comes from a newer version | **A newer RASwitcher has saved your data.** Install that version again. | Quit |
 
 If nobody was signed in before, the sentences leave out the name, for example "Nothing was changed." or "Nobody is signed in, as before."
+
+After a switch of the Xbox app or the Store, the service is always `GamingServices`. The text then says "Part of the Xbox app did not start" and "Xbox games need it". The damaged account list is reported at each start of the app, until there is a new one. If the last job was interrupted, that account is put back first.
 
 A login that Steam or the Xbox app refuses is not a problem of this kind. The job goes on with the step "Waiting for you to sign in" and a Cancel button, as in the mockup. If the app already knows that a login has ended, its button says "Sign in to" instead of "Switch to". A renewal never waits for a sign-in. At its end the display names each login that Steam did not renew or has ended.
 

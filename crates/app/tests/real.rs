@@ -642,6 +642,50 @@ fn a_damaged_list_comes_back_from_its_last_good_copy() {
     );
 }
 
+fn damage_list_and_copy(world: &World) {
+    for name in ["accounts.json", "accounts.last.json"] {
+        fs::write(world.scene.app().join(name), "{").unwrap();
+    }
+}
+
+#[test]
+fn a_lost_list_is_reported_until_there_is_a_new_one() {
+    let world = App::with_two_accounts(PLAIN).scene().copied();
+    damage_list_and_copy(&world);
+    for _ in 0..2 {
+        let mut app = App::start(world.scene.copied());
+        assert_eq!(app.asked(), "AccountListLost, then LeaveIt");
+        app.no();
+        assert_eq!(app.asked(), "nothing");
+        assert_eq!(app.state(), "grizzly", "nobody is signed out");
+    }
+
+    let mut app = App::start(world);
+    app.no();
+    app.add("bulldog");
+    app.desk.cancel_edit();
+    let next = App::start(app.scene().copied());
+    assert_eq!(next.asked(), "nothing");
+    assert!(next.names().contains(&"Name of bulldog"));
+    let damaged = next.scene().app().join("accounts.damaged.json");
+    assert_eq!(fs::read_to_string(damaged).unwrap(), "{");
+}
+
+/// A power cut in the middle of a switch can damage the list as well.
+#[test]
+fn a_lost_list_is_reported_after_an_interrupted_job() {
+    let world = interrupted();
+    damage_list_and_copy(&world);
+    let mut app = App::start(world);
+    assert!(matches!(&app.desk.mode, Mode::Working(_)));
+    app.finish();
+    assert_eq!(app.state(), "grizzly");
+    assert!(!app.has_note());
+    assert_eq!(app.asked(), "AccountListLost, then LeaveIt");
+    app.no();
+    assert_eq!(app.asked(), "nothing");
+}
+
 /// Leaving the app waits for the job. Whatever the step, no login is lost.
 #[test]
 fn the_app_ends_only_after_its_job() {

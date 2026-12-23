@@ -86,7 +86,8 @@ pub trait Backend: Send + Sync {
     fn choose_picture(&self) -> Option<Vec<u8>>;
 
     /// The first job after the start of the app, if an earlier one was interrupted. The problem says
-    /// that the app cannot work with its own files.
+    /// what is wrong with the app's own files. After that job the window asks again, so that such a
+    /// problem is not lost.
     fn first_job(&self) -> Result<Option<Job>, Problem> {
         Ok(None)
     }

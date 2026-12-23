@@ -498,6 +498,7 @@ pub fn problem(problem: &Problem, names: Names) -> Question {
     };
     const ANYWAY: &str = "Switch anyway";
     const AS_ADMINISTRATOR: &str = "Restart as administrator";
+    const RESTART: &str = "If Try again does not help, restart your PC.";
     match problem {
         P::GameRuns => ask(
             Sign::Game,
@@ -528,7 +529,7 @@ pub fn problem(problem: &Problem, names: Names) -> Question {
         P::XboxGameRuns => tell(
             Sign::Game,
             "An Xbox game is running".into(),
-            "Close it first. The switch restarts a Windows service that it needs.".into(),
+            "Close it first. The switch restarts a part of Windows that the game needs.".into(),
         ),
         P::DidNotClose => retry(
             format!("{steam} did not close"),
@@ -606,9 +607,14 @@ pub fn problem(problem: &Problem, names: Names) -> Question {
             format!("{steam} did not start"),
             format!("The switch is done, and {steam} will open as {target}."),
         ),
+        // Gaming Services belongs to the Xbox app, also if the Store is switched.
+        P::ServiceDidNotStart if matches!(names.launcher.kind, Kind::Xbox | Kind::Store) => retry(
+            "Part of the Xbox app did not start".into(),
+            format!("It runs in the background, and Xbox games need it. {RESTART}"),
+        ),
         P::ServiceDidNotStart => retry(
-            "A Windows service did not start".into(),
-            "Games from the Xbox app need Gaming Services.".into(),
+            format!("Part of {steam} did not start"),
+            format!("It runs in the background, and {steam} may need it. {RESTART}"),
         ),
         P::Interrupted => {
             let active = names.active.unwrap_or("the account");
@@ -672,6 +678,12 @@ pub fn problem(problem: &Problem, names: Names) -> Question {
             Sign::Warning,
             "This picture can't be used".into(),
             "It is damaged or larger than 20 MB.".into(),
+        ),
+        P::AccountListLost => tell(
+            Sign::Warning,
+            "Your account list is damaged".into(),
+            "There is no good backup, so please add your accounts again. Your launchers stay signed in."
+                .into(),
         ),
         P::DataFromNewerVersion => Question {
             no: "Quit",
@@ -865,6 +877,7 @@ mod tests {
                     Problem::ProgramOpen(_) => "Epic Games",
                     Problem::GameNoticesKeys => "Discord",
                     Problem::NeedsAdministrator | Problem::SignedInUnreadable => "EA app",
+                    Problem::ServiceDidNotStart => "Ubisoft Connect",
                     _ => "Steam",
                 }
                 .into(),
@@ -909,6 +922,25 @@ mod tests {
         assert!(mockup.contains(&steps), "{steps}");
         let note = updated(version).replace("1.2.3.", "${version}.");
         assert!(mockup.contains(&format!("app.note = `{note}`")), "{note}");
+    }
+
+    #[test]
+    fn a_service_that_did_not_start_is_named_after_its_program() {
+        for (kind, title) in [
+            (Kind::Recipe, "Part of Epic Games did not start"),
+            (Kind::Xbox, "Part of the Xbox app did not start"),
+            (Kind::Store, "Part of the Xbox app did not start"),
+        ] {
+            let launcher = Launcher { kind, ..epic() };
+            let names = Names {
+                launcher: &launcher,
+                active: None,
+                target: None,
+            };
+            let question = problem(&Problem::ServiceDidNotStart, names);
+            assert_eq!(question.title, title);
+            assert_eq!(question.yes.as_deref(), Some("Try again"));
+        }
     }
 
     #[test]

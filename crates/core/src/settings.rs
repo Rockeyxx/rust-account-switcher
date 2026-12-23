@@ -190,6 +190,15 @@ impl<T: Default + Serialize + DeserializeOwned> DataFile<T> {
         Ok(result)
     }
 
+    /// Whether the file is damaged and has no good copy, so that reading gives empty data. The next
+    /// change starts anew, and nobody can see this any more.
+    pub fn is_lost(&self) -> Result<bool> {
+        let found = [look::<T>(&self.path)?, look::<T>(&self.last)?];
+        let usable = |found: &Found<T>| matches!(found, Found::Good { .. } | Found::Newer);
+        let damaged = |found: &Found<T>| matches!(found, Found::Damaged);
+        Ok(!found.iter().any(usable) && found.iter().any(damaged))
+    }
+
     fn read_last(&self) -> Result<T> {
         match look(&self.last)? {
             Found::Good { data, .. } => Ok(data),

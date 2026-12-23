@@ -144,6 +144,38 @@ fn if_both_are_damaged_the_app_starts_empty() {
 }
 
 #[test]
+fn a_list_is_lost_only_if_it_is_damaged_and_has_no_good_copy() {
+    let good = r#"{"version": 1, "launchers": {}}"#;
+    let newer = r#"{"version": 2}"#;
+    let damaged = "{";
+    for (file, last, lost) in [
+        (None, None, false),
+        (Some(good), None, false),
+        (Some(good), Some(damaged), false),
+        (Some(newer), Some(damaged), false),
+        (Some(damaged), Some(good), false),
+        (Some(damaged), Some(newer), false),
+        (None, Some(good), false),
+        (Some(damaged), None, true),
+        (Some(damaged), Some(damaged), true),
+        (None, Some(damaged), true),
+    ] {
+        let folder = Folder::new();
+        for (name, text) in [("accounts.json", file), ("accounts.last.json", last)] {
+            if let Some(text) = text {
+                folder.write(name, text);
+            }
+        }
+        let list = folder.accounts();
+        assert_eq!(list.is_lost().unwrap(), lost, "{file:?}, {last:?}");
+        if lost {
+            list.change(|a| add(a, "1")).unwrap();
+            assert!(!list.is_lost().unwrap(), "{file:?}, {last:?}");
+        }
+    }
+}
+
+#[test]
 fn a_file_from_a_newer_version_is_never_touched() {
     let newer = r#"{"version": 2, "warn": {"steam": true}}"#;
     for name in ["settings", "accounts"] {
