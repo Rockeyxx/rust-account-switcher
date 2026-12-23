@@ -17,6 +17,7 @@ The full text of the numbered checks is in the Verification Plan of [the design]
 | Stats page: switches per launcher, most used accounts, no switches, stats off, long, Arabic and emoji names, Clear asking first, and scrolling in the smallest window, with keyboard and Narrator | 2026-12-22 | the same |
 | Add launcher page: all 30 launchers with their icons, switches for found launchers, the last shown launcher disabled, Choose program for missing launchers, and scrolling in the smallest window, with keyboard and Narrator | 2026-12-23 | the same |
 | Microsoft accounts page (Microsoft Store only): known accounts with Already here or Add, Cancel, Sign in to another account, and long, Arabic and emoji addresses, with keyboard and Narrator | 2026-12-23 | the same |
+| Import from TcNo page: check boxes, accounts that are Already here or Need a new sign-in, the number on the Import button, Cancel, the message after copying and after an error, and long, Arabic and emoji names, with keyboard and Narrator | 2026-12-23 | the same |
 | Animations turned off in Windows: the dots and bars jump to their new state | 2026-12-22 | the same |
 | RAM and CPU time of the open window in Task Manager, as in check 10 | 2026-12-22 | the same |
 | Started as administrator, RASwitcher starts a launcher, and Task Manager shows the launcher as not elevated (column Elevated). The same with a hidden start | 2026-12-23 | an account with the usual administrator question |
@@ -37,8 +38,15 @@ The full text of the numbered checks is in the Verification Plan of [the design]
 | The Riot Client answers RASwitcher while it runs | 2026-12-23 | the Riot Client |
 | Check 8: install and uninstall in a Windows account without administrator rights (no UAC prompt, nothing written outside the user's folders and `HKCU`) | 2026-12-22 | `raswitcher-installer` from the PR's checks, and a standard Windows account |
 | Check 8: update while the real `raswitcher.exe` runs (`--quit`, wait up to 3 minutes, relaunch after install; busy message if it does not stop) | 2026-12-22 | the same |
-| Check 8: uninstall removes the daily task and Start with Windows entry (`--uninstall`) | 2026-12-22 | the same. The daily task comes with step 4 |
+| Check 8: uninstall removes the daily task and the entry for Start with Windows (`--uninstall`) | 2026-12-22 | the same, once the app creates the daily task |
 | Check 8: clicking a `raswitcher:` link opens the installed app, and Windows shows notifications under the Start menu entry's app ID `Rockeyxx.RASwitcher` | 2026-12-22 | `raswitcher-installer`, once notifications exist |
+| Check 4: how the notification looks with one login, several logins, an unknown end date and a refused login, with the picture, and with `<`, `&`, quotes, emoji, Arabic and a long mail address in a name. A new notification replaces the old one | 2026-12-23 | `raswitcher-installer`, once the app has its daily check |
+| Check 4: Renew, a click on the notification and Later, each with the app open and closed. In the example of Settings, Renew only opens the window | 2026-12-23 | the same |
+| Check 4: the daily task starts at 12:00, 16:00 and 20:00. It also starts later if the PC was off at 12:00, with a locked screen, on battery, and in a Windows account without administrator rights | 2026-12-23 | the same, and a standard Windows account |
+| The first start on a PC with real launchers: every installed launcher is found, and the window is there within 2 seconds. GitHub's machine needs 0.2 to 0.4 seconds with 300 shortcuts in the Start menu | 2026-12-23 | the finished `raswitcher.exe` and the launchers |
+| Coming back to the window while a launcher runs: the signed-in account is right, and the window does not stop for a moment | 2026-12-23 | the same |
+| Both Epic Games launchers at the same time: a switch in one leaves the other one open. Where is the `EpicWebHelper.exe` of each? | 2026-12-23 | both launchers |
+| The question for administrator rights stays open for almost 2 minutes, then Yes. The job is too old by then and is not done, the app starts normally, and the login is as before | 2026-12-23 | a launcher that runs as administrator |
 | The dialogs for a picture and for a launcher's program: open, choose, cancel, and the window goes on working behind them | 2026-12-23 | the finished `raswitcher.exe`. Wine has no screen in the sandbox |
 | The icon next to the clock: its menu with the 5 accounts used last, long and Arabic names and an `&` in a name, light and dark taskbar, a click that opens the window, a switch without the window, and the icon coming back after Explorer was restarted | 2026-12-23 | the same |
 | Start the program twice: the window of the first copy comes to the front, also when it was minimized, hidden, or runs as administrator | 2026-12-23 | the same |
@@ -46,8 +54,8 @@ The full text of the numbered checks is in the Verification Plan of [the design]
 | Start with Windows on and off, also after it was turned off in Task Manager. After a new sign-in only the icon is there | 2026-12-23 | the same |
 | A launcher that runs as administrator: the question, Yes, the UAC prompt, the switch, and after that a normal copy with an icon. The same with No in the UAC prompt, and with the password of another Windows user, which must change nothing | 2026-12-23 | the same, and a second Windows account with administrator rights |
 | `raswitcher.exe --quit` during a switch: it ends only after the switch, and no login is lost | 2026-12-23 | the same |
-| An empty value in the real registry comes back empty after a switch, and one that did not exist is gone | 2026-12-22 | The code of step 3 that saves and restores a login |
-| The names and pictures from the real files of EA, GeForce NOW, Rockstar, Ubisoft, Battle.net and Discord. The tests use made-up files | 2026-12-22 | the same, and these launchers with an account |
+| An empty value in the real registry comes back empty after a switch, and one that did not exist is gone | 2026-12-22 | the finished `raswitcher.exe`, and a launcher with its login in the registry, such as Albion Online |
+| The names and pictures from the real files of EA, GeForce NOW, Rockstar, Ubisoft, Battle.net and Discord. The tests use made-up files | 2026-12-22 | these launchers with an account |
 | Steam: the lines in `logs\bootstrap_log.txt` when an update begins and ends, also when it fails, and when Steam loads one in the background while it runs. The app waits while the last of these lines says that an update runs, so a missing end would let it wait until Cancel. How long is Steam away when it starts itself again for the update? The app counts it as closed after 5 seconds | 2026-12-22 | Steam, and an update of it |
 | Steam: the lines in `logs\connection_log.txt` for a logon, a refused login, a sign-in with a password and one without "Remember me". Is an end date logged for the last two? Is a full log named `connection_log.previous.txt`? | 2026-12-22 | two accounts |
 | Steam: does `local.vdf` have an entry for an account without "Remember me"? If not, the app offers only a new sign-in for it | 2026-12-22 | the same |
@@ -59,13 +67,13 @@ The full text of the numbered checks is in the Verification Plan of [the design]
 | Each of the 27 launchers as in check 3: save an account, add a second one, switch there and back, remove one. The files are only made up in `crates/core/tests/recipes.rs`, so a real launcher has to show that it accepts its login again. The next table says what else to look at | 2026-12-23 | The finished version, the launcher, and two accounts for it. No launcher may be signed out without the owner's word |
 | Closing each launcher the way its recipe says, and that none of its programs keeps a file of the login open afterwards | 2026-12-23 | the same |
 | Names of the services in the table below. The app finds the service by its program in the registry | 2026-12-23 | the same, once as a normal user and once as administrator |
-| Check 5: the Xbox app and the Store, each switched both ways. After each switch the account of the other one is the same, also after opening it again, and an open Xbox app is open again after a switch in the Store | 2026-12-23 | The code of step 5 in the window, and two Microsoft accounts |
+| Check 5: the Xbox app and the Store, each switched both ways. After each switch the account of the other one is the same, also after opening it again, and an open Xbox app is open again after a switch in the Store | 2026-12-23 | the finished `raswitcher.exe`, and two Microsoft accounts |
 | Adding a second Store account by hand while the Xbox app is open: it closes, opens again and keeps its account | 2026-12-23 | the same |
 | RASwitcher ended in Task Manager in the middle of a switch in the Store, then started again: both accounts are right | 2026-12-23 | the same |
 | Changing the account in the Xbox app's own window: does the Store's account change? And the other way round? | 2026-12-23 | the same |
 | What a restart of the service `GamingServices` does to a running Xbox game and to a running installation. Ask the owner first | 2026-12-23 | an Xbox game |
 | How a running installation of an Xbox game can be noticed from outside | 2026-12-23 | an Xbox game |
-| The names of the programs in the packages of the Xbox app and the Store, whether one of them runs as administrator, and whether the Store's folder has a `MicrosoftGame.config`. With that file an open Store would count as a running game | 2026-12-23 | Both apps open |
+| The names of the programs in the packages of the Xbox app and the Store, and whether one of them runs as administrator. An open Store must not count as a running game | 2026-12-23 | Both apps open |
 
 What to look at in each launcher, besides check 3:
 

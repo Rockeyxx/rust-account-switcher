@@ -21,19 +21,18 @@ Parts of steps 2 to 6:
 | Part | Step | State |
 | --- | --- | --- |
 | The Windows layer, `os/windows/` | 2 and 3 | Done. `tests/windows_layer.rs` closes, starts and switches a dummy launcher with real files and a real registry key. To run only some of these tests, first build it with `cargo build --example dummy_launcher`. What needs a Windows PC waits in `docs/testing-on-windows.md` |
-| The window with the real accounts | 2 | Done with made-up launchers: `real.rs` (the real `Backend`), `app.rs` (what each start option does), the named pipe, and the icon next to the clock. `system()` and `launchers()` in `crates/app/src/os/mod.rs` give it the Windows layer and the launchers as soon as they are in `main`. Until then the program shows no launcher without `--demo` |
+| The window with the real accounts | 2, 3 and 5 | Done. `real.rs` is the real `Backend`, and `app.rs` says what each start option does. `system()` and `launchers()` in `crates/app/src/os/mod.rs` give the window the Windows layer and all 30 launchers. `tests/launchers.rs` checks them on a made-up PC. `tests/program.rs` runs the finished program with made-up launchers: first start, a switch, the app ended in the middle of one, a second copy, `--quit` and `--uninstall`. It runs only in the sandbox and on GitHub, and it stops on a PC with real launchers or RASwitcher |
 | Icons of all launchers | 3 | Done. `tests/launcher_icons.rs` checks that each launcher has one |
 | Add launcher page | 3 | Done |
-| Microsoft accounts page | 5 | Done with the made-up Microsoft accounts |
+| Microsoft accounts page | 5 | Done, also with the accounts that Windows knows |
 | Xbox app and Microsoft Store | 5 | Done in `crates/core/src/microsoft/`, as two launchers that do not depend on each other. `tests/microsoft.rs` runs them against a made-up PC |
 | Installer | 4 | Done. `installer/check.ps1` tests it on GitHub's Windows machine when a file of the installer changes |
-| Notification and daily task | 4 | In work: pull request #46 |
+| Notification and daily task | 4 | Done: `os/toast.rs`, `os/task.rs`, and `--uninstall` removes the task. No code of the app shows the notification or creates the task yet. That comes with the daily check |
 | Stats page | 6 | Done |
-| Import from TcNo | 6 | In work: the page, and copying the accounts |
-| Joining the window with the real launchers | 2, 3 and 5 | In work |
+| Import from TcNo | 6 | The page is done, with made-up accounts. Copying the accounts is in work |
 | Renewing Steam logins, and the daily check | 4 | In work |
 | The Update button | 7 | In work |
-| Pictures from the internet | 3 | Missing |
+| Pictures from the internet | 3 | In work |
 
 - `docs/designs/raswitcher.md` is the design. Read it before you build anything. `docs/designs/mockup.html` shows the screens, and `docs/feasibility.md` holds the measurements.
 - `port/README.md` tells how to port a function and compare it with TcNo. Read it before you port anything. `port/keep.txt` lists the functions to port, and `port/stubs.txt` the ones that get a stand-in.
@@ -53,6 +52,9 @@ cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
 cargo clippy --workspace --all-targets --all-features --locked --target x86_64-pc-windows-gnu -- -D warnings
 cargo test --workspace --all-features --locked
 cargo test --workspace --all-features --locked --target x86_64-pc-windows-gnu
+# the whole program, in the sandbox
+cargo build --package raswitcher-core --example dummy_launcher --locked --target x86_64-pc-windows-gnu
+cargo test --package raswitcher --test program --locked --target x86_64-pc-windows-gnu -- --ignored
 cargo deny check
 cargo run --all-features -- --demo
 cargo run --all-features --example picture -- window.png 2   # draws the window without a screen
