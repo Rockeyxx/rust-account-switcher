@@ -11,6 +11,7 @@ use std::sync::Mutex;
 use std::time::Duration;
 
 use serde::{Deserialize, Serialize};
+use serde_json::Value;
 use time::{Date, OffsetDateTime};
 
 use crate::accounts::Account;
@@ -18,9 +19,8 @@ use crate::error::{Cause, Error, Problem, Result};
 use crate::fsutil;
 use crate::journal::Kind;
 use crate::launcher::{Confirmation, LoginNow, Progress, Step};
-use crate::steam::daily::is_near;
 use crate::steam::end_dates::RENEWED_BEFORE_END;
-use crate::switch::{Done, Reached, Run, Stopped, Work, caught, launcher_call};
+use crate::switch::{Again, Done, Reached, Run, Stopped, Work, caught, launcher_call};
 use crate::vault::random_name;
 
 /// How long the app waits for Steam to save a login again, and for the new date in its log.
@@ -95,6 +95,7 @@ impl Run<'_> {
             return Err(Problem::LauncherNotFound.into());
         }
         self.was_open = self.work.launcher.is_open()?;
+        self.refresh();
         let saved = self.work.accounts.read()?;
         let mut accounts = saved.of(self.key()).to_vec();
         accounts.retain(|a| a.removed_at.is_none() && order.accounts.contains(&a.id));
@@ -119,7 +120,10 @@ impl Run<'_> {
             } else {
                 self.log_error("renew_file", written);
             }
-            logins.push((self.up_to_date(account), outcome));
+            self.refresh();
+            let saved = self.work.accounts.read().ok();
+            let saved = saved.and_then(|saved| saved.find(self.key(), &account.id).cloned());
+            logins.push((saved.unwrap_or(account), outcome));
         }
         Ok(None)
     }
@@ -141,6 +145,9 @@ impl Run<'_> {
         if can_tell && !saved {
             return Ok(Some(Outcome::NotRenewed));
         }
+        // The new entry belongs to this logon. After the next one, a date that has not changed would
+        // look older than the renewal.
+        self.refresh();
         let long = match self.open_as(account)? {
             Opened::Refused => return Ok(Some(Outcome::Refused)),
             // The next login shows whether Steam or the network is the reason.
@@ -209,15 +216,13 @@ impl Run<'_> {
         ends.is_some_and(|ends| ends - self.work.system.now() >= RENEWED_BEFORE_END)
     }
 
-    /// Brings the end dates in the app's list up to date, and returns this account from it.
-    fn up_to_date(&self, account: Account) -> Account {
-        let key = self.key();
+    /// Brings the end dates in the app's list up to date.
+    fn refresh(&self) {
         let refreshed = self.work.accounts.change(|accounts| {
-            self.work.launcher.refresh(accounts.of_mut(key))?;
-            Ok(accounts.find(key, &account.id).cloned())
+            let accounts = accounts.of_mut(self.key());
+            self.work.launcher.refresh(accounts)
         });
-        let refreshed = self.log_error("refresh", refreshed.and_then(|result| result));
-        refreshed.flatten().unwrap_or(account)
+        self.log_error("refresh", refreshed.and_then(|result| result));
     }
 
     /// After the last login. If nothing was closed, there is nothing to go back to.
@@ -227,7 +232,7 @@ impl Run<'_> {
         }
         self.put_previous_back(self.was_open)?;
         self.finish(true)
-            .map_err(|error| self.stopped(error, crate::switch::Again::Open))
+            .map_err(|error| self.stopped(error, Again::Open))
     }
 }
 
@@ -248,7 +253,7 @@ enum Opened {
 #[serde(default)]
 pub struct State {
     #[serde(skip_serializing_if = "Option::is_none")]
-    code: Option<Code>,
+    pub(super) code: Option<Code>,
     /// The day of the last check that came to its end.
     #[serde(with = "day::option")]
     pub last_check: Option<Date>,
@@ -274,19 +279,19 @@ pub struct Try {
 
 /// The one-time code of the latest notification, and the logins that it named.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-struct Code {
+pub(super) struct Code {
     code: String,
     accounts: Vec<String>,
 }
 
-#[derive(Serialize, Deserialize)]
-struct Written<T> {
-    version: u32,
+#[derive(Serialize)]
+struct Written {
+    version: u64,
     #[serde(flatten)]
-    state: T,
+    state: State,
 }
 
-const VERSION: u32 = 1;
+const VERSION: u64 = 1;
 const CODE_LENGTH: usize = 32;
 
 /// `renew.json`. It has no second copy like the other files, because an older copy could bring back
@@ -310,14 +315,12 @@ impl RenewFile {
             Err(error) if error.cause() == Some(Cause::NotFound) => return Ok(State::default()),
             bytes => bytes?,
         };
-        match serde_json::from_slice(&bytes) {
-            Ok(Written::<serde_json::Value> { version, .. }) if version > VERSION => {
-                Err(Problem::DataFromNewerVersion.into())
-            }
-            Ok(Written { version, .. }) if version == VERSION => {
-                let written = serde_json::from_slice::<Written<State>>(&bytes);
-                Ok(written.map(|written| written.state).unwrap_or_default())
-            }
+        let Ok(json) = serde_json::from_slice::<Value>(&bytes) else {
+            return Ok(State::default());
+        };
+        match json.get("version").and_then(Value::as_u64) {
+            Some(version) if version > VERSION => Err(Problem::DataFromNewerVersion.into()),
+            Some(VERSION) => Ok(serde_json::from_value(json).unwrap_or_default()),
             _ => Ok(State::default()),
         }
     }

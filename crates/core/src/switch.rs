@@ -16,9 +16,7 @@ use time::OffsetDateTime;
 use crate::accounts::{Account, Accounts};
 use crate::error::{Cause, Error, Problem, Result};
 use crate::journal::{Before, Journal, Kind, Note};
-use crate::launcher::{
-    Answers, Confirmation, Job, Known, Launcher, Progress, Saving, SignedIn, Step,
-};
+use crate::launcher::{Answers, Confirmation, Known, Launcher, Progress, Saving, SignedIn, Step};
 use crate::log::{Detail, Log};
 use crate::os::System;
 use crate::settings::{DataFile, Settings};
@@ -28,7 +26,7 @@ use crate::vault::random_name;
 /// Calls a function of the launcher with the job as its last argument.
 macro_rules! launcher_call {
     ($run:expr, $function:ident($($argument:expr),*)) => {
-        $run.work.launcher.$function($($argument,)* &Job {
+        $run.work.launcher.$function($($argument,)* &$crate::launcher::Job {
             started: $run.started,
             answers: $run.work.answers,
             progress: &$run.display,

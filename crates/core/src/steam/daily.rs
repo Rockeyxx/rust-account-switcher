@@ -130,7 +130,7 @@ fn rests(last: &Try, now: OffsetDateTime) -> bool {
 
 /// Whether the two times are less than this apart. The clock of the PC can have been moved in both
 /// directions, and the check must not wait for years then.
-pub(super) fn is_near(one: OffsetDateTime, other: OffsetDateTime, limit: Duration) -> bool {
+fn is_near(one: OffsetDateTime, other: OffsetDateTime, limit: Duration) -> bool {
     (one - other).abs() < limit
 }
 

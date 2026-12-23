@@ -126,15 +126,11 @@ fn without_an_earlier_account_steam_stays_closed_with_nobody() {
 #[test]
 fn the_login_that_ends_first_comes_first() {
     let mut pc = two_renewable();
+    lock(&pc.plan).saves.clear();
     pc.switch_to(COYOTE);
     pc.switch_to(JELLYFISH);
     pc.switch_to(GRIZZLY);
-    let mut plan = lock(&pc.plan);
-    plan.ends.insert("coyote", SOON);
-    plan.ends.insert("jellyfish", SOONER);
-    plan.saves.insert("coyote", (4, LONG));
-    plan.saves.insert("jellyfish", (4, LONG));
-    drop(plan);
+    lock(&pc.plan).saves = [("coyote", (4, LONG)), ("jellyfish", (4, LONG))].into();
     let renewed = "jellyfish Renewed, coyote Renewed, done";
     assert_eq!(pc.renew(&[COYOTE, JELLYFISH]), renewed);
     is_back(&pc);

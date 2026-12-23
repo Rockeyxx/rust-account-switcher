@@ -12,7 +12,7 @@ use std::{
 
 use raswitcher_core::{
     APP_NAME,
-    accounts::{self, Accounts, Row},
+    accounts::{self, Account, Accounts, Row},
     error::{Error, Problem, Result},
     fsutil, jobs,
     jobs::{Jobs, Request},
@@ -23,9 +23,11 @@ use raswitcher_core::{
     picture::MAX_BYTES,
     recipe::{catalog::shown_name, install::show_new},
     settings::{self, WindowPlace},
+    steam::renew::Outcome,
     switch,
     vault::random_name,
 };
+use time::OffsetDateTime;
 
 use crate::{
     os::{self, Wanted, autostart},
@@ -584,6 +586,7 @@ impl Real {
             jobs::Task::SignIn { launcher, account } => (launcher, Task::SignIn(account)),
             jobs::Task::Remove { launcher, account } => (launcher, Task::Remove(account)),
             jobs::Task::Add { launcher } => (launcher, Task::Add),
+            jobs::Task::Renew { accounts, .. } => (STEAM.into(), Task::Renew(accounts)),
             jobs::Task::Open { launcher } => (launcher, Task::Open(None)),
             jobs::Task::PutBack => (String::new(), Task::PutBack(None)),
             jobs::Task::LeaveIt => (String::new(), Task::LeaveIt),
@@ -659,6 +662,19 @@ fn translated(done: switch::Done) -> Done {
             instead_of: instead_of.map(|account| account.id),
             not_remembered,
         }),
+        switch::Done::Renewed { logins, .. } => {
+            let (renewed, failed): (Vec<_>, Vec<_>) = logins
+                .into_iter()
+                .partition(|(_, outcome)| *outcome == Outcome::Renewed);
+            let ends = renewed.iter().filter_map(|(account, _)| account.ends);
+            let ids = |logins: Vec<(Account, _)>| logins.into_iter().map(|(a, _)| a.id).collect();
+            Done::Renewed {
+                // Without a renewed login, nobody reads the date.
+                until: ends.min().unwrap_or(OffsetDateTime::UNIX_EPOCH),
+                renewed: ids(renewed),
+                failed: ids(failed),
+            }
+        }
         switch::Done::PutBack(account) => Done::PutBack(account.map(|account| account.id)),
         switch::Done::Nothing => Done::Nothing,
     }
