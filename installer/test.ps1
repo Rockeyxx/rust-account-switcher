@@ -462,6 +462,22 @@ function Get-ShouldSteps {
         'Does RASwitcher show the right account as signed in?'
         'Do the pictures of the Steam accounts appear in RASwitcher?'
     )
+    New-Step 'steam-menu' 2 'Steam: the menu of an account' 6 1 'launcher:Steam' 'Steam' -Do @(
+        'Right-click an account that is not signed in and choose "Invisible". When Steam is open, look at your status in the list of friends.'
+        'Right-click the other account and choose "Switch in offline mode". After that, switch to the first account with the normal button.'
+        'Right-click the other account, choose "Switch and start a game" and take a small game without anti-cheat. Close the game and switch back.'
+    ) -Ask @(
+        'Were you invisible from the start, and never online for a moment?'
+        'Did Steam start in offline mode without a question, and was it online again after the normal switch?'
+        'Were all installed games in the list, and did the game start by itself with the right account?'
+    ) -Launcher 'Steam' -Jobs @{ 'switch' = 5 }
+    New-Step 'steam-wallpaper' 2 'Steam and Discord while Wallpaper Engine runs' 2 1, 3 'launcher:Steam' 'Steam' -Do @(
+        'This needs Wallpaper Engine. If you do not have it, skip this step. Close all games.'
+        'Switch Discord there and back, if you have it. Then try to switch Steam, and press "Switch anyway".'
+    ) -Ask @(
+        'Did the switch of Discord ask nothing about a game?'
+        'Did the question before the switch of Steam name Wallpaper Engine?'
+    ) -Launcher 'Steam' -Jobs @{ 'switch' = 1 }
     foreach ($key in 'Steam', 'Epic Games', 'Xbox', 'Microsoft Store') {
         $name = (Get-Launcher $key).Name
         New-Step "crash-$($key.ToLower().Replace(' ', '-'))" 2 "$($name): RASwitcher is ended in the middle of a switch" 2 2 "launcher:$key" $name -Run 'Invoke-CrashStep' -Launcher $key -Do @(
@@ -481,6 +497,14 @@ function Get-ShouldSteps {
             'Was an open Xbox app open again after each switch?'
         ) -Launcher $key -Jobs @{ 'switch' = 10 }
     }
+    New-Step 'xbox-cancel' 2 'Xbox app: add an account and cancel it' 2 5 'launcher:Xbox' 'your Microsoft accounts' -Do @(
+        'Press "Add account" for the Xbox app. RASwitcher signs the Xbox app out by itself.'
+        'When the Xbox app asks for a sign-in, press "Cancel" in RASwitcher.'
+    ) -Ask @(
+        'Did the display say what happens, from closing the app to the sign-in?'
+        'Is the Xbox app open again with the account from before, without a password?'
+        'Does the Microsoft Store still have the same account as before?'
+    ) -Launcher 'Xbox' -Jobs @{ 'cancelled' = 1 }
     New-Step 'xbox-own' 2 'Xbox app: change the account in its own window' 3 5 'launcher:Xbox' 'your Microsoft accounts' -Do @(
         'Sign out in the Xbox app and sign in with your second account. Look at the Microsoft Store. Then do the same the other way round, and go back to the accounts from before.'
     ) -Ask @(

@@ -3691,11 +3691,11 @@ dependencies = [
  "raw-window-handle",
  "serde",
  "serde_json",
+ "skrifa 0.44.0",
  "slint",
  "slint-build",
  "tempfile",
  "time",
- "ttf-parser",
  "windows 0.101.0",
  "winresource",
 ]

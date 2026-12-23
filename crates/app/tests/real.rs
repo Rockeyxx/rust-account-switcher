@@ -264,7 +264,10 @@ fn a_sign_in_to_a_saved_or_to_another_account_says_so() {
     let vault = app.scene().app().join("Vault");
     fs::remove_dir_all(vault).unwrap();
     app.switch("grizzly");
-    assert_eq!(app.asked(), r#"LoginUnusable, then Switch("grizzly")"#);
+    assert_eq!(
+        app.asked(),
+        r#"LoginUnusable, then Switch("grizzly", None)"#
+    );
     app.will_sign_in("tiger");
     app.desk.yes();
     app.finish();
@@ -335,7 +338,7 @@ fn a_label_and_a_picture_stay_also_for_an_account_that_was_never_switched() {
 /// The button of every problem that a job can stop with, and where it leads.
 #[test]
 fn every_problem_has_its_way_on() {
-    let same = r#"Switch("coyote")"#;
+    let same = r#"Switch("coyote", None)"#;
     for (moment, problem) in [
         ("check", Problem::GameRuns),
         ("check", Problem::ProgramOpen("A game".into())),
@@ -397,10 +400,16 @@ fn a_missing_launcher_asks_for_its_program() {
     let program = app.scene().launcher().join(PROGRAM);
     fs::remove_file(&program).unwrap();
     app.switch("coyote");
-    assert_eq!(app.asked(), r#"LauncherNotFound, then Switch("coyote")"#);
+    assert_eq!(
+        app.asked(),
+        r#"LauncherNotFound, then Switch("coyote", None)"#
+    );
     assert_eq!(app.desk.misses_program(), Some(KEY));
     app.yes();
-    assert_eq!(app.asked(), r#"LauncherNotFound, then Switch("coyote")"#);
+    assert_eq!(
+        app.asked(),
+        r#"LauncherNotFound, then Switch("coyote", None)"#
+    );
     fs::write(program, "").unwrap();
     app.yes();
     assert_eq!(app.state(), "coyote");
@@ -445,7 +454,10 @@ fn administrator_rights_are_asked_for_once_and_the_app_ends() {
     let mut app = stops();
     app.scene().pc.set_rights(false, true);
     app.switch("coyote");
-    assert_eq!(app.asked(), r#"RunsAsAdministrator, then Switch("coyote")"#);
+    assert_eq!(
+        app.asked(),
+        r#"RunsAsAdministrator, then Switch("coyote", None)"#
+    );
     app.yes();
     assert!(app.desk.is_over());
     // The new copy does the same job.

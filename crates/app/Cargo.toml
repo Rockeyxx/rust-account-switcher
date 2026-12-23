@@ -54,8 +54,8 @@ winresource.workspace = true
 crc32fast.workspace = true
 i-slint-backend-testing.workspace = true
 i-slint-core.workspace = true
+skrifa.workspace = true
 tempfile.workspace = true
-ttf-parser.workspace = true
 
 # `Accessibility` is for the test of the whole program, which reads the window as Narrator does.
 [target.'cfg(windows)'.dev-dependencies]

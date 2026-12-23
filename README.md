@@ -11,6 +11,7 @@ The app is being built and there is no release yet. [The design](docs/designs/ra
 - Switch accounts in Steam and 27 other launchers, the same ones as [TcNo Account Switcher](https://github.com/TCNOco/TcNo-Acc-Switcher) v4.0.10.
 - Switch the profile in the Xbox app. The Microsoft Store account stays as it is.
 - Switch the account in the Microsoft Store, which holds the bought games and Game Pass. The Xbox profile stays as it is.
+- Start a Steam account as invisible, in offline mode or with a game, from the menu that a right-click opens.
 - Show how many days each saved Steam login has left, and renew it before it ends.
 - Import the accounts saved in TcNo Account Switcher.
 

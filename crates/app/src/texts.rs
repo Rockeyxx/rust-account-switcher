@@ -927,6 +927,10 @@ pub fn empty_list(launcher: &str, query: &str, has_accounts: bool) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use skrifa::{
+        FontRef, MetadataProvider,
+        instance::{LocationRef, Size},
+    };
     use time::macros::date;
 
     fn epic() -> Launcher {
@@ -1047,11 +1051,15 @@ mod tests {
     #[test]
     fn every_launcher_fits_in_the_list_next_to_two_digits() {
         let font = include_bytes!("../assets/fonts/Archivo-450.ttf");
-        let font = ttf_parser::Face::parse(font, 0).unwrap();
+        let font = FontRef::new(font).unwrap();
         let width = |text: &str, size: f32| {
-            let letters = text.chars().map(|letter| font.glyph_index(letter).unwrap());
-            let units: u16 = letters.map(|l| font.glyph_hor_advance(l).unwrap()).sum();
-            f32::from(units) * size / f32::from(font.units_per_em())
+            let widths = font.glyph_metrics(Size::new(size), LocationRef::default());
+            let letters = text
+                .chars()
+                .map(|letter| font.charmap().map(letter).unwrap());
+            letters
+                .map(|l| widths.advance_width(l).unwrap())
+                .sum::<f32>()
         };
         for name in
             raswitcher_core::launcher::KEYS.map(raswitcher_core::recipe::catalog::shown_name)

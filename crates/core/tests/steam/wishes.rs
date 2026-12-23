@@ -41,7 +41,7 @@ fn an_account_in_offline_mode_is_in_it_again_after_the_app_has_come_back() {
             pc.run(renewal(&[COYOTE], true))
         }),
         // Its own login is renewed as well, so Steam opens it online twice.
-        ("coyote Renewed, grizzly Renewed, done", |pc| {
+        ("coyote NotNeeded, grizzly Renewed, done", |pc| {
             let mut plan = lock(&pc.plan);
             plan.ends.insert("grizzly", "Sun Jan 31 18:00:03 2027");
             plan.saves
