@@ -71,7 +71,7 @@ pub enum OnClose {
 impl Default for Settings {
     fn default() -> Self {
         Self {
-            warn: true,
+            warn: false,
             warn_days: 20,
             renew: Renewal::Off,
             on_close: OnClose::Icon,

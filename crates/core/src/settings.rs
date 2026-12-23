@@ -17,7 +17,8 @@ use crate::fsutil;
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Settings {
-    /// Whether a notification warns before a Steam login ends.
+    /// Whether a notification warns before a Steam login ends. Off by default, because Windows starts
+    /// the app every day for it.
     pub warn: bool,
     /// How many days before the end, from 5 to 60 in steps of 5.
     #[serde(deserialize_with = "warn_days")]
@@ -84,7 +85,7 @@ pub struct WindowPlace {
 impl Default for Settings {
     fn default() -> Self {
         Self {
-            warn: true,
+            warn: false,
             warn_days: 20,
             renew: Renew::default(),
             on_close: OnClose::default(),

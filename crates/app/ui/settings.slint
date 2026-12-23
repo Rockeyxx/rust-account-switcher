@@ -159,7 +159,7 @@ export component SettingsPage inherits Rectangle {
             Setting {
                 first: true;
                 name: "Warn me " + State.settings.warn-days + " days before a login ends";
-                about: "One Windows notification a day, for all Steam logins that are due.";
+                about: "Windows starts RASwitcher 3 times a day for this. You get at most one notification a day.";
                 Turn {
                     name: "Warn me before a login ends";
                     on: State.settings.warn;
@@ -172,7 +172,7 @@ export component SettingsPage inherits Rectangle {
             Early { }
             Way {
                 name: "Renew automatically";
-                about: self.is-second ? "The same happens by itself, but only while nobody uses the PC and no game runs." : "You press Renew. Steam opens for about 30 seconds, then goes back.";
+                about: self.is-second ? "The same happens by itself while nobody uses the PC and no game runs. Windows starts RASwitcher 3 times a day for this." : "You press Renew. Steam opens for about 30 seconds, then goes back.";
                 first: "Off";
                 second: "While you're away";
                 is-second: State.settings.renew-away;
@@ -183,7 +183,7 @@ export component SettingsPage inherits Rectangle {
             }
             Way {
                 name: "When I close this window";
-                about: self.is-second ? "Nothing keeps running. Windows starts the app once a day to check your Steam logins, then it closes again." : "An icon stays next to the clock and opens the window again.";
+                about: self.is-second ? "Nothing keeps running." + (State.settings.warn || State.settings.renew-away ? " Windows still starts RASwitcher to check your Steam logins, then it closes again." : "") : "An icon stays next to the clock and opens the window again.";
                 first: "Keep the icon";
                 second: "Quit completely";
                 is-second: State.settings.quit-on-close;

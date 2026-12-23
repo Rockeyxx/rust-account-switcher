@@ -836,6 +836,25 @@ fn every_setting_can_be_changed() {
     });
 }
 
+/// The warning is off for a new user, and the list still has to show which logins end soon.
+#[test]
+fn without_the_warning_the_list_looks_the_same() {
+    let screen = open(Mouse);
+    let list = || {
+        let rows = screen.state().get_accounts();
+        let levels: Vec<_> = rows.iter().map(|row| (row.days, row.level)).collect();
+        (levels, screen.state().get_renew())
+    };
+    let before = list();
+    assert_ne!(before.1, "");
+    screen.choose("Settings");
+    assert!(screen.state().get_settings().warn);
+    screen.choose("Warn me before a login ends");
+    assert!(!screen.state().get_settings().warn);
+    screen.choose("Steam");
+    assert_eq!(list(), before);
+}
+
 #[test]
 fn the_warning_moves() {
     with_both(|screen| {

@@ -41,6 +41,8 @@ struct Script {
     /// The current account of the renewal is not ready yet, so nothing else ends it.
     holds: AtomicBool,
     free: Condvar,
+    /// Windows takes its time to make the daily task.
+    makes_task: AtomicBool,
     heard: Mutex<Vec<String>>,
     /// What the window has to ask at its beginning.
     first: Mutex<VecDeque<Job>>,
@@ -55,6 +57,7 @@ impl Script {
             renews: Mutex::default(),
             holds: AtomicBool::default(),
             free: Condvar::new(),
+            makes_task: AtomicBool::default(),
             heard: Mutex::default(),
             first: Mutex::default(),
             settings: Mutex::default(),
@@ -166,6 +169,9 @@ impl Backend for Script {
     }
 
     fn sync_daily_task(&self) {
+        while self.makes_task.load(Ordering::SeqCst) {
+            thread::sleep(Duration::from_millis(5));
+        }
         self.hears("task");
     }
 
@@ -277,7 +283,8 @@ fn the_daily_check_lives_with_the_window() {
     slint::platform::set_platform(Box::new(TestingBackend::new(options))).unwrap();
     without_a_window_the_app_ends_with_the_check();
     an_opened_window_stays_after_the_check();
-    a_closed_window_does_not_end_the_check();
+    quit_completely_ends_a_check();
+    the_daily_task_is_made_before_the_app_ends();
     a_running_app_checks_and_goes_on();
     a_question_of_the_check_waits_for_the_window();
     leaving_waits_for_the_current_account();
@@ -331,23 +338,61 @@ fn an_opened_window_stays_after_the_check() {
     );
 }
 
-fn a_closed_window_does_not_end_the_check() {
-    let script = Script::new(&[true, false]);
+fn quit_completely_ends_a_check() {
+    let script = Script::new(&[]);
     script.quits_on_close();
+    for opening in [Opening::Window, Opening::Daily] {
+        let app = App::start(&script, opening);
+        assert!(app.hear(Message::Daily));
+        app.settle();
+        assert!(app.hear(Message::Show));
+        app.settle();
+        app.close();
+        assert!(app.window.is_over(), "the check only waits");
+        app.settle();
+        assert!(!app.is_open());
+    }
+
+    // The current account of a renewal comes first.
+    script.set_renews(true);
+    script.holds.store(true, Ordering::SeqCst);
+    let looked = script.count("looked");
     let app = App::start(&script, Opening::Window);
+    app.settle();
     assert!(app.hear(Message::Daily));
-    app.has_looked(1);
+    app.settle();
     app.close();
+    app.settle();
     assert!(!app.is_open());
     assert!(!app.window.is_over());
-    app.minute();
-    app.has_looked(2);
-    assert!(app.window.is_over());
+    script.holds.store(false, Ordering::SeqCst);
+    app.until(|app| app.window.is_over());
+    assert_eq!(script.count("looked"), looked + 1);
+}
 
-    // Without a check, the app ends with its window.
+/// Without the task, nothing would start the app again after this.
+fn the_daily_task_is_made_before_the_app_ends() {
+    let script = Script::new(&[]);
+    script.quits_on_close();
     let app = App::start(&script, Opening::Window);
+    app.until(|app| app.script.count("task") > 0);
+    app.settle();
+    let made = script.count("task");
+    script.makes_task.store(true, Ordering::SeqCst);
+    app.window.changer()(&|desk| {
+        let settings = desk.content.settings.unwrap();
+        desk.change_settings(Settings {
+            warn: true,
+            ..settings
+        });
+    });
     app.close();
-    assert!(app.window.is_over());
+    app.settle();
+    assert!(!app.is_open());
+    assert!(!app.window.is_over());
+    script.makes_task.store(false, Ordering::SeqCst);
+    app.until(|app| app.window.is_over());
+    assert_eq!(script.count("task"), made + 1);
 }
 
 fn a_running_app_checks_and_goes_on() {

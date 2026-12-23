@@ -345,6 +345,8 @@ pub enum Report {
     Picture,
     /// The daily check has had a look, and it wants another one in a minute or not.
     Checked(bool),
+    /// The daily task fits the settings and the accounts.
+    TaskFits,
 }
 
 /// The jobs of the window. Jobs that arrive during another one wait.
@@ -362,7 +364,7 @@ enum Order {
     ReadAgain(mpsc::Sender<Report>, Arc<dyn Fn() + Send + Sync>),
     /// The daily check. Yes means that it begins.
     Check(bool, mpsc::Sender<Report>, Arc<dyn Fn() + Send + Sync>),
-    SyncDailyTask,
+    SyncDailyTask(mpsc::Sender<Report>, Arc<dyn Fn() + Send + Sync>),
 }
 
 /// What ends an automatic renewal.
@@ -402,8 +404,9 @@ impl Worker {
                         // A crash must not leave the window in a job that never ends.
                         let ended = catch_unwind(AssertUnwindSafe(|| does.run(&job, &talk)))
                             .unwrap_or_else(|_| Err(Problem::SwitchFailed.into()));
-                        talk.report(Report::Ended(ended));
+                        // The app can end right after the report.
                         sync();
+                        talk.report(Report::Ended(ended));
                     }
                     Order::ReadAgain(reports, wake) => {
                         let read = catch_unwind(AssertUnwindSafe(|| does.read_again()));
@@ -421,7 +424,11 @@ impl Worker {
                         let _ = reports.send(Report::Checked(goes_on));
                         wake();
                     }
-                    Order::SyncDailyTask => sync(),
+                    Order::SyncDailyTask(reports, wake) => {
+                        sync();
+                        let _ = reports.send(Report::TaskFits);
+                        wake();
+                    }
                 }
             }
         });
@@ -455,7 +462,8 @@ impl Worker {
     }
 
     pub fn sync_daily_task(&self) {
-        let _ = self.orders.send(Order::SyncDailyTask);
+        let order = Order::SyncDailyTask(self.reports.clone(), Arc::clone(&self.wake));
+        let _ = self.orders.send(order);
     }
 
     /// With yes, an automatic renewal stops after the current account.

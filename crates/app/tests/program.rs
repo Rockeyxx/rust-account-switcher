@@ -45,9 +45,6 @@ fn the_whole_program() {
         &SHOWN.map(raswitcher_core::recipe::catalog::shown_name),
     );
 
-    // A saved Steam login can end, so the first start makes the daily task.
-    assert!(within(PATIENCE, pc::has_daily_task), "{}", pc.log());
-
     screen::key(window, DOWN);
     screen::key(window, ENTER);
     assert!(within(PATIENCE, || pc.uses("coyote") == 1), "{}", pc.log());
@@ -67,8 +64,12 @@ fn the_whole_program() {
     pc.delete_login();
     // Somebody opens the launcher before the app is there again, so it asks before it closes it.
     pc.open_launcher();
+    // Without the warning, Windows does not start the app every day.
+    assert!(!pc::has_daily_task());
+    pc.turn_warning_on();
     let mut app = Copy::start(&[]);
     let window = app.window();
+    assert!(within(PATIENCE, pc::has_daily_task), "{}", pc.log());
     std::thread::sleep(Duration::from_secs(2));
     assert!(pc.has_note() && pc.launcher_runs());
     assert_eq!(pc.signed_in(), "");

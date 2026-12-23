@@ -184,7 +184,7 @@ impl Window {
                     desk.begin();
                     desk.renew_by_link(&code);
                 });
-                table.desk.borrow().sync_daily_task();
+                table.desk.borrow_mut().sync_daily_task();
                 return Ok(());
             }
             Opening::Daily => {
@@ -200,7 +200,7 @@ impl Window {
             }
         }
         table.change(Desk::begin);
-        table.desk.borrow().sync_daily_task();
+        table.desk.borrow_mut().sync_daily_task();
         Ok(())
     }
 
@@ -468,13 +468,6 @@ impl Table {
     /// The user has pressed Close.
     fn close_window(self: &Rc<Self>) {
         if self.icon.get() != Icon::Never && self.keeps_running() {
-            self.change(Desk::put_away);
-            if let Some(ui) = self.ui.upgrade() {
-                self.hide(&ui);
-            }
-        } else if self.desk.borrow().checks() {
-            // The check can wait for the night, and the task does not start it again before tomorrow.
-            self.only_checks.set(true);
             self.change(Desk::put_away);
             if let Some(ui) = self.ui.upgrade() {
                 self.hide(&ui);
@@ -1114,7 +1107,7 @@ impl Painter<'_> {
             .iter()
             .map(|(a, days)| (a.shown_name(), *days))
             .collect();
-        state.set_warnings(texts::warnings(&named, settings.warn_days).into());
+        state.set_warnings(texts::warnings(&named, settings.warn_days, settings.warn).into());
         let last = ending.iter().take_while(|(_, days)| *days < RENEWABLE);
         let pins = last.map(|&(account, days)| {
             let (picture, letter) = self.portrait(account, Place::Pin);
