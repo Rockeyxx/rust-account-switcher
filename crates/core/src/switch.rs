@@ -22,6 +22,7 @@ use crate::launcher::{
 use crate::log::{Detail, Log};
 use crate::os::System;
 use crate::settings::{DataFile, Settings};
+use crate::steam::renew::{Early, Outcome};
 use crate::vault::random_name;
 
 /// Calls a function of the launcher with the job as its last argument.
@@ -34,6 +35,7 @@ macro_rules! launcher_call {
         })
     };
 }
+pub(crate) use launcher_call;
 
 /// How often the way back is tried when a launcher starts again by itself, or a file cannot be
 /// written.
@@ -84,6 +86,12 @@ pub enum Done {
     },
     /// The account from before the interrupted job, or nobody.
     PutBack(Option<Account>),
+    /// Steam only: what came out for each login, and why some had no turn. The earlier account is
+    /// signed in again.
+    Renewed {
+        logins: Vec<(Account, Outcome)>,
+        early: Option<Early>,
+    },
     /// The launcher was started, an account was removed, or there was nothing to do.
     Nothing,
 }
@@ -122,7 +130,7 @@ impl Stopped {
 
 /// How far the job has come. This decides what a failure leads to.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum Reached {
+pub(crate) enum Reached {
     Start,
     /// The launcher is closed or about to close.
     Closed,
@@ -156,6 +164,7 @@ pub fn run(work: Work<'_>, goal: Goal<'_>) -> Result<Done, Stopped> {
 /// `AlreadySignedIn`, because the login there is newer than the saved one.
 pub fn put_back(work: Work<'_>, note: Note) -> Result<Done, Stopped> {
     let mut run = Run::new(work);
+    run.renews = note.kind == Kind::Renew;
     run.previous.clone_from(&note.previous);
     let launcher = &*run.work.launcher;
     let used = note.opened
@@ -185,16 +194,19 @@ pub fn open(work: Work<'_>) -> Result<Done, Stopped> {
 }
 
 /// A crash in `step` becomes an error, so that the way back still happens.
-fn caught<T>(step: impl FnOnce() -> Result<T>) -> Result<T> {
+pub(crate) fn caught<T>(step: impl FnOnce() -> Result<T>) -> Result<T> {
     catch_unwind(AssertUnwindSafe(step)).unwrap_or_else(|_| Err(Error::unexpected("a crash")))
 }
 
-struct Run<'a> {
-    work: Work<'a>,
-    display: Display<'a>,
-    started: OffsetDateTime,
-    reached: Reached,
-    was_open: bool,
+pub(crate) struct Run<'a> {
+    pub(crate) work: Work<'a>,
+    pub(crate) display: Display<'a>,
+    pub(crate) started: OffsetDateTime,
+    pub(crate) reached: Reached,
+    pub(crate) was_open: bool,
+    /// A renewal goes back while the user can already have started a game. It leaves the launcher
+    /// without its window, and closed if nobody was signed in.
+    pub(crate) renews: bool,
     /// Who was signed in before the job.
     previous: Option<Account>,
     /// Somebody was signed in, but the app cannot save this login. The user knows that.
@@ -203,7 +215,7 @@ struct Run<'a> {
 }
 
 /// Writes each step into the log and passes it on to the window.
-struct Display<'a> {
+pub(crate) struct Display<'a> {
     shown: &'a dyn Progress,
     log: &'a Log,
     system: &'a dyn System,
@@ -239,7 +251,7 @@ impl Progress for Display<'_> {
 }
 
 impl<'a> Run<'a> {
-    fn new(work: Work<'a>) -> Self {
+    pub(crate) fn new(work: Work<'a>) -> Self {
         let started = work.system.now();
         let launcher = ("launcher", Detail::launcher(work.launcher.key()));
         work.log.write(started, "job", &[launcher]);
@@ -255,6 +267,7 @@ impl<'a> Run<'a> {
             started,
             reached: Reached::Start,
             was_open: false,
+            renews: false,
             previous: None,
             previous_is_lost: false,
             note: None,
@@ -333,7 +346,7 @@ impl<'a> Run<'a> {
         Ok((account, Some(known)))
     }
 
-    fn save_previous(&mut self) -> Result<()> {
+    pub(crate) fn save_previous(&mut self) -> Result<()> {
         self.step(Step::Saving);
         // Asked again, because the launcher can have changed something when it closed.
         let known = match self.work.launcher.signed_in()? {
@@ -399,7 +412,7 @@ impl<'a> Run<'a> {
     }
 
     /// Step 4, with the note before it.
-    fn write(&mut self, kind: Kind, target: Option<&Account>) -> Result<()> {
+    pub(crate) fn write(&mut self, kind: Kind, target: Option<&Account>) -> Result<()> {
         self.step(Step::Writing);
         self.stays_closed()?;
         let before = self.work.launcher.before()?;
@@ -430,7 +443,7 @@ impl<'a> Run<'a> {
         Ok(())
     }
 
-    fn mark_opened(&mut self) -> Result<()> {
+    pub(crate) fn mark_opened(&mut self) -> Result<()> {
         if let Some(note) = &mut self.note {
             note.opened = true;
             self.work.journal.write(note)?;
@@ -572,7 +585,7 @@ impl<'a> Run<'a> {
 
     /// Leaves the PC in one of the two good states: the previous account, or the target if its login
     /// was complete.
-    fn back(&mut self, error: Error) -> Stopped {
+    pub(crate) fn back(&mut self, error: Error) -> Stopped {
         self.log_failure(&error);
         let (error, again) = match self.reached {
             Reached::Start => (self.explained(error), Again::Same),
@@ -640,7 +653,7 @@ impl<'a> Run<'a> {
 
     /// If this fails, the note stays, and the next job or the next start of the app asks whether to
     /// try it again. Until then nothing is saved, because half a login could replace a good copy.
-    fn put_previous_back(&mut self, start: bool) -> Result<(), Stopped> {
+    pub(crate) fn put_previous_back(&mut self, start: bool) -> Result<(), Stopped> {
         self.display.going_back.set(true);
         self.step(Step::GoingBack);
         let stays = self.stays_as_it_is();
@@ -654,8 +667,9 @@ impl<'a> Run<'a> {
                 return Err(self.stopped(problem, Again::PutBack));
             }
             self.delete_note();
-            if start {
-                let started = caught(|| launcher_call!(self, start(false)));
+            if start && !(self.renews && self.previous.is_none()) {
+                let quietly = self.renews;
+                let started = caught(|| launcher_call!(self, start(quietly)));
                 self.log_error("start_again", started);
             }
             return Ok(());
@@ -685,6 +699,9 @@ impl<'a> Run<'a> {
         let mut result = Ok(());
         for _ in 0..TRIES {
             result = caught(|| {
+                if self.renews {
+                    launcher_call!(self, check(None))?;
+                }
                 launcher_call!(self, close())?;
                 self.stays_closed()?;
                 launcher_call!(self, write(previous.as_ref()))?;
@@ -724,7 +741,8 @@ impl<'a> Run<'a> {
     fn start_if_closed(&mut self) {
         let started = caught(|| {
             if !self.work.launcher.is_open()? {
-                launcher_call!(self, start(false))?;
+                let quietly = self.renews;
+                launcher_call!(self, start(quietly))?;
             }
             Ok(())
         });
@@ -733,11 +751,11 @@ impl<'a> Run<'a> {
 
     // What both ways share
 
-    fn key(&self) -> &str {
+    pub(crate) fn key(&self) -> &str {
         self.work.launcher.key()
     }
 
-    fn step(&self, step: Step) {
+    pub(crate) fn step(&self, step: Step) {
         self.display.step(step);
     }
 
@@ -750,7 +768,7 @@ impl<'a> Run<'a> {
     }
 
     /// Returns only an error that the display can explain.
-    fn finish(&mut self, settled: bool) -> Result<()> {
+    pub(crate) fn finish(&mut self, settled: bool) -> Result<()> {
         let finished = caught(|| self.work.launcher.finish(settled));
         match finished {
             Err(Error::Problem(problem)) => {
@@ -797,7 +815,7 @@ impl<'a> Run<'a> {
         }
     }
 
-    fn stopped(&self, error: impl Into<Error>, again: Again) -> Stopped {
+    pub(crate) fn stopped(&self, error: impl Into<Error>, again: Again) -> Stopped {
         Stopped {
             error: error.into(),
             previous: self.previous.clone().map(Box::new),
@@ -814,7 +832,7 @@ impl<'a> Run<'a> {
     }
 
     /// For an error that does not change what the job does.
-    fn log_error<T>(&self, doing: &'static str, result: Result<T>) -> Option<T> {
+    pub(crate) fn log_error<T>(&self, doing: &'static str, result: Result<T>) -> Option<T> {
         result
             .map_err(|error| {
                 let details = [("doing", Detail::Text(doing)), ("code", (&error).into())];
@@ -825,7 +843,7 @@ impl<'a> Run<'a> {
             .ok()
     }
 
-    fn log_end(&self, result: &Result<Done, Stopped>) {
+    pub(crate) fn log_end(&self, result: &Result<Done, Stopped>) {
         let now = self.work.system.now();
         let seconds = (now - self.started).whole_seconds();
         let result = match result {

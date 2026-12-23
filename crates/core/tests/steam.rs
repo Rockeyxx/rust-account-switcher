@@ -3,6 +3,8 @@
 
 #[path = "steam/pc.rs"]
 mod pc;
+#[path = "steam/renew.rs"]
+mod renew;
 
 use std::fs;
 use std::time::Duration;
