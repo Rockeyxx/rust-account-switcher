@@ -269,8 +269,8 @@ fn a_login_can_be_refused_at_the_second_logon() {
 fn what_was_renewed_before_the_network_went_away_counts() {
     let mut pc = two_renewable();
     let plan = pc.plan.clone();
-    // Both logons of the first account need less than 30 seconds.
-    pc.after(30, move |_| lock(&plan).offline = true);
+    // The first account needs about 21 seconds for both logons, and the next one 8 for its first.
+    pc.after(25, move |_| lock(&plan).offline = true);
     let result = pc.run(renewal(&[COYOTE, JELLYFISH], true));
     assert!(result.ends_with(" Renewed, NotConfirmed"), "{result}");
     let tried = [COYOTE, JELLYFISH].map(|id| outcome(&pc, id));
