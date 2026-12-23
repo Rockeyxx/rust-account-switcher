@@ -48,6 +48,52 @@ The full text of the numbered checks is in the Verification Plan of [the design]
 | `raswitcher.exe --quit` during a switch: it ends only after the switch, and no login is lost | 2026-12-23 | the same |
 | An empty value in the real registry comes back empty after a switch, and one that did not exist is gone | 2026-12-22 | The code of step 3 that saves and restores a login |
 | The names and pictures from the real files of EA, GeForce NOW, Rockstar, Ubisoft, Battle.net and Discord. The tests use made-up files | 2026-12-22 | the same, and these launchers with an account |
+| Steam: the lines in `logs\bootstrap_log.txt` when an update begins and ends, also when it fails, and when Steam loads one in the background while it runs. The app waits while the last of these lines says that an update runs, so a missing end would let it wait until Cancel. How long is Steam away when it starts itself again for the update? The app counts it as closed after 5 seconds | 2026-12-22 | Steam, and an update of it |
+| Steam: the lines in `logs\connection_log.txt` for a logon, a refused login, a sign-in with a password and one without "Remember me". Is an end date logged for the last two? Is a full log named `connection_log.previous.txt`? | 2026-12-22 | two accounts |
+| Steam: does `local.vdf` have an entry for an account without "Remember me"? If not, the app offers only a new sign-in for it | 2026-12-22 | the same |
+| Steam: the marks `MostRecent` and `AutoLogin` in `loginusers.vdf` after a switch, after a sign-in and after signing out in Steam's own window. The app has to show the right account each time | 2026-12-22 | the same |
+| Steam: add an account, press Cancel, and remove one while Steam is closed and while it runs. The removed one must not come back after Steam's next start | 2026-12-22 | the same, and an account that may be signed out |
+| Steam: which programs still run after `steam.exe -shutdown`, how long it takes, and whether one is missing in the list of the app, such as `gameoverlayui64.exe`. No window may appear for the command itself | 2026-12-22 | Steam |
+| Steam: ends it by itself right after a start that follows a switch? The app starts it a second time then, but only once | 2026-12-22 | Steam |
+| Steam: the pictures in `config\avatarcache` have the name `<Steam ID>.png` | 2026-12-22 | Steam |
+| Each of the 27 launchers as in check 3: save an account, add a second one, switch there and back, remove one. The files are only made up in `crates/core/tests/recipes.rs`, so a real launcher has to show that it accepts its login again. The next table says what else to look at | 2026-12-23 | The finished version, the launcher, and two accounts for it. No launcher may be signed out without the owner's word |
+| Closing each launcher the way its recipe says, and that none of its programs keeps a file of the login open afterwards | 2026-12-23 | the same |
+| Names of the services in the table below. The app finds the service by its program in the registry | 2026-12-23 | the same, once as a normal user and once as administrator |
+| Check 5: the Xbox app and the Store, each switched both ways. After each switch the account of the other one is the same, also after opening it again, and an open Xbox app is open again after a switch in the Store | 2026-12-23 | The code of step 5 in the window, and two Microsoft accounts |
+| Adding a second Store account by hand while the Xbox app is open: it closes, opens again and keeps its account | 2026-12-23 | the same |
+| RASwitcher ended in Task Manager in the middle of a switch in the Store, then started again: both accounts are right | 2026-12-23 | the same |
+| Changing the account in the Xbox app's own window: does the Store's account change? And the other way round? | 2026-12-23 | the same |
+| What a restart of the service `GamingServices` does to a running Xbox game and to a running installation. Ask the owner first | 2026-12-23 | an Xbox game |
+| How a running installation of an Xbox game can be noticed from outside | 2026-12-23 | an Xbox game |
+| The names of the programs in the packages of the Xbox app and the Store, whether one of them runs as administrator, and whether the Store's folder has a `MicrosoftGame.config`. With that file an open Store would count as a running game | 2026-12-23 | Both apps open |
+
+What to look at in each launcher, besides check 3:
+
+| Launcher | What to try |
+| --- | --- |
+| Albion Online | Only registry values. The second account has never had the name in `login.accountname` |
+| Arena Breakout: Infinite, Delta Force | The version from the website and the one from Steam, because both share one saved `intl_auth.txt`. Whether the folder `launcher\Cache\TSF4G2` is below the folder with the program or beside it. The recipe is TcNo's, and with the usual path it leads to `launcher\launcher` |
+| Battle.net | Add an account and cancel it: the browser is still signed in. After a switch only the first mail address is in the list |
+| Discord, Discord Canary, Discord PTB | Closing with the keys while a game runs, and while none runs. The ID is found after an update of Discord |
+| EA app | The service `EABackgroundService.exe`. The files in `%ProgramData%` when another Windows user has the app open |
+| Epic Games Launcher (new) | The credential and the three files together. A switch, a cancelled new account, and a switch while the PC is without internet |
+| Epic Games Launcher (old) | It is found next to the new one, and each switch changes only its own accounts |
+| Escape from Tarkov | A switch without the game installed is enough |
+| GOG Galaxy | The service `GalaxyClientService.exe`, and the files in `%ProgramData%` |
+| GeForce NOW | The program `GeForceNOWContainer.exe` ends too |
+| Jagex Launcher | The file in `Microsoft\Credentials` is encrypted by Windows. The login has to work after it was away |
+| Magic: The Gathering Arena | The launcher starts the game. Only the game counts as open |
+| Meta Horizon Link, Oculus | The service `OVRService` stops and starts again. A headset that is connected |
+| OBS Studio | Scenes and profiles come back. A new account begins with the scenes that are there |
+| Origin | The service `OriginWebHelperService.exe`, if Origin still starts at all |
+| PS Remote Play | Signing out inside the program, then a switch: the saved login stays |
+| Riot Client | With League of Legends and with VALORANT, whose service Vanguard keeps running. Both settings files, if both exist |
+| Roblox | The player and the app. After an update the folder in `Versions` has another name |
+| Rockstar Games Launcher | The mail address is found in the browser cache. The service `RockstarService.exe` |
+| Spotify | Only the version from the Microsoft Store. Closing with the keys while a game runs |
+| Telegram Desktop | Two accounts inside of one Telegram, and a folder of the user's own choice |
+| Ubisoft Connect | Closing the window ends the program afterwards. The service `UplayService.exe`. Rainbow Six Siege shows the right account |
+| WhatsApp | The version from the Microsoft Store. The chats of the other account are not shown |
 
 ## Results of the numbered checks
 
