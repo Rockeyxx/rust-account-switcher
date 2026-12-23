@@ -87,6 +87,8 @@ This was tested on the Windows 11 PC with two accounts that had both used the ap
 
 Writing the values and restarting the service took about 2 of those seconds. The rest is the Xbox app loading.
 
+The same way signs the Xbox app out. On 2026-12-23 both values were deleted while the app was closed and the service stopped. In two of two rounds the Xbox app asked for a sign-in 3.1 to 3.4 seconds after it was opened, and the values did not come back in 40 seconds. With both values written again, it was signed in as before after 3.1 seconds, and the account of the Store did not change. The new sign-in itself and a restart of the PC in between were not tested.
+
 The test script knew the first account by its gamertag in the app's window. It could not read the second account's gamertag. For that account it checked that the first gamertag was gone and that Windows had filled in the second account's ID. The owner also looked at the app once and saw the second account.
 
 If a Microsoft update breaks this method, the official way can be automated: Sign out, Sign in, then pick the account from a list. On this PC that did not ask for a password.

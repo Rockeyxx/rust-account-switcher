@@ -122,6 +122,9 @@ pub fn step(step: Step, task: &Task, names: Names) -> String {
             Some(active) if !signs_in => format!("Saving {} login", whose(active)),
             _ => "Saving the login".into(),
         },
+        Step::Writing if signs_in && names.launcher.kind == Kind::Xbox => {
+            "Signing out in the Xbox app".into()
+        }
         Step::Writing => match names.target {
             Some(target) => format!("Setting {target}"),
             None => "Clearing the login".into(),
@@ -139,6 +142,14 @@ pub fn step(step: Step, task: &Task, names: Names) -> String {
         }
         Step::Confirming if names.launcher.kind.shows_sign_in() => "Checking the sign-in".into(),
         Step::Confirming => "Checking the account".into(),
+        Step::WaitingForSignIn if names.launcher.kind == Kind::Xbox => match names.target {
+            Some(target) => format!("Sign in to {target} in the Xbox app"),
+            None => "Sign in with the new account in the Xbox app".into(),
+        },
+        Step::WaitingForSignIn if names.launcher.kind == Kind::Store => {
+            let who = names.target.unwrap_or("the new account");
+            format!("Step 2 of 3: Now sign in to {who}")
+        }
         Step::WaitingForSignIn if *task == Task::Add => {
             format!(
                 "Sign in to the new account in {} own window",
@@ -147,22 +158,17 @@ pub fn step(step: Step, task: &Task, names: Names) -> String {
         }
         Step::WaitingForSignIn => "Waiting for you to sign in".into(),
         Step::NoLoginYet => format!("{APP_NAME} finds no login yet. Finish the sign-in first."),
-        Step::WaitingForSignOut => sign_out(names.launcher),
+        // The app cannot sign out of the Store, so the user does that there.
+        Step::WaitingForSignOut => "Step 1 of 3: Sign out in the Store".into(),
+        Step::FinishingSignIn if names.launcher.kind == Kind::Store => {
+            "Step 3 of 3: Keeping your Xbox account signed in".into()
+        }
+        Step::FinishingSignIn => "The Xbox app is loading the account".into(),
         Step::GoingBack => match names.active {
             Some(active) => format!("Going back to {active}"),
             None => format!("Going back to {launcher} without an account"),
         },
     }
-}
-
-/// The app cannot sign out of the Xbox app and the Store, so the user does that there.
-fn sign_out(launcher: &Launcher) -> String {
-    let place = match launcher.kind {
-        Kind::Xbox => "the Xbox app",
-        Kind::Store => "the Store",
-        Kind::Steam | Kind::Recipe => launcher.name.as_str(),
-    };
-    format!("Sign out in {place}, then sign in with the other account")
 }
 
 /// The line below the account after a switch.
@@ -601,8 +607,11 @@ pub fn problem(problem: &Problem, names: Names) -> Question {
             "An Xbox game is running".into(),
             "Close it first. The switch restarts a part of Windows that the game needs.".into(),
         ),
-        P::DidNotClose => retry(
-            format!("{steam} did not close"),
+        P::DidNotClose(_) | P::XboxDidNotClose(_) => retry(
+            match problem {
+                P::XboxDidNotClose(_) => "The Xbox app did not close".into(),
+                _ => format!("{steam} did not close"),
+            },
             match names.active {
                 Some(active) => {
                     format!("Nothing was changed. You are still signed in as {active}.")
@@ -881,6 +890,32 @@ mod tests {
     }
 
     #[test]
+    fn a_new_xbox_account_is_shown_step_by_step() {
+        let xbox = Launcher {
+            name: "Xbox".into(),
+            kind: Kind::Xbox,
+            ..epic()
+        };
+        let names = Names {
+            launcher: &xbox,
+            active: Some("Grizzly"),
+            target: None,
+        };
+        for (at, text) in [
+            (Step::Closing, "Closing Xbox"),
+            (Step::Writing, "Signing out in the Xbox app"),
+            (Step::Starting, "Opening the Xbox app"),
+            (
+                Step::WaitingForSignIn,
+                "Sign in with the new account in the Xbox app",
+            ),
+            (Step::FinishingSignIn, "The Xbox app is loading the account"),
+        ] {
+            assert_eq!(step(at, &Task::Add, names), text);
+        }
+    }
+
+    #[test]
     fn the_settings_name_who_gets_a_warning() {
         let ending = [
             ("LAN spare", 12),
@@ -1046,6 +1081,29 @@ mod tests {
     }
 
     #[test]
+    fn a_store_job_names_the_xbox_app_that_did_not_close() {
+        let store = Launcher {
+            kind: Kind::Store,
+            name: "Microsoft Store".into(),
+            ..epic()
+        };
+        let names = Names {
+            launcher: &store,
+            active: None,
+            target: None,
+        };
+        let title = |kind: Problem| problem(&kind, names).title;
+        assert_eq!(
+            title(Problem::DidNotClose(vec![])),
+            "Microsoft Store did not close"
+        );
+        assert_eq!(
+            title(Problem::XboxDidNotClose(vec![])),
+            "The Xbox app did not close"
+        );
+    }
+
+    #[test]
     fn a_problem_leaves_out_the_name_if_nobody_was_signed_in() {
         let epic = epic();
         let text = |active, kind: &Problem| {
@@ -1056,7 +1114,7 @@ mod tests {
             };
             problem(kind, names).text
         };
-        let closed = Problem::DidNotClose;
+        let closed = Problem::DidNotClose(vec![]);
         assert_eq!(
             text(Some("Coyote"), &closed),
             "Nothing was changed. You are still signed in as Coyote."

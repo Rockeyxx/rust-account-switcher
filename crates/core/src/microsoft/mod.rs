@@ -5,13 +5,12 @@
 //! one link that Windows makes: when the account of the Store changes, the Xbox app can sign itself
 //! out. `store.rs` protects the Xbox profile from that.
 
-use std::collections::BTreeSet;
 use std::time::Duration;
 
 use crate::error::{Error, Problem, Result};
 use crate::games::{self, Closes};
-use crate::launcher::{Answers, Found};
-use crate::os::{Close, CloseMethod, Owner, Program, System, wait_until};
+use crate::launcher::{Answers, Found, Job, Step};
+use crate::os::{Owner, Program, System, wait_until};
 
 pub mod accounts;
 pub mod gaming_services;
@@ -31,6 +30,17 @@ const APPEARS_WITHIN: Duration = Duration::from_secs(15);
 /// How long something has to stay the same before the app believes it.
 const STAYS_FOR: Duration = Duration::from_secs(2);
 
+/// Windows runs parts of many apps in these programs of its own. Such a helper has the package name
+/// of the app, and it can run on after the app was closed. So it does not show that the app is open.
+///
+/// It is not known whether a helper writes the login. So a job closes them too, and none may run
+/// while it writes.
+const HELPERS: [&str; 3] = [
+    "RuntimeBroker.exe",
+    "backgroundTaskHost.exe",
+    "msedgewebview2.exe",
+];
+
 /// Windows opens the app by the name of its package, so the folder stands for the program too.
 fn find(system: &dyn System, app: &str) -> Option<Found> {
     let folder = system.package_folder(app)?;
@@ -40,7 +50,7 @@ fn find(system: &dyn System, app: &str) -> Option<Found> {
     })
 }
 
-/// The running programs of these apps that belong to this Windows user.
+/// The running programs of these apps that belong to this Windows user, with their helpers.
 fn programs(system: &dyn System, apps: &[&str]) -> Result<Vec<Program>> {
     let mut programs = system.programs()?;
     programs.retain(|p| p.owner == Owner::User && is_of(system, p, apps));
@@ -53,7 +63,19 @@ fn is_of(system: &dyn System, program: &Program, apps: &[&str]) -> bool {
 }
 
 fn is_open(system: &dyn System, app: &str) -> Result<bool> {
-    Ok(!programs(system, &[app])?.is_empty())
+    let is_helper = |p: &Program| HELPERS.iter().any(|h| h.eq_ignore_ascii_case(&p.name));
+    Ok(!programs(system, &[app])?.iter().all(is_helper))
+}
+
+/// Does `change`, and fails if a program of this app has run before or after it.
+fn while_closed(system: &dyn System, app: &str, change: impl FnOnce() -> Result<()>) -> Result<()> {
+    let is_closed = || match programs(system, &[app])?.is_empty() {
+        true => Ok(()),
+        false => Err(Error::unexpected("the app was started in between")),
+    };
+    is_closed()?;
+    change()?;
+    is_closed()
 }
 
 /// Stops the job if something runs that a switch would harm.
@@ -72,8 +94,8 @@ fn check_programs(system: &dyn System, apps: &[&str], answers: &Answers) -> Resu
     Ok(())
 }
 
-/// Ends the programs of these apps. Their parts can start each other again, so it goes on until all
-/// of them have been gone for 2 seconds.
+/// Ends the programs of these apps and their helpers. They can start each other again, so it goes on
+/// until all of them have been gone for 2 seconds.
 fn close(system: &dyn System, apps: &[&str]) -> Result<()> {
     if programs(system, apps)?.is_empty() {
         return Ok(());
@@ -82,17 +104,18 @@ fn close(system: &dyn System, apps: &[&str]) -> Result<()> {
     let mut gone_since = None;
     loop {
         let now = system.now();
-        if programs(system, apps)?.is_empty() {
+        let left = programs(system, apps)?;
+        if left.is_empty() {
             if now - *gone_since.get_or_insert(now) >= STAYS_FOR {
                 return Ok(());
             }
         } else if now >= end {
-            return Err(Problem::DidNotClose.into());
+            return Err(Problem::did_not_close(left.into_iter().map(|p| p.name)).into());
         } else {
             gone_since = None;
-            match end_programs(system, apps) {
+            match system.end_packages(apps) {
                 // It is tried again until the time is over.
-                Ok(()) | Err(Error::Problem(Problem::DidNotClose)) => {}
+                Ok(()) | Err(Error::Problem(Problem::DidNotClose(_))) => {}
                 Err(error) => return Err(error),
             }
         }
@@ -100,26 +123,7 @@ fn close(system: &dyn System, apps: &[&str]) -> Result<()> {
     }
 }
 
-fn end_programs(system: &dyn System, apps: &[&str]) -> Result<()> {
-    let mut all = system.programs()?;
-    all.retain(|p| p.owner == Owner::User);
-    let (own, others): (Vec<_>, Vec<_>) = all.into_iter().partition(|p| is_of(system, p, apps));
-    // An app can use a program of Windows, such as the one that shows web pages. Other apps use it
-    // too, so it is not closed by its name. It ends together with the program that has started it.
-    let shared: BTreeSet<String> = others.iter().map(|p| p.name.to_lowercase()).collect();
-    let names = own.into_iter().map(|p| p.name);
-    let names: BTreeSet<String> = names
-        .filter(|n| !shared.contains(&n.to_lowercase()))
-        .collect();
-    let folder = apps.iter().find_map(|app| system.package_folder(app));
-    system.close(&Close {
-        names: names.into_iter().collect(),
-        folder: folder.unwrap_or_default(),
-        method: CloseMethod::End,
-    })
-}
-
-/// Opens the app and waits until one of its programs runs.
+/// Opens the app and waits until one of its own programs runs.
 fn open(system: &dyn System, app: &str) -> Result<()> {
     system.open_package(app)?;
     if wait_until(system, APPEARS_WITHIN, || is_open(system, app))? {
@@ -130,16 +134,20 @@ fn open(system: &dyn System, app: &str) -> Result<()> {
 }
 
 /// Notices a sign-in: another account than at the start, or any account after nobody was signed in.
+/// Also shows the user which step comes next.
 struct SignIns {
     first: Option<String>,
     signed_out: bool,
+    shown: Step,
 }
 
 impl SignIns {
-    fn from(first: Option<String>) -> Self {
+    /// `shown` is the step with which `switch.rs` begins to wait.
+    fn from(first: Option<String>, shown: Step) -> Self {
         Self {
             signed_out: first.is_none(),
             first,
+            shown,
         }
     }
 
@@ -147,5 +155,25 @@ impl SignIns {
     fn is_new(&mut self, now: Option<&str>) -> bool {
         self.signed_out |= now.is_none();
         now.is_some() && (self.signed_out || now != self.first.as_deref())
+    }
+
+    /// The same while the job waits for the user.
+    fn look(&mut self, now: Option<&str>, job: &Job<'_>) -> bool {
+        let is_new = self.is_new(now);
+        if !is_new {
+            let step = match now.is_some() {
+                true => Step::WaitingForSignOut,
+                false => Step::WaitingForSignIn,
+            };
+            self.show(step, job);
+        }
+        is_new
+    }
+
+    fn show(&mut self, step: Step, job: &Job<'_>) {
+        if self.shown != step {
+            self.shown = step;
+            job.progress.step(step);
+        }
     }
 }

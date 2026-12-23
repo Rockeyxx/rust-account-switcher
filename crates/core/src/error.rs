@@ -1,5 +1,6 @@
 //! What can go wrong in a job: a problem that the display explains, or an error of the system.
 
+use std::collections::BTreeSet;
 use std::fmt;
 use std::io;
 
@@ -30,7 +31,10 @@ pub enum Problem {
     /// A game runs, and Discord or Spotify is closed with keys that the game could notice.
     GameNoticesKeys,
     XboxGameRuns,
-    DidNotClose,
+    /// These programs of the launcher still run. File names, such as `steam.exe`.
+    DidNotClose(Vec<String>),
+    /// A job for the Microsoft Store closes the Xbox app too, and these programs of it still run.
+    XboxDidNotClose(Vec<String>),
     RunsAsAdministrator,
     /// A Windows service does not stop, or Windows does not let the app change files.
     NeedsAdministrator,
@@ -78,6 +82,12 @@ pub enum Problem {
 }
 
 impl Problem {
+    /// Each name counts once, because an app can have many programs of the same name.
+    pub fn did_not_close(programs: impl IntoIterator<Item = String>) -> Self {
+        let names: BTreeSet<String> = programs.into_iter().collect();
+        Self::DidNotClose(names.into_iter().collect())
+    }
+
     /// The word for the log. It leaves out the name of a program.
     pub fn code(&self) -> &'static str {
         match self {
@@ -86,7 +96,8 @@ impl Problem {
             Self::FullScreen => "FullScreen",
             Self::GameNoticesKeys => "GameNoticesKeys",
             Self::XboxGameRuns => "XboxGameRuns",
-            Self::DidNotClose => "DidNotClose",
+            Self::DidNotClose(_) => "DidNotClose",
+            Self::XboxDidNotClose(_) => "XboxDidNotClose",
             Self::RunsAsAdministrator => "RunsAsAdministrator",
             Self::NeedsAdministrator => "NeedsAdministrator",
             Self::AdministratorRefused => "AdministratorRefused",
@@ -309,8 +320,8 @@ mod tests {
             Error::System { .. }
         ));
         assert!(matches!(
-            Error::from(Problem::DidNotClose).or_needs_administrator(),
-            Error::Problem(Problem::DidNotClose)
+            Error::from(Problem::DidNotStart).or_needs_administrator(),
+            Error::Problem(Problem::DidNotStart)
         ));
     }
 }

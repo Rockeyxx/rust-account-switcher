@@ -293,6 +293,11 @@ pub trait Packages {
     fn package_folder(&self, family: &str) -> Option<PathBuf>;
     /// The family name of the Store package that a running program belongs to.
     fn package_of(&self, program: u32) -> Option<String>;
+    /// Ends every program of these packages and what they have started, for this Windows user only.
+    /// A program of another package stays, also if it has the same name.
+    ///
+    /// Fails with `DidNotClose` or `RunsAsAdministrator`.
+    fn end_packages(&self, families: &[&str]) -> Result<()>;
     /// Opens an app of an installed package.
     fn open_package(&self, family: &str) -> Result<()>;
 }

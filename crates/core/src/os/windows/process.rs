@@ -334,9 +334,10 @@ pub(super) fn ask_to_close(programs: &[u32]) -> bool {
 
 // Closing
 
-/// A launcher's programs and everything that they have started.
+/// Programs, such as those of a launcher, and everything that they have started.
 pub(super) struct Family<'a> {
-    close: &'a Close,
+    /// Whether a program is meant itself, and not only because one of the others has started it.
+    is_own: &'a dyn Fn(&Seen) -> bool,
     session: u32,
     members: Vec<Member>,
 }
@@ -369,9 +370,9 @@ impl Member {
 }
 
 impl<'a> Family<'a> {
-    fn new(close: &'a Close) -> Result<Self> {
+    fn new(is_own: &'a dyn Fn(&Seen) -> bool) -> Result<Self> {
         Ok(Self {
-            close,
+            is_own,
             session: own_session()?,
             members: Vec::new(),
         })
@@ -390,7 +391,7 @@ impl<'a> Family<'a> {
                 seen.session == self.session
                     && !spared.contains(&Some(seen.id))
                     && !self.members.iter().any(|m| m.seen.is(seen))
-                    && (self.is_named(seen) || self.has_started(seen, &all))
+                    && ((self.is_own)(seen) || self.has_started(seen, &all))
             });
             let Some(new) = new else {
                 return Ok(());
@@ -403,16 +404,6 @@ impl<'a> Family<'a> {
                 seen: new.clone(),
             });
         }
-    }
-
-    fn is_named(&self, seen: &Seen) -> bool {
-        let program = seen.describe(self.session);
-        belongs_to(&program, &self.close.names, &self.close.folder, || {
-            // Another program can have the ID by now, so the same handle has to name both.
-            let program = open(seen.id, PROCESS_QUERY_LIMITED_INFORMATION).ok()??;
-            let same = start_time(program.0).ok()? == seen.started;
-            same.then(|| file_of(&program)).flatten()
-        })
     }
 
     /// The ID of the parent can be old: if another program has it now, that one counts, and only if
@@ -429,7 +420,7 @@ impl<'a> Family<'a> {
         let own = self
             .members
             .iter()
-            .filter(|m| m.runs() && self.is_named(&m.seen));
+            .filter(|m| m.runs() && (self.is_own)(&m.seen));
         own.map(|m| m.seen.id).collect()
     }
 
@@ -457,10 +448,10 @@ impl<'a> Family<'a> {
             }
         })?;
         if ended {
-            Ok(())
-        } else {
-            Err(Problem::DidNotClose.into())
+            return Ok(());
         }
+        let left = self.members.iter().filter(|m| m.runs());
+        Err(Problem::did_not_close(left.map(|m| m.seen.name.clone())).into())
     }
 
     fn until_ended(&mut self, at_most: Duration, each_time: impl Fn(&mut Self)) -> Result<bool> {
@@ -477,6 +468,25 @@ impl<'a> Family<'a> {
             std::thread::sleep(PAUSE);
         }
     }
+}
+
+/// Whether the recipe or the app names this program as one of the launcher.
+fn is_named(seen: &Seen, close: &Close) -> bool {
+    let program = seen.describe(seen.session);
+    belongs_to(&program, &close.names, &close.folder, || {
+        file_of(&look_into(seen)?)
+    })
+}
+
+/// Opens a program to read from it. Another one can have the ID by now, and then this is nothing.
+fn look_into(seen: &Seen) -> Option<Handle> {
+    let program = open(seen.id, PROCESS_QUERY_LIMITED_INFORMATION).ok()??;
+    (start_time(program.0).ok()? == seen.started).then_some(program)
+}
+
+/// Ends the programs of this Windows user that `is_own` picks, and what they have started.
+pub(super) fn end(is_own: impl Fn(&Handle) -> bool) -> Result<()> {
+    Family::new(&|seen| look_into(seen).is_some_and(|program| is_own(&program)))?.end()
 }
 
 fn could_be_parent(parent: &Seen, child: &Seen) -> bool {
@@ -500,7 +510,7 @@ fn hold(seen: &Seen) -> Result<Option<Handle>> {
         Err(error) if is_denied(&error) => {
             // Even an administrator may not end the programs that Windows protects.
             let problem = match Windows.is_elevated() {
-                true => Problem::DidNotClose,
+                true => Problem::did_not_close([seen.name.clone()]),
                 false => Problem::RunsAsAdministrator,
             };
             return Err(problem.into());
@@ -511,7 +521,7 @@ fn hold(seen: &Seen) -> Result<Option<Handle>> {
         return Ok(None);
     }
     match is_critical(&handle)? {
-        true => Err(Problem::DidNotClose.into()),
+        true => Err(Problem::did_not_close([seen.name.clone()]).into()),
         false => Ok(Some(handle)),
     }
 }
@@ -540,7 +550,8 @@ impl Programs for Windows {
     }
 
     fn close(&self, close: &Close) -> Result<()> {
-        let mut family = Family::new(close)?;
+        let is_own = |seen: &Seen| is_named(seen, close);
+        let mut family = Family::new(&is_own)?;
         family.update()?;
         if family.running().is_empty() {
             return Ok(());
@@ -571,6 +582,8 @@ fn ask_twice(family: &Family<'_>) -> bool {
 
 #[cfg(test)]
 mod tests {
+    use ::windows::Win32::System::Threading::GetProcessId;
+
     use super::*;
 
     fn seen(id: u32, parent: u32, started: u64) -> Seen {
@@ -585,13 +598,8 @@ mod tests {
 
     /// Whether a child counts, if this launcher ended at the time 200 and `all` still runs.
     fn counts(launcher: &Seen, child: &Seen, all: &[Seen]) -> bool {
-        let close = Close {
-            names: vec![],
-            folder: PathBuf::new(),
-            method: CloseMethod::End,
-        };
         let family = Family {
-            close: &close,
+            is_own: &|_| false,
             session: 1,
             members: vec![Member {
                 seen: launcher.clone(),
@@ -634,6 +642,27 @@ mod tests {
             ..program.clone()
         };
         assert!(hold(&older).unwrap().is_none());
+    }
+
+    #[test]
+    fn a_program_is_ended_by_its_id_and_another_one_of_the_same_name_stays() {
+        use std::process::{Child, Command, Stdio};
+        // It waits until somebody writes to it.
+        let start = || {
+            let mut program = Command::new("cmd.exe");
+            program.args(["/c", "set /p answer="]);
+            let program = program.stdin(Stdio::piped()).stdout(Stdio::null());
+            program.spawn().unwrap()
+        };
+        let runs = |program: &mut Child| program.try_wait().unwrap().is_none();
+        let [mut meant, mut other] = [start(), start()];
+        let id = meant.id();
+        // SAFETY: the handle is open.
+        end(|program| unsafe { GetProcessId(program.0) } == id).unwrap();
+        assert!(!runs(&mut meant));
+        assert!(runs(&mut other));
+        other.kill().unwrap();
+        other.wait().unwrap();
     }
 
     #[test]

@@ -187,6 +187,10 @@ impl Working {
 
     fn reach(&mut self, step: Step, launcher: &Launcher) {
         self.step = Some(step);
+        if step == Step::FinishingSignIn {
+            // The time before was the user's.
+            self.since = Instant::now();
+        }
         if let Some(stage) = Stage::of(launcher, &self.job, step, self.account.as_deref()) {
             self.light(stage);
         }

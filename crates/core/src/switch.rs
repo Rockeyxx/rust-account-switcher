@@ -506,7 +506,7 @@ impl<'a> Run<'a> {
         self.log_error("count", written);
     }
 
-    /// For the Xbox app and the Store. The user signs out there, so nothing is written, and the
+    /// For the Store. The user signs out there, so nothing is written, and the
     /// launcher does not have to close.
     fn sign_in_by_hand(&mut self, kind: Kind, asked_for: Option<Account>) -> Result<Done> {
         self.save_previous()?;
@@ -717,11 +717,15 @@ impl<'a> Run<'a> {
         result
     }
 
-    /// The Xbox app and the Store cannot go back to nobody, so a new sign-in stays there. They are
-    /// also left alone if the previous account is still signed in.
+    /// The Store cannot go back to nobody, so a new sign-in stays there. The Xbox app and the Store
+    /// are also left alone if nothing has changed.
     fn stays_as_it_is(&self) -> bool {
-        let stays = self.previous.is_none() || self.previous_is_signed_in();
-        !self.work.launcher.can_sign_out() && stays
+        let launcher = &self.work.launcher;
+        if self.previous.is_some() {
+            return launcher.stays_if_signed_in() && self.previous_is_signed_in();
+        }
+        let nobody = || matches!(caught(|| launcher.signed_in()), Ok(SignedIn::Nobody));
+        !launcher.can_sign_out() || (launcher.stays_if_signed_in() && nobody())
     }
 
     /// Whether the launcher itself names the previous account. It does that only for a whole login.
@@ -828,9 +832,13 @@ impl<'a> Run<'a> {
     // The log
 
     fn log_failure(&self, error: &Error) {
-        self.work
-            .log
-            .write(self.work.system.now(), "failed", &[("code", error.into())]);
+        let mut details = vec![("code", error.into())];
+        if let Error::Problem(Problem::DidNotClose(names) | Problem::XboxDidNotClose(names)) = error
+        {
+            details.push(("running", Detail::Programs(names)));
+        }
+        let now = self.work.system.now();
+        self.work.log.write(now, "failed", &details);
     }
 
     /// For an error that does not change what the job does.

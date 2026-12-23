@@ -19,9 +19,7 @@ use raswitcher_core::jobs::{Jobs, Request, Task};
 use raswitcher_core::launcher::{Known, Launcher, SignedIn};
 use raswitcher_core::microsoft::{STORE_APP, Store, XBOX_APP, Xbox, gaming_services};
 use raswitcher_core::os::fake::{Call, Changed, Closing, Running};
-use raswitcher_core::os::{
-    Clock, Folder, Folders, Owner, Programs, Registry, Screen, ServiceState, Value,
-};
+use raswitcher_core::os::{Clock, Owner, Programs, Registry, Screen, ServiceState, Value};
 use raswitcher_core::switch::{Again, Done, Stopped};
 
 const XBOX: &str = "Xbox";
@@ -483,6 +481,91 @@ fn the_xbox_app_is_closed_until_all_of_its_parts_are_gone() {
     assert!(app.pc.fake.program_file(others).is_some());
 }
 
+/// Windows runs parts of many apps in programs of its own. Such a program has the package name of the
+/// app, no parent in the package, and a name that other apps use as well.
+fn helper(package: &str) -> Running {
+    Running {
+        package: Some(package.into()),
+        ..Running::new("/windows/System32/RuntimeBroker.exe")
+    }
+}
+
+/// On the owner's PC, one `RuntimeBroker.exe` of the closed Xbox app made every switch fail.
+#[test]
+fn a_helper_of_windows_is_closed_and_the_one_of_another_app_stays() {
+    for (launcher, of) in [
+        (XBOX, XBOX_APP),
+        (MICROSOFT_STORE, XBOX_APP),
+        (MICROSOFT_STORE, STORE_APP),
+    ] {
+        for open in OPEN {
+            let case = format!("{launcher}, helper of {of}, open: {open:?}");
+            let mut app = App::with_open(open);
+            let left = app.pc.fake.run(helper(of));
+            let others = app.pc.fake.run(helper("Example.Other_1234567890abc"));
+            let begin = app.pc.fake.now();
+            let ends = app.run(&switch(launcher, &COYOTE));
+            assert_eq!(ends, "switched to Coyote", "{case}");
+            assert_eq!(app.pc.fake.program_file(left), None, "{case}");
+            assert!(app.pc.fake.program_file(others).is_some(), "{case}");
+            assert!((app.pc.fake.now() - begin).whole_seconds() <= 5, "{case}");
+            the_other_is_untouched(&app, launcher, &case);
+            // A helper alone does not mean that the app was open.
+            let other = app_of(other(launcher));
+            let was_open = open.contains(&other);
+            assert_eq!(app.pc.is_open(other), was_open, "{case}: as before");
+        }
+    }
+}
+
+#[test]
+fn a_helper_of_windows_alone_is_not_an_open_app() {
+    for launcher in [XBOX, MICROSOFT_STORE] {
+        let package = app_of(launcher);
+        // The app does not appear, and only its helper does.
+        let mut app = App::new();
+        app.pc
+            .fake
+            .on(Changed::PackageOpened(package.into()), move |fake| {
+                fake.end(&format!("{}.exe", package.split('_').next().unwrap()));
+                fake.run(helper(package));
+            });
+        let ends = app.run(&switch(launcher, &COYOTE));
+        assert_eq!(ends, "DidNotStart, then Open");
+        let at = usize::from(launcher == MICROSOFT_STORE);
+        assert!(!app.launchers[at].is_open().unwrap());
+        app.pc.fake.run(Running {
+            package: Some(package.into()),
+            ..Running::new("/apps/of_its_own.exe")
+        });
+        assert!(app.launchers[at].is_open().unwrap());
+    }
+}
+
+/// Nobody knows whether such a helper writes the profile, so none may run while the app writes.
+#[test]
+fn a_helper_that_starts_in_between_stops_the_switch() {
+    for (launcher, of) in [
+        (XBOX, XBOX_APP),
+        (MICROSOFT_STORE, XBOX_APP),
+        (MICROSOFT_STORE, STORE_APP),
+    ] {
+        let mut app = App::with_open(&[XBOX_APP]);
+        let mut started = false;
+        app.pc.fake.before(Call::StopService, move |fake| {
+            if !std::mem::replace(&mut started, true) {
+                fake.run(helper(of));
+            }
+            Ok(())
+        });
+        let case = format!("{launcher}, helper of {of}");
+        let ends = app.run(&switch(launcher, &COYOTE));
+        assert_eq!(ends, "SwitchFailed", "{case}");
+        assert_eq!(app.signed_in(launcher), "Grizzly", "{case}");
+        the_other_is_untouched(&app, launcher, &case);
+    }
+}
+
 #[test]
 fn an_app_that_does_not_close_stops_the_switch_before_any_change() {
     for (launcher, stubborn) in [
@@ -500,7 +583,13 @@ fn an_app_that_does_not_close_stops_the_switch_before_any_change() {
             .fake
             .before(Call::SetValue, |_| panic!("nothing may change"));
         let begin = app.pc.fake.now();
-        assert_eq!(app.run(&switch(launcher, &COYOTE)), "DidNotClose");
+        let code = match (launcher, stubborn) {
+            (MICROSOFT_STORE, XBOX_APP) => "XboxDidNotClose",
+            _ => "DidNotClose",
+        };
+        assert_eq!(app.run(&switch(launcher, &COYOTE)), code);
+        let line = format!("failed code={code:?} running=\"stubborn.exe\"");
+        assert!(log(&app).contains(&line));
         let took = (app.pc.fake.now() - begin).whole_seconds();
         assert!((20..=26).contains(&took), "{took}");
         assert_eq!(app.signed_in(launcher), "Grizzly");
@@ -777,13 +866,17 @@ fn a_failure_at_any_change_of_a_switch_leaves_one_of_the_two_accounts() {
 type UserAct = fn(&Pc);
 
 /// What the user does after the app was ended, and before it starts again.
-const IN_BETWEEN: [(&str, UserAct); 5] = [
+const IN_BETWEEN: [(&str, UserAct); 6] = [
     ("nothing", |_| {}),
     ("opens the Xbox app", |pc| pc.open(XBOX_APP)),
     ("opens the Store", |pc| pc.open(STORE_APP)),
     ("opens and closes the Xbox app", |pc| {
         pc.open(XBOX_APP);
         pc.close(XBOX_APP);
+    }),
+    ("leaves a helper of the Xbox app", |pc| {
+        pc.close(XBOX_APP);
+        pc.fake.run(helper(XBOX_APP));
     }),
     ("restarts the PC", |pc| {
         pc.close(XBOX_APP);
@@ -1050,7 +1143,7 @@ fn a_repair_without_the_right_to_stop_the_service_keeps_the_profile() {
     }
 }
 
-/// In the Xbox app the job itself changes nothing but opening it, so a Cancel follows the sign-out.
+/// In the Xbox app a Cancel follows the sign-out.
 fn at_every_change_of_a_sign_in(
     launcher: &'static str,
     how: How,
@@ -1059,7 +1152,6 @@ fn at_every_change_of_a_sign_in(
     let start = || {
         let app = App::with_open(&[XBOX_APP]);
         if launcher == XBOX {
-            app.pc.after(3, |pc| pc.xbox_signs_out());
             app.pc
                 .after(6, |pc| pc.cancel.store(true, Ordering::SeqCst));
         } else {
@@ -1166,10 +1258,108 @@ fn an_app_that_does_not_appear_did_not_start() {
     }
 }
 
-/// The gamertag comes a moment after the ID, and the account is not saved without it.
+/// The display follows what the user does. In the Xbox app, the app signs out itself.
+#[test]
+fn a_sign_in_shows_each_step() {
+    use raswitcher_core::launcher::Step::*;
+    let mut app = App::new();
+    app.pc.after(3, |pc| {
+        assert_eq!(pc.xbox(), "nobody");
+        pc.xbox_signs_in(&JELLYFISH);
+        pc.set(&key(pc::XBOX_LIVE), "Gamertag", Value::Text(String::new()));
+        pc.after(2, |pc| pc.xbox_signs_in(&JELLYFISH));
+    });
+    app.run(&add(XBOX));
+    let expected = [
+        Checking,
+        Closing,
+        Saving,
+        Writing,
+        Starting,
+        WaitingForSignIn,
+        FinishingSignIn,
+    ];
+    assert_eq!(*lock(&app.pc.steps), expected);
+
+    let mut app = App::new();
+    app.pc.after(3, |pc| pc.store_signs_out());
+    app.pc.after(6, |pc| pc.store_signs_in(&JELLYFISH));
+    app.run(&add(MICROSOFT_STORE));
+    let expected = [WaitingForSignOut, WaitingForSignIn, FinishingSignIn];
+    assert_eq!(lock(&app.pc.steps)[3..], expected);
+
+    // Nobody has to sign out first.
+    let mut app = App::new();
+    app.pc.store_signs_out();
+    app.pc.after(3, |pc| pc.store_signs_in(&JELLYFISH));
+    app.run(&add(MICROSOFT_STORE));
+    assert!(lock(&app.pc.steps).contains(&WaitingForSignIn));
+}
+
+/// After the sign-out, `XboxLive` still names the old account. It is not taken for a new sign-in.
+#[test]
+fn the_old_account_is_not_the_new_sign_in() {
+    let mut app = App::with_open(&[XBOX_APP]);
+    app.pc.after(60, |pc| {
+        let live = pc.fake.value(&key(pc::XBOX_LIVE), "Gamertag").unwrap();
+        assert_eq!(live, Some(Value::Text("Grizzly".into())));
+        pc.xbox_signs_in(&GRIZZLY);
+    });
+    assert_eq!(app.run(&add(XBOX)), "signed in Grizzly, was saved");
+    the_other_is_untouched(&app, XBOX, "the same account");
+}
+
+/// The same for a switch: Windows refuses the login while `XboxLive` names the account already.
+#[test]
+fn an_old_name_does_not_confirm_a_switch() {
+    let mut app = App::new();
+    app.pc.by_itself(|| {
+        for name in ["Xuid", "AccountIdV1"] {
+            app.pc.fake.delete_value(&key(GAMING_AUTH), name).unwrap();
+        }
+    });
+    let pc = Arc::downgrade(&app.pc);
+    let refused = AtomicBool::new(false);
+    let opened = Changed::PackageOpened(XBOX_APP.into());
+    app.pc.fake.on(opened, move |_| {
+        if !refused.swap(true, Ordering::SeqCst) {
+            pc.upgrade().unwrap().after(3, |pc| pc.xbox_signs_out());
+        }
+    });
+    app.pc.after(30, |pc| pc.xbox_signs_in(&GRIZZLY));
+    assert_eq!(
+        app.run(&switch(XBOX, &GRIZZLY)),
+        "signed in Grizzly, was saved"
+    );
+}
+
+/// Nobody has used the Xbox app since, so the app brings the profile back without a question.
+#[test]
+fn a_restart_after_the_sign_out_brings_the_profile_back() {
+    let mut app = App::with_open(&[XBOX_APP]);
+    // Close, the service stops, two deletes: then the service has not started yet.
+    for number in [3, 4, 5] {
+        let (_, copy) = plan(&app.pc, number, How::Ends);
+        app.pc
+            .after(9, |pc| pc.cancel.store(true, Ordering::SeqCst));
+        assert_eq!(app.run(&add(XBOX)), "Cancelled");
+        assert_eq!(app.pc.xbox(), "Grizzly");
+        let cut_off = lock(&copy).take().unwrap();
+        let signed_out = ["Grizzly", "half", "nobody"][number as usize - 3];
+        assert_eq!(cut_off.xbox(), signed_out);
+        cut_off.fake.set_service(SERVICE, ServiceState::Running);
+        let mut after = App::start(cut_off);
+        assert_eq!(after.run(&Request::new(Task::PutBack)), "put back Grizzly");
+        assert_eq!(after.pc.xbox_after_opening(), "Grizzly");
+        the_other_is_untouched(&after, XBOX, "restarted");
+        app = App::with_open(&[XBOX_APP]);
+    }
+}
+
+/// The gamertag comes a moment after the ID. The account waits a little for it, and not for long.
 #[test]
 fn a_new_xbox_account_waits_for_its_name() {
-    for (named_after, name) in [(Some(5), "Jellyfish"), (None, "jellyfish@example.com")] {
+    for (named_after, name) in [(Some(3), "Jellyfish"), (Some(9), "jellyfish@example.com")] {
         let mut app = App::with_open(&[XBOX_APP]);
         let live = key(pc::XBOX_LIVE);
         app.pc.after(3, move |pc| {
@@ -1182,7 +1372,16 @@ fn a_new_xbox_account_waits_for_its_name() {
                 });
             }
         });
+        let begin = app.pc.fake.now();
         assert_eq!(app.run(&add(XBOX)), format!("signed in {name}"));
+        assert!((app.pc.fake.now() - begin).whole_seconds() <= 9);
+        // A later look shows the name, and the next switch saves it.
+        app.pc.fake.pass(Duration::from_secs(9));
+        let rows = app.jobs.list(&*app.launchers[0]).unwrap();
+        assert_eq!(rows[0].account.name, "Jellyfish");
+        assert_eq!(app.run(&switch(XBOX, &GRIZZLY)), "switched to Grizzly");
+        let accounts = app.jobs.accounts.read().unwrap();
+        assert_eq!(accounts.find(XBOX, "1003").unwrap().name, "Jellyfish");
     }
 }
 
@@ -1217,6 +1416,10 @@ fn a_removed_account_is_only_taken_off_the_list() {
     }
 }
 
+fn log(app: &App) -> String {
+    std::fs::read_to_string(app.pc.app_folder().join("Logs/raswitcher.log")).unwrap()
+}
+
 #[test]
 fn the_log_names_no_account() {
     let mut app = App::with_open(&[XBOX_APP]);
@@ -1225,8 +1428,7 @@ fn the_log_names_no_account() {
         app.run(&switch(launcher, &COYOTE));
         app.run(&switch(launcher, &COYOTE));
     }
-    let folder = app.pc.fake.folder(Folder::Local).unwrap();
-    let log = std::fs::read_to_string(folder.join("RASwitcher/Logs/raswitcher.log")).unwrap();
+    let log = log(&app);
     assert!(log.contains("SwitchFailed"));
     for user in pc::USERS {
         for private in [user.name, user.puid, &user.xuid.to_string(), "example.com"] {

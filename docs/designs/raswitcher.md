@@ -180,7 +180,7 @@ In a Steam switch, the app leaves the "remember me" mark of the other accounts a
 The user always signs in inside the launcher, so the app never sees a password.
 
 *   **Steam and the 27 launchers.** The app saves the current account and clears the login, so the launcher opens its sign-in page. In Steam it clears only the selected account, and the saved logins stay. The app notices a new Steam account by itself. With the 27 other launchers it cannot tell reliably when a sign-in is complete, so the user presses "I'm signed in". Then the app closes the launcher if its recipe asks for that, saves the login and opens the launcher again.
-*   **Xbox app.** The user signs out and signs in with the other account inside the Xbox app. The app notices the new account IDs in the registry and saves them.
+*   **Xbox app.** RASwitcher signs the Xbox app out, and the user signs in with the other account there. The app notices the new account IDs in the registry and saves them.
 *   **Microsoft Store.** Windows keeps a list of the Microsoft accounts it knows, and the app offers those at once. Any other account is added in the Store itself, the same way as in the Xbox app.
 
 The user can also be asked to sign in to a saved account again. In both cases a sign-in can end like this:
@@ -219,7 +219,7 @@ Everything is in `%LocalAppData%\RASwitcher\`:
 | `accounts.json` | One entry per account: launcher, ID, name, label, picture, order, last use, number of switches and the end date of a Steam login |
 | `Vault\` | Encrypted login copies of the 27 launchers |
 | `Pictures\` | The pictures the user chose, and copies of the ones the launchers use |
-| `Logs\` | Steps, times and error codes. No names, IDs or logins |
+| `Logs\` | Steps, times, error codes, and the file names of programs that did not close. No account names, IDs or logins |
 | `switch.json`, `renew.json`, `pending.json`, `Update\` | Kept only for a while: the note of a running job, the latest notification, a job that waits for administrator rights, a downloaded update |
 
 Logins for Steam, Xbox and the Microsoft Store are not copied, because Steam and Windows keep them. For those accounts the app stores only IDs and names. The name of a Microsoft account can be its mail address.
@@ -329,7 +329,7 @@ The work goes in this order: the code for any system, Steam on Windows, the othe
 *   **Saved logins.** Windows protects the copies for one Windows user on one PC. Another program of the same user can still read them, just as it can read the launchers' own files. The app cannot prevent that, and the README says so.
 *   **Administrator rights.** The app sits in the user's own folder, where another program could replace it. So it never asks for administrator rights by itself, only after a question on the display that says why. When it has these rights, it still starts launchers with the user's normal rights, does nothing but the one job, and never downloads anything.
 *   **Links.** Any website can open a link that begins with `raswitcher:`. Only a link with the one-time code of the latest notification starts a renewal. A link reaches the app as data and can never add a start option.
-*   **Log.** It holds times, steps and error codes, so a user can post it in a bug report.
+*   **Log.** It holds times, steps, error codes and the file names of programs that did not close, so a user can post it in a bug report.
 *   **Updates.** The app installs only a newer version that is signed with the project's own key.
 *   **Windows' warning.** The installer has no certificate from a public authority at first. Windows SmartScreen will warn people who download it, and the README explains the warning.
 *   **Antivirus software.** The app copies login files, and so do programs that steal logins. Antivirus software could block it, even in the middle of a switch. So every launcher is tested with Microsoft Defender on, and each release is [sent to Microsoft](https://learn.microsoft.com/en-us/defender-xdr/submission-guide) for a check. The README says how to get an account back by hand: open the launcher and sign in.
@@ -531,7 +531,9 @@ While a job waits for a sign-in, the second thread calls `new_sign_in()` once a 
 
 For the 27 launchers, nobody is signed in when none of the login files and registry values of the recipe exist, or when a required one is missing. Then nothing is saved, and the way back writes an empty login. If the files are there but the ID cannot be read, the app asks before it closes anything. For the 11 launchers with an ID file of the app's own, a missing ID file means a new account, which is saved like any other. If such a launcher was signed out but has kept its files, this adds an entry that does not work, and the user can remove it. If the account is saved already, and a file that its saved login has is gone, the launcher has signed out. Then nothing is saved either, so the good login stays.
 
-The app cannot sign a user out of the Xbox app or the Store. For a new account it opens the launcher instead and shows the step "Sign out in the Xbox app, then sign in with the other account".
+For a new Xbox account, the app closes the Xbox app, stops `GamingServices`, deletes the two values of the profile and starts both again. The Xbox app then asks for a sign-in, and the display shows "Sign in with the new account in the Xbox app". The note of the job holds both values, so Cancel, a failure or a restart of the PC brings the earlier profile back. After the sign-in follows "The Xbox app is loading the account". This step shows its seconds and lasts at most 5, because the gamertag follows a moment after the ID. If it comes later, the next look at the account shows it. The key `XboxLive` goes on naming the old account after a sign-out, so only the two values decide who is signed in.
+
+The app cannot sign a user out of the Store. For a new account it opens the Store instead, and the display follows what the user does: "Step 1 of 3: Sign out in the Store", "Step 2 of 3: Now sign in to the new account" and "Step 3 of 3: Keeping your Xbox account signed in". The last step is left out if nobody is signed in to the Xbox app. Each step goes into the log.
 
 A job stops when it meets a problem. The display then shows a title, one sentence and at most two buttons. The left button changes nothing. If the user agrees, the window sends the same job again with the answer.
 
@@ -543,6 +545,7 @@ A job stops when it meets a problem. The display then shows a title, one sentenc
 | A game runs, and the launcher is Discord or Spotify | **A game is running.** RASwitcher closes Discord with Alt+F4, and the game could notice that key press. | Cancel, Switch anyway |
 | An Xbox game runs | **An Xbox game is running.** Close it first. The switch restarts a part of Windows that the game needs. | OK |
 | The launcher did not close | **Steam did not close.** Nothing was changed. You are still signed in as Grizzly. | Leave it, Try again |
+| A job for the Store could not close the Xbox app | **The Xbox app did not close.** Nothing was changed. You are still signed in as Grizzly. | Leave it, Try again |
 | It runs as administrator | **Steam runs as administrator.** RASwitcher needs the same rights to close it. Windows will ask you. | Cancel, Restart as administrator |
 | Its Windows service does not stop, or Windows does not let the app change its files | **EA app needs administrator rights.** RASwitcher cannot switch it without them. Windows will ask you. | Cancel, Restart as administrator |
 | The user said no when Windows asked | **Nothing was changed.** RASwitcher did not get administrator rights. | OK |
@@ -672,7 +675,7 @@ Intended differences to Go. First the direct port is compared and must show none
 | `src/paths.rs` | 186 | Fills in placeholders such as `%AppData%` and makes safe file names | Go |
 | `src/registry.rs` | 225 | Turns registry values into text and back, so that they can be saved with a login | Go |
 | `src/lnk.rs` | 236 | Reads Start menu shortcuts to find a launcher | Go |
-| `src/log.rs` | | Writes the log. It accepts only fixed texts, numbers and error codes, so that no name can get in. Of an error from Windows it writes the number and leaves the text out, because the text can contain a folder name | Tests |
+| `src/log.rs` | | Writes the log. It accepts only fixed texts, numbers, error codes and the file names of programs that did not close, so that no account name can get in. A file name with unusual signs becomes "other". Of an error from Windows it writes the number and leaves the text out, because the text can contain a folder name | Tests |
 | `src/dates.rs` | | Days left, "3 weeks ago", and the date format of Steam's log. It counts full days, so a login with 59 days and 23 hours left has 59 | Tests |
 | `src/settings.rs` | | `settings.json`, with the last good copy and the rule for files of a newer version | Tests |
 | `src/accounts.rs` | 54 | `accounts.json`: labels, order, last use, counts and average time. The signed-in account comes first, then the last used ones. It is listed even before its login has been saved for the first time | Go, Tests |
@@ -801,7 +804,7 @@ Meta Horizon Link is the new name of Oculus, and TcNo has a recipe for each. The
 
 | File in `crates/core/src/microsoft/` | What it does | Checked by |
 | --- | --- | --- |
-| `mod.rs` | Closes and opens both apps. It keeps closing the Xbox app until all its programs have been gone for 2 seconds | Tests, Windows |
+| `mod.rs` | Closes and opens both apps. It ends each program that has the package name of the app, by its ID, until all of them have been gone for 2 seconds. Programs of the same name that belong to another app stay. Windows runs parts of an app in helpers such as `RuntimeBroker.exe`, which can outlive it. They are ended too, but one alone does not mean that the app is open | Tests, Windows |
 | `accounts.rs` | The Microsoft accounts that Windows knows, with mail address and ID, from the registry key `IdentityCRL\UserExtendedProperties`. An account with several addresses is one row. It shows the address in `XboxLive\UserName` if that is one of them, otherwise the first | Tests |
 | `gaming_services.rs` | Stops and starts the service `GamingServices`. On the test PC every signed-in user may do that. If Windows refuses it, the app asks for administrator rights. The service is always started again, also after a failure, and at the next start if the app was ended in between | Tests, Windows |
 | `xbox.rs` | The launcher functions for the Xbox app. It writes `Xuid` and `AccountIdV1` to the key `GamingServicesAuth` while the service is stopped, and confirms the account with the key `XboxLive`, where it also finds the gamertag. Version 1 does not read the Xbox picture. It shows the first letter of the name until the user sets a picture | Tests, Windows |

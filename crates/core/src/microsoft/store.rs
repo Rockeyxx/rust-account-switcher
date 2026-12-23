@@ -18,7 +18,9 @@ use crate::accounts::Account;
 use crate::error::{Error, Problem, Result};
 use crate::games;
 use crate::journal::{Before, Journal, Note};
-use crate::launcher::{Confirmation, Forgotten, Found, Job, Known, Launcher, Saving, SignedIn};
+use crate::launcher::{
+    Confirmation, Forgotten, Found, Job, Known, Launcher, Saving, SignedIn, Step,
+};
 use crate::os::{Hive, Key, System, Value};
 
 const KEY: &str = "Microsoft Store";
@@ -46,7 +48,7 @@ impl Store {
         Self {
             system,
             journal: Journal::new(app),
-            sign_ins: SignIns::from(None),
+            sign_ins: SignIns::from(None, Step::WaitingForSignOut),
             reopens_xbox: false,
             used_service: false,
         }
@@ -88,8 +90,17 @@ impl Store {
     }
 
     fn close_with_xbox(&mut self, apps: &[&str]) -> Result<()> {
-        self.reopens_xbox |= super::is_open(&*self.system, XBOX_APP)?;
-        super::close(&*self.system, apps)
+        let system = &*self.system;
+        self.reopens_xbox |= super::is_open(system, XBOX_APP)?;
+        super::close(system, apps).map_err(|error| match error {
+            // The message names the launcher of the job otherwise.
+            Error::Problem(Problem::DidNotClose(names))
+                if super::programs(system, &[STORE_APP]).is_ok_and(|left| left.is_empty()) =>
+            {
+                Problem::XboxDidNotClose(names).into()
+            }
+            error => error,
+        })
     }
 
     /// Does `change` in a way that the Xbox app keeps this profile.
@@ -100,17 +111,11 @@ impl Store {
     ) -> Result<()> {
         self.used_service = true;
         let system = &*self.system;
-        let xbox_is_closed = || {
-            if super::is_open(system, XBOX_APP)? {
-                return Err(Error::unexpected("the Xbox app was started in between"));
-            }
-            Ok(())
-        };
         gaming_services::stopped_during(system, || {
-            xbox_is_closed()?;
-            change(system)?;
-            profile.write(system)?;
-            xbox_is_closed()
+            super::while_closed(system, XBOX_APP, || {
+                change(system)?;
+                profile.write(system)
+            })
         })
     }
 
@@ -191,6 +196,10 @@ impl Launcher for Store {
         false
     }
 
+    fn stays_if_signed_in(&self) -> bool {
+        true
+    }
+
     fn check(&mut self, target: Option<&Account>, job: &Job<'_>) -> Result<()> {
         let system = &*self.system;
         games::refuse_while_xbox_game_runs(system)?;
@@ -211,8 +220,11 @@ impl Launcher for Store {
         }
     }
 
-    fn save_current(&mut self, _into: &Account, saving: Saving, _job: &Job<'_>) -> Result<Known> {
+    fn save_current(&mut self, _into: &Account, saving: Saving, job: &Job<'_>) -> Result<Known> {
         if saving == Saving::AfterSignIn {
+            if self.xbox_profile(self.noted()?)?.is_some() {
+                self.sign_ins.show(Step::FinishingSignIn, job);
+            }
             self.protect_afterwards()?;
         }
         let id = self.current()?;
@@ -228,7 +240,11 @@ impl Launcher for Store {
     fn write(&mut self, target: Option<&Account>, _job: &Job<'_>) -> Result<()> {
         let target = target.ok_or_else(|| Error::unexpected("no account to write"))?;
         let id = Value::Text(target.id.clone());
-        let write = |system: &dyn System| system.set_value(&store_key(), ACCOUNT, &id);
+        let write = |system: &dyn System| {
+            super::while_closed(system, STORE_APP, || {
+                system.set_value(&store_key(), ACCOUNT, &id)
+            })
+        };
         match self.xbox_profile(self.noted()?)? {
             Some(profile) => self.with_profile(&profile, write),
             None => write(&*self.system),
@@ -236,16 +252,16 @@ impl Launcher for Store {
     }
 
     fn start(&mut self, _quietly: bool, _job: &Job<'_>) -> Result<()> {
-        self.sign_ins = SignIns::from(self.current()?);
+        self.sign_ins = SignIns::from(self.current()?, Step::WaitingForSignOut);
         super::open(&*self.system, STORE_APP)?;
         // The Store is what the user has asked for. `finish` tries this once more.
         let _ = self.reopen_xbox();
         Ok(())
     }
 
-    fn new_sign_in(&mut self, _job: &Job<'_>) -> Result<Option<Known>> {
+    fn new_sign_in(&mut self, job: &Job<'_>) -> Result<Option<Known>> {
         let id = self.current()?;
-        if !self.sign_ins.is_new(id.as_deref()) {
+        if !self.sign_ins.look(id.as_deref(), job) {
             return Ok(None);
         }
         id.map(|id| self.known(id)).transpose()

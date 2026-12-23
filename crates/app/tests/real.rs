@@ -341,7 +341,7 @@ fn every_problem_has_its_way_on() {
         ("check", Problem::ProgramOpen("A game".into())),
         ("check", Problem::FullScreen),
         ("check", Problem::GameNoticesKeys),
-        ("close", Problem::DidNotClose),
+        ("close", Problem::DidNotClose(vec![])),
         ("write", Problem::SwitchFailed),
     ] {
         let mut app = App::with_two_accounts(PLAIN);

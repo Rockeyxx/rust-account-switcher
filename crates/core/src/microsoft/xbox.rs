@@ -12,13 +12,21 @@ use crate::accounts::Account;
 use crate::error::{Error, Problem, Result};
 use crate::games;
 use crate::journal::{Before, Note};
-use crate::launcher::{Confirmation, Forgotten, Found, Job, Known, Launcher, Saving, SignedIn};
+use crate::launcher::{
+    Confirmation, Forgotten, Found, Job, Known, Launcher, Saving, SignedIn, Step,
+};
 use crate::os::{Hive, Key, Registry, System, Value};
 
 const KEY: &str = "Xbox";
 const XUID: &str = "Xuid";
 const ACCOUNT: &str = "AccountIdV1";
 const SHOWS_WITHIN: Duration = Duration::from_secs(30);
+/// How long a new account waits for its gamertag, which follows a moment after the ID. The label and
+/// the result on the display then have the right name from the start. The account does not need it: if
+/// it comes later, every look at the signed-in account shows it, and the next switch saves it.
+const NAMED_WITHIN: Duration = Duration::from_secs(5);
+/// On the test PC, the Xbox app needed 3.1 seconds to sign in, or to ask for a sign-in.
+const REFUSES_WITHIN: Duration = Duration::from_secs(5);
 
 fn gaming_services_auth() -> Key {
     Key::new(Hive::CurrentUser, r"Software\Microsoft\GamingServicesAuth")
@@ -79,14 +87,18 @@ pub struct Xbox {
     sign_ins: SignIns,
     /// When a new account was first seen without its name.
     without_name_since: Option<OffsetDateTime>,
+    /// `XboxLive` has named the target before the start. It goes on naming an account after a
+    /// sign-out, so it does not show then that the Xbox app has accepted the login.
+    showed_it_before: bool,
 }
 
 impl Xbox {
     pub fn new(system: Arc<dyn System>) -> Self {
         Self {
             system,
-            sign_ins: SignIns::from(None),
+            sign_ins: SignIns::from(None, Step::WaitingForSignIn),
             without_name_since: None,
+            showed_it_before: false,
         }
     }
 
@@ -143,20 +155,19 @@ impl Launcher for Xbox {
         super::is_open(&*self.system, XBOX_APP)
     }
 
-    fn can_sign_out(&self) -> bool {
-        false
+    fn stays_if_signed_in(&self) -> bool {
+        true
     }
 
     fn check(&mut self, target: Option<&Account>, job: &Job<'_>) -> Result<()> {
         let system = &*self.system;
         games::refuse_while_xbox_game_runs(system)?;
-        let Some(target) = target else {
-            return Ok(());
-        };
-        let known = accounts::known(system)?;
-        let is_known = |profile: &Profile| known.iter().any(|known| known.id == profile.account);
-        if !Profile::of(target).as_ref().is_some_and(is_known) {
-            return Err(Problem::AccountUnknownToWindows.into());
+        if let Some(target) = target {
+            let known = accounts::known(system)?;
+            let is_known = |profile: &Profile| known.iter().any(|k| k.id == profile.account);
+            if !Profile::of(target).as_ref().is_some_and(is_known) {
+                return Err(Problem::AccountUnknownToWindows.into());
+            }
         }
         super::check_programs(system, &[XBOX_APP], job.answers)
     }
@@ -175,35 +186,54 @@ impl Launcher for Xbox {
     }
 
     fn write(&mut self, target: Option<&Account>, _job: &Job<'_>) -> Result<()> {
-        let profile = target.and_then(Profile::of);
-        let profile = profile.ok_or_else(|| Error::unexpected("no account to write"))?;
+        let profile = target
+            .map(|target| {
+                Profile::of(target).ok_or_else(|| Error::unexpected("no profile to write"))
+            })
+            .transpose()?;
         let system = &*self.system;
         gaming_services::stopped_during(system, || {
-            system.delete_value(&gaming_services_auth(), XUID)?;
-            profile.write(system)
+            super::while_closed(system, XBOX_APP, || {
+                system.delete_value(&gaming_services_auth(), XUID)?;
+                match &profile {
+                    Some(profile) => profile.write(system),
+                    // Without both values, the Xbox app asks for a sign-in.
+                    None => system.delete_value(&gaming_services_auth(), ACCOUNT),
+                }
+            })
         })
     }
 
     fn start(&mut self, _quietly: bool, _job: &Job<'_>) -> Result<()> {
-        self.sign_ins = SignIns::from(self.current()?.map(|known| known.id));
+        let id = self.current()?.map(|known| known.id);
+        self.showed_it_before = id.is_some() && self.shown()? == id;
+        self.sign_ins = SignIns::from(id, Step::WaitingForSignIn);
         self.without_name_since = None;
         super::open(&*self.system, XBOX_APP)
     }
 
-    fn new_sign_in(&mut self, _job: &Job<'_>) -> Result<Option<Known>> {
+    fn new_sign_in(&mut self, job: &Job<'_>) -> Result<Option<Known>> {
         let known = self.current()?;
-        if !self.sign_ins.is_new(known.as_ref().map(|known| &*known.id)) {
+        let id = known.as_ref().map(|known| &*known.id);
+        if !self.sign_ins.look(id, job) {
             self.without_name_since = None;
             return Ok(None);
         }
         let now = self.system.now();
         let since = *self.without_name_since.get_or_insert(now);
-        // The gamertag follows a moment after the ID.
-        Ok(known.filter(|known| !known.name.is_empty() || now - since >= SHOWS_WITHIN))
+        let known = known.filter(|known| !known.name.is_empty() || now - since >= NAMED_WITHIN);
+        if known.is_none() {
+            self.sign_ins.show(Step::FinishingSignIn, job);
+        }
+        Ok(known)
     }
 
     fn confirm(&mut self, target: &Account, _job: &Job<'_>) -> Result<Confirmation> {
         let end = self.system.now() + SHOWS_WITHIN;
+        let believed_from = match self.showed_it_before {
+            true => self.system.now() + REFUSES_WITHIN,
+            false => self.system.now(),
+        };
         let mut signed_out_since = None;
         loop {
             let now = self.system.now();
@@ -218,7 +248,8 @@ impl Launcher for Xbox {
                 None => {}
                 Some(id) => {
                     signed_out_since = None;
-                    if *id == target.id && self.shown()?.as_ref() == Some(id) && self.is_open()? {
+                    let shows = *id == target.id && self.shown()?.as_ref() == Some(id);
+                    if shows && now >= believed_from && self.is_open()? {
                         return Ok(Confirmation::Confirmed);
                     }
                 }
@@ -237,8 +268,9 @@ impl Launcher for Xbox {
         let system = &*self.system;
         gaming_services::start_at_the_end(system)?;
         // Half of a profile can be left if nobody was signed in before the job. An open Xbox app
-        // could be writing both values right now.
-        if system.value(&gaming_services_auth(), XUID)?.is_none() && !self.is_open()? {
+        // or one of its helpers could be writing both values right now.
+        let is_closed = super::programs(system, &[XBOX_APP])?.is_empty();
+        if is_closed && system.value(&gaming_services_auth(), XUID)?.is_none() {
             system.delete_value(&gaming_services_auth(), ACCOUNT)?;
         }
         Ok(())
@@ -258,8 +290,9 @@ impl Launcher for Xbox {
             (None, Some(account)) => !known
                 .iter()
                 .any(|p| p.account.eq_ignore_ascii_case(&account)),
-            // The user has signed out, or nobody was signed in before the job either.
-            (None, None) => Profile::noted(&note.before).is_some(),
+            // The job has signed out itself if it has no target. Otherwise the user has, or nobody was
+            // signed in before the job either.
+            (None, None) => note.target.is_some() && Profile::noted(&note.before).is_some(),
         })
     }
 

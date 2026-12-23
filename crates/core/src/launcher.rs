@@ -88,10 +88,16 @@ pub trait Launcher {
     /// Whether one of its programs runs for this Windows user.
     fn is_open(&self) -> Result<bool>;
 
-    /// Whether the app can write an empty login. It cannot for the Xbox app and the Store, so the
-    /// user signs out there by hand.
+    /// Whether the app can write an empty login. It cannot for the Store, so the user signs out there
+    /// by hand.
     fn can_sign_out(&self) -> bool {
         true
+    }
+
+    /// Whether the way back changes nothing if `signed_in` names the previous account. The Xbox app
+    /// and the Store need a Windows service for each change, and a game can need it at that moment.
+    fn stays_if_signed_in(&self) -> bool {
+        false
     }
 
     /// Whether the launcher has to be closed before its new login can be saved after "I'm signed
@@ -149,7 +155,8 @@ pub trait Launcher {
     fn start(&mut self, quietly: bool, job: &Job<'_>) -> Result<()>;
 
     /// The account that has signed in since the job began. The 27 launchers never know. While a job
-    /// waits for a sign-in, it asks once a second.
+    /// waits for a sign-in, it asks once a second. A launcher that sees what the user does shows the
+    /// next step on the display.
     fn new_sign_in(&mut self, job: &Job<'_>) -> Result<Option<Known>>;
 
     /// Step 6. Waits until the launcher shows the account, but no longer than its limit.
@@ -280,6 +287,9 @@ pub enum Step {
     NoLoginYet,
     /// The user has to sign out in the launcher first, because the app cannot do it.
     WaitingForSignOut,
+    /// Xbox and the Store only: the user has done their part. The Xbox app loads the new account, or
+    /// the app protects the Xbox profile after a sign-in to the Store.
+    FinishingSignIn,
     /// The previous account is put back after a failure, a renewal or Cancel.
     GoingBack,
 }
@@ -298,6 +308,7 @@ impl Step {
             Self::WaitingForSignIn => "WaitingForSignIn",
             Self::NoLoginYet => "NoLoginYet",
             Self::WaitingForSignOut => "WaitingForSignOut",
+            Self::FinishingSignIn => "FinishingSignIn",
             Self::GoingBack => "GoingBack",
         }
     }
