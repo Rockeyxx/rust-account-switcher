@@ -50,7 +50,7 @@ jobs:
         run: |
           grep -a -q RASWITCHER_DAYS parts/demo/raswitcher.exe
           grep -a -q -F "$(tail -n 1 crates/app/tests/update/main.pub)" parts/demo/raswitcher.exe
-          installer/check-program.sh parts/normal/raswitcher.exe
+          installer/check-program.sh --release parts/normal/raswitcher.exe
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: raswitcher

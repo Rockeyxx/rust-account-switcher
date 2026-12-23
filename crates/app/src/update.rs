@@ -48,6 +48,14 @@ const INSTALLER_TIME: Duration = Duration::from_secs(10 * 60 - SIGNATURE_TIME.as
 
 const PAUSE: time::Duration = time::Duration::days(1);
 
+/// The project's two keys. An installed version accepts only what one of these has signed, so they
+/// can never be replaced in one step: a new pair needs an update that is signed with an old key.
+#[cfg(any(test, not(feature = "demo")))]
+const KEYS: [&str; 2] = [
+    include_str!("../assets/update.pub"),
+    include_str!("../assets/update-spare.pub"),
+];
+
 /// `/UPDATE=1` belongs to `installer/raswitcher.iss`: the installer opens the app again at the end.
 /// The others are Inno Setup's own: no window, no first question, and no restart of the PC.
 ///
@@ -134,11 +142,10 @@ pub struct Source {
 }
 
 impl Source {
-    /// Where this build gets its updates from. The project has no keys before step 7 of the design,
-    /// so a normal build has no source and never looks for updates.
+    /// Where this build gets its updates from.
     #[cfg(not(feature = "demo"))]
     pub fn of_this_build(_: &dyn System) -> Option<Self> {
-        None
+        Self::new(KEYS).ok()
     }
 
     /// The keys are those of the tests. Nobody has their secret halves any more, so an update needs
@@ -450,6 +457,21 @@ mod tests {
         let sorted = ["0.9.9", "1.2.3", "1.2.10", "1.9.0", "1.10.0", "10.0.0"];
         let sorted = sorted.map(|text| Version::parse(text).unwrap());
         assert!(sorted.is_sorted_by(|a, b| a < b));
+    }
+
+    /// `of_this_build` would silently offer no updates with a key that cannot be read.
+    #[test]
+    fn the_project_has_two_keys_of_its_own() {
+        assert_eq!(Source::new(KEYS).unwrap().keys.len(), 2);
+        let key = |file: &'static str| file.lines().nth(1).unwrap();
+        let [main, spare] = KEYS.map(key);
+        assert_ne!(main, spare);
+        for made_up in [
+            include_str!("../tests/update/main.pub"),
+            include_str!("../tests/update/spare.pub"),
+        ] {
+            assert!(![main, spare].contains(&key(made_up)));
+        }
     }
 
     #[test]
