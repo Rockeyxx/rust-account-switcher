@@ -382,15 +382,23 @@ fn an_app_that_is_ended_never_leaves_half_a_login_with_a_name() {
             pc.run(task);
             change_freely();
             let copies = std::mem::take(&mut *copies.lock().unwrap());
+            let mut repaired = Vec::new();
             for (number, (change, copy)) in copies.into_iter().enumerate() {
                 let case = format!("{}, {change} ({number})", sample.key);
-                is_repaired(ready.started_from(copy), &case);
+                let mut pc = ready.started_from(copy);
+                is_repaired(&mut pc, &case);
+                // The next jobs only read this. They have to work once for each different state.
+                let state = pc.everything();
+                if !repaired.contains(&state) {
+                    can_still_switch(&mut pc, &case);
+                    repaired.push(state);
+                }
             }
         }
     });
 }
 
-fn is_repaired(mut pc: Pc, case: &str) {
+fn is_repaired(pc: &mut Pc, case: &str) {
     pc.close_launcher();
     let state = pc.state();
     let names = pc.signed_in();
@@ -399,7 +407,7 @@ fn is_repaired(mut pc: Pc, case: &str) {
     {
         assert_eq!(known.id, pc.id(&state), "{case}: {state}");
     }
-    if let Some(done) = put_back(&mut pc) {
+    if let Some(done) = put_back(pc) {
         pc.close_launcher();
         assert_eq!(pc.damage("grizzly"), "", "{case}: {done}");
         assert_eq!(pc.unfinished(), [""; 0], "{case}");
@@ -408,6 +416,9 @@ fn is_repaired(mut pc: Pc, case: &str) {
         assert_eq!(pc.run(Task::PutBack), "nothing", "{case}");
         assert!(["grizzly", "coyote"].contains(&&*state), "{case}: {state}");
     }
+}
+
+fn can_still_switch(pc: &mut Pc, case: &str) {
     for user in ["coyote", "grizzly"] {
         assert_eq!(pc.switch_to(user), format!("switched to {user}"), "{case}");
         pc.close_launcher();

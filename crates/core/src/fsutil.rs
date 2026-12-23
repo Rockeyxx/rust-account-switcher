@@ -18,10 +18,14 @@ const WINDOWS: bool = cfg!(windows);
 /// How long another program may have a file open.
 const LOCKED_AT_MOST: Duration = Duration::from_secs(5);
 
+#[cfg(all(feature = "step-in", not(debug_assertions)))]
+compile_error!("`step-in` is only for tests. A released program must always wait for the disk.");
+
 #[cfg(feature = "step-in")]
 mod step_in {
     use super::*;
     use std::cell::RefCell;
+    use std::sync::atomic::{AtomicBool, Ordering};
 
     type Step = Box<dyn FnMut(&Path) -> io::Result<()>>;
 
@@ -33,6 +37,22 @@ mod step_in {
     /// error of it takes the place of the change.
     pub fn before_change(step: Option<Step>) {
         BEFORE_CHANGE.set(step);
+    }
+
+    static WAITS_FOR_DISK: AtomicBool = AtomicBool::new(true);
+
+    /// From now on, a written file can still be on its way to the disk. That matters only if the PC
+    /// loses its power, and no test can try that. The tests of the recipes wait there many thousand
+    /// times otherwise.
+    pub fn do_not_wait_for_disk() {
+        WAITS_FOR_DISK.store(false, Ordering::Relaxed);
+    }
+
+    pub(crate) fn sync(file: &File) -> io::Result<()> {
+        match WAITS_FOR_DISK.load(Ordering::Relaxed) {
+            true => file.sync_all(),
+            false => Ok(()),
+        }
     }
 
     pub(super) fn step(path: &Path) -> io::Result<()> {
@@ -47,13 +67,21 @@ mod step_in {
 }
 
 #[cfg(feature = "step-in")]
-pub use step_in::before_change;
-#[cfg(feature = "step-in")]
 use step_in::step;
+#[cfg(feature = "step-in")]
+pub(crate) use step_in::sync;
+#[cfg(feature = "step-in")]
+pub use step_in::{before_change, do_not_wait_for_disk};
 
 #[cfg(not(feature = "step-in"))]
 fn step(_path: &Path) -> io::Result<()> {
     Ok(())
+}
+
+/// Waits until the file is on the disk.
+#[cfg(not(feature = "step-in"))]
+pub(crate) fn sync(file: &File) -> io::Result<()> {
+    file.sync_all()
 }
 
 /// Does something with a file, and tries again for 5 seconds while another program has it open. A
@@ -122,19 +150,17 @@ fn replace(path: &Path, fill: impl FnOnce(&mut File) -> io::Result<()>) -> io::R
     fs::create_dir_all(folder)?;
     refuse_folder(path)?;
     let (mut file, new) = create_next_to(path)?;
-    let result = fill(&mut file)
-        .and_then(|()| file.sync_all())
-        .and_then(|()| {
-            drop(file);
-            step(path)?;
-            retry(|| fs::rename(&new, path))
-        });
+    let result = fill(&mut file).and_then(|()| sync(&file)).and_then(|()| {
+        drop(file);
+        step(path)?;
+        retry(|| fs::rename(&new, path))
+    });
     if result.is_err() {
         // The first error is the one that counts.
         let _ = fs::remove_file(&new);
     } else if let Ok(folder) = File::open(folder) {
         // Linux writes the new name to the disk with this. Windows cannot open a folder so.
-        let _ = folder.sync_all();
+        let _ = sync(&folder);
     }
     result
 }

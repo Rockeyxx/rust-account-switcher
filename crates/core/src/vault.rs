@@ -64,7 +64,7 @@ impl Vault {
                     .map_err(Error::system(|| "replace the copy of a login"))?;
                 // Linux writes the new name to the disk with this. Windows does it by itself.
                 if let Some(Ok(folder)) = path.parent().map(File::open) {
-                    let _ = folder.sync_all();
+                    let _ = fsutil::sync(&folder);
                 }
                 Ok(())
             } else {
@@ -132,7 +132,7 @@ impl Vault {
             out.write_all(&protected)?;
             let sealer = Sealer::new(out, &secret, &about(launcher, file));
             let (sealer, contents) = archive::pack(from, sealer)?;
-            sealer.finish()?.sync_all()?;
+            fsutil::sync(&sealer.finish()?)?;
             Ok(contents)
         };
         write().map_err(Error::system(|| "save a login"))
