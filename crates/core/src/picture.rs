@@ -1,16 +1,77 @@
-//! Turns a picture into the one that the app keeps: a square PNG with 256 pixels per side.
+//! The pictures of the accounts, and what turns a picture into the one that the app keeps: a square
+//! PNG with 256 pixels per side.
 
 use std::fs::File;
 use std::io::{Cursor, Read};
-use std::path::Path;
+use std::path::{Path, PathBuf};
+use std::sync::mpsc;
+use std::thread;
+use std::time::Duration;
 
 use image::imageops::FilterType;
 use image::{DynamicImage, ImageDecoder, ImageFormat, ImageReader, Limits};
 
 use crate::error::{Error, Problem, Result};
+use crate::fsutil;
+use crate::paths::windows_file_name;
 
 pub const SIDE: u32 = 256;
 pub const MAX_BYTES: u64 = 20 << 20;
+/// A job waits no longer for the picture of its account.
+const MAX_WAIT: Duration = Duration::from_secs(1);
+
+type Convert = fn(&Path) -> Result<Vec<u8>>;
+
+/// The folder with the pictures of all accounts.
+#[derive(Debug, Clone)]
+pub struct Pictures {
+    folder: PathBuf,
+    convert: Convert,
+    max_wait: Duration,
+}
+
+impl Pictures {
+    /// `app` is the folder of the app.
+    pub fn new(app: &Path) -> Self {
+        Self::converted_by(app, from_file)
+    }
+
+    /// With something else in the place of [`from_file`], for the tests.
+    pub fn converted_by(app: &Path, convert: Convert) -> Self {
+        Self {
+            folder: app.join("Pictures"),
+            convert,
+            max_wait: MAX_WAIT,
+        }
+    }
+
+    /// With another limit than [`MAX_WAIT`], for tests on a busy PC.
+    pub fn waiting_at_most(self, max_wait: Duration) -> Self {
+        Self { max_wait, ..self }
+    }
+
+    /// Where the picture of an account is: the user's own, or a copy of the launcher's.
+    pub fn place(&self, launcher: &str, file: &str, own: bool) -> PathBuf {
+        let end = if own { "user.png" } else { "png" };
+        self.folder
+            .join(windows_file_name(launcher, None))
+            .join(format!("{file}.{end}"))
+    }
+
+    /// Keeps a copy of a picture that the launcher has on this PC. It is read on a thread of its
+    /// own, so a crash or a slow drive costs the job at most [`MAX_WAIT`].
+    pub fn copy(&self, launcher: &str, file: &str, from: &Path) -> Result<()> {
+        let (convert, from) = (self.convert, from.to_owned());
+        let (sender, receiver) = mpsc::channel();
+        thread::Builder::new()
+            .spawn(move || sender.send(convert(&from)))
+            .map_err(Error::system(|| "read a picture"))?;
+        let png = receiver
+            .recv_timeout(self.max_wait)
+            .unwrap_or_else(|_| Err(Error::unexpected("the picture was not read")))?;
+        fsutil::write_now(&self.place(launcher, file, false), &png)
+    }
+}
 
 /// Reads a PNG, JPEG, WebP, GIF or BMP file. Fails with `PictureUnusable` if it is damaged, of
 /// another kind or larger than 20 MB.
@@ -57,6 +118,7 @@ fn square(bytes: &[u8]) -> image::ImageResult<Vec<u8>> {
 mod tests {
     use super::*;
     use image::{ImageError, Rgb, RgbImage, RgbaImage};
+    use std::time::Instant;
 
     const RED: Rgb<u8> = Rgb([250, 0, 0]);
     const BLUE: Rgb<u8> = Rgb([0, 0, 250]);
@@ -173,5 +235,45 @@ mod tests {
         // The reason counts. Linux also promises memory that it does not have, and then the picture
         // is only refused because the file ends too early.
         assert!(matches!(square(&bmp), Err(ImageError::Limits(_))));
+    }
+
+    #[test]
+    fn a_copy_is_there_soon_or_not_at_all() {
+        let app = tempfile::tempdir().unwrap();
+        let from = Path::new("picture");
+        let copied = |convert: Convert| {
+            let pictures = Pictures::converted_by(app.path(), convert);
+            let copied = pictures.copy("GOG Galaxy", "1", from).is_ok();
+            let place = pictures.place("GOG Galaxy", "1", false);
+            (copied, std::fs::read(place).unwrap_or_default())
+        };
+        assert_eq!(copied(|_| panic!("a crash")), (false, vec![]));
+        assert_eq!(copied(|_| Ok(vec![1])), (true, vec![1]));
+        // The copy from before stays.
+        assert_eq!(copied(|_| panic!("a crash")), (false, vec![1]));
+        let begin = Instant::now();
+        let slow = copied(|_| {
+            thread::sleep(MAX_WAIT * 5);
+            Ok(vec![2])
+        });
+        assert_eq!(slow, (false, vec![1]));
+        assert!(begin.elapsed() < MAX_WAIT * 4);
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn a_copy_does_not_wait_for_another_program() {
+        use std::os::windows::fs::OpenOptionsExt;
+        let app = tempfile::tempdir().unwrap();
+        let pictures = Pictures::converted_by(app.path(), |_| Ok(vec![1]));
+        let copy = || pictures.copy("GOG Galaxy", "1", Path::new("picture"));
+        copy().unwrap();
+        let place = pictures.place("GOG Galaxy", "1", false);
+        let open = File::options().read(true).share_mode(0).open(place);
+        let begin = Instant::now();
+        assert!(copy().is_err());
+        assert!(begin.elapsed() < MAX_WAIT * 2);
+        drop(open.unwrap());
+        copy().unwrap();
     }
 }

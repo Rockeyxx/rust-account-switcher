@@ -128,6 +128,12 @@ pub fn write(path: &Path, data: &[u8]) -> Result<()> {
         .map_err(Error::system(|| format!("write {}", path.display())))
 }
 
+/// Like [`write()`], but fails at once if another program has the old file open.
+pub fn write_now(path: &Path, data: &[u8]) -> Result<()> {
+    replace_within(Duration::ZERO, path, |file| file.write_all(data))
+        .map_err(Error::system(|| format!("write {}", path.display())))
+}
+
 /// Like [`write()`], and gives the file the time of an earlier change.
 pub fn write_at(path: &Path, data: &[u8], changed: SystemTime) -> Result<()> {
     replace(path, |file| {
@@ -145,6 +151,14 @@ pub fn changed(path: &Path) -> Result<SystemTime> {
 }
 
 fn replace(path: &Path, fill: impl FnOnce(&mut File) -> io::Result<()>) -> io::Result<()> {
+    replace_within(LOCKED_AT_MOST, path, fill)
+}
+
+fn replace_within(
+    at_most: Duration,
+    path: &Path,
+    fill: impl FnOnce(&mut File) -> io::Result<()>,
+) -> io::Result<()> {
     step(path)?;
     let folder = folder_of(path);
     fs::create_dir_all(folder)?;
@@ -153,7 +167,7 @@ fn replace(path: &Path, fill: impl FnOnce(&mut File) -> io::Result<()>) -> io::R
     let result = fill(&mut file).and_then(|()| sync(&file)).and_then(|()| {
         drop(file);
         step(path)?;
-        retry(|| fs::rename(&new, path))
+        retry_for(at_most, is_temporary, || fs::rename(&new, path))
     });
     if result.is_err() {
         // The first error is the one that counts.

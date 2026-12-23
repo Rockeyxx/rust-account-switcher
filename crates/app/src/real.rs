@@ -2,9 +2,10 @@
 //! rules of a switch are all there.
 
 use std::{
-    collections::HashMap,
+    collections::{HashMap, HashSet},
     fs,
     io::Read,
+    panic::{AssertUnwindSafe, catch_unwind},
     path::{Path, PathBuf},
     sync::{
         Arc, Mutex, MutexGuard, PoisonError,
@@ -18,7 +19,7 @@ use raswitcher_core::{
     accounts::{self, Account, Accounts, Row},
     error::{Error, Problem, Result},
     fsutil, jobs,
-    jobs::{Jobs, Request},
+    jobs::{Jobs, Request, web_pictures::Missing},
     launcher::{Confirmation, Known, Launcher, Picture as Stored, SignedIn},
     log::Detail,
     microsoft,
@@ -70,6 +71,8 @@ pub struct Real {
     updates: Option<Source>,
     /// Only one at a time may work in the folder of the update.
     update_folder: Mutex<()>,
+    /// The pictures that could not be loaded since the start.
+    failed: Mutex<HashSet<Missing>>,
 }
 
 /// A picture is read again only if this has changed.
@@ -102,6 +105,7 @@ impl Real {
             list_lost: AtomicBool::default(),
             updates: None,
             update_folder: Mutex::default(),
+            failed: Mutex::default(),
         };
         let lost = real.note_error("look_at_list", lost).unwrap_or_default();
         real.list_lost.store(lost, Ordering::Relaxed);
@@ -342,6 +346,37 @@ impl Real {
             start_with_windows: autostart::starts_with_windows(&*self.system).unwrap_or(false),
             stats: settings.stats,
         }
+    }
+
+    /// Loads a picture and shows it. Says no if there is nothing new to show.
+    fn load_picture(&self, missing: &Missing, is_open: &dyn Fn() -> bool) -> bool {
+        let load = AssertUnwindSafe(|| self.jobs.load_picture(missing, is_open));
+        let loaded = catch_unwind(load).unwrap_or_else(|_| Err(Error::unexpected("a crash")));
+        if let Err(error) = &loaded {
+            lock(&self.failed).insert(missing.clone());
+            // Not the address, because it can contain the ID of the account.
+            let details = [
+                ("launcher", Detail::launcher(&missing.launcher)),
+                ("code", error.into()),
+            ];
+            let now = self.system.now();
+            self.jobs.log.write(now, "picture_not_loaded", &details);
+        }
+        if !loaded.unwrap_or(false) {
+            return false;
+        }
+        // Otherwise a reading that has begun before the picture was there would hide it again.
+        let _reading = lock(&self.reading);
+        let (key, id) = (&*missing.launcher, &*missing.account);
+        let picture = self.picture(&self.jobs.picture(key, &missing.file, false));
+        self.show(|content| {
+            let launcher = content.launchers.iter_mut().find(|l| l.id == key);
+            let account = launcher.and_then(|l| l.accounts.iter_mut().find(|a| a.id == id));
+            if let Some(account) = account {
+                account.picture = picture;
+            }
+        });
+        true
     }
 
     /// Changes only what the window shows, after the same change was saved.
@@ -647,6 +682,26 @@ impl Backend for Real {
         let before = self.content();
         let content = self.read(&before);
         *lock(&self.content) = content;
+    }
+
+    fn load_pictures(&self, is_open: &dyn Fn() -> bool, loaded: &dyn Fn()) {
+        if self.system.is_elevated() {
+            return;
+        }
+        let missing = self.jobs.missing_pictures();
+        for missing in self
+            .note_error("missing_pictures", missing)
+            .unwrap_or_default()
+        {
+            if !is_open() || !self.system.is_online() {
+                return;
+            }
+            let is_shown = self.content().launcher(&missing.launcher).is_some();
+            let has_failed = lock(&self.failed).contains(&missing);
+            if is_shown && !has_failed && self.load_picture(&missing, is_open) {
+                loaded();
+            }
+        }
     }
 
     fn run(&self, job: &Job, talk: &Talk) -> Result<Done, Stopped> {

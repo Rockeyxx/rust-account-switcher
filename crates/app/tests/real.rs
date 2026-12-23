@@ -2,8 +2,11 @@
 //! job at the start, and leaving the app during each step.
 
 mod shared;
+#[path = "shared/web_pictures.rs"]
+mod web_pictures;
 
 use std::{
+    cell::Cell,
     fs,
     sync::{Arc, mpsc},
     time::Duration,
@@ -31,6 +34,7 @@ use shared::{
     },
     real,
 };
+use web_pictures::{png, save_with_picture};
 
 const ACCESS_DENIED: i32 = if cfg!(windows) { 5 } else { 13 };
 
@@ -303,11 +307,7 @@ fn a_label_and_a_picture_stay_also_for_an_account_that_was_never_switched() {
         launcher: KEY.into(),
         account: "coyote".into(),
     };
-    let mut file = std::io::Cursor::new(vec![]);
-    image::RgbaImage::from_pixel(40, 30, image::Rgba([0, 0, 255, 255]))
-        .write_to(&mut file, image::ImageFormat::Png)
-        .unwrap();
-    let picture = Picture::from_file(file.get_ref()).unwrap();
+    let picture = Picture::from_file(&png([0, 0, 255, 255])).unwrap();
     let relabel = |label: Option<&str>, picture| {
         let label = label.map(Into::into);
         app.real.relabel(&address, label, picture).unwrap();
@@ -791,4 +791,81 @@ fn the_log_names_no_account() {
             assert!(!text.contains(private), "{private}");
         }
     }
+}
+
+/// How many pictures were loaded while the window was open.
+fn load_pictures(app: &App) -> usize {
+    let loaded = Cell::new(0);
+    app.real
+        .load_pictures(&|| true, &|| loaded.set(loaded.get() + 1));
+    loaded.get()
+}
+
+fn has_picture(app: &App, user: &str) -> bool {
+    let content = app.real.content();
+    let account = content.launcher(KEY).and_then(|l| l.account(user));
+    account.unwrap().picture.is_some()
+}
+
+#[test]
+fn a_missing_picture_is_loaded_and_stays() {
+    let world = World::new(PLAIN);
+    let url = save_with_picture(&world.scene, KEY, "coyote");
+    // This launcher is not in the window.
+    save_with_picture(&world.scene, "Ubisoft", "grizzly");
+    world.scene.pc.answer(&url, png([255, 0, 0, 255]));
+    let app = App::start(world);
+    assert!(!has_picture(&app, "coyote"));
+    assert_eq!(load_pictures(&app), 1);
+    assert!(has_picture(&app, "coyote"));
+    assert_eq!(load_pictures(&app), 0);
+    assert_eq!(app.scene().pc.asked(), [url]);
+    app.real.read_again();
+    assert!(has_picture(&app, "coyote"));
+    let next = App::start(app.scene().copied());
+    assert!(has_picture(&next, "coyote"));
+}
+
+#[test]
+fn a_picture_that_failed_is_tried_again_after_the_next_start() {
+    let world = World::new(PLAIN);
+    let first = save_with_picture(&world.scene, KEY, "coyote");
+    let second = save_with_picture(&world.scene, KEY, "grizzly");
+    world.scene.pc.answer(&second, png([255, 0, 0, 255]));
+    let app = App::start(world);
+    assert_eq!(load_pictures(&app), 1);
+    assert!(!has_picture(&app, "coyote") && has_picture(&app, "grizzly"));
+    app.scene().pc.answer(&first, png([255, 0, 0, 255]));
+    assert_eq!(load_pictures(&app), 0);
+    assert_eq!(app.scene().pc.asked(), [&*first, &*second]);
+    // The user sees nothing of it, and the log names only the launcher.
+    assert_eq!(app.asked(), "nothing");
+    let log = app.scene().app().join("Logs/raswitcher.log");
+    let log = fs::read_to_string(log).unwrap();
+    assert!(log.contains("picture_not_loaded") && log.contains(KEY));
+    assert!(!log.contains("coyote") && !log.contains("https"));
+
+    let next = App::start(app.scene().copied());
+    next.scene().pc.answer(&first, png([255, 0, 0, 255]));
+    assert_eq!(load_pictures(&next), 1);
+    assert!(has_picture(&next, "coyote"));
+}
+
+#[test]
+fn the_app_does_not_go_online_without_need_or_right() {
+    let world = World::new(PLAIN);
+    let url = save_with_picture(&world.scene, KEY, "coyote");
+    world.scene.pc.answer(&url, png([255, 0, 0, 255]));
+    let app = App::start(world);
+    let pc = &app.scene().pc;
+    pc.set_rights(true, true);
+    assert_eq!(load_pictures(&app), 0);
+    pc.set_rights(false, true);
+    pc.set_online(false);
+    assert_eq!(load_pictures(&app), 0);
+    pc.set_online(true);
+    app.real.load_pictures(&|| false, &|| panic!("loaded"));
+    assert!(pc.asked().is_empty());
+    // None of this counts as a failed try.
+    assert_eq!(load_pictures(&app), 1);
 }

@@ -94,6 +94,7 @@ pub fn launchers(system: &Arc<dyn System>, jobs: &Jobs, settings: &Settings) -> 
                     system,
                     vault,
                     Arc::clone(&search),
+                    jobs.pictures.clone(),
                 )?)
             }
         })

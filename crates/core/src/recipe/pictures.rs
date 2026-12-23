@@ -17,7 +17,7 @@ use crate::{fsutil, paths};
 
 /// The servers that `SECURITY.md` lists. Which one EA uses is not known yet, so EA accounts have no
 /// picture.
-const SERVERS: [&str; 4] = [
+pub const SERVERS: [&str; 4] = [
     "raw.communitydragon.org",
     "avatars.ubisoft.com",
     "cdn.discordapp.com",

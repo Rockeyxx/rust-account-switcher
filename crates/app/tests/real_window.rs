@@ -2,8 +2,11 @@
 //! launcher. The window has an event loop here, so there is only one test: a process has one.
 
 mod shared;
+#[path = "shared/web_pictures.rs"]
+mod web_pictures;
 
 use std::{
+    cell::Cell,
     sync::{Arc, mpsc},
     thread,
     time::{Duration, Instant},
@@ -16,13 +19,14 @@ use raswitcher::{
     views::{OnClose, Settings},
     window::{Opening, Window},
 };
-use raswitcher_core::error::Problem;
+use raswitcher_core::{error::Problem, os::fake::Call};
 use shared::{
     PLAIN,
     made_up::{KEY, Scene, World, stop_with},
     real,
 };
 use slint::{ComponentHandle, Timer, platform::WindowEvent};
+use web_pictures::{png, save_with_picture};
 
 fn platform() {
     let options = TestingBackendOptions {
@@ -101,7 +105,7 @@ impl App {
         let listener = self.window.listener();
         let (done, answer) = mpsc::channel();
         thread::spawn(move || done.send(listener(message)));
-        let heard = std::cell::Cell::new(None);
+        let heard = Cell::new(None);
         self.until(|_| {
             heard.set(answer.try_recv().ok());
             heard.get().is_some()
@@ -117,6 +121,7 @@ fn the_app_lives_with_its_icon() {
     a_second_copy_opens_the_window_of_the_first();
     a_question_waits_until_the_user_opens_the_window();
     leaving_waits_for_the_job();
+    pictures_are_loaded_only_while_the_window_is_open();
 }
 
 fn a_switch_from_the_icon_needs_no_window() {
@@ -196,4 +201,45 @@ fn leaving_waits_for_the_job() {
     go_on.send(()).unwrap();
     app.until(|app| app.window.is_over());
     assert_eq!(app.signed_in(), "coyote");
+}
+
+fn pictures_are_loaded_only_while_the_window_is_open() {
+    let world = World::new(PLAIN);
+    let scene = world.scene.clone();
+    let urls = ["coyote", "grizzly"].map(|user| save_with_picture(&scene, KEY, user));
+    for url in &urls {
+        scene.pc.answer(url, png([255, 0, 0, 255]));
+    }
+    // The first download waits until the test lets it go on.
+    let (begun, begins) = mpsc::channel();
+    let (go_on, wait) = mpsc::channel::<()>();
+    scene.pc.before(Call::Get, move |_| {
+        let _ = begun.send(());
+        let _ = wait.recv();
+        Ok(())
+    });
+    let shown = |app: &App| {
+        let count = Cell::new(0);
+        app.window.changer()(&|desk| {
+            let accounts = &desk.launcher().unwrap().accounts;
+            count.set(accounts.iter().filter(|a| a.picture.is_some()).count());
+        });
+        count.get()
+    };
+    let app = App::start(world, Opening::Icon);
+    assert!(app.hear(Message::Daily));
+    assert!(begins.recv_timeout(Duration::from_millis(200)).is_err());
+
+    assert!(app.hear(Message::Show));
+    begins.recv_timeout(Duration::from_secs(20)).unwrap();
+    app.close();
+    go_on.send(()).unwrap();
+    assert!(begins.recv_timeout(Duration::from_millis(200)).is_err());
+    assert_eq!((shown(&app), scene.pc.asked().len()), (0, 1));
+
+    // From here on no download waits.
+    drop(go_on);
+    assert!(app.hear(Message::Show));
+    app.until(|app| shown(app) == 2);
+    assert_eq!(scene.pc.asked().len(), 3);
 }
