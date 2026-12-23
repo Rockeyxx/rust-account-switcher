@@ -473,6 +473,7 @@ function Get-ShouldSteps {
     ) -Launcher 'Steam' -Jobs @{ 'switch' = 5 }
     New-Step 'steam-wallpaper' 2 'Steam and Discord while Wallpaper Engine runs' 2 1, 3 'launcher:Steam' 'Steam' -Do @(
         'This needs Wallpaper Engine. If you do not have it, skip this step. Close all games.'
+        'Close Wallpaper Engine and start it from the library of Steam. If Windows has started it, it does not end with Steam, and RASwitcher asks nothing.'
         'Switch Discord there and back, if you have it. Then try to switch Steam, and press "Switch anyway".'
     ) -Ask @(
         'Did the switch of Discord ask nothing about a game?'

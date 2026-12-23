@@ -15,7 +15,9 @@ use crate::recipe::catalog::split_args;
 
 /// Steam's Windows service is not among them. It needs administrator rights to stop, and it does
 /// not touch the account list.
-const NAMES: [&str; 3] = ["steam.exe", "steamwebhelper.exe", "GameOverlayUI.exe"];
+const NAMES: [&str; 3] = ["steam.exe", WINDOWS, "GameOverlayUI.exe"];
+/// Draws Steam's windows.
+const WINDOWS: &str = "steamwebhelper.exe";
 
 /// A new Steam that hands over to the earlier one can be gone before anybody sees it.
 const STARTS_AGAIN_AFTER: Duration = Duration::from_secs(5);
@@ -44,6 +46,13 @@ pub fn programs(system: &dyn System, steam: &Found) -> Result<Vec<Program>> {
 
 pub fn is_open(system: &dyn System, steam: &Found) -> Result<bool> {
     let programs = programs(system, steam)?;
+    Ok(programs.iter().any(|program| program.owner == Owner::User))
+}
+
+/// Whether the Steam that was just started stays. One that hands over to an earlier Steam ends before
+/// it draws a window.
+pub fn has_windows(system: &dyn System, steam: &Found) -> Result<bool> {
+    let programs = running(system, &[WINDOWS.into()], &steam.folder)?;
     Ok(programs.iter().any(|program| program.owner == Owner::User))
 }
 

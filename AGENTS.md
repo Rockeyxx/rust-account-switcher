@@ -35,14 +35,14 @@ Parts of steps 2 to 6:
 | Pictures of the accounts | 3 | Done, also the copies of the pictures that GOG Galaxy and Origin keep on the PC. `worker.rs` of the app has the thread that loads them |
 | Release files | 7 | `release.yml` builds a draft release from a version tag, and `installer/sign.sh` signs its installer on the owner's PC. `installer/scripts-test.sh` tests the scripts. No release was made yet, and `release.yml` has not run |
 | The menu of an account | 7 | Done with the stand-in: a right-click offers a switch with a status, in offline mode or with an installed game. See `steam/local_config.rs` and `steam/library.rs` in `core`, `src/menu.rs` and `ui/menu.slint` in the app. What needs the real Steam waits in `docs/testing-on-windows.md` |
-| The script for the final tests | 7 | Done: `installer/test.ps1` with its list `installer/TESTS.md`. `test.ps1 -List` prints the steps for the list. `installer/test.Tests.ps1` does all steps of part 1 on a made-up PC, and GitHub runs it in Windows PowerShell 5.1. The Rust tests write the log samples in `installer/test-logs/`. `programs.yml` builds the download `RASwitcher-test`. The script ran on the Windows PC for the first time on 23 December 2026. No login was lost. `docs/testing-on-windows.md` has the results, and what has to be tried once more with the next download |
+| The script for the final tests | 7 | Done: `installer/test.ps1` with its list `installer/TESTS.md`. `test.ps1 -List` prints the steps for the list. `installer/test.Tests.ps1` does all steps of part 1 on a made-up PC, and GitHub runs it in Windows PowerShell 5.1. The Rust tests write the log samples in `installer/test-logs/`. `programs.yml` builds the download `RASwitcher-test`. On 23 December 2026 the Windows PC was tested twice, and no login was lost. `docs/testing-on-windows.md` has the results and what still waits |
 
 - `docs/designs/raswitcher.md` is the design. Read it before you build anything. `docs/designs/mockup.html` shows the screens, and `docs/feasibility.md` holds the measurements.
 - `port/README.md` tells how to port a function and compare it with TcNo. Read it before you port anything. `port/keep.txt` lists the functions to port, and `port/stubs.txt` the ones that get a stand-in.
 - The work happens on a Linux PC. The Windows PC is only for tests, and it is not always on. Do not wait for it. Write down what has to be tried there and go on with the next part.
 - Code that compiles on any system comes first. Only `crates/core/src/os/windows/` and `crates/app/src/os/` may need Windows.
 - Run TcNo's code and Wine only in `port/sandbox.sh`, which has no home folder and no internet. TcNo deletes and replaces login files, and Wine changes the file types of the desktop.
-- This repository will become public. Keep account names, emails, Steam IDs, tokens and home folder paths out of files, tests, recordings, commit messages and pull requests.
+- This repository is public with its whole history. Keep account names, emails, Steam IDs, tokens and home folder paths out of files, tests, recordings, commit messages and pull requests.
 - The code will come from a GPL-3.0 project, so this project is GPL-3.0 as well. Keep TcNo's copyright notices. Do not reuse its name or logo.
 - `reference/tcno` is an ignored clone of TcNo at tag `v4.0.10`. Clone it if it is missing. Read it, and never edit or commit it.
 - Product and design decisions belong to the owner. Show options and let them choose.
@@ -72,7 +72,7 @@ cargo run --all-features --example picture -- docs/images/settings.png 2 mockup 
 On a Linux PC with Wine, a Windows program may start through Wine by itself. `cargo test` and `cargo run` for the Windows target are safe, because `.cargo/config.toml` sends them through `port/sandbox.sh`. Never start a built `.exe` directly.
 
 - Versions of all libraries stand in the root `Cargo.toml`, and the design lists which ones to use. Add a library together with the first code that needs it, because Cargo warns about unused ones.
-- GitHub gives a private repository a small amount of free machine time per month, and Windows costs the most. So test everything here first, push once per pull request, and start the workflow Programs (`gh workflow run programs.yml`) only at the end of a step or after a change to the release build. Pull requests do not check the release build.
+- Test everything here first, push once per pull request, and start the workflow Programs (`gh workflow run programs.yml`) only at the end of a step or after a change to the release build. Pull requests do not check the release build.
 - `main` is protected on GitHub: changes come in only through pull requests, and only as a squash. The title is a short conventional message, such as `feat(core): read the shortcuts of the start menu`. `CONTRIBUTING.md` has the rules for everybody.
 - A published release can never be changed, because immutable releases are on. `release.yml` makes a draft, and everything has to be in it before the owner publishes it.
 

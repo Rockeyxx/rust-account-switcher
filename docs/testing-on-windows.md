@@ -1,6 +1,6 @@
 # Tests on a Windows PC
 
-GitHub builds and tests every pull request on Windows. The checks here need real launchers and accounts, so somebody runs them by hand on a Windows PC. Nobody has to test after each step, and the work never waits for these tests. `installer/test.ps1` leads through them and writes the results into a file next to the program (step 7 of the design). It ran for the first time on 23 December 2026, with version 0.1.0. The table of the numbered checks has the results. What was corrected after that has to be tried once more, and stands at the end of the first table.
+GitHub builds and tests every pull request on Windows. The checks here need real launchers and accounts, so somebody runs them by hand on a Windows PC. Nobody has to test after each step, and the work never waits for these tests. `installer/test.ps1` leads through them and writes the results into a file next to the program (step 7 of the design). It ran for the first time on 23 December 2026, with version 0.1.0. What was corrected after that was tried on the same day with a newer build. The table of the numbered checks has the results of both.
 
 The full text of the numbered checks is in the Verification Plan of [the design](designs/raswitcher.md).
 
@@ -102,22 +102,20 @@ The full text of the numbered checks is in the Verification Plan of [the design]
 | Ending RASwitcher in Task Manager while the installer waits: the installer goes on | 2026-12-23 | the same |
 | The Update button appears when the window opens, without a click, and again a day later when the user comes back to a window that stayed open | 2026-12-23 | the same |
 | Looking for a version and downloading from the real GitHub, with its redirect to `githubusercontent.com` | 2026-12-23 | The first public release |
-| A Store switch with the Xbox app open, three times in a row. Each one ends well, and the Xbox app opens again with its profile | 2026-12-23 | two Microsoft accounts |
-| A Store switch and an Xbox switch right after the Xbox app was closed by hand, while its `RuntimeBroker.exe` still runs. The Xbox app stays closed, and the `RuntimeBroker.exe` of another app keeps its ID | 2026-12-23 | the same |
 | Steam was started from the library of the Xbox app: an Xbox switch leaves it open | 2026-12-23 | the same, and Steam |
 | Add an Xbox account: RASwitcher closes the Xbox app and signs it out, and the Xbox app asks for a sign-in. After it, the display says that the Xbox app is loading the account, for at most about 5 seconds. If the row shows a mail address and no gamertag, it changes when the window gets the focus again | 2026-12-23 | the same |
-| The same with Cancel instead of the sign-in, and once with a restart of the PC while the Xbox app asks for it. The earlier account comes back without a password, after the restart when RASwitcher starts. The account of the Store stays the same | 2026-12-23 | the same |
+| The same with a restart of the PC while the Xbox app asks for the sign-in. The earlier account comes back without a password when RASwitcher starts. The account of the Store stays the same | 2026-12-23 | the same |
 | Add a Store account while somebody is signed in to the Xbox app: step 3 says that RASwitcher keeps the Xbox account signed in, and that is true | 2026-12-23 | the same |
-| OBS Studio: two switches. It closes in about 1 second and does not say "Crash Detected" at its next start. The same with its update window open | 2026-12-23 | OBS Studio |
+| OBS Studio: a switch while its update window is open. It does not say "Crash Detected" at its next start | 2026-12-23 | OBS Studio |
 | GOG Galaxy, EA app, Ubisoft Connect or Rockstar, which only hide their window at the X: they still close, at most 2 seconds later than before | 2026-12-23 | one of them |
-| Wallpaper Engine runs and no game does: `reg query HKCU\Software\Valve\Steam /v RunningAppID` shows 0x696f0. A switch of Discord asks nothing, and a switch of Steam names Wallpaper Engine | 2026-12-23 | Wallpaper Engine |
+| Wallpaper Engine was started from Steam's library, and no game runs: `reg query HKCU\Software\Valve\Steam /v RunningAppID` shows 0x696f0. A switch of Discord asks nothing, and a switch of Steam names Wallpaper Engine. If Windows started it, the value is 0, it goes on running through a switch of Steam, and no question comes | 2026-12-23 | Wallpaper Engine, and two Discord accounts |
 | Renew a login that has more than 60 days: the display says that it did not need a renewal, and until when it lasts | 2026-12-23 | Steam |
 | Narrator can press the buttons on the left, and says "Open" at the current page | 2026-12-23 | `raswitcher.exe --demo` |
-| Menu: switch as Invisible, Away and Online. Do friends see exactly this, and never Online for a moment? Does `localconfig.vdf` keep the value after Steam has started, and which entry counts if there are several? | 2026-12-23 | two Steam accounts, one is a friend of the other |
+| Menu: switch as Away and Online, and as Invisible. Do friends see exactly this, and never Online for a moment? | 2026-12-23 | two Steam accounts, one is a friend of the other |
 | Menu: the same with an account that has no `localconfig.vdf` or no entry for the status yet, and with one that has "Sign in to friends when Steam starts" turned off | 2026-12-23 | the same |
-| Menu: switch in offline mode. Does Steam start offline without a question? Is it online again after the next normal switch? What do `ActiveUser` in the registry and `connection_log.txt` show meanwhile? | 2026-12-23 | two accounts |
+| Menu: a switch in offline mode ends when Steam shows its window, which takes a few seconds and not 17 | 2026-12-23 | two accounts |
 | Menu: switch in offline mode to an account without "Remember me" | 2026-12-23 | the same |
-| Menu: switch and start a game. Does the game start with the new account right after the logon, or does Steam drop the command? Are all installed games in the list, also from a second drive? | 2026-12-23 | an installed game |
+| Menu: the list of games has the ones from a second drive too | 2026-12-23 | a second drive with a Steam game |
 | Menu: right-click, the Menu key and Shift+F10, letters in the list of games, the copied link and Steam ID, and what a screen reader says | 2026-12-23 | `raswitcher.exe --demo` |
 
 What to look at in each launcher, besides check 3:
@@ -152,16 +150,16 @@ What to look at in each launcher, besides check 3:
 
 | Check | Built in step | Date | Windows | Result |
 | --- | --- | --- | --- | --- |
-| 1. Steam | 2 | 2026-12-23 | 11 | Not complete. Two switches took 3.3 and 3.6 seconds, and a cancelled new account put the earlier one back. No login with fewer than 60 days was there for a renewal |
+| 1. Steam | 2 | 2026-12-23 | 11 | Not complete. Switches took 3.3 to 4.4 seconds, and a cancelled new account put the earlier one back. From the menu, Invisible, offline mode and the start of a game worked, and in `localconfig.vdf` only the status had changed. The switch in offline mode took 17 seconds, 15 of them after Steam was ready, which is corrected. No login with fewer than 60 days was there for a renewal |
 | 2. Crash | 2, again in 3 and 5 | 2026-12-23 | 11 | Not complete. RASwitcher was ended in the middle of a Steam switch, and its next start put the earlier account back |
-| 3. Each launcher | 3 | 2026-12-23 | 11 | Not complete. OBS Studio was switched three times with all scenes and profiles. RASwitcher ended it by force each time, which is corrected |
+| 3. Each launcher | 3 | 2026-12-23 | 11 | Not complete. OBS Studio was switched with all scenes and profiles. In the first test RASwitcher ended it by force. In the second one it closed by itself in 0.5 seconds and did not speak of a crash |
 | 4. Login warning | 4 | 2026-12-23 | 11 | Not complete. The daily task and the notification appeared, and the link of its button opened Steam and went back. Nobody pressed the button itself |
-| 5. Xbox app and Store | 5 | 2026-12-23 | 11 | Not passed. Adding an Xbox account worked, and so did the second try of an Xbox switch. Its first try and three switches of the Store stopped with "did not close", which is corrected. Signing the Xbox app out through the registry, and back in without a password, worked twice out of twice |
+| 5. Xbox app and Store | 5 | 2026-12-23 | 11 | Not complete. In the first test, switches stopped with "did not close". In the second one, all eight switches of the Store took about 7 seconds and both of the Xbox app 6 to 7, and the other account never changed. Adding an account showed the sign-in page after 7.4 seconds, and after Cancel the earlier profile was back in 5 seconds without a password. After a switch of the Store, the Xbox app opened although it had been closed, probably because Windows had started a part of it again. Windows 10 waits |
 | 6. Import | 6 | 2026-12-23 | 11 | Not tested, because TcNo had no saved accounts on that PC. Its files were unchanged |
 | 7. Update | 7 | 2026-12-23 | 11 | Not complete. A damaged installer was refused, and a good one installed itself in 3.6 seconds with all accounts kept |
-| 8. Install and uninstall | 4 | 2026-12-23 | 11 | Not complete. Installing, uninstalling and installing again worked, and the accounts stayed. A Windows account without administrator rights waits |
+| 8. Install and uninstall | 4 | 2026-12-23 | 11 | Not complete. Installing, installing a newer build over it, uninstalling and installing again worked, and the accounts stayed. A Windows account without administrator rights waits |
 | 9. Window | 2, again in every step that adds a page | 2026-12-22 | 11 | Not complete. With the demo, moving, resizing, snapping and maximizing work. The rest of the check waits in the table above |
-| 10. Speed and RAM | 2 | 2026-12-23 | 11 | Not passed. The app's own part of a Steam switch was 0.1 seconds, and the RAM was below the limit. The CPU time was 3.8 seconds in 5 minutes, perhaps because somebody used the PC. The script now counts only minutes without input |
+| 10. Speed and RAM | 2 | 2026-12-23 | 11 | Not complete. The app's own part of a Steam switch was 0.1 seconds, and the open window used 7.8 MB of RAM. In four minutes without input it used no CPU time. The fifth minute is missing, because somebody used the PC |
 
 ## What the PC needs
 
@@ -182,3 +180,5 @@ What to look at in each launcher, besides check 3:
 | --- | --- | --- | --- |
 | Steam | the owner's PC | 2026-12-23 | 0.1.0 |
 | OBS Studio | the owner's PC | 2026-12-23 | 0.1.0 |
+| Xbox app | the owner's PC | 2026-12-23 | 0.1.0 |
+| Microsoft Store | the owner's PC | 2026-12-23 | 0.1.0 |

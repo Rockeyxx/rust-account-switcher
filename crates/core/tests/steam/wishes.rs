@@ -8,11 +8,11 @@ use raswitcher_core::error::Problem;
 use raswitcher_core::jobs::{Request, Task};
 use raswitcher_core::launcher::{Status, Wish};
 use raswitcher_core::os::Clock;
-use raswitcher_core::os::fake::Call;
+use raswitcher_core::os::fake::{Call, Running};
 
 use crate::pc::{
     COYOTE, GRIZZLY, JELLYFISH, Pc, app_folder, goes_offline, local_config, lock, offline, renewal,
-    sign_in, write,
+    sign_in, steam_folder, write,
 };
 use crate::{LOCKED, cut_off};
 
@@ -208,6 +208,24 @@ fn a_switch_in_offline_mode_does_not_wait_for_a_logon() {
     let mut pc = with_settings();
     lock(&pc.plan).vanishes = 1;
     assert_eq!(pc.request(&request), "switched to coyote, not confirmed");
+    assert!(pc.is_open());
+}
+
+/// On 2026-12-23 this took 17 seconds on the owner's PC, and 15 of them came after Steam was ready.
+#[test]
+fn a_switch_in_offline_mode_ends_when_steam_has_its_window() {
+    let mut pc = with_settings();
+    pc.fake.on_start("steam.exe", |fake| {
+        let helper = steam_folder(fake).join("bin/cef/cef.win64/steamwebhelper.exe");
+        fake.after(Duration::from_secs(2), |fake| {
+            fake.run(Running::new(helper));
+        });
+        Ok(())
+    });
+    let begin = pc.fake.now();
+    let request = wish(Wish::OfflineMode);
+    assert_eq!(pc.request(&request), "switched to coyote, not confirmed");
+    assert!(pc.fake.now() - begin < Duration::from_secs(4));
     assert!(pc.is_open());
 }
 

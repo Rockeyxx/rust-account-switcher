@@ -185,12 +185,15 @@ impl Steam {
 
     /// Nobody waits for the account on the way back, so the rest of the watch happens here.
     fn watch_to_the_end(&mut self) -> Result<()> {
-        while self.opened.as_ref().is_some_and(|o| o.watch.is_some()) && self.answers()?.is_empty()
-        {
+        while self.is_watched() && self.answers()?.is_empty() {
             self.system.sleep(PAUSE);
             self.look_after()?;
         }
         Ok(())
+    }
+
+    fn is_watched(&self) -> bool {
+        self.opened.as_ref().is_some_and(|o| o.watch.is_some())
     }
 
     /// The watch must not start Steam again after the user has closed it.
@@ -489,7 +492,12 @@ impl Launcher for Steam {
 
     fn confirm(&mut self, target: &Account, job: &Job<'_>) -> Result<Confirmation> {
         if job.how == How::Wish(Wish::OfflineMode) {
-            // Nothing in Steam's logs says that it runs in offline mode.
+            // No logon ends the watch here.
+            while self.is_watched() && !process::has_windows(&*self.system, &self.steam()?)? {
+                self.system.sleep(PAUSE);
+                self.look_after()?;
+            }
+            self.stop_watch();
             return Ok(Confirmation::NotConfirmed);
         }
         let mut end = self.system.now() + LOGS_ON_WITHIN;
