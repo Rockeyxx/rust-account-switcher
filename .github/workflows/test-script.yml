@@ -1,0 +1,29 @@
+name: Test script
+
+# Tests the script for the final tests in Windows PowerShell 5.1, the one that every Windows PC has.
+on:
+  pull_request:
+    paths:
+      - "installer/test.*"
+      - "installer/test-logs/**"
+      - "installer/TESTS.md"
+      - ".github/workflows/test-script.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-script-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows-powershell:
+    runs-on: windows-2025
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Reads the script first and stops at a mistake in its syntax.
+      - shell: cmd
+        run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File installer\test.Tests.ps1

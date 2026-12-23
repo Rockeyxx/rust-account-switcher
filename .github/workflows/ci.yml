@@ -2,7 +2,12 @@ name: CI
 
 on:
   pull_request:
-    paths-ignore: ["**.md", "docs/**"]
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+      # The workflow Test script checks these.
+      - "installer/test.*"
+      - ".github/workflows/test-script.yml"
   # Fills the cache that all pull requests read. A change of the code alone does not need that.
   push:
     branches: [main]

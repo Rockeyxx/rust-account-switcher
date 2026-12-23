@@ -4,6 +4,8 @@
 //! Every call that changes something on the PC fails once, crashes once, and is the last one before
 //! the app is ended once.
 
+#[path = "shared/log_sample.rs"]
+mod log_sample;
 #[path = "microsoft/pc.rs"]
 mod pc;
 
@@ -1231,4 +1233,24 @@ fn the_log_names_no_account() {
             assert!(!log.contains(private), "{private}");
         }
     }
+}
+
+/// `installer/test.Tests.ps1` reads the same file, so the script of the final tests cannot expect
+/// other lines than the app writes.
+#[test]
+fn the_script_of_the_final_tests_reads_these_lines() {
+    let mut app = App::with_open(&[XBOX_APP]);
+    for launcher in [XBOX, MICROSOFT_STORE] {
+        app.pc
+            .after(3, move |pc| user_signs_in(pc, launcher, &JELLYFISH));
+        app.run(&add(launcher));
+        for user in [&COYOTE, &GRIZZLY] {
+            let done = format!("switched to {}", user.name);
+            assert_eq!(app.run(&switch(launcher, user)), done);
+        }
+    }
+    app.pc.fake.fail(Call::StartService, 1, ODD);
+    assert_eq!(app.run(&switch(XBOX, &COYOTE)), "SwitchFailed");
+    let sample = include_str!("../../../installer/test-logs/microsoft.log");
+    log_sample::compare(&app.pc.app_folder(), "microsoft.log", sample);
 }

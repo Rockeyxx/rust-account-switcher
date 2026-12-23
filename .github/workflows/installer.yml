@@ -17,6 +17,10 @@ on:
   pull_request:
     paths:
       - "installer/**"
+      # The script for the final tests has its own workflow, Test script.
+      - "!installer/test*"
+      - "!installer/test-logs/**"
+      - "!installer/TESTS.md"
       - "about.*"
       - ".github/workflows/installer.yml"
 
@@ -33,8 +37,6 @@ env:
   # Not RUSTFLAGS: that variable would replace the flags in .cargo/config.toml, and raswitcher.exe
   # would need a Visual C++ package.
   CARGO_BUILD_WARNINGS: deny
-  INNO_SETUP_VERSION: 7.1.1
-  INNO_SETUP_SHA256: 8a5a6711c3766a6e5fb74f280ba0e3551e719ce94538d901fdbd1f8f9920b3f0
 
 jobs:
   installer:
@@ -83,18 +85,7 @@ jobs:
 
       - name: Download and verify Inno Setup
         shell: pwsh
-        run: |
-          $url = "https://github.com/jrsoftware/issrc/releases/download/is-$($env:INNO_SETUP_VERSION -replace '\.', '_')/innosetup-$($env:INNO_SETUP_VERSION)-x64.exe"
-          $out = Join-Path $env:RUNNER_TEMP "innosetup-$($env:INNO_SETUP_VERSION)-x64.exe"
-          Invoke-WebRequest -Uri $url -OutFile $out
-          $actual = (Get-FileHash -Algorithm SHA256 -LiteralPath $out).Hash.ToLowerInvariant()
-          if ($actual -ne $env:INNO_SETUP_SHA256) {
-            throw "Inno Setup SHA-256 mismatch: expected $($env:INNO_SETUP_SHA256), got $actual"
-          }
-          $innoDir = Join-Path $env:RUNNER_TEMP 'inno-setup'
-          $proc = Start-Process -FilePath $out -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/SP-', '/NORESTART', '/CURRENTUSER', "/DIR=`"$innoDir`"" -Wait -PassThru
-          if ($proc.ExitCode -ne 0) { throw "Inno Setup installer exited with code $($proc.ExitCode)" }
-          "INNO_ISCC=$(Join-Path $innoDir 'ISCC.exe')" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+        run: ./installer/inno-setup.ps1
 
       # installer/sign.sh looks for the last line of this step in the log.
       - name: Build installer

@@ -1,23 +1,26 @@
 //! Steam as a launcher, on a made-up PC: the list, switching, adding and removing accounts, the end
 //! of their logins, and what can go wrong with a real Steam.
 
+#[path = "shared/log_sample.rs"]
+mod log_sample;
 #[path = "steam/pc.rs"]
 mod pc;
 #[path = "steam/renew.rs"]
 mod renew;
 
 use std::fs;
+use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use pc::{
-    COYOTE, GRIZZLY, JELLYFISH, Pc, STEAM, app_folder, auto_login, local_vdf, lock, log, row,
+    COYOTE, GRIZZLY, JELLYFISH, Pc, STEAM, app_folder, auto_login, copy, local_vdf, lock, log, row,
     save_login, sign_in, steam_folder, users, write,
 };
 use raswitcher_core::accounts::EndsFrom;
 use raswitcher_core::dates::days_left;
 use raswitcher_core::error::Problem;
 use raswitcher_core::jobs::{Request, Task};
-use raswitcher_core::launcher::{Picture, SignedIn, Step};
+use raswitcher_core::launcher::{Picture, Progress, SignedIn, Step};
 use raswitcher_core::os::fake::{Call, Closing, Fake, Running};
 use raswitcher_core::os::{Clock, Owner, Registry, Screen, Value};
 use raswitcher_core::steam::root;
@@ -1033,4 +1036,65 @@ fn half_a_login_is_never_taken_for_the_earlier_account() {
     request.answers.agree(Problem::Interrupted);
     assert_eq!(pc.request(&request), "put back grizzly");
     assert_eq!(pc.selected(), "grizzly");
+}
+
+// The log, for the script of the final tests
+
+/// Keeps the PC as it is when Steam should start.
+struct EndsAtStart(Arc<Fake>, Mutex<Option<(tempfile::TempDir, Fake)>>);
+
+impl Progress for EndsAtStart {
+    fn step(&self, step: Step) {
+        if step == Step::Starting {
+            *lock(&self.1) = Some(copy(&self.0));
+        }
+    }
+
+    fn cancelled(&self) -> bool {
+        false
+    }
+
+    fn says_signed_in(&self) -> bool {
+        false
+    }
+}
+
+/// A day with Steam. `installer/test.Tests.ps1` reads the same file, so the script cannot expect
+/// other lines than the app writes.
+#[test]
+fn the_script_of_the_final_tests_reads_these_lines() {
+    let mut pc = Pc::new();
+    assert_eq!(pc.switch_to(COYOTE), "switched to coyote");
+    assert_eq!(pc.switch_to(GRIZZLY), "switched to grizzly");
+
+    pc.cancel_after(20);
+    assert_eq!(pc.add(), "Cancelled");
+    pc.after(20, |fake| sign_in(fake, JELLYFISH, true));
+    assert_eq!(pc.add(), "signed in jellyfish");
+    assert_eq!(pc.switch_to(GRIZZLY), "switched to grizzly");
+    assert_eq!(pc.remove(JELLYFISH), "nothing");
+
+    let mut plan = lock(&pc.plan);
+    plan.ends.insert("coyote", "Sun Jan 31 18:00:03 2027");
+    plan.saves.insert("coyote", (4, "Tue Jul 20 18:00:03 2027"));
+    drop(plan);
+    assert_eq!(pc.renew(&[COYOTE]), "coyote Renewed, done");
+
+    lock(&pc.plan).offline = true;
+    assert_eq!(pc.switch_to(COYOTE), "switched to coyote, not confirmed");
+    lock(&pc.plan).offline = false;
+    assert_eq!(pc.switch_to(GRIZZLY), "switched to grizzly");
+    pc.fake.set_screen(Screen::Full, Duration::ZERO);
+    assert_eq!(pc.switch_to(COYOTE), "FullScreen");
+    pc.fake.set_screen(Screen::Normal, Duration::ZERO);
+
+    // `RASWITCHER_PAUSE` holds the app at this step, and the script ends it there.
+    let ended = EndsAtStart(pc.fake.clone(), Mutex::default());
+    let _ = pc
+        .jobs
+        .run(&mut pc.launchers, &switch_with(COYOTE, &[]), &ended);
+    let mut pc = Pc::from_copy(lock(&ended.1).take().unwrap());
+    assert_eq!(pc.run(Task::PutBack), "put back grizzly");
+    let sample = include_str!("../../../installer/test-logs/steam.log");
+    log_sample::compare(&app_folder(&pc.fake), "steam.log", sample);
 }
