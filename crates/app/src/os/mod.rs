@@ -4,11 +4,21 @@
 //! Slint does the rest: it moves and resizes the window, and it leaves out all animations if they
 //! are turned off in Windows.
 
-use std::{borrow::Cow, sync::Arc};
+use std::{borrow::Cow, collections::BTreeMap, sync::Arc};
 
-use raswitcher_core::{jobs::Jobs, os::System, settings::Settings};
+use raswitcher_core::{
+    error::Result,
+    jobs::Jobs,
+    launcher::{KEYS, Launcher},
+    log::Detail,
+    microsoft::{Store, Xbox},
+    os::System,
+    recipe::{RecipeLauncher, install::Search},
+    settings::Settings,
+    steam::Steam,
+};
 
-use crate::real::Launchers;
+use crate::real::{Launchers, STEAM};
 
 pub mod autostart;
 #[cfg(windows)]
@@ -52,12 +62,48 @@ pub(super) fn strip_verbatim_prefix(path: &str) -> Cow<'_, str> {
 
 /// The system layer of `core`, or nothing if this system has none yet.
 pub fn system() -> Option<Arc<dyn System>> {
+    #[cfg(windows)]
+    return Some(Arc::new(raswitcher_core::os::windows::Windows));
+    #[cfg(not(windows))]
     None
 }
 
-/// All launchers that `core` can switch on this system, in the order of the window.
-pub fn launchers(_: &Arc<dyn System>, _: &Jobs, _: &Settings) -> Launchers {
-    vec![]
+/// All launchers that `core` can switch, in the order of the window: Steam and then the others by
+/// their names, with the two of Microsoft at the end. One that cannot be made is left out.
+pub fn launchers(system: &Arc<dyn System>, jobs: &Jobs, settings: &Settings) -> Launchers {
+    let chosen = settings.launchers.iter();
+    let chosen: BTreeMap<_, _> = chosen
+        .filter_map(|(key, launcher)| Some((key.clone(), launcher.program.clone()?)))
+        .collect();
+    let of_steam = chosen.get(STEAM).cloned();
+    let search = Arc::new(Search::new(chosen));
+    let make = |key: &'static str| -> Result<Box<dyn Launcher>> {
+        let system = Arc::clone(system);
+        Ok(match key {
+            STEAM => Box::new(Steam::new(system, jobs.folder(), of_steam.clone())),
+            "Xbox" => Box::new(Xbox::new(system)),
+            "Microsoft Store" => Box::new(Store::new(system, jobs.folder())),
+            _ => {
+                let vault = jobs.vault.clone();
+                Box::new(RecipeLauncher::new(
+                    key,
+                    system,
+                    vault,
+                    Arc::clone(&search),
+                )?)
+            }
+        })
+    };
+    let others = KEYS.into_iter().filter(|key| *key != STEAM);
+    let made = [STEAM].into_iter().chain(others).filter_map(|key| {
+        make(key)
+            .inspect_err(|error| {
+                let details = [("launcher", Detail::launcher(key)), ("code", error.into())];
+                jobs.log.write(system.now(), "left_out", &details);
+            })
+            .ok()
+    });
+    made.collect()
 }
 
 /// What the user looks for in a dialog of Windows.

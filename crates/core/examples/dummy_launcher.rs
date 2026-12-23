@@ -14,6 +14,9 @@
 //! --report <folder>   writes there what it was started with, and later whether it closed by itself
 //! ```
 //!
+//! Somebody else can start it who does not know these options, such as the app. So it also takes
+//! them from the lines of a file next to it, which has the same name with `.args` at the end.
+//!
 //! Only here and in `os/windows` is `unsafe` allowed, because the standard library has no windows.
 #![allow(unsafe_code)]
 // Otherwise Windows gives it a console, whose window would count as one of the launcher.
@@ -69,7 +72,10 @@ mod launcher {
             close: Some(Duration::ZERO),
             ..Options::default()
         };
-        let mut args = env::args().skip(1);
+        let file = env::current_exe().unwrap().with_extension("args");
+        let more = fs::read_to_string(file).unwrap_or_default();
+        let more: Vec<_> = more.lines().map(String::from).collect();
+        let mut args = env::args().skip(1).chain(more);
         while let Some(arg) = args.next() {
             let mut next = || args.next().expect("the option needs a value");
             match arg.as_str() {

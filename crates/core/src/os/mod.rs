@@ -100,8 +100,15 @@ pub struct Close {
 }
 
 /// Other programs have these names too. They count only if their file is below the folder that
-/// contains the launcher's own folder.
-pub const GENERAL_NAMES: [&str; 3] = ["Launcher.exe", "Client.exe", "Fixer.exe"];
+/// contains the launcher's own folder. The last two are in both Epic Games Launchers, and a PC can
+/// have the old and the new one.
+pub const GENERAL_NAMES: [&str; 5] = [
+    "Launcher.exe",
+    "Client.exe",
+    "Fixer.exe",
+    "EpicGamesLauncher.exe",
+    "EpicWebHelper.exe",
+];
 
 pub trait Programs {
     fn programs(&self) -> Result<Vec<Program>>;
@@ -455,6 +462,19 @@ mod tests {
             folder,
             || { None }
         ));
+    }
+
+    #[test]
+    fn the_two_epic_launchers_are_not_taken_for_each_other() {
+        let names = ["EpicGamesLauncher.exe".to_string()];
+        let new = Path::new("/user/Epic Games/Launcher");
+        let old = Path::new("/programs/Epic Games/Launcher/Portal/Binaries/Win32");
+        for (running, other) in [(new, old), (old, new)] {
+            let file = || Some(running.join("EpicGamesLauncher.exe"));
+            let program = program("EpicGamesLauncher.exe");
+            assert!(belongs_to(&program, &names, running, file));
+            assert!(!belongs_to(&program, &names, other, file));
+        }
     }
 
     #[test]

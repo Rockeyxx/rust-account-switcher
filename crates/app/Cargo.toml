@@ -52,8 +52,12 @@ i-slint-backend-testing.workspace = true
 i-slint-core.workspace = true
 tempfile.workspace = true
 
+# `Accessibility` is for the test of the whole program, which reads the window as Narrator does.
 [target.'cfg(windows)'.dev-dependencies]
-windows = { workspace = true, features = ["Win32_System_LibraryLoader"] }
+windows = { workspace = true, features = [
+    "Win32_System_LibraryLoader",
+    "Win32_UI_Accessibility",
+] }
 
 [[example]]
 name = "picture"

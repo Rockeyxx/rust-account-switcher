@@ -165,7 +165,8 @@ impl Pc {
             root,
         };
         let chosen = [(sample.key.to_owned(), pc.writer.program())].into();
-        let launcher = RecipeLauncher::new(sample.key, pc.system.clone(), vault, chosen);
+        let search = Arc::new(install::Search::new(chosen));
+        let launcher = RecipeLauncher::new(sample.key, pc.system.clone(), vault, search);
         pc.launchers = vec![Box::new(launcher.unwrap())];
         pc.let_the_launcher_start();
         pc

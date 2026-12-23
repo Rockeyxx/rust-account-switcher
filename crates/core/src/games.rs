@@ -24,8 +24,13 @@ const GAMES: [&str; 8] = [
 const GAME_FOLDERS: [&str; 2] = ["XboxGames", "ModifiableWindowsApps"];
 /// Every package of a game has this file.
 const GAME_FILE: &str = "MicrosoftGame.config";
-/// The Xbox app and its helpers have that file as well.
-const NO_GAMES: [&str; 2] = ["microsoft.gaming", "microsoft.xbox"];
+/// The Xbox app and its helpers have that file as well. Whether the Store has it is not known, but an
+/// open Store is never a game.
+const NO_GAMES: [&str; 3] = [
+    "microsoft.gaming",
+    "microsoft.xbox",
+    "microsoft.windowsstore",
+];
 
 const AWAY_AFTER: Duration = Duration::from_secs(5 * 60);
 
@@ -405,7 +410,12 @@ mod tests {
     }
 
     /// The file of a program, the package it belongs to, and whether it is a game.
-    const XBOX_GAMES: [(&str, Option<&str>, bool); 8] = [
+    const XBOX_GAMES: [(&str, Option<&str>, bool); 9] = [
+        (
+            "store/WinStore.App.exe",
+            Some("Microsoft.WindowsStore_8wekyb3d8bbwe"),
+            false,
+        ),
         ("games/Example Game/game.exe", Some("Example.Game_1"), true),
         ("apps/notes.exe", Some("Example.Notes_1"), false),
         ("XboxGames/Example/Content/game.exe", None, true),

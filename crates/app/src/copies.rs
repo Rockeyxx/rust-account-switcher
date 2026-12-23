@@ -19,6 +19,9 @@ pub trait Copies {
 
     /// Fails if no copy has taken the message.
     fn tell(&self, message: &Message) -> Result<()>;
+
+    /// Waits until the copy with this process ID has ended. Says whether that happened in time.
+    fn wait_for_end(&self, process: u32, at_most: Duration) -> Result<bool>;
 }
 
 /// How long a new copy tries to reach the running one.
@@ -103,6 +106,10 @@ mod tests {
             }
             self.heard.borrow_mut().push(message.clone());
             Ok(())
+        }
+
+        fn wait_for_end(&self, _: u32, _: Duration) -> Result<bool> {
+            unreachable!()
         }
     }
 

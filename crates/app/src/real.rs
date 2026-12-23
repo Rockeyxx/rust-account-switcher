@@ -18,9 +18,10 @@ use raswitcher_core::{
     jobs::{Jobs, Request},
     launcher::{Confirmation, Known, Launcher, Picture as Stored, SignedIn},
     log::Detail,
+    microsoft,
     os::{Clock, Folder, System},
     picture::MAX_BYTES,
-    recipe::catalog::{CATALOG, shown_name},
+    recipe::{catalog::shown_name, install::show_new},
     settings::{self, WindowPlace},
     switch,
     vault::random_name,
@@ -30,7 +31,7 @@ use crate::{
     os::{self, Wanted, autostart},
     pictures::Picture,
     views::{self, Content, Kind, LauncherEntry, OnClose, Renewal, launcher_icon},
-    worker::{Address, Backend, Done, Job, NewLogin, Stopped, Talk, Task},
+    worker::{Address, Backend, Done, Job, KnownAccount, NewLogin, Stopped, Talk, Task},
 };
 
 pub type Launchers = Vec<Box<dyn Launcher>>;
@@ -41,7 +42,8 @@ pub type Make =
 
 /// The account that is signed in, but has no ID before the app has saved its login.
 const WITHOUT_ID: &str = "?";
-const STEAM: &str = "Steam";
+pub const STEAM: &str = "Steam";
+const STORE: &str = "Microsoft Store";
 
 pub struct Real {
     system: Arc<dyn System>,
@@ -98,21 +100,12 @@ impl Real {
         if launchers.is_empty() {
             return Ok(());
         }
-        let found: Vec<_> = launchers
-            .iter()
-            .map(|l| (l.key(), l.find().is_some() && !is_hidden_at_first(l.key())))
-            .collect();
+        let keys: Vec<_> = launchers.iter().map(|l| l.key()).collect();
+        let found = launchers.iter().filter(|l| l.find().is_some());
+        let found: Vec<_> = found.map(|l| l.key()).collect();
         let now = self.system.now();
         self.jobs.settings.change(|settings| {
-            for (key, shown) in found {
-                settings.known.push(key.into());
-                if shown {
-                    settings.launchers.entry(key.into()).or_default().shown = true;
-                }
-            }
-            if !settings.launchers.values().any(|l| l.shown) {
-                settings.launchers.entry(STEAM.into()).or_default().shown = true;
-            }
+            show_new(settings, &keys, |key| found.contains(&key));
             settings.stats_since.get_or_insert(now);
         })
     }
@@ -449,8 +442,35 @@ impl Backend for Real {
         Ok(true)
     }
 
-    // Step 5 of the design lists the Microsoft accounts that Windows knows, and adds them. Until then
-    // there is no launcher for the Microsoft Store.
+    fn known_microsoft_accounts(&self) -> Result<Vec<KnownAccount>> {
+        // The signed-in account is in the window before its first switch, although it is not saved.
+        let content = self.content();
+        let is_shown = |id: &str| {
+            content
+                .launcher(STORE)
+                .and_then(|l| l.account(id))
+                .is_some()
+        };
+        let known = microsoft::accounts::known(&*self.system)?;
+        let known = known.into_iter().map(|known| KnownAccount {
+            here: is_shown(&known.id),
+            id: known.id,
+            mail: known.login,
+        });
+        Ok(known.collect())
+    }
+
+    fn add_microsoft_account(&self, id: &str) -> Result<String> {
+        let known = microsoft::accounts::known(&*self.system)?;
+        let known = known.into_iter().find(|known| known.id == id);
+        let known = known.ok_or(Problem::AccountUnknownToWindows)?;
+        let file = random_name()?;
+        self.jobs
+            .accounts
+            .change(|accounts| accounts.login_saved(STORE, &known, &file))?;
+        self.read_again();
+        Ok(known.id)
+    }
 
     fn first_job(&self) -> Result<Option<Job>, Problem> {
         let settings = self.jobs.settings.read().map(|_| ());
@@ -647,17 +667,11 @@ fn read_picture(file: &Path) -> Option<Vec<u8>> {
     Some(bytes)
 }
 
-fn is_hidden_at_first(key: &str) -> bool {
-    CATALOG
-        .recipe(key)
-        .is_ok_and(|recipe| recipe.disabled_by_default)
-}
-
 fn kind(key: &str) -> Kind {
     match key {
         STEAM => Kind::Steam,
         "Xbox" => Kind::Xbox,
-        "Microsoft Store" => Kind::Store,
+        STORE => Kind::Store,
         _ => Kind::Recipe,
     }
 }
