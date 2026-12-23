@@ -187,7 +187,7 @@ About 3 min, check 8.
 
 About 6 min, check 10.
 
-- The script opens RASwitcher, and a second window with 30 made-up accounts. For 5 minutes nobody touches the PC.
+- The script opens RASwitcher, and a second window with 30 made-up accounts. For 5 minutes nobody touches the PC. A minute in which somebody does is not counted.
 - The limits are 30 MB of RAM and 0.1 seconds of CPU time.
 
 ### 18. Is everything signed in as before?
