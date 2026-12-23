@@ -2,7 +2,7 @@
 
 RASwitcher switches accounts in game launchers. Version 1 is for Windows, and a Linux version comes after it. The app will be a Rust port of [TcNo Account Switcher](https://github.com/TCNOco/TcNo-Acc-Switcher) v4.0.10, with lasting Steam logins and account switching in the Xbox app and the Microsoft Store added.
 
-Status: step 1 of the plan in the design, "Code for any system", has begun.
+Status: step 1 of the plan in the design, "Code for any system", is done. Steps 2 to 6 are in work at the same time, and step 7, the first release, follows.
 
 | Part of step 1 | State |
 | --- | --- |
@@ -12,11 +12,11 @@ Status: step 1 of the plan in the design, "Code for any system", has begun.
 | Interfaces: `error.rs`, `launcher.rs`, `os/mod.rs`, and the stand-in `os/fake.rs` | Done |
 | The switch, its note, and the saved data | Done. The top of `launcher.rs` has the rules for a launcher, and `tests/switch/made_up.rs` is an example of one |
 | The other base files of `core` | Done: `fsutil.rs`, `safe_delete.rs`, `registry.rs` and `lnk.rs` |
-| Steam | In work: everything that reads and changes Steam's files is done, see `crates/core/src/steam/` |
-| The 27 recipes | In work. Reading them and the launchers' files is done, except for the Riot Client, which has to be asked over its own interface. Saving, restoring and pictures follow |
+| Steam | Done with the stand-in: the list, switching, adding, removing and the days left. See `crates/core/src/steam/`. What needs the real Steam waits in `docs/testing-on-windows.md` |
+| The 27 recipes | Done. `recipe/mod.rs` is the launcher of a recipe. `tests/recipes.rs` switches all 27 with made-up files and needs `--all-features`. Real launchers wait in `docs/testing-on-windows.md` |
 | TcNo's functions for the import | Done: finding TcNo's folder, its account lists, and older Riot logins |
 
-Parts of later steps that are done already:
+Parts of steps 2 to 6:
 
 | Part | Step | State |
 | --- | --- | --- |
@@ -25,8 +25,15 @@ Parts of later steps that are done already:
 | Icons of all launchers | 3 | Done. `tests/launcher_icons.rs` checks that each launcher has one |
 | Add launcher page | 3 | Done |
 | Microsoft accounts page | 5 | Done with the made-up Microsoft accounts |
+| Xbox app and Microsoft Store | 5 | Done in `crates/core/src/microsoft/`, as two launchers that do not depend on each other. `tests/microsoft.rs` runs them against a made-up PC |
 | Installer | 4 | Done. `installer/check.ps1` tests it on GitHub's Windows machine when a file of the installer changes |
+| Notification and daily task | 4 | In work: pull request #46 |
 | Stats page | 6 | Done |
+| Import from TcNo | 6 | In work: the page, and copying the accounts |
+| Joining the window with the real launchers | 2, 3 and 5 | In work |
+| Renewing Steam logins, and the daily check | 4 | In work |
+| The Update button | 7 | In work |
+| Pictures from the internet | 3 | Missing |
 
 - `docs/designs/raswitcher.md` is the design. Read it before you build anything. `docs/designs/mockup.html` shows the screens, and `docs/feasibility.md` holds the measurements.
 - `port/README.md` tells how to port a function and compare it with TcNo. Read it before you port anything. `port/keep.txt` lists the functions to port, and `port/stubs.txt` the ones that get a stand-in.
