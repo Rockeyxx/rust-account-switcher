@@ -6,7 +6,7 @@ Please do not open a public issue. Use [Report a vulnerability](https://github.c
 
 ## What the app does with your data
 
-There is no release yet. This is what version 1 does according to [its design](docs/designs/raswitcher.md).
+This is what version 1 does. [The design](docs/designs/raswitcher.md) has the details.
 
 ### Reads
 

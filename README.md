@@ -4,7 +4,7 @@ RASwitcher switches between saved accounts in game launchers such as Steam, Epic
 
 <p align="center"><img src="docs/images/accounts.png" width="640" alt="The window of RASwitcher with 7 made-up Steam accounts, when each was used last, and how many days its login lasts"></p>
 
-Version 1 for Windows is written and passes its automatic tests. It is now being tried on a Windows PC with real launchers, and [a list](docs/testing-on-windows.md#launchers-and-who-tested-them) says which ones have been tried. There is nothing to download yet. The first version will be on [the releases page](https://github.com/Rockeyxx/rust-account-switcher/releases).
+The first version for Windows is 0.1.0. The automatic tests switch all 30 launchers with made-up accounts. With real accounts, only Steam, OBS Studio, the Xbox app and the Microsoft Store have been tried so far, and [a list](docs/testing-on-windows.md#launchers-and-who-tested-them) says when. If another launcher does not switch correctly, please open an issue.
 
 ## What it does
 
@@ -20,6 +20,16 @@ Version 1 for Windows is written and passes its automatic tests. It is now being
 <p align="center"><img src="docs/images/switch.png" width="380" alt="A switch to another account, with a bar for the progress and the seconds since it began"> <img src="docs/images/settings.png" width="380" alt="The settings, with a slider for how many days before the end of a login a warning comes"></p>
 
 It runs on Windows 10 version 22H2 and Windows 11.
+
+## How to install
+
+1. Download `RASwitcher-<version>-setup.exe` from [the newest release](https://github.com/Rockeyxx/rust-account-switcher/releases/latest).
+2. Open the file. It needs no administrator rights. If Windows warns you, [this part](#windows-may-call-it-dangerous) explains why.
+3. Choose a launcher in RASwitcher and press **Add account** for each further account. The account that is signed in now is saved first.
+
+**Updates:** while its window is open, RASwitcher asks GitHub at most once a day for a newer version. If there is one, a button such as **Update to 0.2.0** appears. When you press it, the app downloads the installer, checks its signature and installs it. Your accounts stay.
+
+**Uninstall:** remove RASwitcher in the Windows settings under Apps. It asks whether to delete your saved accounts too. If you choose No, they are there again after the next installation.
 
 ## Compared with TcNo Account Switcher
 
