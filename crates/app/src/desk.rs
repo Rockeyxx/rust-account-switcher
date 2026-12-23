@@ -296,12 +296,15 @@ impl Desk {
     /// A click somewhere else must not take this question away. The copy with administrator rights
     /// does nothing but its one job.
     fn needs_answer(&mut self) -> bool {
-        use Problem::{DataFromNewerVersion, Interrupted};
+        use Problem::{AccountListLost, DataFromNewerVersion, Interrupted};
         let needs = match &self.mode {
             Mode::Asking(asking) => match &**asking {
                 Asking::Stopped(trouble) => {
                     self.only_one_job
-                        || matches!(trouble.problem, DataFromNewerVersion | Interrupted)
+                        || matches!(
+                            trouble.problem,
+                            AccountListLost | DataFromNewerVersion | Interrupted
+                        )
                 }
                 _ => false,
             },
@@ -758,7 +761,11 @@ impl Desk {
             Report::Ended(ended) => {
                 if let Mode::Working(working) = std::mem::replace(&mut self.mode, Mode::Idle) {
                     self.focus = Some(Focus::Window);
+                    let was_first = matches!(working.job.task, Task::PutBack(_) | Task::LeaveIt);
                     self.end(*working, ended);
+                    if was_first && self.idle() && !self.quits && !self.only_one_job {
+                        self.begin();
+                    }
                     self.quits |= self.only_one_job && !self.asking();
                 }
             }
@@ -1310,6 +1317,7 @@ mod tests {
         };
         assert!(stays(Problem::Interrupted, false));
         assert!(stays(Problem::DataFromNewerVersion, false));
+        assert!(stays(Problem::AccountListLost, false));
         assert!(!stays(Problem::GameRuns, false));
         // The copy with administrator rights does nothing else.
         assert!(stays(Problem::GameRuns, true));

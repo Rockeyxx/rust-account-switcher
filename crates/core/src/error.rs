@@ -69,6 +69,8 @@ pub enum Problem {
     UpdateNotDownloaded,
     UpdateNotGenuine,
     PictureUnusable,
+    /// `accounts.json` is damaged, and there is no good copy of it.
+    AccountListLost,
     /// `settings.json` or `accounts.json` comes from a newer version of the app.
     DataFromNewerVersion,
 }
@@ -106,6 +108,7 @@ impl Problem {
             Self::UpdateNotDownloaded => "UpdateNotDownloaded",
             Self::UpdateNotGenuine => "UpdateNotGenuine",
             Self::PictureUnusable => "PictureUnusable",
+            Self::AccountListLost => "AccountListLost",
             Self::DataFromNewerVersion => "DataFromNewerVersion",
         }
     }

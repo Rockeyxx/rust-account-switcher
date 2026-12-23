@@ -6,7 +6,10 @@ use std::{
     fs,
     io::Read,
     path::{Path, PathBuf},
-    sync::{Arc, Mutex, MutexGuard, PoisonError},
+    sync::{
+        Arc, Mutex, MutexGuard, PoisonError,
+        atomic::{AtomicBool, Ordering},
+    },
     time::SystemTime,
 };
 
@@ -55,6 +58,8 @@ pub struct Real {
     content: Mutex<Content>,
     reading: Mutex<()>,
     pictures: Mutex<HashMap<PathBuf, (Stamp, Option<Picture>)>>,
+    /// The account list was damaged at the start, and the user does not know it yet.
+    list_lost: AtomicBool,
 }
 
 /// A picture is read again only if this has changed.
@@ -73,15 +78,21 @@ pub fn jobs(system: &Arc<dyn System>) -> Result<Jobs> {
 
 impl Real {
     pub fn new(system: Arc<dyn System>, make: Make, program: PathBuf) -> Result<Self> {
+        let jobs = jobs(&system)?;
+        // Looking at the launchers can already write a new list.
+        let lost = jobs.accounts.is_lost();
         let real = Self {
-            jobs: jobs(&system)?,
+            jobs,
             system,
             make,
             program,
             content: Mutex::default(),
             reading: Mutex::default(),
             pictures: Mutex::default(),
+            list_lost: AtomicBool::default(),
         };
+        let lost = real.note_error("look_at_list", lost).unwrap_or_default();
+        real.list_lost.store(lost, Ordering::Relaxed);
         let looked = real.look_for_new_launchers();
         real.note_error("first_look", looked);
         real.read_again();
@@ -497,6 +508,9 @@ impl Backend for Real {
                 task: Task::LeaveIt,
                 answers: Default::default(),
             })));
+        }
+        if self.list_lost.swap(false, Ordering::Relaxed) {
+            return Err(Problem::AccountListLost);
         }
         files
             .map(|()| None)
