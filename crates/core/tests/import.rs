@@ -6,6 +6,8 @@ mod launchers;
 #[path = "recipes/pc.rs"]
 #[allow(dead_code)]
 mod pc;
+#[path = "import/pictures.rs"]
+mod pictures;
 #[path = "import/rules.rs"]
 mod rules;
 #[path = "recipes/samples.rs"]

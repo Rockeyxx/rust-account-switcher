@@ -87,8 +87,12 @@ fn an_account_that_tcno_has_twice_comes_once() {
             from.save(pc, "MadeUpId", "older");
         }
     });
+    let picture = "wwwroot/img/profiles/discord/MadeUpId.jpg";
+    from.write(picture, "made up");
     let accounts = list(&from, &pc);
     assert_eq!(states(&from, &pc), [state("by version 4", State::Ready)]);
+    let file = accounts[0].picture.as_ref().map(|picture| &picture.file);
+    assert_eq!(file, Some(&from.path().join(picture)));
     assert_eq!(import(&from, &pc)[0].account, accounts[0]);
     assert_eq!(names(&pc), ["by version 4"]);
 }
@@ -301,26 +305,6 @@ fn no_other_job_runs_at_the_same_time() {
     assert!(pc.system.begin_job().unwrap().is_none());
     drop(guard);
     assert!(pc.system.begin_job().unwrap().is_some());
-}
-
-#[test]
-fn only_a_picture_that_the_user_has_chosen_comes_along() {
-    let (pc, from) = jagex(&[("a", "nova"), ("b", "lynx"), ("c", "puma")]);
-    let pictures = "wwwroot/img/profiles/jagex";
-    for name in [
-        "a.png",
-        "a.manual_profile",
-        "b.png",
-        "c.webm",
-        "c.manual_profile",
-    ] {
-        from.write(&format!("{pictures}/{name}"), "made up");
-    }
-    let imported = import(&from, &pc);
-    let pictures = imported.into_iter().map(|i| i.account.picture);
-    let pictures: Vec<_> = pictures.collect();
-    let of_nova = from.path().join("wwwroot/img/profiles/jagex/a.png");
-    assert_eq!(pictures, [None, None, Some(of_nova)]);
 }
 
 #[test]

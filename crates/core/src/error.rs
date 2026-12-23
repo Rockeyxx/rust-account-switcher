@@ -67,6 +67,8 @@ pub enum Problem {
     TcnoNotFound,
     TcnoEncrypted,
     UpdateNotDownloaded,
+    /// It was downloaded and is genuine, but could not be written or started.
+    UpdateNotInstalled,
     UpdateNotGenuine,
     PictureUnusable,
     /// `accounts.json` is damaged, and there is no good copy of it.
@@ -106,6 +108,7 @@ impl Problem {
             Self::TcnoNotFound => "TcnoNotFound",
             Self::TcnoEncrypted => "TcnoEncrypted",
             Self::UpdateNotDownloaded => "UpdateNotDownloaded",
+            Self::UpdateNotInstalled => "UpdateNotInstalled",
             Self::UpdateNotGenuine => "UpdateNotGenuine",
             Self::PictureUnusable => "PictureUnusable",
             Self::AccountListLost => "AccountListLost",

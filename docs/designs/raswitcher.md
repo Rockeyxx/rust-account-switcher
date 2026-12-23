@@ -230,7 +230,7 @@ Each copy in `Vault` is encrypted with a random key of its own. Windows protects
 
 ### Import, rights and network
 
-**Import.** The app looks for TcNo's folder in its usual place, or the user points to it. It copies the accounts the user selects into its own files, in the same order. Their names become labels, because in TcNo the user can change them. Pictures that the user chose there come along, notes do not. If TcNo encrypts its saved accounts, which is a setting there, the app asks the user to turn that off in TcNo first. After the import it reminds them to turn it on again.
+**Import.** The app looks for TcNo's folder in its usual place, or the user points to it. It copies the accounts the user selects into its own files, in the same order. Their names become labels, because in TcNo the user can change them. Their pictures come along, notes do not. If TcNo encrypts its saved accounts, which is a setting there, the app asks the user to turn that off in TcNo first. After the import it reminds them to turn it on again.
 
 **Rights.** The app runs without administrator rights. Sometimes it needs them: when a launcher runs as administrator, when a Windows service of the launcher does not stop, or when Windows does not let the app change the launcher's files. Then it offers to restart itself as administrator, as TcNo does. The new copy does only this one job, starts a normal copy again and ends. Seven launchers have such a service: EA app, GOG Galaxy, Meta Horizon Link, Oculus, Origin, Rockstar and Ubisoft Connect. If the Windows account has no administrator rights itself, the app asks the user to close the launcher by hand.
 
@@ -564,6 +564,7 @@ A job stops when it meets a problem. The display then shows a title, one sentenc
 | TcNo's folder was not found | **TcNo was not found.** Choose its folder. | Cancel, Choose folder |
 | TcNo encrypts its saved accounts | **TcNo has encrypted its accounts.** Turn this off in TcNo, then import again. | OK |
 | An update cannot be downloaded | **The update could not be downloaded.** You still have version 1.2.2. | Leave it, Try again |
+| An update was downloaded, but its installer cannot be written or started | **The update could not be installed.** You still have version 1.2.2. | Leave it, Try again |
 | Its signature is wrong | **This update is not genuine.** RASwitcher did not install it. | OK |
 | A picture cannot be used | **This picture can't be used.** It is damaged or larger than 20 MB. | OK |
 | `accounts.json` is damaged and has no good copy | **Your account list is damaged.** There is no good backup, so please add your accounts again. Your launchers stay signed in. | OK |
@@ -741,7 +742,7 @@ What the app reads in Steam's files. These names come from both test PCs. Valve 
 
 | What | Where |
 | --- | --- |
-| Saved logins | `%LocalAppData%\Steam\local.vdf`, in the section `MachineUserConfigStore`, `Software`, `Valve`, `Steam`, `ConnectCache`. If this section is missing, the app trusts only the dates |
+| Saved logins | `%LocalAppData%\Steam\local.vdf`, in the section `MachineUserConfigStore`, `Software`, `Valve`, `Steam`, `ConnectCache`. If this section is missing, the app trusts only the dates. If the whole file is missing, an account that Steam's list has lost too counts as ended |
 | Name of an entry | The CRC-32 of the account name in lower case, as 8 hexadecimal digits, followed by the digit 1. An entry without leading zeros counts too |
 | Content of an entry | The login, protected by Windows for this user. The app only compares it with the last one it saw, and never opens it |
 | End date | `logs\connection_log*.txt` in Steam's folder: `[2026-08-01 18:00:05] ... Using JWT <number>, persistence: 1, steamid: [U:1:<account number>], issued: Sat Aug  1 18:00:03 2026, expiry: Sun Feb 28 18:00:03 2027`. The times are local, and a day with one digit has a space in front |
@@ -829,17 +830,19 @@ The names in Windows, as found on the test PC. Microsoft does not document them:
 | `accounts.rs` | | Lists the accounts and copies the chosen ones in the same order, by the rules below | Tests |
 | `saved.rs` | | Says whose login it is and whether a switch could use it, and copies it into the layout of version 4 | Tests |
 | `steam.rs` | | Reads TcNo's own list of Steam accounts | Tests |
+| `pictures.rs` | | Finds the picture of an account from version 4 or the C# version | Tests |
 | `index.rs` | 178 | Reads the account list of version 4 and of the C# version. It converts the old one only in memory | Go |
 | `riot.rs` | 80 | Converts older Riot logins to the new layout in a temporary copy | Go |
 
 Rules of the import:
 
-*   The name in TcNo becomes the label. A picture comes along only if TcNo marks it as chosen by the user.
+*   The name in TcNo becomes the label.
+*   A picture that TcNo 4 marks as chosen by the user becomes the user's own picture. The C# version did not mark its pictures, and TcNo 4 leaves them in their old folder. So a picture without the mark comes along by two rules. A copy of one of TcNo's default pictures never does. If the launcher's own picture can replace it later, it counts as the launcher's picture, otherwise as the user's own. The user can remove their own picture, but not the launcher's.
 *   An account is listed as "Needs a new sign-in" and cannot be selected if a required file is missing, if it has no login file except the ID file, or if its files do not say whose login it is. The last one is so for Rockstar accounts of the C# version.
 *   An account is listed as "Launcher not found" and cannot be selected if its launcher is not on this PC. A launcher that gets an account is shown from then on.
 *   The ID comes from the files of the login, because the C# version made up some IDs. If TcNo has an account twice, the one with the launcher's own ID counts, or else the one used last.
 *   The copy of a login is checked in RASwitcher's work folder before it is saved. An account that cannot be copied leaves nothing behind, the others still come, and the page marks it with "Could not be copied".
-*   A Steam account is listed only if Steam's own list has lost it. TcNo keeps a second list in `LoginCache\Steam\accounts.json`.
+*   A Steam account is listed only if Steam's own list has lost it. TcNo keeps a second list in `LoginCache\Steam\accounts.json`. After the import it says "Expired" if Steam has no saved login for it, and its button says "Sign in to".
 *   The "Epic Games" of the C# version is today's `Epic Games (Legacy)`. The file `GameUserSettings.ini` in the account's folder shows this.
 *   TcNo's saved accounts are encrypted if `savedAccountDataEncrypted` is true in `Security\security.json`. Then nothing can be imported until the user has turned this off in TcNo. A TcNo password alone does not matter.
 

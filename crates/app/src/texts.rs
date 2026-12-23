@@ -733,6 +733,10 @@ pub fn problem(problem: &Problem, names: Names) -> Question {
             "The update could not be downloaded".into(),
             format!("You still have version {}.", env!("CARGO_PKG_VERSION")),
         ),
+        P::UpdateNotInstalled => retry(
+            "The update could not be installed".into(),
+            format!("You still have version {}.", env!("CARGO_PKG_VERSION")),
+        ),
         P::UpdateNotGenuine => tell(
             Sign::Shield,
             "This update is not genuine".into(),

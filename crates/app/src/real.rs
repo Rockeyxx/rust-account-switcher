@@ -23,6 +23,7 @@ use raswitcher_core::{
     import::{
         self,
         accounts::{Found, State, Tcno},
+        pictures::SavedPicture,
     },
     jobs,
     jobs::{Jobs, Request, web_pictures::Missing},
@@ -30,7 +31,7 @@ use raswitcher_core::{
     log::Detail,
     microsoft,
     os::{Clock, Folder, System},
-    picture::MAX_BYTES,
+    picture::{self, MAX_BYTES},
     recipe::{
         catalog::shown_name,
         install::{is_shown, show_new, successor},
@@ -1042,12 +1043,19 @@ impl Real {
         })
     }
 
-    /// Keeps a copy of this picture as the one that the user has chosen.
-    fn take_picture(&self, key: &str, account: &accounts::Account, file: &Path) -> Result<()> {
-        let picture = read_picture(file).and_then(|bytes| Picture::from_file(&bytes).ok());
-        let picture = picture.ok_or(Problem::PictureUnusable)?;
-        let png = picture.png().ok_or(Problem::PictureUnusable)?;
-        fsutil::write(&self.jobs.picture(key, &account.file, true), png)?;
+    /// Keeps a copy of a picture from TcNo. A damaged one must not end the import by a crash.
+    fn take_picture(
+        &self,
+        key: &str,
+        account: &accounts::Account,
+        from: &SavedPicture,
+    ) -> Result<()> {
+        let png = catch_unwind(|| picture::from_file(&from.file));
+        let png = png.unwrap_or_else(|_| Err(Error::unexpected("a crash")))?;
+        fsutil::write(&self.jobs.picture(key, &account.file, from.own), &png)?;
+        if !from.own {
+            return Ok(());
+        }
         let accounts = &self.jobs.accounts;
         accounts.change(|accounts| accounts.set_picture(key, &account.id, true))
     }

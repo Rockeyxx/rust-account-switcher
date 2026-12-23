@@ -8,8 +8,9 @@ use std::path::{Path, PathBuf};
 
 use serde::Deserialize;
 
+use super::pictures::SavedPicture;
 use super::saved::SavedLogin;
-use super::{index, steam};
+use super::{index, pictures, steam};
 use crate::accounts::{Account, Accounts, ordered_ids};
 use crate::error::{Cause, Error, Problem, Result};
 use crate::fsutil;
@@ -30,9 +31,6 @@ const STEAM: &str = "Steam";
 const EPIC: &str = "Epic Games";
 const OLDER_EPIC: &str = "Epic Games (Legacy)";
 const OLDER_EPIC_FILE: &str = "GameUserSettings.ini";
-
-/// Pictures that can be shown, in the order in which TcNo looks for them. It also has films.
-const PICTURES: [&str; 5] = ["jpg", "jpeg", "png", "webp", "gif"];
 
 /// The saved accounts of TcNo on this PC.
 #[derive(Clone, Copy)]
@@ -67,8 +65,7 @@ pub struct Found {
     /// As TcNo writes it, such as `2026-12-01T18:30:00Z`. Empty if it does not know it.
     pub last_used: String,
     pub state: State,
-    /// Only a picture that the user has chosen.
-    pub picture: Option<PathBuf>,
+    pub picture: Option<SavedPicture>,
     /// The folder with the login. Steam keeps its logins itself.
     folder: Option<PathBuf>,
     /// The account as the launcher itself names it.
@@ -180,7 +177,7 @@ impl Tcno<'_> {
             name: name.to_owned(),
             last_used,
             state,
-            picture: self.picture(key, id),
+            picture: pictures::find(self.data, key, id),
             folder: folder.ok(),
             known: Known {
                 id: own_id,
@@ -260,33 +257,10 @@ impl Tcno<'_> {
                 true => State::NeedsSignIn,
                 false => State::Ready,
             },
-            picture: self.picture(STEAM, &known.id),
+            picture: pictures::find(self.data, STEAM, &known.id),
             folder: None,
             known,
         }
-    }
-
-    /// The picture that the user has chosen for an account in TcNo.
-    fn picture(&self, launcher: &str, id: &str) -> Option<PathBuf> {
-        let id = id.trim();
-        if id.is_empty() || id.contains(['/', '\\', ':']) {
-            return None;
-        }
-        let folders = ["wwwroot", "img", "profiles", &picture_folder(launcher)];
-        let folder = folders
-            .into_iter()
-            .fold(PathBuf::from(self.data), |path, name| path.join(name));
-        let is_file = |path: &PathBuf| {
-            let found = path.symlink_metadata();
-            found.is_ok_and(|found| found.is_file())
-        };
-        if !is_file(&folder.join(format!("{id}.manual_profile"))) {
-            return None;
-        }
-        let mut pictures = PICTURES
-            .map(|end| folder.join(format!("{id}.{end}")))
-            .into_iter();
-        pictures.find(is_file)
     }
 
     /// Copies the chosen accounts, each named by its launcher and its ID in TcNo's list. One that fails
@@ -378,8 +352,9 @@ fn find_same<'a>(accounts: &'a Accounts, launcher: &str, id: &str) -> Option<&'a
 }
 
 /// TcNo can have an account twice, for example once from the C# version under an ID that this version
-/// made up. The entry with the launcher's own ID counts, or else the one that was used last.
-fn without_older_copies(accounts: Vec<Found>) -> Vec<Found> {
+/// made up. The entry with the launcher's own ID counts, or else the one that was used last. The
+/// picture can be with the other one.
+fn without_older_copies(mut accounts: Vec<Found>) -> Vec<Found> {
     let name = |account: &Found| (account.launcher, without_case(&account.known.id));
     let rank = |account: &Found| {
         (
@@ -395,21 +370,16 @@ fn without_older_copies(accounts: Vec<Found>) -> Vec<Found> {
             *first = at;
         }
     }
+    for at in 0..accounts.len() {
+        let kept = best[&name(&accounts[at])];
+        if accounts[kept].picture.is_none() {
+            accounts[kept].picture = accounts[at].picture.clone();
+        }
+    }
     let kept: BTreeSet<_> = best.into_values().collect();
     let numbered = accounts.into_iter().enumerate();
     numbered
         .filter(|(at, _)| kept.contains(at))
         .map(|(_, account)| account)
         .collect()
-}
-
-/// The name of the folder in which TcNo keeps the pictures of a launcher.
-fn picture_folder(launcher: &str) -> String {
-    let name = launcher.trim().to_lowercase();
-    let name = name.chars().filter_map(|c| match c {
-        ' ' | '/' | '\\' => Some('_'),
-        c if c.is_alphanumeric() || "-_".contains(c) => Some(c),
-        _ => None,
-    });
-    name.collect()
 }

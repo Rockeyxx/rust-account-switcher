@@ -660,6 +660,7 @@ pub fn problems() -> Vec<Problem> {
         Problem::TcnoNotFound,
         Problem::TcnoEncrypted,
         Problem::UpdateNotDownloaded,
+        Problem::UpdateNotInstalled,
         Problem::UpdateNotGenuine,
         Problem::PictureUnusable,
         Problem::AccountListLost,
