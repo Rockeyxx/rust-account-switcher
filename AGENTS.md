@@ -1,8 +1,8 @@
 # Agent notes
 
-RASwitcher switches accounts in game launchers. Version 1 is for Windows, and a Linux version comes after it. The app will be a Rust port of [TcNo Account Switcher](https://github.com/TCNOco/TcNo-Acc-Switcher) v4.0.10, with lasting Steam logins and account switching in the Xbox app and the Microsoft Store added.
+RASwitcher switches accounts in game launchers. Version 1 is for Windows, and a Linux version comes after it. The app is a Rust port of [TcNo Account Switcher](https://github.com/TCNOco/TcNo-Acc-Switcher) v4.0.10, with lasting Steam logins and account switching in the Xbox app and the Microsoft Store added.
 
-Status: step 1 of the plan in the design, "Code for any system", is done. The code of steps 2 to 6 is written. Step 7, the first release, is in work.
+Status: version 0.1.0 was released on 23 December 2026, and all seven steps of the plan in the design are written. `docs/testing-on-windows.md` lists what still has to be tried on a real Windows PC. The design names ten features for later versions under Future Improvements. The owner decides when they and the Linux version begin.
 
 | Part of step 1 | State |
 | --- | --- |
@@ -33,7 +33,7 @@ Parts of steps 2 to 6:
 | Renewing Steam logins, and the daily check | 4 | Done with the stand-in: `steam/renew.rs` and `steam/daily.rs` in `core`, `src/daily.rs` in the app. `tests/daily.rs` runs the check with a made-up Steam, and `tests/daily_window.rs` how the window and the link behave. What needs the real Steam waits in `docs/testing-on-windows.md` |
 | The Update button | 7 | Done. `update.rs` finds a newer release, and downloads, checks and starts its installer, and `real.rs` connects it with the window. `tests/update.rs` and `tests/update_button.rs` test it with signed files. `Source::of_this_build` in `update.rs` has the project's two public keys, `crates/app/assets/update.pub` and `update-spare.pub`. The owner made them on 23 December 2026 and keeps the secret halves. A build with the feature `demo` takes the keys of the tests instead. `programs.yml` checks that a normal program has both real keys, and neither the key nor the variables of the tests |
 | Pictures of the accounts | 3 | Done, also the copies of the pictures that GOG Galaxy and Origin keep on the PC. `worker.rs` of the app has the thread that loads them |
-| Release files | 7 | `release.yml` builds a draft release from a version tag, and `installer/sign.sh` signs its installer on the owner's PC. `installer/scripts-test.sh` tests the scripts. No release was made yet, and `release.yml` has not run |
+| Release files | 7 | `release.yml` builds a draft release from a version tag, and `installer/sign.sh` signs its installer on the owner's PC. `installer/scripts-test.sh` tests the scripts. Both made version 0.1.0 without a change. For the next release, raise the version in `Cargo.toml` and `Cargo.lock` first, because `installer/check-release.sh` compares it with the tag |
 | The menu of an account | 7 | Done with the stand-in: a right-click offers a switch with a status, in offline mode or with an installed game. See `steam/local_config.rs` and `steam/library.rs` in `core`, `src/menu.rs` and `ui/menu.slint` in the app. What needs the real Steam waits in `docs/testing-on-windows.md` |
 | The script for the final tests | 7 | Done: `installer/test.ps1` with its list `installer/TESTS.md`. `test.ps1 -List` prints the steps for the list. `installer/test.Tests.ps1` does all steps of part 1 on a made-up PC, and GitHub runs it in Windows PowerShell 5.1. The Rust tests write the log samples in `installer/test-logs/`. `programs.yml` builds the download `RASwitcher-test`. On 23 December 2026 the Windows PC was tested twice, and no login was lost. `docs/testing-on-windows.md` has the results and what still waits |
 
@@ -43,7 +43,7 @@ Parts of steps 2 to 6:
 - Code that compiles on any system comes first. Only `crates/core/src/os/windows/` and `crates/app/src/os/` may need Windows.
 - Run TcNo's code and Wine only in `port/sandbox.sh`, which has no home folder and no internet. TcNo deletes and replaces login files, and Wine changes the file types of the desktop.
 - This repository is public with its whole history. Keep account names, emails, Steam IDs, tokens and home folder paths out of files, tests, recordings, commit messages and pull requests.
-- The code will come from a GPL-3.0 project, so this project is GPL-3.0 as well. Keep TcNo's copyright notices. Do not reuse its name or logo.
+- The switching logic comes from a GPL-3.0 project, so this project is GPL-3.0 as well. Keep TcNo's copyright notices. Do not reuse its name or logo.
 - `reference/tcno` is an ignored clone of TcNo at tag `v4.0.10`. Clone it if it is missing. Read it, and never edit or commit it.
 - Product and design decisions belong to the owner. Show options and let them choose.
 
