@@ -103,11 +103,7 @@ impl History {
 
 /// Reads all logs in Steam's folder.
 pub fn read(folder: &Path, clock: &(impl Clock + ?Sized)) -> Result<BTreeMap<Number, History>> {
-    let mut all = Vec::new();
-    for log in logs(folder)? {
-        all.push(lines(&read_log(&log)?));
-    }
-    Ok(histories(all, clock))
+    Ok(histories(read_logs(folder, lines)?, clock))
 }
 
 fn histories(
@@ -172,9 +168,24 @@ fn logs(folder: &Path) -> Result<Vec<PathBuf>> {
             logs.push(path);
         }
     }
-    // `connection_log.previous.txt` comes before `connection_log.txt`, for lines of the same second.
+    // `connection_log.previous.txt` comes before `connection_log.txt`, as it was written first.
     logs.sort();
     Ok(logs)
+}
+
+/// The lines of all logs. A log that was full and the one after it count as one, because the clock
+/// can have been set back between them.
+fn read_logs(
+    folder: &Path,
+    lines: impl Fn(&[u8]) -> VecDeque<Line>,
+) -> Result<Vec<VecDeque<Line>>> {
+    let mut all = BTreeMap::<_, VecDeque<_>>::new();
+    for log in logs(folder)? {
+        let name = log.file_name().unwrap_or_default().to_string_lossy();
+        let name = name.replace(".previous.", ".");
+        all.entry(name).or_default().extend(lines(&read_log(&log)?));
+    }
+    Ok(all.into_values().collect())
 }
 
 fn read_log(log: &Path) -> Result<Vec<u8>> {
@@ -220,15 +231,13 @@ impl LogEnd {
 
     /// What has happened since then, in order.
     pub fn events_since(&self, folder: &Path) -> Result<Vec<(Number, Event)>> {
-        let mut new = Vec::new();
-        for log in logs(folder)? {
-            let bytes = read_log(&log)?;
+        let new = read_logs(folder, |bytes| {
             let known = self.0.iter().find(|end| {
                 let start = bytes.get(..end.length);
                 start.is_some_and(|start| crc32fast::hash(start) == end.checksum)
             });
-            new.push(lines(&bytes[known.map_or(0, |end| end.length)..]));
-        }
+            lines(&bytes[known.map_or(0, |end| end.length)..])
+        })?;
         let new = in_order(new).into_iter();
         Ok(new.map(|line| (line.account, line.event)).collect())
     }
@@ -610,6 +619,25 @@ mod tests {
             let events: Vec<_> = events.iter().map(|line| line.event).collect();
             assert_eq!(events, [Event::Refused, Event::LoggedOn, Event::Refused]);
         }
+    }
+
+    #[test]
+    fn a_full_log_comes_first_although_the_clock_was_set_back() {
+        let folder = tempfile::tempdir().unwrap();
+        let steam = folder.path();
+        let log = steam.join("logs").join("connection_log.txt");
+        fs::create_dir(steam.join("logs")).unwrap();
+        let end = LogEnd::now(steam).unwrap();
+        let full = log.with_file_name("connection_log.previous.txt");
+        fs::write(full, logged_on("2026-12-20 12:00:00", GRIZZLY)).unwrap();
+        let refused = answer("2026-12-20 11:00:00", GRIZZLY, "[I:0:0] 'Access Denied'");
+        fs::write(&log, refused).unwrap();
+
+        let events = end.events_since(steam).unwrap();
+        let events: Vec<_> = events.into_iter().map(|(_, event)| event).collect();
+        assert_eq!(events, [Event::LoggedOn, Event::Refused]);
+        let histories = read(steam, &Fake::new("/unused")).unwrap();
+        assert!(histories[&GRIZZLY].refused.is_some());
     }
 
     #[test]

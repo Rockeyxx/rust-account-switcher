@@ -443,6 +443,7 @@ fn a_switch_works_without_readable_logs() {
     lock(&pc.plan).offline = true;
     assert_eq!(pc.switch_to(COYOTE), "switched to coyote, not confirmed");
     assert_eq!(pc.selected(), "coyote");
+    assert!(!lock(&pc.shown.steps).contains(&Step::WaitingForUpdate));
 }
 
 #[test]
