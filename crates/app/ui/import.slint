@@ -1,0 +1,96 @@
+import { Theme } from "theme.slint";
+import { State, Page, ImportAccountItem } from "state.slint";
+import { CheckBox, ListHeading, ListRow, MainButton, QuietButton, Scroller, Words } from "parts.slint";
+
+component ImportRow inherits ListRow {
+    in property <ImportAccountItem> item;
+    callback shown;
+    VerticalLayout {
+        alignment: center;
+        CheckBox {
+            name: "Copy " + root.item.name;
+            checked: root.item.selected;
+            enabled: root.item.ready;
+            clicked => { State.toggle-import(root.item.launcher, root.item.id); }
+            changed focused => {
+                if (self.focused) {
+                    root.shown();
+                }
+            }
+        }
+    }
+    Words {
+        horizontal-stretch: 1;
+        text: root.item.name;
+        font-size: Theme.name;
+        font-weight: Theme.bold;
+        color: root.item.ready ? Theme.text : Theme.muted;
+    }
+    Words {
+        width: 116px;
+        text: root.item.launcher-name;
+        font-size: 12.5px;
+        color: Theme.dim;
+    }
+    Words {
+        width: 120px;
+        text: root.item.status;
+        font-size: 12.5px;
+        color: Theme.dim;
+    }
+}
+
+export component ImportPage inherits Rectangle {
+    accessible-role: main;
+    accessible-label: "Accounts saved in TcNo";
+    scroller := Scroller {
+        y: 0;
+        height: parent.height;
+        content-height: rows.preferred-height;
+        rows := VerticalLayout {
+            y: 0;
+            height: self.preferred-height;
+            ListHeading { text: "Accounts saved in TcNo"; }
+            for item in State.import-accounts: ImportRow {
+                item: item;
+                shown => { scroller.show(self.y, self.height); }
+            }
+            if State.import-accounts.length == 0: Words {
+                x: 16px;
+                height: 60px;
+                width: parent.width - 32px;
+                text: State.import-error != "" ? State.import-error : "No saved accounts were found in TcNo.";
+                color: Theme.muted;
+                wrap: word-wrap;
+            }
+        }
+    }
+}
+
+export component ImportFoot inherits HorizontalLayout {
+    spacing: 8px;
+    Rectangle {
+        horizontal-stretch: 1;
+        // Two lines are higher than the space between the paddings.
+        Words {
+            y: (parent.height - self.height) / 2;
+            width: parent.width;
+            height: self.preferred-height;
+            text: State.page-note != "" ? State.page-note : "After the import, use only one of the two apps. Otherwise saved logins can stop working.";
+            color: Theme.muted;
+            wrap: word-wrap;
+        }
+    }
+    VerticalLayout {
+        alignment: center;
+        QuietButton { text: "Cancel"; clicked => { State.open-page(Page.settings); } }
+    }
+    VerticalLayout {
+        alignment: center;
+        MainButton {
+            text: State.import-button;
+            enabled: State.import-count > 0;
+            clicked => { State.run-import(); }
+        }
+    }
+}

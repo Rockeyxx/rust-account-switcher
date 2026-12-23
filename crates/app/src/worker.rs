@@ -68,6 +68,20 @@ pub trait Backend: Send + Sync {
         Err(Problem::LauncherNotFound.into())
     }
 
+    /// Lists the accounts found in TcNo's folder without changing anything there.
+    /// The real version locates TcNo with `raswitcher_core::import::find`, reads each launcher's
+    /// `index::read` and `index::read_order`, and marks accounts that are already here or need a
+    /// new sign-in.
+    fn tcno_accounts(&self) -> Result<Vec<TcnoAccount>> {
+        Ok(Vec::new())
+    }
+
+    /// Copies the selected TcNo accounts (`(launcher, id)`) into RASwitcher without writing to
+    /// TcNo's folder, returning how many accounts were copied.
+    fn import_tcno(&self, _accounts: &[(String, String)]) -> Result<usize> {
+        Ok(0)
+    }
+
     /// Lets the user choose a picture file. Nothing means that they chose none.
     fn choose_picture(&self) -> Option<Vec<u8>>;
 
@@ -101,6 +115,29 @@ pub struct KnownAccount {
     pub mail: String,
     /// Already saved under the Microsoft Store launcher.
     pub here: bool,
+}
+
+/// One account found in TcNo's saved data. Matches `raswitcher_core::import::index::List`.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct TcnoAccount {
+    /// Launcher key (`Platforms.json` name or `"Steam"`).
+    pub launcher: String,
+    /// Shown name of the launcher.
+    pub launcher_name: String,
+    /// TcNo's account ID inside that launcher.
+    pub id: String,
+    /// Name from TcNo's `ids.json`, which becomes the label after import.
+    pub name: String,
+    /// Last-used text from TcNo's `lastused` map.
+    pub used: String,
+    pub state: TcnoState,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum TcnoState {
+    Ready,
+    AlreadyHere,
+    NeedsSignIn,
 }
 
 /// An account and the launcher it belongs to.

@@ -1,6 +1,7 @@
 //! What the window shows, and what the user's actions change. It knows nothing about drawing.
 
 use std::{
+    collections::BTreeSet,
     sync::{Arc, mpsc},
     time::Instant,
 };
@@ -16,8 +17,8 @@ use crate::{
     ui::Page,
     views::{Account, Content, Kind, Launcher, Life, Settings, Stage},
     worker::{
-        Address, Backend, Done, Job, KnownAccount, NewLogin, Report, Stopped, Talk, Task, Wish,
-        Worker,
+        Address, Backend, Done, Job, KnownAccount, NewLogin, Report, Stopped, Talk, Task,
+        TcnoAccount, TcnoState, Wish, Worker,
     },
 };
 
@@ -50,6 +51,16 @@ pub struct Desk {
     pub stats_clear_armed: bool,
     /// Microsoft accounts that Windows already knows, for the Microsoft Store page.
     pub known_accounts: Vec<KnownAccount>,
+    /// Read error shown in place of the empty-list line on the Microsoft accounts page.
+    pub known_error: Option<String>,
+    /// Accounts found in TcNo's saved data.
+    pub import_accounts: Vec<TcnoAccount>,
+    /// Read error shown in place of the empty-list line on the import page.
+    pub import_error: Option<String>,
+    /// `(launcher, id)` pairs selected for import.
+    pub import_selected: BTreeSet<(String, String)>,
+    /// Error note shown in the bottom bar of list pages (`launchers`, `known`, `import`).
+    pub page_note: Option<String>,
 }
 
 /// What the display is used for.
@@ -177,6 +188,11 @@ impl Desk {
             only_one_job: false,
             stats_clear_armed: false,
             known_accounts: Vec::new(),
+            known_error: None,
+            import_accounts: Vec::new(),
+            import_error: None,
+            import_selected: BTreeSet::new(),
+            page_note: None,
         }
     }
 
@@ -308,6 +324,7 @@ impl Desk {
         self.query.clear();
         self.before_search = None;
         self.note = None;
+        self.page_note = None;
         self.stats_clear_armed = false;
         self.picked = self.launcher().and_then(Launcher::first_choice);
         self.focus = Some(Focus::Window);
@@ -320,6 +337,7 @@ impl Desk {
         self.store();
         self.mode = Mode::Idle;
         self.page = page;
+        self.page_note = None;
         self.stats_clear_armed = false;
         self.focus = Some(Focus::Window);
     }
@@ -347,7 +365,9 @@ impl Desk {
             return;
         }
         if self.backend.show_launcher(id, shown).is_err() {
-            self.note = Some(texts::NOT_SAVED.into());
+            self.page_note = Some(texts::NOT_SAVED.into());
+        } else {
+            self.page_note = None;
         }
         self.content = self.backend.content();
         if !shown && self.open == id {
@@ -358,9 +378,12 @@ impl Desk {
     /// The user has closed the dialog for the program of a launcher.
     pub fn program_chosen(&mut self, chosen: Result<bool>) {
         match chosen {
-            Ok(true) => self.content = self.backend.content(),
+            Ok(true) => {
+                self.page_note = None;
+                self.content = self.backend.content();
+            }
             Ok(false) => {}
-            Err(_) => self.note = Some(texts::NOT_SAVED.into()),
+            Err(_) => self.page_note = Some(texts::NOT_SAVED.into()),
         }
     }
 
@@ -513,7 +536,17 @@ impl Desk {
             return;
         };
         if launcher.kind == Kind::Store {
-            self.known_accounts = self.backend.known_microsoft_accounts().unwrap_or_default();
+            match self.backend.known_microsoft_accounts() {
+                Ok(accounts) => {
+                    self.known_accounts = accounts;
+                    self.known_error = None;
+                }
+                Err(_) => {
+                    self.known_accounts.clear();
+                    self.known_error = Some(texts::KNOWN_NOT_READ.into());
+                }
+            }
+            self.page_note = None;
             self.page = Page::Known;
             self.focus = Some(Focus::Window);
             return;
@@ -535,19 +568,115 @@ impl Desk {
         };
         match self.backend.add_microsoft_account(id) {
             Ok(account_id) => {
+                self.page_note = None;
                 self.content = self.backend.content();
                 self.page = Page::Accounts;
                 self.picked = Some(account_id);
                 self.note = Some(texts::added_known(&mail));
                 self.focus = Some(Focus::Window);
             }
-            Err(_) => self.note = Some(texts::NOT_SAVED.into()),
+            Err(_) => self.page_note = Some(texts::NOT_SAVED.into()),
         }
     }
 
     pub fn sign_in_another(&mut self) {
         if self.idle() && self.launcher().is_some() {
+            self.page_note = None;
             self.begin_task(Task::Add);
+        }
+    }
+
+    pub fn open_import(&mut self) {
+        if self.working() {
+            return;
+        }
+        self.store();
+        self.mode = Mode::Idle;
+        self.page_note = None;
+        self.stats_clear_armed = false;
+        match self.backend.tcno_accounts() {
+            Ok(accounts) => {
+                self.import_selected = accounts
+                    .iter()
+                    .filter(|account| account.state == TcnoState::Ready)
+                    .map(|account| (account.launcher.clone(), account.id.clone()))
+                    .collect();
+                self.import_accounts = accounts;
+                self.import_error = None;
+            }
+            Err(error) => {
+                self.import_accounts.clear();
+                self.import_selected.clear();
+                self.import_error = Some(texts::tcno_problem(&error));
+            }
+        }
+        self.page = Page::Import;
+        self.focus = Some(Focus::Window);
+    }
+
+    pub fn toggle_import(&mut self, launcher: &str, id: &str) {
+        if !self.idle() || self.page != Page::Import {
+            return;
+        }
+        let ready = self.import_accounts.iter().any(|account| {
+            account.launcher == launcher && account.id == id && account.state == TcnoState::Ready
+        });
+        if !ready {
+            return;
+        }
+        let key = (launcher.to_owned(), id.to_owned());
+        if !self.import_selected.remove(&key) {
+            self.import_selected.insert(key);
+        }
+    }
+
+    fn chosen_imports(&self) -> Vec<(String, String)> {
+        self.import_accounts
+            .iter()
+            .filter(|account| {
+                account.state == TcnoState::Ready
+                    && self
+                        .import_selected
+                        .contains(&(account.launcher.clone(), account.id.clone()))
+            })
+            .map(|account| (account.launcher.clone(), account.id.clone()))
+            .collect()
+    }
+
+    pub fn import_selected_count(&self) -> usize {
+        self.chosen_imports().len()
+    }
+
+    pub fn run_import(&mut self) {
+        if !self.idle() || self.page != Page::Import {
+            return;
+        }
+        let chosen = self.chosen_imports();
+        if chosen.is_empty() {
+            return;
+        }
+        match self.backend.import_tcno(&chosen) {
+            Ok(copied) => {
+                self.page_note = None;
+                self.content = self.backend.content();
+                let target = chosen.first().and_then(|(key, _)| {
+                    self.content
+                        .launchers
+                        .iter()
+                        .find(|l| l.name == raswitcher_core::recipe::catalog::shown_name(key))
+                        .map(|l| l.id.clone())
+                });
+                if let Some(id) = target {
+                    self.open = id;
+                    self.picked = self.launcher().and_then(Launcher::first_choice);
+                }
+                self.query.clear();
+                self.before_search = None;
+                self.page = Page::Accounts;
+                self.note = Some(texts::imported(copied));
+                self.focus = Some(Focus::Window);
+            }
+            Err(_) => self.page_note = Some(texts::NOT_SAVED.into()),
         }
     }
 
@@ -1361,8 +1490,14 @@ mod tests {
         assert_eq!(test.desk.picked.as_deref(), Some("night"));
     }
 
-    /// Runs like the demo, but every job crashes or ends in an error of the system.
-    struct Broken(Demo, bool);
+    enum Fails {
+        All { crash: bool },
+        Actions,
+        Tcno(Problem),
+    }
+
+    /// Runs like the demo, but fails the selected calls.
+    struct Broken(Demo, Fails);
 
     impl Backend for Broken {
         fn clock(&self) -> &dyn raswitcher_core::os::Clock {
@@ -1371,40 +1506,79 @@ mod tests {
         fn content(&self) -> Content {
             self.0.content()
         }
-        fn relabel(&self, _: &Address, _: Option<String>, _: Option<Picture>) -> Result<()> {
-            Err(Problem::AccountListUnreadable.into())
+        fn relabel(&self, a: &Address, l: Option<String>, p: Option<Picture>) -> Result<()> {
+            match self.1 {
+                Fails::All { .. } => Err(Problem::AccountListUnreadable.into()),
+                _ => self.0.relabel(a, l, p),
+            }
         }
-        fn save_settings(&self, _: Settings) -> Result<()> {
-            Err(Problem::AccountListUnreadable.into())
+        fn save_settings(&self, s: Settings) -> Result<()> {
+            match self.1 {
+                Fails::All { .. } => Err(Problem::AccountListUnreadable.into()),
+                _ => self.0.save_settings(s),
+            }
         }
         fn clear_stats(&self) -> Result<()> {
-            Err(Problem::AccountListUnreadable.into())
+            match self.1 {
+                Fails::All { .. } => Err(Problem::AccountListUnreadable.into()),
+                _ => self.0.clear_stats(),
+            }
         }
-        fn show_launcher(&self, _: &str, _: bool) -> Result<()> {
-            Err(Problem::AccountListUnreadable.into())
+        fn show_launcher(&self, id: &str, shown: bool) -> Result<()> {
+            match self.1 {
+                Fails::Tcno(_) => self.0.show_launcher(id, shown),
+                _ => Err(Problem::AccountListUnreadable.into()),
+            }
         }
-        fn choose_launcher_program(&self, _: &str) -> Result<bool> {
-            Err(Problem::AccountListUnreadable.into())
+        fn choose_launcher_program(&self, id: &str) -> Result<bool> {
+            match self.1 {
+                Fails::Tcno(_) => self.0.choose_launcher_program(id),
+                _ => Err(Problem::AccountListUnreadable.into()),
+            }
         }
         fn known_microsoft_accounts(&self) -> Result<Vec<KnownAccount>> {
-            Err(Problem::AccountListUnreadable.into())
+            match self.1 {
+                Fails::All { .. } => Err(Problem::AccountListUnreadable.into()),
+                _ => self.0.known_microsoft_accounts(),
+            }
         }
-        fn add_microsoft_account(&self, _: &str) -> Result<String> {
-            Err(Problem::AccountListUnreadable.into())
+        fn add_microsoft_account(&self, id: &str) -> Result<String> {
+            match self.1 {
+                Fails::Tcno(_) => self.0.add_microsoft_account(id),
+                _ => Err(Problem::AccountListUnreadable.into()),
+            }
+        }
+        fn tcno_accounts(&self) -> Result<Vec<TcnoAccount>> {
+            match &self.1 {
+                Fails::All { .. } => Err(Problem::AccountListUnreadable.into()),
+                Fails::Actions => self.0.tcno_accounts(),
+                Fails::Tcno(problem) => Err(problem.clone().into()),
+            }
+        }
+        fn import_tcno(&self, a: &[(String, String)]) -> Result<usize> {
+            match self.1 {
+                Fails::Tcno(_) => self.0.import_tcno(a),
+                _ => Err(Problem::AccountListUnreadable.into()),
+            }
         }
         fn choose_picture(&self) -> Option<Vec<u8>> {
             None
         }
-        fn run(&self, _: &Job, _: &Talk) -> Result<Done, Stopped> {
-            assert!(!self.1, "a job that crashes");
-            Err(Error::unexpected("something else").into())
+        fn run(&self, job: &Job, talk: &Talk) -> Result<Done, Stopped> {
+            match self.1 {
+                Fails::All { crash } => {
+                    assert!(!crash, "a job that crashes");
+                    Err(Error::unexpected("something else").into())
+                }
+                _ => self.0.run(job, talk),
+            }
         }
     }
 
     #[test]
     fn a_job_that_crashes_or_fails_is_told() {
-        for crashes in [true, false] {
-            let mut test = with(Broken(Demo::mockup(), crashes));
+        for crash in [true, false] {
+            let mut test = with(Broken(Demo::mockup(), Fails::All { crash }));
             for _ in 0..2 {
                 test.desk.switch_to_picked();
                 test.finish();
@@ -1484,6 +1658,84 @@ mod tests {
             test.desk.content.stats_since,
             Some(test.desk.backend.clock().now().date())
         );
+    }
+
+    #[test]
+    fn list_page_errors_are_shown_apart_from_empty_lists() {
+        let mut test = with(Broken(Demo::mockup(), Fails::All { crash: false }));
+
+        test.desk.open_page(Page::Launchers);
+        test.desk.show_launcher("epic", false);
+        assert_eq!(test.desk.page_note.as_deref(), Some(texts::NOT_SAVED));
+        test.desk
+            .program_chosen(Err(Problem::AccountListUnreadable.into()));
+        assert_eq!(test.desk.page_note.as_deref(), Some(texts::NOT_SAVED));
+
+        test.desk.open_launcher("store");
+        assert_eq!(test.desk.page_note, None);
+        test.desk.add();
+        assert_eq!(test.desk.page, Page::Known);
+        assert!(test.desk.known_accounts.is_empty());
+        assert_eq!(
+            test.desk.known_error.as_deref(),
+            Some(texts::KNOWN_NOT_READ)
+        );
+
+        test.desk.open_import();
+        assert_eq!(test.desk.page, Page::Import);
+        assert!(test.desk.import_accounts.is_empty());
+        assert_eq!(
+            test.desk.import_error.as_deref(),
+            Some(texts::TCNO_NOT_READ)
+        );
+
+        let mut test = with(Broken(Demo::mockup(), Fails::Actions));
+        test.desk.open_launcher("store");
+        test.desk.add();
+        test.desk.add_known_account("puid-lioness");
+        assert_eq!(test.desk.page, Page::Known);
+        assert_eq!(test.desk.page_note.as_deref(), Some(texts::NOT_SAVED));
+
+        test.desk.open_import();
+        assert_eq!(test.desk.page_note, None);
+        test.desk.run_import();
+        assert_eq!(test.desk.page, Page::Import);
+        assert_eq!(test.desk.page_note.as_deref(), Some(texts::NOT_SAVED));
+    }
+
+    #[test]
+    fn tcno_problem_errors_use_design_sentences() {
+        for (problem, expected) in [
+            (
+                Problem::TcnoNotFound,
+                "TcNo was not found. Choose its folder.",
+            ),
+            (
+                Problem::TcnoEncrypted,
+                "TcNo has encrypted its accounts. Turn this off in TcNo, then import again.",
+            ),
+        ] {
+            let mut test = with(Broken(Demo::mockup(), Fails::Tcno(problem)));
+            test.desk.open_import();
+            assert_eq!(test.desk.import_error.as_deref(), Some(expected));
+        }
+    }
+
+    #[test]
+    fn needs_sign_in_import_row_cannot_be_selected() {
+        let mut test = quick();
+        test.desk.open_import();
+        test.desk.import_accounts.push(TcnoAccount {
+            launcher: "Origin".into(),
+            launcher_name: "Origin".into(),
+            id: "o1".into(),
+            name: "Bad".into(),
+            used: String::new(),
+            state: TcnoState::NeedsSignIn,
+        });
+        let before = test.desk.import_selected_count();
+        test.desk.toggle_import("Origin", "o1");
+        assert_eq!(test.desk.import_selected_count(), before);
     }
 
     impl Desk {

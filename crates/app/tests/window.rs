@@ -44,8 +44,9 @@ enum Hand {
 use Hand::{Keyboard, Mouse};
 
 /// Everything that a user can press or fill in.
-const CONTROLS: [AccessibleRole; 6] = [
+const CONTROLS: [AccessibleRole; 7] = [
     AccessibleRole::Button,
+    AccessibleRole::Checkbox,
     AccessibleRole::Switch,
     AccessibleRole::RadioButton,
     AccessibleRole::Slider,
@@ -411,6 +412,15 @@ fn the_last_shown_launcher_cannot_be_turned_off() {
             screen.settle();
         }
         assert_eq!(state.get_launchers().row_count(), 1);
+        screen.choose("Show Epic Games");
+        assert!(state.get_can_hide_launcher());
+        let steam = screen.find("Show Steam").unwrap();
+        assert_eq!(
+            steam
+                .accessible_string_property(AccessibleStringProperty::Enabled)
+                .as_deref(),
+            Some("true")
+        );
     });
 }
 
@@ -452,6 +462,54 @@ fn the_store_opens_known_accounts_and_xbox_does_not() {
         screen.until_edit();
         assert_eq!(state.get_page(), Page::Accounts);
         screen.choose("Skip");
+    });
+}
+
+#[test]
+fn the_import_page_toggles_selection_and_copies_accounts() {
+    with_both(|screen| {
+        let state = screen.state();
+        screen.choose("Settings");
+        screen.choose("Import");
+        assert_eq!(state.get_page(), Page::Import);
+        assert_eq!(state.get_import_accounts().row_count(), 6);
+        assert_eq!(state.get_import_count(), 4);
+        assert_eq!(state.get_import_button(), "Import 4 accounts");
+
+        screen.choose("Copy Raccoon");
+        assert_eq!(state.get_import_count(), 3);
+        assert_eq!(state.get_import_button(), "Import 3 accounts");
+
+        for name in ["Copy night owl#EUW", "Copy Grizzly", "Copy Buffalo"] {
+            screen.choose(name);
+        }
+        assert_eq!(state.get_import_count(), 0);
+        assert_eq!(state.get_import_button(), "Nothing selected");
+        let disabled = screen.find("Nothing selected").unwrap();
+        assert_eq!(
+            disabled
+                .accessible_string_property(AccessibleStringProperty::Enabled)
+                .as_deref(),
+            Some("false")
+        );
+
+        screen.choose("Copy Raccoon");
+        assert_eq!(state.get_import_button(), "Import 1 account");
+        screen.choose("Cancel");
+        assert_eq!(state.get_page(), Page::Settings);
+
+        screen.choose("Import");
+        assert_eq!(state.get_import_count(), 4);
+        screen.choose("Import 4 accounts");
+        assert_eq!(state.get_page(), Page::Accounts);
+        assert_eq!(state.get_launcher(), "epic");
+        assert_eq!(screen.text(), "4 accounts copied from TcNo.");
+        assert_eq!(state.get_accounts().row_count(), 4);
+
+        screen.choose("Settings");
+        screen.choose("Import");
+        assert_eq!(state.get_import_count(), 0);
+        assert_eq!(state.get_import_button(), "Nothing selected");
     });
 }
 
@@ -806,6 +864,10 @@ fn states() -> Vec<(&'static str, Screen)> {
             screen.choose("Microsoft Store");
             screen.choose("Add account");
         }),
+        in_state("import", |screen| {
+            screen.choose("Settings");
+            screen.choose("Import");
+        }),
         in_state("stats confirm", |screen| {
             screen.choose("Stats");
             screen.choose("Clear");
@@ -1002,4 +1064,95 @@ fn the_window_leaves_the_icon_or_ends_the_app() {
         assert!(id.is_some());
         assert_eq!(place.unwrap().height, 1000);
     }
+}
+
+#[test]
+fn failing_backend_shows_errors_in_list_pages_and_footer() {
+    use raswitcher::{
+        pictures::Picture,
+        texts,
+        views::{Content, Settings},
+        worker::{Address, Backend, Done, Job, KnownAccount, Stopped, Talk, TcnoAccount},
+    };
+    use raswitcher_core::error::{Problem, Result};
+
+    struct Failing(Demo);
+    impl Backend for Failing {
+        fn clock(&self) -> &dyn raswitcher_core::os::Clock {
+            self.0.clock()
+        }
+        fn content(&self) -> Content {
+            self.0.content()
+        }
+        fn relabel(&self, a: &Address, l: Option<String>, p: Option<Picture>) -> Result<()> {
+            self.0.relabel(a, l, p)
+        }
+        fn save_settings(&self, s: Settings) -> Result<()> {
+            self.0.save_settings(s)
+        }
+        fn clear_stats(&self) -> Result<()> {
+            self.0.clear_stats()
+        }
+        fn show_launcher(&self, _: &str, _: bool) -> Result<()> {
+            Err(Problem::AccountListUnreadable.into())
+        }
+        fn choose_launcher_program(&self, _: &str) -> Result<bool> {
+            Err(Problem::AccountListUnreadable.into())
+        }
+        fn known_microsoft_accounts(&self) -> Result<Vec<KnownAccount>> {
+            Err(Problem::AccountListUnreadable.into())
+        }
+        fn add_microsoft_account(&self, _: &str) -> Result<String> {
+            Err(Problem::AccountListUnreadable.into())
+        }
+        fn tcno_accounts(&self) -> Result<Vec<TcnoAccount>> {
+            Err(Problem::TcnoEncrypted.into())
+        }
+        fn import_tcno(&self, _: &[(String, String)]) -> Result<usize> {
+            Err(Problem::AccountListUnreadable.into())
+        }
+        fn choose_picture(&self) -> Option<Vec<u8>> {
+            None
+        }
+        fn run(&self, j: &Job, t: &Talk) -> Result<Done, Stopped> {
+            self.0.run(j, t)
+        }
+    }
+
+    let options = TestingBackendOptions {
+        mock_time: true,
+        renderer_name: Some("software".into()),
+        ..Default::default()
+    };
+    let _ = slint::platform::set_platform(Box::new(TestingBackend::new(options)));
+    let window = Window::new(Arc::new(Failing(Demo::mockup()))).unwrap();
+    window
+        .ui()
+        .window()
+        .set_size(LogicalSize::new(712.0, 1000.0));
+    window.ui().show().unwrap();
+    let screen = Screen {
+        window,
+        hand: Mouse,
+    };
+    screen.settle();
+    let state = screen.state();
+
+    screen.choose("Add launcher");
+    screen.choose("Show Epic Games");
+    assert_eq!(state.get_page_note(), texts::NOT_SAVED);
+
+    screen.choose("Microsoft Store");
+    assert_eq!(state.get_page_note(), "");
+    screen.choose("Add account");
+    assert_eq!(state.get_page(), Page::Known);
+    assert_eq!(state.get_known_error(), texts::KNOWN_NOT_READ);
+
+    screen.choose("Settings");
+    screen.choose("Import");
+    assert_eq!(state.get_page(), Page::Import);
+    assert_eq!(
+        state.get_import_error(),
+        "TcNo has encrypted its accounts. Turn this off in TcNo, then import again."
+    );
 }

@@ -47,6 +47,11 @@ fn main() -> Result<(), Error> {
     } else {
         demo
     };
+    let demo = if actions.iter().any(|action| action == "import-edge") {
+        demo.with_edge_import()
+    } else {
+        demo
+    };
     if let Some(count) = actions.iter().find_map(|a| a.strip_prefix("accounts:")) {
         leave(&demo, count.parse()?)?;
     }
@@ -92,7 +97,7 @@ fn act(window: &Window, action: &str) -> Result<(), Error> {
     let change = window.changer();
     match name {
         // These are done before the window opens.
-        "mockup" | "size" | "accounts" | "known-edge" => {}
+        "mockup" | "size" | "accounts" | "known-edge" | "import-edge" => {}
         "wait" => {
             let until = Instant::now() + Duration::from_secs_f32(value.parse()?);
             while Instant::now() < until {
@@ -132,12 +137,13 @@ fn act(window: &Window, action: &str) -> Result<(), Error> {
             .invoke_choose_launcher_program(value.into()),
         "launcher" => change(&|desk| desk.open_launcher(value)),
         "page" => change(&|desk| {
-            desk.open_page(match value {
-                "launchers" => Page::Launchers,
-                "known" => Page::Known,
-                "stats" => Page::Stats,
-                _ => Page::Settings,
-            });
+            match value {
+                "launchers" => desk.open_page(Page::Launchers),
+                "known" => desk.open_page(Page::Known),
+                "import" => desk.open_import(),
+                "stats" => desk.open_page(Page::Stats),
+                _ => desk.open_page(Page::Settings),
+            };
         }),
         "pick" => change(&|desk| desk.pick(value)),
         "search" => change(&|desk| desk.search(value)),

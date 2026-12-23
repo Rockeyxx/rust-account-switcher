@@ -54,6 +54,11 @@ pub fn stats_summary(
     let word = if total == 1 { "switch" } else { "switches" };
     let today = clock.now().date();
     let when = match since {
+        Some(date) if date != today && date.year() != today.year() => date
+            .format(format_description!(
+                "[day padding:none] [month repr:long] [year]"
+            ))
+            .unwrap_or_default(),
         Some(date) if date != today => date
             .format(format_description!("[day padding:none] [month repr:long]"))
             .unwrap_or_default(),
@@ -380,6 +385,35 @@ pub fn removed(name: &str) -> String {
 
 pub fn added_known(mail: &str) -> String {
     format!("{mail} was added. Windows already had its login.")
+}
+
+pub fn import_button(selected: usize) -> String {
+    if selected == 0 {
+        "Nothing selected".into()
+    } else {
+        format!("Import {}", plural(selected, "account"))
+    }
+}
+
+pub fn imported(count: usize) -> String {
+    format!("{} copied from TcNo.", plural(count, "account"))
+}
+
+pub const ALREADY_HERE: &str = "Already here";
+pub const NEEDS_SIGN_IN: &str = "Needs a new sign-in";
+pub const KNOWN_NOT_READ: &str =
+    "RASwitcher could not read the Microsoft accounts that Windows knows.";
+pub const TCNO_NOT_READ: &str = "RASwitcher could not read TcNo's account list.";
+
+pub fn tcno_problem(error: &raswitcher_core::error::Error) -> String {
+    use raswitcher_core::error::Error;
+    match error {
+        Error::Problem(Problem::TcnoNotFound) => "TcNo was not found. Choose its folder.".into(),
+        Error::Problem(Problem::TcnoEncrypted) => {
+            "TcNo has encrypted its accounts. Turn this off in TcNo, then import again.".into()
+        }
+        _ => TCNO_NOT_READ.into(),
+    }
 }
 
 /// The line below the label field.
@@ -892,6 +926,30 @@ mod tests {
         assert_eq!(
             stats_summary(2, None, &clock),
             "2 switches since today. Counted on this PC and sent nowhere."
+        );
+        // Turn of the year and a clock set back both include the year.
+        struct FixedClock(time::OffsetDateTime);
+        impl raswitcher_core::os::Clock for FixedClock {
+            fn now(&self) -> time::OffsetDateTime {
+                self.0
+            }
+            fn utc_to_local(&self, at: time::OffsetDateTime) -> time::PlainDateTime {
+                time::PlainDateTime::new(at.date(), at.time())
+            }
+            fn local_to_utc(&self, at: time::PlainDateTime) -> time::OffsetDateTime {
+                at.assume_utc()
+            }
+            fn sleep(&self, _: std::time::Duration) {}
+        }
+        let new_year = FixedClock(time::macros::datetime!(2026-01-01 00:05 UTC));
+        assert_eq!(
+            stats_summary(154, Some(date!(2025 - 12 - 31)), &new_year),
+            "154 switches since 31 December 2025. Counted on this PC and sent nowhere."
+        );
+        let earlier = FixedClock(time::macros::datetime!(2026-12-22 06:00 UTC));
+        assert_eq!(
+            stats_summary(5, Some(date!(2027 - 01 - 05)), &earlier),
+            "5 switches since 5 January 2027. Counted on this PC and sent nowhere."
         );
     }
 

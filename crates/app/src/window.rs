@@ -255,6 +255,9 @@ impl Window {
             on_show_launcher(id: SharedString, shown: bool) => |desk: &mut Desk, id: SharedString, shown| desk.show_launcher(&id, shown);
             on_add_known_account(id: SharedString) => |desk: &mut Desk, id: SharedString| desk.add_known_account(&id);
             on_sign_in_another() => Desk::sign_in_another;
+            on_open_import() => Desk::open_import;
+            on_toggle_import(launcher: SharedString, id: SharedString) => |desk: &mut Desk, launcher: SharedString, id: SharedString| desk.toggle_import(&launcher, &id);
+            on_run_import() => Desk::run_import;
             on_save() => Desk::save;
             on_cancel_edit() => Desk::cancel_edit;
         }
@@ -520,6 +523,8 @@ impl Painter<'_> {
         self.stats(desk);
         self.launcher_catalog(desk);
         self.known_accounts(desk);
+        self.import_accounts(desk);
+        state.set_page_note(desk.page_note.as_deref().unwrap_or_default().into());
         let launchers = desk.content.launchers.iter().map(launcher_item).collect();
         state.set_launchers(updated(&state.get_launchers(), launchers));
 
@@ -583,6 +588,44 @@ impl Painter<'_> {
             .collect();
         self.state
             .set_known_accounts(updated(&self.state.get_known_accounts(), items));
+        self.state
+            .set_known_error(desk.known_error.as_deref().unwrap_or_default().into());
+    }
+
+    fn import_accounts(&self, desk: &Desk) {
+        use crate::ui::ImportAccountItem;
+        use crate::worker::TcnoState;
+        let items = desk
+            .import_accounts
+            .iter()
+            .map(|account| {
+                let ready = account.state == TcnoState::Ready;
+                let selected = ready
+                    && desk
+                        .import_selected
+                        .contains(&(account.launcher.clone(), account.id.clone()));
+                let status = match account.state {
+                    TcnoState::Ready => account.used.as_str(),
+                    TcnoState::AlreadyHere => texts::ALREADY_HERE,
+                    TcnoState::NeedsSignIn => texts::NEEDS_SIGN_IN,
+                };
+                ImportAccountItem {
+                    launcher: account.launcher.as_str().into(),
+                    launcher_name: account.launcher_name.as_str().into(),
+                    id: account.id.as_str().into(),
+                    name: account.name.as_str().into(),
+                    status: status.into(),
+                    ready,
+                    selected,
+                }
+            })
+            .collect();
+        let count = desk.import_selected_count();
+        let state = &self.state;
+        state.set_import_accounts(updated(&state.get_import_accounts(), items));
+        state.set_import_error(desk.import_error.as_deref().unwrap_or_default().into());
+        state.set_import_count(count as i32);
+        state.set_import_button(texts::import_button(count).into());
     }
 
     fn stats(&self, desk: &Desk) {
