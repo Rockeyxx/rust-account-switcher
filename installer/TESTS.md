@@ -268,6 +268,7 @@ About 6 min, check 1.
 About 2 min, check 1 and 3.
 
 - This needs Wallpaper Engine. If you do not have it, skip this step. Close all games.
+- Close Wallpaper Engine and start it from the library of Steam. If Windows has started it, it does not end with Steam, and RASwitcher asks nothing.
 - Switch Discord there and back, if you have it. Then try to switch Steam, and press "Switch anyway".
 - [ ] Did the switch of Discord ask nothing about a game?
 - [ ] Did the question before the switch of Steam name Wallpaper Engine?

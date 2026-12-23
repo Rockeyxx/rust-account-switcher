@@ -82,7 +82,7 @@ Download RASwitcher only from [the releases of this repository](https://github.c
 - The app never sees a password and cannot get around a sign-in or a two-factor code.
 - A login ends when you change the password or sign out all devices. No switcher can prevent that.
 - 11 launchers do not show who is signed in: Arena Breakout: Infinite, Delta Force, GeForce NOW, Jagex, Meta Horizon Link, OBS Studio, Oculus, Origin, PS Remote Play, Telegram Desktop and WhatsApp. Change accounts there only through RASwitcher. If you sign in with another account inside such a launcher, the next switch saves it under the wrong name.
-- The Xbox app and the Microsoft Store are two separate launchers with their own accounts. But if the Xbox app is open during a switch in the Store, it closes and opens again. Windows can sign it out otherwise.
+- The Xbox app and the Microsoft Store are two separate launchers with their own accounts. But if the Xbox app or its icon next to the clock is open during a switch in the Store, it closes and opens again with its window. Windows can sign it out otherwise.
 - Use either RASwitcher or TcNo Account Switcher for a launcher. A launcher can replace a login, and the copy in the other app then stops working.
 
 ## Build it
