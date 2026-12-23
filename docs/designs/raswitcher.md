@@ -689,7 +689,7 @@ Intended differences to Go. First the direct port is compared and must show none
 
 | Sign | Counts for |
 | --- | --- |
-| Steam's registry value `RunningAppID` is not 0 | Steam |
+| Steam's registry value `RunningAppID` is not 0 | Steam. If it is 431960, which is Wallpaper Engine, the question names this program, because it ends together with Steam. It does not count for Discord and Spotify |
 | One of these programs runs: `EscapeFromTarkov.exe`, `League of Legends.exe`, `LoR.exe`, `VALORANT.exe`, `VALORANT-Win64-Shipping.exe`, `MTGA.exe`, `Albion-Online.exe`, `RobloxPlayerBeta.exe` | The launcher whose recipe names the program |
 | A program runs from a Store package that contains `MicrosoftGame.config`, or from a folder named `XboxGames` or `ModifiableWindowsApps` | Xbox and Microsoft Store |
 | A program runs that the launcher has started and that its recipe does not name, and it has a window of its own, also a minimized one | That launcher |
