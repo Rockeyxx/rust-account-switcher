@@ -162,7 +162,7 @@ Steps 4 and 6 differ per launcher:
 
 | Launcher | What the app writes | How it confirms the account | Measured time |
 | --- | --- | --- | --- |
-| Steam | Which account is selected, in `loginusers.vdf`, `config.vdf` and the registry. Steam keeps the logins itself | Steam's `connection_log.txt` says that the account logged on | About 10 seconds |
+| Steam | Which account is selected, in `loginusers.vdf`, `config.vdf` and the registry. With a status from the menu also `localconfig.vdf`. Steam keeps the logins itself | Steam's `connection_log.txt` says that the account logged on | About 10 seconds |
 | 27 launchers | The files, registry values and Windows credentials that the launcher's recipe names | The launcher's files still name the account after the start. This does not prove that the launcher's server accepted the login. For 11 launchers the app can check only an ID file of its own, which shows no more than that the launcher runs | Not measured |
 | Xbox app | Two registry values, then it restarts the service `GamingServices` | Windows fills in the account's ID under the registry key `XboxLive` | 6 to 8 seconds |
 | Microsoft Store | One registry value for the Store. If the Xbox app is installed, also the two values of the current Xbox profile, then it restarts `GamingServices` | The value still names the account after the Store has opened | 3 to 4 seconds for the Store alone. 11 with the Xbox app, at least 4 of them fixed waits in the test script |
@@ -174,6 +174,23 @@ To find out whether a game is running, the app looks at four things: Steam's own
 A Microsoft Store switch has to protect the Xbox profile. In one test the Store's value was changed while the Xbox app was open, and the Xbox app signed itself out. So the app closes the Xbox app as well, and keeps `GamingServices` stopped while it writes the Store's value and the two values of the current Xbox profile. Then it starts the service, the Store, and the Xbox app if that was open. In a second test this kept the Xbox profile in both directions.
 
 In a Steam switch, the app leaves the "remember me" mark of the other accounts alone. TcNo sets it to 0 for all of them. What that does to their logins has not been tested. Steam itself keeps the mark on more than one account at once.
+
+### The menu of an account
+
+A right-click on an account opens a menu. The Menu key and Shift+F10 open it for the selected account. Every launcher offers the switch, the change of name or picture, and removing the account. Steam also has these:
+
+| Entry | What it does |
+| --- | --- |
+| Online, Away or Invisible | Switches, and friends see the account with this status. The app writes the status into `userdata\<number>\config\localconfig.vdf`, the file from which Steam takes it at its start |
+| Switch in offline mode | Switches, and Steam starts without a connection. The marks for this in `loginusers.vdf` count for this start only, and the next normal switch takes them back |
+| Switch and start a game | Shows the games installed on this PC. After the switch, Steam starts the chosen one |
+| Copy profile link, Copy Steam ID | Copies it to the clipboard |
+
+*   **Status.** It is written before the login. If the switch fails or is cancelled after that, the status stays, because it belongs to that account alone. If it cannot be set, the app asks before it closes Steam.
+*   **Offline mode.** Steam's log cannot confirm an account that does not log on. So the display says "Steam starts in offline mode with this account." and the switch does not count in the stats.
+*   **Game.** The list comes from Steam's own files on all drives, without Steam's own packages, and needs no internet. The game starts only when Steam has confirmed the account. If it was not started, the display says so and the switch stays. The log has the number of the game.
+*   **Left out.** The account in use has no entries for a switch. An account whose login has ended has only the new sign-in. If the app finds this out during the switch, its question says that the choice in the menu does not count for the sign-in.
+*   **Keys.** The arrow keys move, Enter chooses and Esc closes. In the list of games, letters find a game and Esc goes back to the menu.
 
 ### Adding an account
 
@@ -368,7 +385,7 @@ The app asks Windows for the names and folders of running programs, which progra
 
 *   **Linux.** This is the next version. TcNo has Linux recipes for Steam, Discord and OBS Studio, but its Steam recipe does not know Steam as a Flatpak. Only 5 of the 527 functions check which system they run on, and the port keeps their Linux part. `port/keep.txt` was made from TcNo's Windows build, so its Linux functions have to be listed then. The Xbox app and the Microsoft Store exist only on Windows.
 *   **Other languages.** The texts are ready for translation. Arabic also needs a window that runs from right to left.
-*   **Settings per launcher.** TcNo can start a launcher with extra options or as administrator, and it can set the status that Steam friends see, such as invisible.
+*   **Settings per launcher.** TcNo can start a launcher with extra options or as administrator.
 *   **Names for more launchers.** For 17 of the 27 launchers TcNo cannot read a name, so their accounts are called "Account 1", "Account 2" and so on until the user sets a label.
 *   **A picture by dropping a file on the display.** Version 1 opens a file dialog.
 *   **A certificate for the installer.** [SignPath Foundation](https://signpath.org/) signs open-source programs for free. This is possible once the repository is public.
@@ -519,6 +536,7 @@ close(answers)     ends the launcher's programs
 save_current()     copies the login into Vault; Steam, Xbox and Store do nothing here
 write(target)      writes the target's login, or an empty one for a new account
 start(quietly)     opens the launcher; quietly means without Steam's window, for Renew
+start_game(number) Steam only: starts an installed game, after a confirmed switch
 new_sign_in()      the account that has signed in since the job began, or nothing;
                    the 27 launchers never know
 confirm(target)    confirmed, refused or not confirmed
@@ -725,6 +743,8 @@ The user is away when there is no such sign, and the screen is locked (answer 1 
 | `vdf.rs` | 101 and 401 from `steam-go` | Reads and writes Steam's text files. Fields it does not know stay as they are, and a file with an error is never written | Go |
 | `login_users.rs` | 360 | `loginusers.vdf`: selects the target, restores a row that Steam has lost, takes out removed accounts and keeps a backup in `loginusers.vdf_last`. It changes only the marks for this in the text it has read. If the file is damaged, it goes on with the backup, and it replaces the backup only after it could read the file. An account that was removed while Steam ran is taken out as soon as the app finds Steam closed: in the next switch, at the start of the app, when the window gets the focus, or in the daily check. A removed account comes back when Steam shows a later logon | Go |
 | `root.rs` | 194 | Finds Steam's folder: the one of the program that the user chose, the one that Steam names in the registry, the usual places | Go |
+| `local_config.rs` | | Writes the status that friends see into `localconfig.vdf`. It changes only this number or adds its entry, and never writes a damaged file | Tests |
+| `library.rs` | | The installed games, from `libraryfolders.vdf` and the `appmanifest_*.acf` files of all drives. A damaged file is left out. Partly from TcNo's `games.go`, without the names from the internet | Tests |
 | `process.rs` | 168 | Closes Steam and starts it. Closing means `steam.exe`, `steamwebhelper.exe` and `GameOverlayUI.exe`, and is skipped if none of them runs. If the last lines of Steam's `bootstrap_log.txt` show an update that has not ended, it waits for the end first. After the start it watches for up to 15 seconds and starts Steam once more if it disappears. The watch ends as soon as the account is confirmed, so it cannot undo a later switch | Windows |
 | `end_dates.rs` | | Reads end dates, logons and refusals from `connection_log*.txt`. The newest date that Steam has logged always counts. Only if the entry in `local.vdf` has changed after a later logon with fewer than 60 days left, the app counts 210 days from that logon, until Steam logs the next date. The same goes for a new account, whose first sign-in with a password has no date in the log. Steam saves a login some seconds after the logon, so a missing entry counts only after a minute. If Steam refused the login after the last logon, it has ended | Tests |
 | `connect_cache.rs` | | Finds the entry of an account in `local.vdf`. The file tells whether the entry is there and whether it changed, and removes it for a removed account | Tests |
@@ -883,7 +903,7 @@ Rules of the import:
 | `tests/files/` | Made-up files of each launcher and lines of Steam's logs |
 | `tests/switch.rs` | The six steps with the stand-in. Each step fails once, and a job crashes once in each. Afterwards the earlier account must be signed in, or the target if step 4 was complete. The app is ended before, during and after step 4, while it waits for a sign-in and on the way back, and the next start must do what the note says, with the launcher closed, open, or used in between. Also: every result of a sign-in, nobody signed in, an ID that cannot be read, an account the app does not know yet, a file locked by another program in steps 3 and 4, a launcher that starts again in between, one that runs for another Windows user, and a full disk |
 | `tests/recipes.rs` | For each of the 27 recipes: save account A, add account B, switch to A. Files, registry and credentials must be the same as at the start, with the exceptions below. Then remove B, and nothing of it may be left. A launcher that is signed out must not replace a saved login. Riot Games has two files with settings, and the older one belongs to another account. Every single change fails once, and the app is ended before every one. Afterwards one of the two accounts has its whole login |
-| `tests/steam.rs` | Selecting and removing accounts, a damaged `loginusers.vdf` with and without a good backup, end dates from log lines, 60 and 59 days left, Renew with a moved clock, refusal by Steam, a login that Steam has renewed without RASwitcher, and every rule of the daily check |
+| `tests/steam.rs` | Selecting and removing accounts, a damaged `loginusers.vdf` with and without a good backup, end dates from log lines, 60 and 59 days left, Renew with a moved clock, refusal by Steam, a login that Steam has renewed without RASwitcher, every rule of the daily check, and a switch with a status, in offline mode or with a game |
 | `tests/data_files.rs` | A damaged `settings.json` and `accounts.json`, both from a newer version, labels, and the stats: a switch that is not confirmed does not count, and turning off and clearing work |
 | `tests/microsoft.rs` | Both switches, the Xbox values during a Store switch, an account with two addresses, a service that Windows does not let the app stop, the refusal while an Xbox game runs |
 | `tests/import.rs` | Both TcNo versions, an older Riot login, an older Epic login, an account without login files, and a folder with encrypted accounts. The TcNo folder must be unchanged byte by byte |
@@ -913,6 +933,7 @@ Five recipes do not restore everything, and `tests/recipes.rs` expects this:
 | `src/worker.rs` | The second thread. It does one job at a time and reports each step to the window. A Renew that arrives during a job waits until the job has ended. A third thread loads the missing pictures, one after the other and only while the window is open, so that no job waits for them |
 | `src/window.rs` | Connects the window to jobs and settings. It reads the accounts again when the window gets the focus, so nothing runs on a timer |
 | `src/views.rs` | Turns accounts and settings into rows for the window: search in labels and names, order, color by days left, stats |
+| `src/menu.rs` | What the menu of an account offers, and finding a game by its first letters |
 | `src/texts.rs` | All texts that do not stand in a `.slint` file: steps, problems, notes, notifications |
 | `src/tray.rs` | The icon next to the clock with the 5 accounts used last, Open RASwitcher and Quit. Signed-in accounts, ended logins and hidden launchers are left out |
 | `src/daily.rs` | The daily check, by the rules below |
@@ -957,6 +978,7 @@ The rules of the daily check. `steam/daily.rs` in `core` decides by them, and `s
 | `display.slint` | The black display: signed-in account, running job, question, editing label and picture |
 | `sidebar.slint` | Launchers, Add launcher, Stats, Settings |
 | `accounts.slint` | The account list with last use and days left. The arrow keys choose an account, Enter switches, F2 edits, and Esc cancels an edit or a question |
+| `menu.slint` | The menu of an account and the list of installed games. It is drawn here, because the menu of Slint has its own look and no list that scrolls |
 | `launchers.slint` | Launchers found on this PC, and the others with Choose program |
 | `known.slint` | Microsoft accounts that Windows knows |
 | `import.slint` | Accounts saved in TcNo, each with a check box |

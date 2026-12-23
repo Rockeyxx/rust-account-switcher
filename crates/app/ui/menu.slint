@@ -33,8 +33,7 @@ export component AccountMenu inherits Rectangle {
         let found = State.find-game(root.typed + text, root.at);
         if (found < 0) { return reject; }
         root.typed += text;
-        forgets.running = false;
-        forgets.running = true;
+        forgets.restart();
         root.go(found);
         return accept;
     }
@@ -50,11 +49,8 @@ export component AccountMenu inherits Rectangle {
     }
     forgets := Timer {
         interval: 1s;
-        running: false;
-        triggered => {
-            root.typed = "";
-            self.running = false;
-        }
+        running: root.typed != "";
+        triggered => { root.typed = ""; }
     }
     // Only this can write into the clipboard.
     copier := TextInput { visible: false; accessible-role: none; }
@@ -85,7 +81,7 @@ export component AccountMenu inherits Rectangle {
             x: clamp(State.menu-x, root.gap, root.width - self.width - root.gap);
             y: clamp(State.menu-y, root.gap, root.height - self.height - root.gap);
             width: root.games ? 300px : 232px;
-            height: min(content.preferred-height + 12px, root.height - 2 * root.gap);
+            height: min(content.preferred-height + 12px, root.height - 2 * root.gap, root.games ? 386px : 10000px);
             border-radius: 7px;
             border-width: 1px;
             border-color: Theme.edge;

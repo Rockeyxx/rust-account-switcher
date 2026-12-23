@@ -245,7 +245,13 @@ fn a_game_starts_only_with_the_confirmed_account() {
 
     // The switch has worked, also if the game cannot be started.
     let mut pc = Pc::new();
-    pc.fake.fail(Call::Start, 2, LOCKED);
+    let mut steam_started = false;
+    pc.fake.before(Call::Start, move |_| {
+        match std::mem::replace(&mut steam_started, true) {
+            true => Err(Problem::DidNotStart.into()),
+            false => Ok(()),
+        }
+    });
     assert_eq!(pc.request(&game), "switched to coyote");
     assert_eq!((games(&pc), pc.selected()), (vec![], "coyote".into()));
 

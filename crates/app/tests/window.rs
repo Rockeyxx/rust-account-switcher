@@ -167,7 +167,14 @@ impl Screen {
     }
 
     fn click_with(&self, name: &str, button: PointerEventButton) {
-        let control = self.find(name);
+        // An open menu lies above everything else, and is the last one in the window.
+        let control = match self.state().get_menu_open() {
+            true => self
+                .controls()
+                .into_iter()
+                .rfind(|c| name_of(c).as_deref() == Some(name)),
+            false => self.find(name),
+        };
         let control = control.unwrap_or_else(|| panic!("{name:?} is not in the window"));
         let middle = control.map_to_native_window(control.geometry().center());
         let position = logical_position_to_api(middle);
@@ -944,7 +951,7 @@ fn a_game_is_found_and_started_from_the_menu() {
         // Typing works in both ways, and a blank belongs to the name.
         screen.write("portal 2");
         assert_eq!(screen.focused().as_deref(), Some("Portal 2"));
-        mock_elapsed_time(Duration::from_secs(2));
+        (0..4).for_each(|_| screen.settle());
         screen.press("t");
         assert_eq!(screen.focused().as_deref(), Some("Team Fortress 2"));
         screen.press(Key::End);
@@ -1007,7 +1014,7 @@ fn the_menu_changes_copies_and_removes() {
         screen.open_menu("Jellyfish");
         screen.choose_in_menu("Remove account");
         assert_eq!(screen.state().get_mode(), Mode::Question);
-        screen.choose("Remove account");
+        screen.choose("Remove");
         screen.until_idle();
         assert!(screen.row("jelly").is_none());
     });
