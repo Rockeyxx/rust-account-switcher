@@ -371,6 +371,10 @@ impl<'a> Run<'a> {
             }
         }
         let (saved, _) = self.save(known.as_ref(), None, Saving::BeforeSwitch)?;
+        let (key, now) = (self.key(), self.work.system.now());
+        self.work
+            .accounts
+            .change(|accounts| accounts.was_signed_in(key, &saved.id, now))?;
         self.previous = Some(saved);
         Ok(())
     }
