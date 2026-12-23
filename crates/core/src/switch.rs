@@ -39,6 +39,10 @@ macro_rules! launcher_call {
 /// written.
 const TRIES: u32 = 3;
 
+/// How long the way back waits for an update of the launcher. Cancel does not count there, and an
+/// update that broke off would hold it up forever.
+const UPDATES_WITHIN: Duration = Duration::from_secs(10 * 60);
+
 /// What a job works with.
 pub struct Work<'a> {
     pub system: &'a dyn System,
@@ -205,11 +209,15 @@ struct Display<'a> {
     system: &'a dyn System,
     /// On the way back only this step is shown, and Cancel does not count any more.
     going_back: Cell<bool>,
+    /// When the way back began to wait for an update.
+    updates_since: Cell<Option<OffsetDateTime>>,
 }
 
 impl Progress for Display<'_> {
     fn step(&self, step: Step) {
         if self.going_back.get() && step != Step::GoingBack {
+            let updates = step == Step::WaitingForUpdate;
+            self.updates_since.set(updates.then(|| self.system.now()));
             return;
         }
         let step_name = ("step", Detail::Text(step.code()));
@@ -218,7 +226,11 @@ impl Progress for Display<'_> {
     }
 
     fn cancelled(&self) -> bool {
-        !self.going_back.get() && self.shown.cancelled()
+        if self.going_back.get() {
+            let since = self.updates_since.get();
+            return since.is_some_and(|since| self.system.now() - since >= UPDATES_WITHIN);
+        }
+        self.shown.cancelled()
     }
 
     fn says_signed_in(&self) -> bool {
@@ -237,6 +249,7 @@ impl<'a> Run<'a> {
                 log: work.log,
                 system: work.system,
                 going_back: Cell::new(false),
+                updates_since: Cell::new(None),
             },
             work,
             started,
@@ -650,8 +663,7 @@ impl<'a> Run<'a> {
             _ => {
                 // The user can sign in there by hand.
                 if start {
-                    let started = caught(|| launcher_call!(self, start(false)));
-                    self.log_error("start_again", started);
+                    self.start_if_closed();
                 }
                 Problem::PreviousNotPutBack
             }
@@ -670,7 +682,7 @@ impl<'a> Run<'a> {
                 self.stays_closed()
             });
             match &result {
-                Ok(()) | Err(Error::Problem(_)) => break,
+                Ok(()) | Err(Error::Problem(_) | Error::Cancelled) => break,
                 Err(_) => {}
             }
         }
@@ -695,8 +707,14 @@ impl<'a> Run<'a> {
 
     /// Nothing has changed, so the launcher only has to be open again if it was open.
     fn start_again(&mut self) {
+        if self.was_open {
+            self.start_if_closed();
+        }
+    }
+
+    fn start_if_closed(&mut self) {
         let started = caught(|| {
-            if self.was_open && !self.work.launcher.is_open()? {
+            if !self.work.launcher.is_open()? {
                 launcher_call!(self, start(false))?;
             }
             Ok(())

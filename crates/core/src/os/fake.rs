@@ -65,6 +65,7 @@ impl Running {
 /// The calls that change something. A test can step in before each of them, see [`Fake::before`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Call {
+    Programs,
     Close,
     Start,
     SetValue,
@@ -460,6 +461,7 @@ impl Running {
 
 impl Programs for Fake {
     fn programs(&self) -> Result<Vec<Program>> {
+        self.step_in(Call::Programs)?;
         let state = self.state();
         Ok(state
             .running

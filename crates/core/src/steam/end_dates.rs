@@ -17,6 +17,8 @@ const RENEWED_BEFORE_END: Duration = Duration::days(60);
 /// The shortest life that was measured for a login with "Remember me". The longest was 212 days.
 const LIFE: Duration = Duration::days(210);
 const LIFE_IF_NOT_REMEMBERED: Duration = Duration::days(30);
+/// Steam saves a new login some seconds after the logon. 4 were measured.
+const SAVED_WITHIN: Duration = Duration::minutes(1);
 /// A line that is further in the future was written while the clock of the PC was wrong.
 const WRONG_CLOCK: Duration = Duration::days(1);
 
@@ -93,13 +95,15 @@ struct Logon {
     ends: Option<OffsetDateTime>,
 }
 
+impl History {
+    pub fn last_logon(&self) -> Option<OffsetDateTime> {
+        self.logon.map(|logon| logon.at)
+    }
+}
+
 /// Reads all logs in Steam's folder.
 pub fn read(folder: &Path, clock: &(impl Clock + ?Sized)) -> Result<BTreeMap<Number, History>> {
-    let mut all = Vec::new();
-    for log in logs(folder)? {
-        all.push(lines(&read_log(&log)?));
-    }
-    Ok(histories(all, clock))
+    Ok(histories(read_logs(folder, lines)?, clock))
 }
 
 fn histories(
@@ -164,9 +168,24 @@ fn logs(folder: &Path) -> Result<Vec<PathBuf>> {
             logs.push(path);
         }
     }
-    // `connection_log.previous.txt` comes before `connection_log.txt`, for lines of the same second.
+    // `connection_log.previous.txt` comes before `connection_log.txt`, as it was written first.
     logs.sort();
     Ok(logs)
+}
+
+/// The lines of all logs. A log that was full and the one after it count as one, because the clock
+/// can have been set back between them.
+fn read_logs(
+    folder: &Path,
+    lines: impl Fn(&[u8]) -> VecDeque<Line>,
+) -> Result<Vec<VecDeque<Line>>> {
+    let mut all = BTreeMap::<_, VecDeque<_>>::new();
+    for log in logs(folder)? {
+        let name = log.file_name().unwrap_or_default().to_string_lossy();
+        let name = name.replace(".previous.", ".");
+        all.entry(name).or_default().extend(lines(&read_log(&log)?));
+    }
+    Ok(all.into_values().collect())
 }
 
 fn read_log(log: &Path) -> Result<Vec<u8>> {
@@ -212,15 +231,13 @@ impl LogEnd {
 
     /// What has happened since then, in order.
     pub fn events_since(&self, folder: &Path) -> Result<Vec<(Number, Event)>> {
-        let mut new = Vec::new();
-        for log in logs(folder)? {
-            let bytes = read_log(&log)?;
+        let new = read_logs(folder, |bytes| {
             let known = self.0.iter().find(|end| {
                 let start = bytes.get(..end.length);
                 start.is_some_and(|start| crc32fast::hash(start) == end.checksum)
             });
-            new.push(lines(&bytes[known.map_or(0, |end| end.length)..]));
-        }
+            lines(&bytes[known.map_or(0, |end| end.length)..])
+        })?;
         let new = in_order(new).into_iter();
         Ok(new.map(|line| (line.account, line.event)).collect())
     }
@@ -257,14 +274,26 @@ pub fn update(
         counted.is_some_and(|ends| lives.contains(&ends))
     });
 
-    // Steam logs the date at the start of a logon, so this one was logged before the renewal.
-    let is_old = |at| counted_from.is_some_and(|from| at <= from);
+    // Steam logs the date at the start of a logon, so this one was logged before the renewal. After
+    // another logon, only the longest life tells when that was.
+    let is_old = |at| {
+        counted_from.is_some_and(|from| at <= from)
+            || counted.flatten().is_some_and(|ends| at <= ends - LIFE)
+    };
     if let Some((_, ends)) = history.date.filter(|(at, _)| !is_old(*at)) {
         account.ends = Some(ends);
         account.ends_from = Some(EndsFrom::Logged);
     }
     if let Saved::There(new) = saved {
-        let changed = account.entry.replace(new).is_some_and(|old| old != new);
+        let changed = match account.entry.replace(new) {
+            Some(old) => old != new,
+            // Steam logs a date whenever it uses a saved login. Without one, or with one that had
+            // passed by then, the last logon was a sign-in with a password.
+            None => history.logon.is_some_and(|logon| {
+                let date = history.date;
+                date.is_none_or(|(_, ends)| ends <= logon.at)
+            }),
+        };
         if let Some(logon) = history.logon.filter(|_| changed)
             && history.date.is_none_or(|(at, _)| at <= logon.at)
             && logon
@@ -275,9 +304,12 @@ pub fn update(
             account.ends_from = Some(EndsFrom::Counted);
         }
     }
+    let is_new = history
+        .last_logon()
+        .is_some_and(|logon| now - logon <= SAVED_WITHIN);
     let ended = match (history.refused, saved) {
         (Some(refused), _) => Some(refused.min(now)),
-        (None, Saved::Missing) => Some(ended_before.unwrap_or(now)),
+        (None, Saved::Missing) if !is_new => Some(ended_before.unwrap_or(now)),
         _ => None,
     };
     if let Some(ended) = ended {
@@ -498,6 +530,51 @@ mod tests {
     }
 
     #[test]
+    fn a_new_account_counts_from_its_first_sign_in() {
+        // Steam saves the login some seconds after the logon.
+        let log = logged_on("2026-12-22 08:59:30", GRIZZLY);
+        let waiting = updated(&Account::default(), &log, Saved::Missing);
+        assert_eq!((waiting.ends, waiting.entry), (None, None));
+        let new = updated(&waiting, &log, Saved::There(5));
+        assert_eq!(left(&new), Some(209));
+        assert_eq!(new.ends_from, Some(EndsFrom::Counted));
+
+        // A minute is enough for Steam.
+        let log = logged_on("2026-12-22 08:58:59", GRIZZLY);
+        let ended = updated(&Account::default(), &log, Saved::Missing);
+        assert_eq!(ended.ends, Some(NOW));
+        // Something was slower all the same.
+        assert_eq!(left(&updated(&ended, &log, Saved::There(5))), Some(209));
+
+        // It was in Steam before, and that login has ended.
+        let log = uses("2026-08-01 18:00:05", GRIZZLY, "Sat Oct 31 18:00:03 2026") + &log;
+        assert_eq!(
+            left(&updated(&Account::default(), &log, Saved::There(5))),
+            Some(209)
+        );
+
+        // An account that has been there for long: Steam used a login with a date, and nobody knows
+        // if it was renewed.
+        let old = opened("Tue Jan 19 09:00:00 2027");
+        let found = updated(&Account::default(), &old, Saved::There(5));
+        assert_eq!(left(&found), Some(28));
+    }
+
+    #[test]
+    fn a_counted_date_stays_after_a_sign_in_with_a_password() {
+        let account = Account {
+            entry: Some(5),
+            ..Account::default()
+        };
+        let log = opened("Thu Dec 24 09:00:00 2026");
+        let counted = updated(&account, &log, Saved::There(6));
+        assert_eq!(left(&counted), Some(208));
+        let log = log + &logged_on("2026-12-21 09:00:00", GRIZZLY);
+        assert_eq!(updated(&counted, &log, Saved::There(6)), counted);
+        assert_eq!(left(&updated(&counted, &log, Saved::There(7))), Some(209));
+    }
+
+    #[test]
     fn a_login_without_remember_me_lasts_30_days() {
         let mut account = Account {
             entry: Some(5),
@@ -542,6 +619,25 @@ mod tests {
             let events: Vec<_> = events.iter().map(|line| line.event).collect();
             assert_eq!(events, [Event::Refused, Event::LoggedOn, Event::Refused]);
         }
+    }
+
+    #[test]
+    fn a_full_log_comes_first_although_the_clock_was_set_back() {
+        let folder = tempfile::tempdir().unwrap();
+        let steam = folder.path();
+        let log = steam.join("logs").join("connection_log.txt");
+        fs::create_dir(steam.join("logs")).unwrap();
+        let end = LogEnd::now(steam).unwrap();
+        let full = log.with_file_name("connection_log.previous.txt");
+        fs::write(full, logged_on("2026-12-20 12:00:00", GRIZZLY)).unwrap();
+        let refused = answer("2026-12-20 11:00:00", GRIZZLY, "[I:0:0] 'Access Denied'");
+        fs::write(&log, refused).unwrap();
+
+        let events = end.events_since(steam).unwrap();
+        let events: Vec<_> = events.into_iter().map(|(_, event)| event).collect();
+        assert_eq!(events, [Event::LoggedOn, Event::Refused]);
+        let histories = read(steam, &Fake::new("/unused")).unwrap();
+        assert!(histories[&GRIZZLY].refused.is_some());
     }
 
     #[test]
