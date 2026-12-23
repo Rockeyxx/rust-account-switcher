@@ -126,7 +126,9 @@ impl Window {
         let table = Rc::downgrade(&self.table);
         place::watch_focus(self.ui.window(), move || {
             if let Some(table) = table.upgrade() {
-                table.desk.borrow().read_again();
+                let desk = table.desk.borrow();
+                desk.read_again();
+                desk.look_for_update();
             }
         });
         self.table.has_taskbar.set(true);
@@ -518,7 +520,7 @@ impl Painter<'_> {
         if state.get_query() != desk.query {
             state.set_query(desk.query.as_str().into());
         }
-        let update = desk.content.update.as_deref().map(texts::update_to);
+        let update = desk.content.update.map(texts::update_to);
         state.set_update(update.unwrap_or_default().into());
         self.stats(desk);
         self.launcher_catalog(desk);
@@ -798,20 +800,27 @@ impl Painter<'_> {
             // The launcher shows somebody else, or nobody.
             names.active = names.target;
         }
-        let text = match working.step {
-            Some(step) => texts::step(step, task, names),
+        let text = match (working.step, working.update) {
+            (Some(step), _) => texts::step(step, task, names),
+            (None, Some(step)) => texts::update_step(step),
             // The second thread has not begun yet. This lasts less than one frame.
-            None => String::new(),
+            (None, None) => String::new(),
         };
-        let status = match target {
-            Some(account) => self.shown(account),
-            None if *task == Task::Add => Status {
+        let status = match (target, task) {
+            (Some(account), _) => self.shown(account),
+            (None, Task::Add) => Status {
                 title: texts::NEW_ACCOUNT.into(),
                 framed: true,
                 glyph: self.glyphs.get_plus(),
                 ..Status::default()
             },
-            None => Status {
+            (None, Task::Update(version)) => Status {
+                title: texts::version(*version).into(),
+                framed: true,
+                glyph: self.glyphs.get_swap(),
+                ..Status::default()
+            },
+            (None, _) => Status {
                 title: launcher.name.as_str().into(),
                 framed: true,
                 icon: logo(launcher),

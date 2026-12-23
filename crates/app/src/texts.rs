@@ -87,6 +87,7 @@ pub fn busy(task: &Task) -> &'static str {
         Task::Open(_) => "Starting",
         Task::Remove(_) => "Removing",
         Task::PutBack(_) | Task::LeaveIt => "Going back",
+        Task::Update(_) => "Updating",
     }
 }
 
@@ -378,7 +379,6 @@ pub const PICTURES: &str = "Pictures";
 pub const PROGRAMS: &str = "Programs";
 
 pub const NOT_SAVED: &str = "RASwitcher could not save this change.";
-pub const NO_UPDATES_YET: &str = "This early version cannot install updates yet.";
 
 pub fn removed(name: &str) -> String {
     format!("{name} was removed.")
@@ -713,8 +713,13 @@ fn size(bytes: u64) -> String {
     }
 }
 
-pub fn update_to(version: &str) -> String {
+pub fn update_to(version: Version) -> String {
     format!("Update to {version}")
+}
+
+/// Stands in place of a name while the update is installed.
+pub fn version(version: Version) -> String {
+    format!("Version {version}")
 }
 
 /// The line on the display during an update.

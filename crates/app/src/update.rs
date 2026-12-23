@@ -125,6 +125,7 @@ pub fn note(settings: &mut Settings, own: Version) -> Option<String> {
 // The update
 
 /// Where the updates come from, and whose signature counts.
+#[derive(Clone)]
 pub struct Source {
     address: String,
     address_hosts: &'static [&'static str],
@@ -133,6 +134,24 @@ pub struct Source {
 }
 
 impl Source {
+    /// Where this build gets its updates from. The project has no keys before step 7 of the design,
+    /// so a normal build has no source and never looks for updates.
+    #[cfg(not(feature = "demo"))]
+    pub fn of_this_build(_: &dyn System) -> Option<Self> {
+        None
+    }
+
+    /// The keys are those of the tests. Nobody has their secret halves any more, so an update needs
+    /// the variables.
+    #[cfg(feature = "demo")]
+    pub fn of_this_build(system: &dyn System) -> Option<Self> {
+        let keys = [
+            include_str!("../tests/update/main.pub"),
+            include_str!("../tests/update/spare.pub"),
+        ];
+        Self::new(keys).ok()?.with_variables(system).ok()
+    }
+
     /// The project's releases. `keys` are the contents of `update.pub` and `update-spare.pub`.
     pub fn new(keys: [&str; 2]) -> Result<Self> {
         let keys = keys.into_iter().map(PublicKey::decode);

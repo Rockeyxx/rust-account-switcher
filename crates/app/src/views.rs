@@ -9,6 +9,7 @@ use time::OffsetDateTime;
 
 use crate::{
     pictures::Picture,
+    update::Version,
     worker::{Job, Task},
 };
 
@@ -89,7 +90,7 @@ pub struct Content {
     /// Nothing as long as no setting has an effect.
     pub settings: Option<Settings>,
     /// A newer version that can be installed.
-    pub update: Option<String>,
+    pub update: Option<Version>,
     /// Whether the app can renew logins.
     pub renews: bool,
     /// The day the current usage counts began.
@@ -429,7 +430,8 @@ impl Launcher {
             Task::Renew(_) => &[Starting, Confirming, GoingBack],
             Task::Open(_) => &[Starting],
             Task::PutBack(_) => &[GoingBack],
-            Task::Remove(_) | Task::LeaveIt => &[],
+            // An update has steps of its own.
+            Task::Remove(_) | Task::LeaveIt | Task::Update(_) => &[],
         }
     }
 }

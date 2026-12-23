@@ -1,11 +1,15 @@
 //! The update with a made-up GitHub, on a made-up PC. `tests/update/` has the signed files.
 
+#[path = "update/github.rs"]
+mod github;
+
 use std::{
     fs,
     path::{Path, PathBuf},
     sync::{Arc, Mutex},
 };
 
+use github::{BY_MAIN, DOWNLOADS, INSTALLER, LATEST, MAIN, NAME, SPARE, answer, both, file, offer};
 use raswitcher::update::{Failed, Source, Step, Updates, Version, is_due, note, offered, remember};
 use raswitcher_core::{
     error::{Error, Problem},
@@ -17,34 +21,8 @@ use raswitcher_core::{
 };
 use time::Duration;
 
-const LATEST: &str = "https://api.github.com/repos/Rockeyxx/rust-account-switcher/releases/latest";
-const DOWNLOADS: &str =
-    "https://github.com/Rockeyxx/rust-account-switcher/releases/download/v1.2.3";
-const NAME: &str = "RASwitcher-1.2.3-setup.exe";
-
-const INSTALLER: &[u8] = include_bytes!("update/installer");
-const MAIN: &str = include_str!("update/main.pub");
-const SPARE: &str = include_str!("update/spare.pub");
-const BY_MAIN: &[u8] = include_bytes!("update/main.minisig");
-
 fn version(text: &str) -> Version {
     Version::parse(text).unwrap()
-}
-
-/// The file of a release, as GitHub describes it.
-fn file(name: &str, url: &str) -> String {
-    format!(r#"{{"name": "{name}", "size": 1, "browser_download_url": "{url}"}}"#)
-}
-
-fn answer(tag: &str, files: &[String]) -> String {
-    let files = files.join(", ");
-    format!(r#"{{"tag_name": "{tag}", "name": "A release", "assets": [{files}]}}"#)
-}
-
-/// Both files of version 1.2.3.
-fn both() -> [String; 2] {
-    let signature = format!("{NAME}.minisig");
-    [NAME, &signature].map(|name| file(name, &format!("{DOWNLOADS}/{name}")))
 }
 
 struct Pc {
@@ -64,15 +42,12 @@ impl Pc {
             own: "1.2.2",
             keys: [MAIN, SPARE],
         };
-        pc.fake.answer(LATEST, answer("v1.2.3", &both()));
         pc.offer(INSTALLER, BY_MAIN);
         pc
     }
 
     fn offer(&self, installer: &[u8], signature: &[u8]) {
-        self.fake.answer(&format!("{DOWNLOADS}/{NAME}"), installer);
-        let address = format!("{DOWNLOADS}/{NAME}.minisig");
-        self.fake.answer(&address, signature);
+        offer(&self.fake, installer, signature);
     }
 
     /// The folder of the app.
