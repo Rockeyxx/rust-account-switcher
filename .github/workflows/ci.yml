@@ -70,3 +70,7 @@ jobs:
       # Runs the tests of core and measures them. Files in os/windows need real launchers.
       - run: cargo llvm-cov --package raswitcher-core --all-features --locked --ignore-filename-regex "os.windows" --fail-under-lines 85
       - run: cargo test --package raswitcher --all-features --locked
+      # The whole program as the user gets it, without the feature demo. It uses the folders of the real
+      # launchers, and this machine has none.
+      - run: cargo build --package raswitcher-core --example dummy_launcher --locked
+      - run: cargo test --package raswitcher --test program --locked -- --ignored --nocapture

@@ -5,7 +5,7 @@ use std::{path::Path, sync::Arc, time::Duration};
 use raswitcher_core::{
     error::{Problem, Result},
     jobs::Request,
-    os::{Clock, System, wait_until},
+    os::{Clock, System},
 };
 
 use crate::{
@@ -89,13 +89,7 @@ fn resume<C: Copies>(
     if system.user_id()? != user {
         return Ok(Next::Tell(Problem::NotAnAdministrator));
     }
-    let has_ended = || {
-        Ok(system
-            .programs()?
-            .iter()
-            .all(|program| program.id != process))
-    };
-    if !wait_until(&**system, OLD_COPY, has_ended)? {
+    if !copies.wait_for_end(process, OLD_COPY)? {
         return Ok(Next::End(false));
     }
     let place = match take_or_tell(copies, &**system, Some(&Message::Show)) {
@@ -168,15 +162,12 @@ impl Backend for OnlyProblem {
 
 #[cfg(test)]
 mod tests {
-    use std::{cell::RefCell, path::PathBuf};
+    use std::cell::RefCell;
 
     use raswitcher_core::{
         error::Error,
         jobs::Task,
-        os::{
-            Folder, Folders, Session,
-            fake::{Fake, Running},
-        },
+        os::{Folder, Folders, Session, fake::Fake},
     };
 
     use super::*;
@@ -187,6 +178,8 @@ mod tests {
         runs: bool,
         /// It ends when it is asked to.
         ends: bool,
+        /// The copy that has asked for administrator rights stays.
+        old_one_stays: bool,
         heard: RefCell<Vec<Message>>,
     }
 
@@ -204,6 +197,11 @@ mod tests {
             }
             self.heard.borrow_mut().push(message.clone());
             Ok(())
+        }
+
+        fn wait_for_end(&self, process: u32, at_most: Duration) -> Result<bool> {
+            assert_eq!((process, at_most), (OLD, OLD_COPY));
+            Ok(!self.old_one_stays)
         }
     }
 
@@ -280,18 +278,24 @@ mod tests {
         }
     }
 
-    /// The old copy has left this job and ends after 3 seconds.
+    /// The process ID of the copy that has asked for administrator rights.
+    const OLD: u32 = 4711;
+
+    /// The old copy has left this job.
     fn left(pc: &Pc) -> (Request, Start) {
         let request = Request::new(Task::Switch {
             launcher: "Steam".into(),
             account: "1".into(),
         });
         real::jobs(&pc.system).unwrap().hand_over(&request).unwrap();
-        let process = pc.fake.run(Running::new(PathBuf::from("raswitcher.exe")));
-        let end = |fake: &Fake| fake.end("raswitcher.exe");
-        pc.fake.after(Duration::from_secs(3), end);
-        let user = pc.fake.user_id().unwrap();
-        (request, Start::Resume { process, user })
+        (request, resumed(pc))
+    }
+
+    fn resumed(pc: &Pc) -> Start {
+        Start::Resume {
+            process: OLD,
+            user: pc.fake.user_id().unwrap(),
+        }
     }
 
     #[test]
@@ -308,12 +312,9 @@ mod tests {
     #[test]
     fn another_windows_user_changes_nothing() {
         let pc = pc();
-        let (_, start) = left(&pc);
-        let Start::Resume { process, .. } = start else {
-            unreachable!()
-        };
+        left(&pc);
         let start = Start::Resume {
-            process,
+            process: OLD,
             user: "S-1-5-21-2".into(),
         };
         let told = next(&start, &pc.system, &none()).unwrap();
@@ -325,9 +326,13 @@ mod tests {
     #[test]
     fn an_old_copy_that_never_ends_is_left_alone() {
         let pc = pc();
-        let process = pc.fake.run(Running::new(PathBuf::from("raswitcher.exe")));
-        let user = pc.fake.user_id().unwrap();
-        let start = Start::Resume { process, user };
-        assert_eq!(next(&start, &pc.system, &none()).unwrap(), Next::End(false));
+        let (request, start) = left(&pc);
+        let others = Others {
+            old_one_stays: true,
+            ..none()
+        };
+        assert_eq!(next(&start, &pc.system, &others).unwrap(), Next::End(false));
+        let jobs = real::jobs(&pc.system).unwrap();
+        assert_eq!(jobs.take_pending().unwrap(), Some(request));
     }
 }

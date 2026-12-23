@@ -1,5 +1,7 @@
 use raswitcher_core::recipe::catalog::CATALOG;
-use raswitcher_core::recipe::install::{programs_of_shortcuts, shortcuts, show_new};
+use raswitcher_core::recipe::install::{
+    all_shortcuts, programs_of_shortcuts, show_new, with_title,
+};
 use raswitcher_core::settings::Settings;
 use serde_json::{Value, json};
 
@@ -12,13 +14,9 @@ pub fn call(function: &str, args: &[Value]) -> Option<Answer> {
             let files = Files::new(&args[0])?;
             let environment = files.environment(&args[1])?;
             let title = args[2].as_str()?.trim();
-            let found = if title.is_empty() {
-                Vec::new()
-            } else {
-                shortcuts(&environment, title)
-            };
-            let found: Vec<_> = found
-                .iter()
+            let all = all_shortcuts(&environment);
+            let found: Vec<_> = with_title(&all, title)
+                .filter(|_| !title.is_empty())
                 .map(|path| files.take_out(path.to_str().unwrap()).replace('\\', "/"))
                 .collect();
             json!((!found.is_empty()).then_some(found))
@@ -34,7 +32,7 @@ pub fn call(function: &str, args: &[Value]) -> Option<Answer> {
             }
             let environment = files.environment(&args[1])?;
             let (titles, name) = (args[2].as_str()?, args[3].as_str()?);
-            let found = programs_of_shortcuts(&environment, titles, name).next();
+            let found = programs_of_shortcuts(&all_shortcuts(&environment), titles, name).next();
             let found = found.unwrap_or_default();
             json!(files.take_out(found.to_str().unwrap()).replace('\\', "/"))
         }

@@ -2,13 +2,16 @@
 //! through a shortcut in the Start menu or on the desktop.
 
 use std::collections::BTreeMap;
+use std::fs::DirEntry;
+use std::io;
 use std::path::{Path, PathBuf};
+use std::sync::OnceLock;
 
 use super::catalog::{CATALOG, Recipe};
 use crate::launcher::Found;
 use crate::os::{Folders, System};
 use crate::settings::Settings;
-use crate::{fsutil, lnk, paths};
+use crate::{lnk, paths};
 
 const NEW_EPIC: &str = "Epic Games";
 const OLD_EPIC: &str = "Epic Games (Legacy)";
@@ -18,43 +21,67 @@ const STORE_APP: &str = r"shell:AppsFolder\";
 
 const START_MENU: &str = "Microsoft/Windows/Start Menu/Programs";
 
-/// The launcher's program and its folder. `chosen` is the program that the user has named.
-///
-/// An app of the Microsoft Store has no program that could be started, so there both are the folder
-/// of its package.
-pub fn find(
-    system: &dyn System,
-    key: &str,
-    recipe: &Recipe,
-    chosen: Option<&Path>,
-) -> Option<Found> {
-    if let Some(family) = package(recipe) {
-        let folder = system.package_folder(family)?;
-        return Some(Found {
-            program: folder.clone(),
-            folder,
-        });
-    }
-    let is_program = |file: &Path| file.metadata().is_ok_and(|found| !found.is_dir());
-    let program = chosen
-        .filter(|program| is_program(program))
-        .map(Path::to_owned)
-        .or_else(|| recipe.installed_program(system))
-        .or_else(|| in_shortcuts(system, key, recipe))?;
-    let folder = program.parent()?.to_owned();
-    Some(Found { program, folder })
+/// The search for launchers. All launchers of a job or of the window share one, because most of them
+/// are not on the PC, and each of those is looked for in all shortcuts.
+#[derive(Debug, Default)]
+pub struct Search {
+    /// The programs that the user has named, by the key of the launcher.
+    chosen: BTreeMap<String, PathBuf>,
+    /// Listed when a launcher needs them for the first time.
+    shortcuts: OnceLock<Vec<PathBuf>>,
 }
 
-/// Every launcher with a recipe that is on this PC. `chosen` are the programs that the user has named.
-pub fn all(
-    system: &dyn System,
-    chosen: &BTreeMap<String, PathBuf>,
-) -> impl Iterator<Item = (&'static str, &'static Recipe, Found)> {
-    CATALOG.names().into_iter().filter_map(move |key| {
-        let recipe = CATALOG.recipe(key).ok()?;
-        let found = find(system, key, recipe, chosen.get(key).map(PathBuf::as_path))?;
-        Some((key, recipe, found))
-    })
+impl Search {
+    pub fn new(chosen: BTreeMap<String, PathBuf>) -> Self {
+        Self {
+            chosen,
+            shortcuts: OnceLock::new(),
+        }
+    }
+
+    /// The launcher's program and its folder.
+    ///
+    /// An app of the Microsoft Store has no program that could be started, so there both are the
+    /// folder of its package.
+    pub fn find(&self, system: &dyn System, key: &str, recipe: &Recipe) -> Option<Found> {
+        if let Some(family) = package(recipe) {
+            let folder = system.package_folder(family)?;
+            return Some(Found {
+                program: folder.clone(),
+                folder,
+            });
+        }
+        let is_program = |file: &Path| file.metadata().is_ok_and(|found| !found.is_dir());
+        let program = self
+            .chosen
+            .get(key)
+            .filter(|program| is_program(program))
+            .cloned()
+            .or_else(|| recipe.installed_program(system))
+            .or_else(|| self.in_shortcuts(system, key, recipe))?;
+        let folder = program.parent()?.to_owned();
+        Some(Found { program, folder })
+    }
+
+    /// Every launcher with a recipe that is on this PC.
+    pub fn all(
+        &self,
+        system: &dyn System,
+    ) -> impl Iterator<Item = (&'static str, &'static Recipe, Found)> {
+        CATALOG.names().into_iter().filter_map(move |key| {
+            let recipe = CATALOG.recipe(key).ok()?;
+            Some((key, recipe, self.find(system, key, recipe)?))
+        })
+    }
+
+    /// The recipe names several shortcuts, such as those of the games of Riot. The launcher's program
+    /// has to be in the same folder as what the shortcut starts.
+    fn in_shortcuts(&self, folders: &dyn Folders, key: &str, recipe: &Recipe) -> Option<PathBuf> {
+        let name = recipe.program_name(folders)?;
+        let titles = &recipe.get_path_from_shortcut_named;
+        let shortcuts = self.shortcuts.get_or_init(|| all_shortcuts(folders));
+        programs_of_shortcuts(shortcuts, titles, &name).find(|program| belongs_to(key, program))
+    }
 }
 
 /// The family name of the Store package that the recipe opens.
@@ -63,18 +90,10 @@ pub fn package(recipe: &Recipe) -> Option<&str> {
     app.split('!').next()
 }
 
-/// The recipe names several shortcuts, such as those of the games of Riot. The launcher's program
-/// has to be in the same folder as what the shortcut starts.
-fn in_shortcuts(folders: &dyn Folders, key: &str, recipe: &Recipe) -> Option<PathBuf> {
-    let name = recipe.program_name(folders)?;
-    let titles = &recipe.get_path_from_shortcut_named;
-    programs_of_shortcuts(folders, titles, &name).find(|program| belongs_to(key, program))
-}
-
 /// The programs with this name that are in the same folder as what a shortcut starts. The titles
 /// have a `|` between them.
 pub fn programs_of_shortcuts(
-    folders: &dyn Folders,
+    shortcuts: &[PathBuf],
     titles: &str,
     name: &str,
 ) -> impl Iterator<Item = PathBuf> {
@@ -82,9 +101,9 @@ pub fn programs_of_shortcuts(
         .split('|')
         .map(str::trim)
         .filter(|title| !title.is_empty())
-        .flat_map(move |title| shortcuts(folders, title))
+        .flat_map(move |title| with_title(shortcuts, title))
         .filter_map(move |file| {
-            let target = lnk::read(&file).ok()?.target;
+            let target = lnk::read(file).ok()?.target;
             let (folder, _) = paths::split(target.trim());
             let program = PathBuf::from(paths::join(&folder, name));
             program.is_file().then_some(program)
@@ -108,40 +127,62 @@ fn belongs_to(key: &str, program: &Path) -> bool {
     }
 }
 
-/// The shortcuts with this name: the user's Start menu, the one of all users, the desktop. Only
-/// Windows has such files.
-pub fn shortcuts(folders: &dyn Folders, title: &str) -> Vec<PathBuf> {
-    let name = format!("{title}.lnk");
+/// The shortcuts with this name.
+pub fn with_title<'a>(
+    shortcuts: &'a [PathBuf],
+    title: &str,
+) -> impl Iterator<Item = &'a PathBuf> + use<'a> {
+    let wanted = format!("{title}.lnk").to_lowercase();
+    let name = |file: &Path| {
+        file.file_name()
+            .map(|name| name.to_string_lossy().to_lowercase())
+    };
+    let is_wanted = move |file: &&PathBuf| name(file).as_ref() == Some(&wanted);
+    shortcuts.iter().filter(is_wanted)
+}
+
+/// All shortcuts: the user's Start menu, the one of all users, the desktop. Only Windows has such
+/// files.
+pub fn all_shortcuts(folders: &dyn Folders) -> Vec<PathBuf> {
     let mut found = Vec::new();
     if !cfg!(windows) {
         return found;
     }
     for place in ["%AppData%", "%ProgramData%"] {
         if let Some(menu) = paths::expand(&format!("{place}/{START_MENU}"), folders) {
-            add_shortcuts(Path::new(&menu), &name, true, &mut found);
+            add_shortcuts(Path::new(&menu), true, &mut found);
         }
     }
     let home = paths::home(folders);
     if !home.is_empty() {
         for desktop in ["Desktop", "OneDrive/Desktop"] {
-            add_shortcuts(&Path::new(&home).join(desktop), &name, false, &mut found);
+            add_shortcuts(&Path::new(&home).join(desktop), false, &mut found);
         }
     }
     found
 }
 
-fn add_shortcuts(folder: &Path, wanted: &str, deep: bool, found: &mut Vec<PathBuf>) {
+fn add_shortcuts(folder: &Path, deep: bool, found: &mut Vec<PathBuf>) {
     // A folder that cannot be read has nothing for the user either.
-    for name in fsutil::names_in(folder).unwrap_or_default() {
-        let path = folder.join(&name);
-        let Ok(kind) = path.symlink_metadata() else {
+    let entries = folder
+        .read_dir()
+        .and_then(Iterator::collect::<io::Result<_>>);
+    let mut entries: Vec<DirEntry> = entries.unwrap_or_default();
+    entries.sort_by_key(DirEntry::file_name);
+    for entry in entries {
+        // Windows names the kind together with the name, so no file is opened for it.
+        let Ok(kind) = entry.file_type() else {
             continue;
         };
+        let path = entry.path();
         if kind.is_dir() {
             if deep {
-                add_shortcuts(&path, wanted, deep, found);
+                add_shortcuts(&path, deep, found);
             }
-        } else if name.to_string_lossy().to_lowercase() == wanted.to_lowercase() {
+        } else if path
+            .extension()
+            .is_some_and(|end| end.eq_ignore_ascii_case("lnk"))
+        {
             found.push(path);
         }
     }

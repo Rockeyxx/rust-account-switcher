@@ -122,6 +122,10 @@ impl Pipe {
 impl Copies for Pipe {
     type Place = Held;
 
+    fn wait_for_end(&self, process: u32, at_most: Duration) -> Result<bool> {
+        raswitcher_core::os::windows::wait_for_end(process, at_most)
+    }
+
     fn take(&self) -> Result<Option<Held>> {
         match self.create() {
             Ok(pipe) => Ok(Some(Held(pipe))),

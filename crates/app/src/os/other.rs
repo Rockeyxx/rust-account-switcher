@@ -1,4 +1,4 @@
-use std::path::PathBuf;
+use std::{path::PathBuf, time::Duration};
 
 use raswitcher_core::error::Result;
 
@@ -53,6 +53,10 @@ impl Copies for Pipe {
 
     fn tell(&self, _: &Message) -> Result<()> {
         Ok(())
+    }
+
+    fn wait_for_end(&self, _: u32, _: Duration) -> Result<bool> {
+        Ok(true)
     }
 }
 

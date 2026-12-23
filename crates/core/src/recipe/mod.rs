@@ -1,6 +1,5 @@
 //! The 27 launchers from TcNo. A recipe says where each one keeps its login.
 
-use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::{Duration, SystemTime};
@@ -18,6 +17,7 @@ use crate::vault::{Vault, WorkFolder};
 use crate::{fsutil, safe_delete};
 use catalog::{CATALOG, Closing, Recipe};
 use clear::delete_switch_files;
+use install::Search;
 use registry_dump::Entry;
 use restore::read_dump;
 use save::{Place, saved_values};
@@ -158,7 +158,7 @@ pub struct RecipeLauncher {
     recipe: &'static Recipe,
     system: Arc<dyn System>,
     vault: Vault,
-    programs: BTreeMap<String, PathBuf>,
+    search: Arc<Search>,
     /// The services that `write` has stopped.
     ///
     /// If the app is ended before `finish`, nobody knows them any more. The launcher starts its
@@ -176,12 +176,11 @@ struct Here {
 }
 
 impl RecipeLauncher {
-    /// `programs` are the ones that the user has chosen, by the key of the launcher.
     pub fn new(
         key: &str,
         system: Arc<dyn System>,
         vault: Vault,
-        programs: BTreeMap<String, PathBuf>,
+        search: Arc<Search>,
     ) -> Result<Self> {
         let recipe = CATALOG.recipe(key)?;
         let key = KEYS.into_iter().find(|known| *known == key);
@@ -190,7 +189,7 @@ impl RecipeLauncher {
             recipe,
             system,
             vault,
-            programs,
+            search,
             stopped: Vec::new(),
             riot_icon: None,
         })
@@ -219,7 +218,9 @@ impl RecipeLauncher {
         let kind = kind_of(self.recipe);
         let mut others = Vec::new();
         if kind == games::Kind::WithKeys {
-            others = install::all(&*self.system, &self.programs)
+            others = self
+                .search
+                .all(&*self.system)
                 .filter(|(key, ..)| *key != self.key)
                 .map(|(_, recipe, found)| (kind_of(recipe), run::program_names(recipe), found))
                 .collect();
@@ -358,8 +359,7 @@ impl Launcher for RecipeLauncher {
     }
 
     fn find(&self) -> Option<Found> {
-        let chosen = self.programs.get(self.key).map(PathBuf::as_path);
-        install::find(&*self.system, self.key, self.recipe, chosen)
+        self.search.find(&*self.system, self.key, self.recipe)
     }
 
     fn accounts(&self) -> Result<Vec<Known>> {

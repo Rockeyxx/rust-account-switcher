@@ -43,6 +43,11 @@ if [ "$1" = --cargo ]; then
     *) folder=$(dirname "$program") ;;
   esac
   target=(--ro-bind "$folder" /target)
+  # The app's own program, for the test that runs it. Cargo names the place of exactly this build.
+  if [ -n "${CARGO_BIN_EXE_raswitcher:-}" ]; then
+    target+=(--ro-bind "$CARGO_BIN_EXE_raswitcher" /app/raswitcher.exe
+      --setenv CARGO_BIN_EXE_raswitcher 'Z:\app\raswitcher.exe')
+  fi
   case $PWD/ in "$repo"/*) start_in=/repo${PWD#"$repo"} ;; esac
   set -- "${RASWITCHER_WORK:-$("$here/work-folder.sh")}" wine "/target${program#"$folder"}" "$@"
 fi
