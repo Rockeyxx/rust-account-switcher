@@ -996,6 +996,7 @@ fn in_words(result: &Result<Done, Stopped>) -> String {
             let account = account.as_ref().map_or("nobody".into(), shown);
             format!("put back {account}")
         }
+        Ok(Done::Renewed { .. }) => unreachable!("only Steam renews logins"),
         Ok(Done::Nothing) => "nothing".into(),
         Err(stopped) => {
             let why = match &stopped.error {
