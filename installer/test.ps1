@@ -219,7 +219,8 @@ function New-Launcher([string]$Key, [string]$Kind, [string[]]$Paths, [string]$Lo
     [pscustomobject]@{ Key = $Key; Name = $Name; Kind = $Kind; Paths = $Paths; Look = $Look; Service = $Service }
 }
 
-# The paths are those of Platforms.json. A path without a drive or variable is a package of the Store.
+# The paths are those of Platforms.json, and a second one for Epic, which its newer installers use.
+# A path without a drive or variable is a package of the Store.
 $Launchers = @(
     New-Launcher 'Albion Online' 'registry' '%ProgramFiles(x86)%\AlbionOnline\launcher\AlbionLauncher.exe' 'The second account is one that was never signed in on this PC.'
     New-Launcher 'Arena Breakout: Infinite' 'files' 'C:\Arena Breakout Infinite\launcher\arena_breakout_infinite_launcher.exe', 'C:\Program Files (x86)\Arena Breakout Infinite\launcher\arena_breakout_infinite_launcher.exe' 'The version from the website and the one from Steam both work. The folder launcher\Cache\TSF4G2 is below the folder with the program, and not beside it.'
@@ -230,7 +231,7 @@ $Launchers = @(
     New-Launcher 'Discord PTB' 'files' '%LocalAppData%\DiscordPTB\Update.exe' 'The same as with Discord.'
     New-Launcher 'EA Desktop' 'files' '%ProgramFiles%\Electronic Arts\EA Desktop\EA Desktop\EADesktop.exe' 'The name and the picture are right.' 'EA app' 'EABackgroundService.exe'
     New-Launcher 'Epic Games' 'credential' '%LocalAppData%\Epic Games\Launcher\EpicGamesLauncher.exe' 'Add an account and press Cancel. Do one switch while the PC has no internet. After that both logins still work.'
-    New-Launcher 'Epic Games (Legacy)' 'registry' '%ProgramFiles(x86)%\Epic Games\Launcher\Portal\Binaries\Win32\EpicGamesLauncher.exe' 'With both Epic launchers open, a switch in one leaves the other one open, with its EpicWebHelper.exe, and changes only its own accounts.'
+    New-Launcher 'Epic Games (Legacy)' 'registry' '%ProgramFiles(x86)%\Epic Games\Launcher\Portal\Binaries\Win32\EpicGamesLauncher.exe', '%ProgramFiles%\Epic Games\Launcher\Portal\Binaries\Win*\EpicGamesLauncher.exe' 'With both Epic launchers open, a switch in one leaves the other one open, with its EpicWebHelper.exe, and changes only its own accounts.'
     New-Launcher 'Escape from Tarkov' 'files' 'C:\Battlestate Games\BsgLauncher\BsgLauncher.exe' 'A switch works without the game.'
     New-Launcher 'GeForce Now' 'files' '%LocalAppData%\NVIDIA Corporation\GeForceNOW\CEF\GeForceNOW.exe' 'The name is right. In Task Manager, GeForceNOWContainer.exe ends too when RASwitcher closes the launcher.' 'GeForce NOW'
     New-Launcher 'GOG Galaxy' 'registry' '%ProgramFiles(x86)%\GOG Galaxy\GalaxyClient.exe' 'The picture of the account appears after a switch.' 'GOG Galaxy' 'GalaxyClientService.exe'
@@ -414,7 +415,7 @@ function Get-MustSteps {
         'Then the script looks for leftovers and starts the installer of the version for users.'
     ) -Ask 'Are all your accounts in RASwitcher again?'
     New-Step 'measure' 1 'RAM and CPU time of the open window' 6 10 'app' -Run 'Invoke-MeasureStep' -Do @(
-        'The script opens RASwitcher, and a second window with 30 made-up accounts. For 5 minutes nobody touches the PC.'
+        'The script opens RASwitcher, and a second window with 30 made-up accounts. For 5 minutes nobody touches the PC. A minute in which somebody does is not counted.'
         'The limits are 30 MB of RAM and 0.1 seconds of CPU time.'
     )
     New-Step 'back' 1 'Is everything signed in as before?' 1 3 'app' -Run 'Invoke-BackStep' -Do @(
@@ -1140,6 +1141,22 @@ function Remove-UserVariables {
     }
 }
 
+# How long nobody has used the keyboard or the mouse.
+function Get-IdleSeconds {
+    if (-not ('RASwitcherTest.Input' -as [type])) {
+        Add-Type -Namespace RASwitcherTest -Name Input -MemberDefinition @'
+[StructLayout(LayoutKind.Sequential)] struct Info { public uint Size; public uint Time; }
+[DllImport("user32.dll")] static extern bool GetLastInputInfo(ref Info info);
+public static uint IdleSeconds() {
+    Info info = new Info(); info.Size = 8;
+    if (!GetLastInputInfo(ref info)) { return 0; }
+    return unchecked((uint)Environment.TickCount - info.Time) / 1000;
+}
+'@
+    }
+    [RASwitcherTest.Input]::IdleSeconds()
+}
+
 # The part of the RAM that only this program uses, as Task Manager shows it, in MB.
 function Get-Ram([int]$Id) {
     try {
@@ -1716,6 +1733,13 @@ function Add-UseFacts($Report, [string]$What, $Ram, [double]$Cpu) {
     Add-Fact $Report $(if ($Cpu -lt 0.1) { 'ok' } else { 'bad' }) "$($What): $text s of CPU time in 5 minutes. The limit is 0.1 s"
 }
 
+function Get-CpuSeconds($Copies) {
+    foreach ($copy in $Copies) {
+        $copy.Process.Refresh()
+        if ($copy.Process.HasExited) { 0.0 } else { $copy.Process.TotalProcessorTime.TotalSeconds }
+    }
+}
+
 function Invoke-MeasureStep($Step, $Report) {
     Stop-App
     $copies = @([pscustomobject]@{ What = 'With your accounts'; Process = Start-App })
@@ -1724,11 +1748,25 @@ function Invoke-MeasureStep($Step, $Report) {
     }
     try {
         Say 'Please do not touch the PC for 5 minutes. A sound tells you when it is over.' 'White'
-        Wait-Moment 15000
-        $before = @($copies | ForEach-Object { $_.Process.Refresh(); $_.Process.TotalProcessorTime.TotalSeconds })
-        for ($minute = 1; $minute -le 5; $minute++) {
+        # The start itself does not count.
+        Wait-Moment 30000
+        $quiet = 0
+        $used = @(0.0) * $copies.Count
+        for ($minute = 1; $minute -le 15 -and $quiet -lt 5; $minute++) {
+            $before = @(Get-CpuSeconds $copies)
             Wait-Moment 60000
-            Say "   $minute of 5 minutes" 'DarkGray'
+            $after = @(Get-CpuSeconds $copies)
+            if ((Get-IdleSeconds) -lt 60) {
+                Say '   Somebody used the PC, so this minute does not count' 'DarkGray'
+                continue
+            }
+            for ($i = 0; $i -lt $copies.Count; $i++) { $used[$i] += $after[$i] - $before[$i] }
+            $quiet++
+            Say "   $quiet of 5 minutes" 'DarkGray'
+        }
+        if ($quiet -lt 5) {
+            Add-Fact $Report 'open' 'Somebody used the PC, so the CPU time was not measured'
+            return $false
         }
         for ($i = 0; $i -lt $copies.Count; $i++) {
             $process = $copies[$i].Process
@@ -1737,8 +1775,7 @@ function Invoke-MeasureStep($Step, $Report) {
                 Add-Fact $Report 'open' "$($copies[$i].What): the window was closed"
                 continue
             }
-            $cpu = $process.TotalProcessorTime.TotalSeconds - $before[$i]
-            Add-UseFacts $Report $copies[$i].What (Get-Ram $process.Id) $cpu
+            Add-UseFacts $Report $copies[$i].What (Get-Ram $process.Id) $used[$i]
         }
         [Console]::Beep()
     } finally {

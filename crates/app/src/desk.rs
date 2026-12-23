@@ -1068,16 +1068,19 @@ impl Desk {
             Ok(Done::Renewed {
                 until,
                 renewed,
+                not_needed,
                 failed,
                 refused,
                 early,
             }) => {
+                let not_needed: Vec<_> = not_needed.iter().filter_map(|id| name(id)).collect();
                 let failed: Vec<_> = failed.iter().filter_map(|id| name(id)).collect();
                 let refused: Vec<_> = refused.iter().filter_map(|id| name(id)).collect();
                 let until = self.backend.clock().utc_to_local(until).date();
                 self.note = Some(texts::renewed(
                     &launcher.name,
                     renewed.len(),
+                    &not_needed,
                     until,
                     &failed,
                     &refused,

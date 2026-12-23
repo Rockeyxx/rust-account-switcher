@@ -188,11 +188,34 @@ pub fn switched(launcher: &Launcher, confirmation: Confirmation, seconds: &str) 
     }
 }
 
-/// The line after a renewal. `failed` holds the names of the logins that were not renewed, and
-/// `refused` those that have ended.
+/// One text for a screen reader, with a full stop after each part that has no end of its own.
+pub fn spoken(parts: [&str; 3]) -> String {
+    let parts = parts.iter().map(|part| part.trim());
+    let whole = parts.filter(|part| !part.is_empty()).map(|part| {
+        let has_end = part.ends_with(['.', '?', '!', '…']);
+        format!("{part}{}", if has_end { "" } else { "." })
+    });
+    whole.collect::<Vec<_>>().join(" ")
+}
+
+/// The name of a launcher in the list on the left, where the longest ones do not fit.
+pub fn short_name(name: &str) -> &str {
+    match name {
+        "Arena Breakout: Infinite" => "Arena Breakout",
+        "Epic Games (Legacy)" => "Epic (Legacy)",
+        "Escape from Tarkov" => "Tarkov",
+        "Meta Horizon Link" => "Horizon Link",
+        "Telegram Desktop" => "Telegram",
+        name => name,
+    }
+}
+
+/// The line after a renewal, with the names of the logins that were long enough, that Steam did not
+/// renew (`failed`) and that have ended (`refused`).
 pub fn renewed(
     launcher: &str,
     count: usize,
+    not_needed: &[&str],
     until: Date,
     failed: &[&str],
     refused: &[&str],
@@ -200,12 +223,16 @@ pub fn renewed(
 ) -> String {
     let mut parts = vec![];
     if count > 0 {
-        let last = if count == 1 { "It lasts" } else { "They last" };
-        parts.push(format!(
-            "{} renewed. {last} until {}.",
-            plural(count, "login"),
-            date(until)
-        ));
+        parts.push(format!("{} renewed.", plural(count, "login")));
+    }
+    if !not_needed.is_empty() {
+        let names = not_needed.join(", ");
+        parts.push(format!("{names} did not need a renewal."));
+    }
+    match count + not_needed.len() {
+        0 => {}
+        1 => parts.push(format!("It lasts until {}.", date(until))),
+        _ => parts.push(format!("They last until {}.", date(until))),
     }
     if !failed.is_empty() {
         parts.push(format!("{launcher} did not renew {}.", failed.join(", ")));
@@ -952,32 +979,83 @@ mod tests {
     }
 
     #[test]
+    fn a_screen_reader_gets_whole_sentences() {
+        let texts = spoken(["Remove Pug?", "It is gone then.", " "]);
+        assert_eq!(texts, "Remove Pug? It is gone then.");
+        let texts = spoken(["Grizzly", "Signed in to Steam", "198 days left"]);
+        assert_eq!(texts, "Grizzly. Signed in to Steam. 198 days left.");
+    }
+
+    /// The list is 184 pixels wide. Its margins, the icon and the gaps take 75 of them, and the number
+    /// of accounts takes the rest.
+    #[test]
+    fn every_launcher_fits_in_the_list_next_to_two_digits() {
+        let font = include_bytes!("../assets/fonts/Archivo-450.ttf");
+        let font = ttf_parser::Face::parse(font, 0).unwrap();
+        let width = |text: &str, size: f32| {
+            let letters = text.chars().map(|letter| font.glyph_index(letter).unwrap());
+            let units: u16 = letters.map(|l| font.glyph_hor_advance(l).unwrap()).sum();
+            f32::from(units) * size / f32::from(font.units_per_em())
+        };
+        for name in
+            raswitcher_core::launcher::KEYS.map(raswitcher_core::recipe::catalog::shown_name)
+        {
+            let needed = width(short_name(name), 13.0) + width("88", 12.0);
+            assert!(needed <= 184.0 - 75.0, "{name}: {needed}");
+        }
+    }
+
+    #[test]
     fn a_renewal_names_what_it_did_and_what_not() {
         let until = date!(2027 - 07 - 21);
         assert_eq!(
-            renewed("Steam", 2, until, &[], &[], None),
+            renewed("Steam", 2, &[], until, &[], &[], None),
             "2 logins renewed. They last until 21 July 2027."
         );
         assert_eq!(
-            renewed("Steam", 1, until, &["LAN spare"], &[], None),
+            renewed("Steam", 1, &[], until, &["LAN spare"], &[], None),
             "1 login renewed. It lasts until 21 July 2027. Steam did not renew LAN spare."
         );
         assert_eq!(
-            renewed("Steam", 0, until, &["LAN spare", "Garage sale"], &[], None),
+            renewed(
+                "Steam",
+                0,
+                &[],
+                until,
+                &["LAN spare", "Garage sale"],
+                &[],
+                None
+            ),
             "Steam did not renew LAN spare, Garage sale."
         );
-        let refused = |names| renewed("Steam", 0, until, &[], names, None);
+        assert_eq!(
+            renewed("Steam", 0, &["Pug"], until, &[], &[], None),
+            "Pug did not need a renewal. It lasts until 21 July 2027."
+        );
+        assert_eq!(
+            renewed("Steam", 1, &["Pug"], until, &[], &[], None),
+            "1 login renewed. Pug did not need a renewal. They last until 21 July 2027."
+        );
+        let refused = |names| renewed("Steam", 0, &[], until, &[], names, None);
         assert_eq!(refused(&["LAN spare"]), "LAN spare needs a new sign-in.");
         assert_eq!(
             refused(&["LAN spare", "Garage sale"]),
             "LAN spare, Garage sale need a new sign-in."
         );
         assert_eq!(
-            renewed("Steam", 0, until, &[], &[], Some(Early::NotConfirmed)),
+            renewed("Steam", 0, &[], until, &[], &[], Some(Early::NotConfirmed)),
             "Steam did not sign in in time. Try again later."
         );
         assert_eq!(
-            renewed("Steam", 1, until, &[], &["Pug"], Some(Early::Cancelled)),
+            renewed(
+                "Steam",
+                1,
+                &[],
+                until,
+                &[],
+                &["Pug"],
+                Some(Early::Cancelled)
+            ),
             "1 login renewed. It lasts until 21 July 2027. Pug needs a new sign-in. The renewal was \
              cancelled."
         );

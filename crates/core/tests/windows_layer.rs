@@ -306,8 +306,35 @@ fn a_launcher_that_is_asked_closes_by_itself() {
     }
 }
 
+/// OBS Studio is such a program. Closing one of its hidden windows took it 5 seconds and force.
 #[test]
-fn a_launcher_that_does_not_close_is_ended_after_5_seconds() {
+fn hidden_windows_are_left_alone_while_a_visible_one_closes_the_program() {
+    let mut stage = Stage::new();
+    for more in ["--helper", "--dialog"] {
+        let program = stage.program();
+        let args = ["--window", "RASwitcher-test", "--close", "600", more];
+        stage.run(&program, &args);
+        let time = stage.close(&program, ASK);
+        assert!(stage.closed_by_itself(&program), "{more}");
+        assert!(time < 2 * SECOND, "{more}: {time:?}");
+    }
+}
+
+#[test]
+fn a_launcher_that_only_hides_its_window_closes_by_its_hidden_one() {
+    let mut stage = Stage::new();
+    let program = stage.program();
+    stage.run(
+        &program,
+        &["--window", "RASwitcher-test", "--hides", "--tray"],
+    );
+    let time = stage.close(&program, ASK);
+    assert!(stage.closed_by_itself(&program));
+    assert!(time < 4 * SECOND, "{time:?}");
+}
+
+#[test]
+fn a_launcher_that_does_not_close_is_ended() {
     let mut stage = Stage::new();
     let program = stage.program();
     stage.run(
@@ -317,7 +344,7 @@ fn a_launcher_that_does_not_close_is_ended_after_5_seconds() {
     let time = stage.close(&program, ASK);
     assert!(!runs(&program));
     assert!(!stage.closed_by_itself(&program));
-    assert!((5 * SECOND..10 * SECOND).contains(&time), "{time:?}");
+    assert!((5 * SECOND..12 * SECOND).contains(&time), "{time:?}");
 }
 
 #[test]

@@ -190,7 +190,12 @@ impl Real {
         let _one_at_a_time = lock(&self.update_folder);
         let installed = updates.install(version, |step| talk.report(Report::Update(step)));
         if let Err(failed) = installed {
-            self.note_error::<()>("update", Err(failed.error));
+            // The log has only a code of an error. Without one, the problem says more.
+            let error = match failed.error {
+                Error::Unexpected(_) => failed.problem.clone().into(),
+                error => error,
+            };
+            self.note_error::<()>("update", Err(error));
             return Err(failed.problem.into());
         }
         self.system.sleep(LAST_LINE);
@@ -1119,11 +1124,13 @@ fn translated(done: switch::Done) -> Done {
                 logins.map(|(account, _)| account)
             };
             let ids = |wanted| of(wanted).map(|account| account.id.clone()).collect();
-            let ends = of(Outcome::Renewed).filter_map(|account| account.ends);
+            let long = of(Outcome::Renewed).chain(of(Outcome::NotNeeded));
+            let ends = long.filter_map(|account| account.ends);
             Done::Renewed {
-                // Without a renewed login, nobody reads the date.
+                // Without such a login, nobody reads the date.
                 until: ends.min().unwrap_or(OffsetDateTime::UNIX_EPOCH),
                 renewed: ids(Outcome::Renewed),
+                not_needed: ids(Outcome::NotNeeded),
                 failed: ids(Outcome::NotRenewed),
                 refused: ids(Outcome::Refused),
                 early,

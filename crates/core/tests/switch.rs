@@ -1415,6 +1415,20 @@ fn an_unknown_account_is_saved_before_the_switch() {
 }
 
 #[test]
+fn an_account_that_was_there_before_the_app_was_used_as_well() {
+    let app = App::with_two_accounts(PLAIN);
+    let accounts = app.jobs.accounts.read().unwrap();
+    let used = |user: &str| {
+        accounts
+            .find(KEY, &app.id(user))
+            .unwrap()
+            .last_used
+            .is_some()
+    };
+    assert!(used("grizzly") && used("coyote"), "{accounts:?}");
+}
+
+#[test]
 fn a_switch_to_the_signed_in_account_keeps_its_newest_login() {
     let mut app = App::with_two_accounts(PLAIN);
     assert_eq!(app.run(app.switch_to("grizzly")), "switched to grizzly");

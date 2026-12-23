@@ -337,6 +337,8 @@ fn an_update_that_is_not_genuine_is_told_and_not_started() {
     app.desk.update();
     app.finish();
     assert_eq!(*app.problem(), Problem::UpdateNotGenuine);
+    let line = r#"ignored doing="update" code="UpdateNotGenuine""#;
+    assert!(log(&world).contains(line), "{}", log(&world));
     app.desk.no();
     assert!(!app.desk.working() && !app.desk.is_over());
     assert!(pc(&world).started().is_empty());

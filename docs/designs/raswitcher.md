@@ -412,7 +412,7 @@ The program is `raswitcher.exe`. Its packages are `raswitcher-core` and `raswitc
 | --- | --- | --- |
 | Steam to finish an update of itself | No limit. The step is called "Waiting for Steam's update" | Cancel ends it. The app never closes Steam during an update by itself, and this time does not count for the limits below. While the previous account is put back, there is no Cancel. The app then stops after 10 minutes, says that the account was not put back, and offers to try again |
 | Steam to close after `steam.exe -shutdown` | 5 seconds | It ends Steam's programs and waits 5 seconds more. If one still runs, the switch stops and nothing has changed |
-| Another launcher to close after Windows' normal close message | 5 seconds | The same with that launcher's programs. Both Epic launchers, Battle.net, Telegram and WhatsApp get no such message, as in TcNo. The app ends them at once |
+| Another launcher to close after Windows' normal close message | 2 seconds for its visible windows, then 5 seconds for all windows | The same with that launcher's programs. The hidden windows come second, because OBS Studio breaks if one of them is closed. A launcher without a visible window gets the message for all windows at once. Both Epic launchers, Battle.net, Telegram and WhatsApp get no such message, as in TcNo. The app ends them at once |
 | A launcher's Windows service to stop | 20 seconds | The app asks for administrator rights |
 | Discord or Spotify to come to the front, so that it gets the Alt+F4 | 20 seconds | The app goes on without the keys |
 | Discord or Spotify to close | 35 seconds, because Discord needs up to 26 to save its data | The app ends its programs and waits 5 seconds more. If one still runs, the switch stops and nothing has changed |
@@ -692,7 +692,7 @@ Intended differences to Go. First the direct port is compared and must show none
 
 | Sign | Counts for |
 | --- | --- |
-| Steam's registry value `RunningAppID` is not 0 | Steam |
+| Steam's registry value `RunningAppID` is not 0 | Steam. If it is 431960, which is Wallpaper Engine, the question names this program, because it ends together with Steam. It does not count for Discord and Spotify |
 | One of these programs runs: `EscapeFromTarkov.exe`, `League of Legends.exe`, `LoR.exe`, `VALORANT.exe`, `VALORANT-Win64-Shipping.exe`, `MTGA.exe`, `Albion-Online.exe`, `RobloxPlayerBeta.exe` | The launcher whose recipe names the program |
 | A program runs from a Store package that contains `MicrosoftGame.config`, or from a folder named `XboxGames` or `ModifiableWindowsApps` | Xbox and Microsoft Store |
 | A program runs that the launcher has started and that its recipe does not name, and it has a window of its own, also a minimized one | That launcher |
@@ -730,7 +730,7 @@ The user is away when there is no such sign, and the screen is locked (answer 1 
 | `process.rs` | 168 | Closes Steam and starts it. Closing means `steam.exe`, `steamwebhelper.exe` and `GameOverlayUI.exe`, and is skipped if none of them runs. If the last lines of Steam's `bootstrap_log.txt` show an update that has not ended, it waits for the end first. After the start it watches for up to 15 seconds and starts Steam once more if it disappears. The watch ends as soon as the account is confirmed, so it cannot undo a later switch | Windows |
 | `end_dates.rs` | | Reads end dates, logons and refusals from `connection_log*.txt`. The newest date that Steam has logged always counts. Only if the entry in `local.vdf` has changed after a later logon with fewer than 60 days left, the app counts 210 days from that logon, until Steam logs the next date. The same goes for a new account, whose first sign-in with a password has no date in the log. Steam saves a login some seconds after the logon, so a missing entry counts only after a minute. If Steam refused the login after the last logon, it has ended | Tests |
 | `connect_cache.rs` | | Finds the entry of an account in `local.vdf`. The file tells whether the entry is there and whether it changed, and removes it for a removed account | Tests |
-| `renew.rs` | | The renewal by opening Steam, for one account after the other, then back to the earlier one. If nobody was signed in before, Steam stays closed with nobody selected. If the log already shows 60 days or more at the first logon, nothing is left to do for that account. Before each close, also on the way back, it asks about a running game, because the user can have started one in between. It also keeps `renew.json` | Tests |
+| `renew.rs` | | The renewal by opening Steam, for one account after the other, then back to the earlier one. If nobody was signed in before, Steam stays closed with nobody selected. If the log already shows 60 days or more at the first logon, nothing is left to do for that account, and the app says that it did not need a renewal. Before each close, also on the way back, it asks about a running game, because the user can have started one in between. It also keeps `renew.json` | Tests |
 | `daily.rs` | | The rules of the daily check, which stand in part 10, as one function: from the time, the settings, the end dates, `renew.json`, the last input and running games it answers whether to notify, renew, wait or end | Tests |
 
 Three words describe the days left:
@@ -913,7 +913,7 @@ Five recipes do not restore everything, and `tests/recipes.rs` expects this:
 | `src/main.rs` | Reads the start option and passes it on if another copy runs. Otherwise it looks for the note of an interrupted job and then starts the window, the icon or the daily check |
 | `src/start.rs` | The start options as data, with tests. An unknown option or link opens the window, and so does a Renew link with a wrong, old or used code |
 | `src/worker.rs` | The second thread. It does one job at a time and reports each step to the window. A Renew that arrives during a job waits until the job has ended. A third thread loads the missing pictures, one after the other and only while the window is open, so that no job waits for them |
-| `src/window.rs` | Connects the window to jobs and settings. It reads the accounts again when the window gets the focus, so nothing runs on a timer |
+| `src/window.rs` | Connects the window to jobs and settings. It reads the accounts again when the window gets the focus, but not twice within 3 seconds, so nothing runs on a timer |
 | `src/views.rs` | Turns accounts and settings into rows for the window: search in labels and names, order, color by days left, stats |
 | `src/texts.rs` | All texts that do not stand in a `.slint` file: steps, problems, notes, notifications |
 | `src/tray.rs` | The icon next to the clock with the 5 accounts used last, Open RASwitcher and Quit. Signed-in accounts, ended logins and hidden launchers are left out |
@@ -1014,6 +1014,6 @@ The rules of the daily check. `steam/daily.rs` in `core` decides by them, and `s
 7.  **Update.** A good update installs itself and keeps all accounts, and so does one signed with the spare key. An installer with a wrong signature, an older version and a changed file are refused.
 8.  **Install and uninstall.** Both work in a Windows account without administrator rights. After uninstalling, the daily task, the entry for Start with Windows, the link type and the Start menu entry are gone.
 9.  **Window.** Every action with the keyboard only, Narrator, display scales from 100% to 200%, snapping to a screen edge, and animations turned off in Windows. On Windows 11, and on Windows 10 in a virtual machine. The owner compares every page with the mockup.
-10. **Speed and RAM.** The app's own part of a Steam switch is below 1 second in ten switches. It is the total time minus the time Steam needs to close, start and log on, which the log shows. `tests/speed.rs` checks the same with 30 accounts. With the 30 accounts of `--demo` and its window open, Task Manager shows less than 30 MB for the app. In 5 minutes without input, the app's CPU time grows by less than 0.1 seconds. The highest RAM value during a switch is written down.
+10. **Speed and RAM.** The app's own part of a Steam switch is below 1 second in ten switches. It is the total time minus the time Steam needs to close, start and log on, which the log shows. `tests/speed.rs` checks the same with 30 accounts. With the 30 accounts of `--demo` and its window open, Task Manager shows less than 30 MB for the app. In 5 minutes in which nobody uses the PC, the app's CPU time grows by less than 0.1 seconds. The highest RAM value during a switch is written down.
 
 *Drafted with EGM*

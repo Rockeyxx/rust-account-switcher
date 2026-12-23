@@ -20,6 +20,9 @@ const GAMES: [&str; 8] = [
     "RobloxPlayerBeta.exe",
 ];
 
+/// Steam counts this program as a running game all day.
+const WALLPAPER_ENGINE: u32 = 431960;
+
 /// Folders that hold only games from the Xbox app and the Store.
 const GAME_FOLDERS: [&str; 2] = ["XboxGames", "ModifiableWindowsApps"];
 /// Every package of a game has this file.
@@ -61,13 +64,18 @@ pub fn ask_before_closing(
     answers: &Answers,
 ) -> Result<()> {
     let programs = own_programs(system)?;
-    let started = started_by(system, launcher, &programs)?;
+    let mut started = started_by(system, launcher, &programs)?;
+    let of_steam = running_in_steam(system)?;
     let named_game = |p: &Program| {
         let of_the_launcher = launcher.names.iter().any(|n| same(n, &p.name));
         is_game(p) && (of_the_launcher || launcher.kind == Kind::WithKeys)
     };
     let game = programs.iter().any(named_game)
-        || (launcher.kind != Kind::Other && steam_runs_a_game(system)?);
+        || (launcher.kind != Kind::Other && of_steam.is_some_and(|id| id != WALLPAPER_ENGINE));
+    // It ends together with Steam, also if it shows no window.
+    if launcher.kind == Kind::Steam && of_steam == Some(WALLPAPER_ENGINE) && started.is_empty() {
+        started.push("Wallpaper Engine".into());
+    }
     let full = system.screen() == Screen::Full;
 
     if launcher.kind == Kind::WithKeys {
@@ -103,12 +111,15 @@ fn ask_about(titles: &[String], answers: &Answers) -> Result<()> {
 }
 
 /// Whether nobody uses the PC: no game runs, and the screen is locked or there was no input for 5
-/// minutes.
+/// minutes. Wallpaper Engine counts here, because a renewal would end it together with Steam.
 pub fn user_is_away(
     system: &(impl Programs + Registry + Session + Packages + ?Sized),
     launchers: &[Closes<'_>],
 ) -> Result<bool> {
-    if user_is_here(system) || system.screen() == Screen::Full || steam_runs_a_game(system)? {
+    if user_is_here(system)
+        || system.screen() == Screen::Full
+        || running_in_steam(system)?.is_some()
+    {
         return Ok(false);
     }
     let programs = own_programs(system)?;
@@ -177,10 +188,13 @@ fn any_has_started(
 }
 
 /// Steam sets this value to the number of the game while one runs.
-fn steam_runs_a_game(system: &(impl Registry + ?Sized)) -> Result<bool> {
+fn running_in_steam(system: &(impl Registry + ?Sized)) -> Result<Option<u32>> {
     let key = Key::new(Hive::CurrentUser, r"Software\Valve\Steam");
     let game = system.value(&key, "RunningAppID")?;
-    Ok(matches!(game, Some(Value::Dword(id)) if id != 0))
+    Ok(match game {
+        Some(Value::Dword(id)) if id != 0 => Some(id),
+        _ => None,
+    })
 }
 
 fn own_programs(system: &(impl Programs + ?Sized)) -> Result<Vec<Program>> {
@@ -313,6 +327,21 @@ mod tests {
         assert_eq!(steam.questions(), [Problem::GameRuns]);
         let epic = Pc::new(Kind::Other, &["EpicGamesLauncher.exe"]).steam_game(440);
         assert_eq!(epic.questions(), []);
+    }
+
+    #[test]
+    fn wallpaper_engine_is_no_game_but_ends_with_steam() {
+        let discord = Pc::new(Kind::WithKeys, &["Discord.exe"]).steam_game(WALLPAPER_ENGINE);
+        assert_eq!(discord.questions(), []);
+
+        let steam = Pc::new(Kind::Steam, &["steam.exe"]).steam_game(WALLPAPER_ENGINE);
+        assert_eq!(steam.questions(), [open("Wallpaper Engine")]);
+        let id = steam.run("steam.exe", 0, Some("Steam"));
+        steam.run("wallpaper64.exe", id, Some("Wallpaper UI"));
+        assert_eq!(steam.questions(), [open("Wallpaper UI")]);
+
+        steam.fake.set_screen(Screen::Locked, Duration::ZERO);
+        assert!(!steam.away());
     }
 
     #[test]

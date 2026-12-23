@@ -14,6 +14,8 @@ export enum Focus { window, row, label, answer }
 export struct LauncherItem {
     id: string,
     name: string,
+    // For the list on the left, which is narrow.
+    short: string,
     icon: image,
     count: int,
 }
@@ -63,6 +65,8 @@ export struct AccountItem {
 export struct Status {
     title: string,
     text: string,
+    // Both and the number, for a screen reader.
+    spoken: string,
     picture: image,
     letter: string,
     // Without an account, a dashed frame with a launcher's icon or one of the symbols takes the

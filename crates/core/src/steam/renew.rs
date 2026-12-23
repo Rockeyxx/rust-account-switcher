@@ -33,6 +33,8 @@ const PAUSE: Duration = Duration::from_millis(500);
 pub enum Outcome {
     /// It has 60 days or more again. `ends` of the account says until when.
     Renewed,
+    /// It had 60 days or more already, so nothing was done.
+    NotNeeded,
     /// Steam has accepted the login, but not renewed it.
     NotRenewed,
     /// The login has ended. Only a new sign-in helps.
@@ -151,7 +153,7 @@ impl Run<'_> {
             Opened::As { now, before } => (now, before),
         };
         if self.is_long(first.ends) {
-            return Ok(Some(Outcome::Renewed));
+            return Ok(Some(Outcome::NotNeeded));
         }
         // Without a readable entry, only the new date can tell.
         let can_tell = before.is_some();

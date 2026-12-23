@@ -147,6 +147,13 @@ impl Accounts {
         account.clone()
     }
 
+    /// Until now the account was signed in, also if the app has never switched to it.
+    pub fn was_signed_in(&mut self, launcher: &str, id: &str, now: OffsetDateTime) {
+        if let Some(account) = self.find_mut(launcher, id) {
+            account.last_used.get_or_insert(now);
+        }
+    }
+
     pub fn set_label(&mut self, launcher: &str, id: &str, label: &str) {
         if let Some(account) = self.find_mut(launcher, id) {
             account.label = label.trim().into();

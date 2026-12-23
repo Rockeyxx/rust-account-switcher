@@ -189,6 +189,7 @@ impl Backend for Script {
             Task::Renew(_) => Ok(Done::Renewed {
                 until: OffsetDateTime::UNIX_EPOCH,
                 renewed: vec!["coyote".into()],
+                not_needed: vec![],
                 failed: vec![],
                 refused: vec![],
                 early: None,

@@ -380,6 +380,7 @@ impl Demo {
         Ok(Done::Renewed {
             until,
             renewed: due.to_vec(),
+            not_needed: vec![],
             failed: vec![],
             refused: vec![],
             early: None,

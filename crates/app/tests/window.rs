@@ -958,6 +958,31 @@ fn every_control_has_a_name_and_the_keyboard_reaches_it() {
 }
 
 #[test]
+fn a_screen_reader_can_press_every_button_and_reads_whole_sentences() {
+    for (state, screen) in states() {
+        ItemRc::new_root(screen.inner().component()).visit_descendants(|part| {
+            let text = |what| part.accessible_string_property(what).unwrap_or_default();
+            if part.accessible_role() == AccessibleRole::Button {
+                // With this, Windows offers no action for a button.
+                let selectable = text(AccessibleStringProperty::ItemSelectable);
+                assert_ne!(selectable, "true", "{state}: {:?}", name_of(part));
+            }
+            for what in [
+                AccessibleStringProperty::Label,
+                AccessibleStringProperty::Description,
+            ] {
+                let text = text(what);
+                let bad = ["..", ". .", "?.", ".,"]
+                    .iter()
+                    .any(|bad| text.contains(bad));
+                assert!(!bad, "{state}: {text}");
+            }
+            ControlFlow::<()>::Continue(())
+        });
+    }
+}
+
+#[test]
 fn the_smallest_window_scrolls_to_the_part_with_the_keyboard() {
     let demo = Demo::accounts().with_second(Duration::ZERO);
     let screen = open_with(demo, Keyboard, LogicalSize::new(680.0, 480.0));

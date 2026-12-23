@@ -36,6 +36,8 @@ slint = { version = "=1.19.1", default-features = false, features = ["std", "com
 slint-build = "=1.19.1"
 tar = { version = "0.4.47", default-features = false }
 tempfile = "3.27.0"
+# Only for a test of the texts
+ttf-parser = "0.25.1"
 time = { version = "0.3.55", features = ["formatting", "macros", "parsing", "serde"] }
 # Exactly this version. It has the Unicode 17 tables of Go 1.27, so file names are the same as in TcNo.
 unicode-properties = { version = "=0.1.4", default-features = false, features = ["general-category"] }

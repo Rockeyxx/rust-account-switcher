@@ -255,9 +255,11 @@ pub enum Done {
     Switched(Confirmation),
     SignedIn(NewLogin),
     Renewed {
-        /// The end of the renewed logins.
+        /// The end of the renewed logins and of those that did not need it.
         until: OffsetDateTime,
         renewed: Vec<String>,
+        /// These had 60 days or more already.
+        not_needed: Vec<String>,
         /// Steam did not renew these.
         failed: Vec<String>,
         /// These have ended, because Steam refused them.

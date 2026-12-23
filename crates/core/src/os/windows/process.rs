@@ -25,9 +25,10 @@ use ::windows::Win32::System::Threading::{
     QueryFullProcessImageNameW, TerminateProcess, WaitForSingleObject,
 };
 use ::windows::Win32::System::WindowsProgramming::SYSTEM_PROCESS_INFORMATION;
+use ::windows::Win32::UI::Input::KeyboardAndMouse::IsWindowEnabled;
 use ::windows::Win32::UI::WindowsAndMessaging::{
-    EnumWindows, GW_OWNER, GetShellWindow, GetWindow, GetWindowTextW, GetWindowThreadProcessId,
-    IsWindowVisible, PostMessageW, SC_CLOSE, WM_CLOSE, WM_SYSCOMMAND,
+    EnumWindows, GW_ENABLEDPOPUP, GW_OWNER, GetShellWindow, GetWindow, GetWindowTextW,
+    GetWindowThreadProcessId, IsWindowVisible, PostMessageW, SC_CLOSE, WM_CLOSE, WM_SYSCOMMAND,
 };
 use ::windows::core::{BOOL, PWSTR};
 
@@ -38,6 +39,9 @@ use crate::os::{Close, CloseMethod, Owner, Program, Programs, Session, Start, be
 /// How long programs may take after the close message, and after they were ended.
 const PATIENCE: Duration = Duration::from_secs(5);
 const PAUSE: Duration = Duration::from_millis(100);
+/// How long the visible windows alone may take to close the programs. Some programs use hidden windows
+/// for themselves and break if somebody else closes one. OBS Studio needs 0.6 seconds this way.
+const VISIBLE_FIRST: Duration = Duration::from_secs(2);
 /// Some programs with an icon next to the clock make a new hidden window when the first one closes.
 /// The second message reaches that one.
 const SECOND_MESSAGE: Duration = Duration::from_millis(200);
@@ -315,6 +319,28 @@ pub(super) fn shell() -> Option<u32> {
     program_of(unsafe { GetShellWindow() })
 }
 
+/// The visible windows of these programs that the user could close now. For a window that waits for a
+/// question in front of it, this is the question.
+fn windows_to_close(programs: &[u32]) -> Vec<HWND> {
+    let own = top_windows()
+        .into_iter()
+        .filter(|(_, program)| programs.contains(program));
+    own.filter_map(|(window, _)| {
+        // SAFETY: these functions only read, and check whether the window still exists.
+        unsafe {
+            if !IsWindowVisible(window).as_bool() {
+                None
+            } else if IsWindowEnabled(window).as_bool() {
+                Some(window)
+            } else {
+                let front = GetWindow(window, GW_ENABLEDPOPUP).ok()?;
+                (front != window && IsWindowVisible(front).as_bool()).then_some(front)
+            }
+        }
+    })
+    .collect()
+}
+
 /// Sends Windows' normal close message to all windows of these programs, as the X in the corner of
 /// a window does. Says whether there was any window.
 pub(super) fn ask_to_close(programs: &[u32]) -> bool {
@@ -560,9 +586,9 @@ impl Programs for Windows {
             CloseMethod::End => false,
             CloseMethod::Ask { quit } => {
                 // If the launcher's own command cannot be started, its windows are asked.
-                let asked = quit.as_ref().is_some_and(|quit| self.start(quit).is_ok())
-                    || ask_twice(&family);
-                asked && family.wait(PATIENCE)?
+                let quits = quit.as_ref().is_some_and(|quit| self.start(quit).is_ok());
+                (!quits && ask_visible(&mut family)?)
+                    || ((quits || ask_twice(&family)) && family.wait(PATIENCE)?)
             }
             CloseMethod::AltF4 { open } => super::electron::close(&mut family, open)?,
         };
@@ -574,6 +600,32 @@ impl Programs for Windows {
     }
 }
 
+/// Asks each visible window once, also those that appear meanwhile. Says whether the programs have
+/// ended. Without a visible window it returns at once.
+fn ask_visible(family: &mut Family<'_>) -> Result<bool> {
+    let end = Instant::now() + VISIBLE_FIRST;
+    let mut asked = Vec::new();
+    loop {
+        family.update()?;
+        let running = family.running();
+        if running.is_empty() {
+            return Ok(true);
+        }
+        for window in windows_to_close(&running) {
+            if !asked.contains(&window) {
+                // SAFETY: the message carries no address, and the call does not wait for the program.
+                let _ = unsafe { PostMessageW(Some(window), WM_CLOSE, WPARAM(0), LPARAM(0)) };
+                asked.push(window);
+            }
+        }
+        if asked.is_empty() || Instant::now() >= end {
+            return Ok(false);
+        }
+        std::thread::sleep(PAUSE);
+    }
+}
+
+/// Reaches the programs that have only an icon next to the clock, and those that did not close.
 fn ask_twice(family: &Family<'_>) -> bool {
     let first = ask_to_close(&family.running());
     std::thread::sleep(SECOND_MESSAGE);
