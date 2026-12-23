@@ -308,8 +308,13 @@ impl Launcher for Steam {
         let Some(histories) = histories else {
             return Ok(());
         };
+        let file = self.local_vdf();
+        let has_no_file = file.is_some_and(|file| matches!(file.try_exists(), Ok(false)));
         for account in saved {
             let login = match (&logins, list.login_name(account)) {
+                // Without a row in the list and a file with logins, Steam can only ask for the
+                // password.
+                (None, _) if has_no_file && list.find(&account.id).is_none() => Saved::Missing,
                 (Some(logins), Some(login)) => {
                     logins.checksum(login).map_or(Saved::Missing, Saved::There)
                 }

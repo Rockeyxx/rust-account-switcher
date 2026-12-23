@@ -15,12 +15,13 @@ use raswitcher::{
     real::Real,
     texts,
     ui::Page,
-    worker::{Report, TcnoState},
+    worker::{Backend, Report, TcnoState},
 };
 use raswitcher_core::{
     error::Problem,
     import,
     os::{Folder, Folders, fake::Fake},
+    steam::root,
 };
 
 const OBS: &str = "OBS Studio";
@@ -210,6 +211,82 @@ fn the_chosen_accounts_come_and_tcno_stays_as_it_is() {
     assert_eq!(states, [NoLauncher, AlreadyHere, AlreadyHere, NeedsSignIn]);
     assert_eq!(app.desk.import_selected_count(), 0);
     assert!(app.tcno_files() == before, "TcNo's folder has changed");
+}
+
+/// Version 4 leaves the pictures of the C# version in their folder, without a mark.
+#[test]
+fn pictures_of_the_older_version_come_too() {
+    let mut app = App::new();
+    app.write("wwwroot/img/profiles/OBS Studio/a.jpg", png());
+    app.write("wwwroot/img/profiles/OBS Studio/b.jpg", "no picture");
+    app.desk.open_import();
+    app.import();
+    assert_eq!(app.note(), "2 accounts copied from TcNo.");
+    let accounts = &app.desk.content.launcher(OBS).unwrap().accounts;
+    let own: Vec<_> = accounts.iter().map(|a| a.own_picture.is_some()).collect();
+    assert_eq!(
+        (app.names().unwrap(), own),
+        (vec!["Lynx", "Nova"], vec![false, true])
+    );
+}
+
+/// The first switch to such an account asks for the password, unless Steam still has its login.
+#[test]
+fn an_account_that_steam_has_lost_says_whether_it_needs_a_sign_in() {
+    const ID: &str = "76561197960265729";
+    let logins = |entry: &str| {
+        let sections = [
+            "MachineUserConfigStore",
+            "Software",
+            "Valve",
+            "Steam",
+            "ConnectCache",
+        ];
+        let text = sections.map(|name| format!("\"{name}\"\n{{\n")).concat();
+        Some(format!("{text}{entry}{}", "}\n".repeat(sections.len())))
+    };
+    // The name of the entry is the CRC-32 of the login, here a known test value, and a 1.
+    let entry = "\"cbf439261\" \"0a01\"\n";
+    let expired = ("Expired", "Sign in to Grizzly");
+    for (logins, shown) in [
+        (logins(""), expired),
+        (None, expired),
+        (logins(entry), ("Unknown", "Switch to Grizzly")),
+    ] {
+        let mut app = App::new();
+        let steam = app
+            .fake
+            .folder(Folder::ProgramFilesX86)
+            .unwrap()
+            .join("Steam");
+        fs::create_dir_all(steam.join("config")).unwrap();
+        fs::write(steam.join(root::program_name(&*app.fake)), "").unwrap();
+        fs::write(root::login_users(&steam), "\"users\"\n{\n}\n").unwrap();
+        if let Some(logins) = logins {
+            let local = app.fake.folder(Folder::Local).unwrap().join("Steam");
+            fs::create_dir_all(&local).unwrap();
+            fs::write(local.join("local.vdf"), logins).unwrap();
+        }
+        app.write(
+            "LoginCache/Steam/accounts.json",
+            format!(
+                r#"{{"version": 1, "entries": [{{"steamId64": "{ID}",
+                    "accountName": "123456789", "personaName": "Grizzly"}}]}}"#
+            ),
+        );
+        app.write(&format!("wwwroot/img/profiles/steam/{ID}.jpg"), png());
+
+        app.desk.open_import();
+        app.import();
+        assert_eq!(app.note(), "3 accounts copied from TcNo.");
+        let steam = app.desk.content.launcher("Steam").unwrap();
+        let account = steam.account(ID).unwrap();
+        let life = steam.life(account, app.real.clock().now());
+        let button = texts::switch_to(account.shown_name(), life);
+        assert_eq!((&*texts::days(life), &*button), shown);
+        // Steam's own picture takes the place of this one after the first switch.
+        assert!(account.picture.is_some() && account.own_picture.is_none());
+    }
 }
 
 #[test]

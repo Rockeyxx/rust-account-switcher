@@ -209,6 +209,13 @@ impl Failed {
         }
     }
 
+    fn not_installed(error: Error) -> Self {
+        Self {
+            problem: Problem::UpdateNotInstalled,
+            error,
+        }
+    }
+
     fn not_genuine(error: Error) -> Self {
         Self {
             problem: Problem::UpdateNotGenuine,
@@ -357,9 +364,9 @@ impl<'a> Updates<'a> {
     /// Writes the checked bytes to the disk and starts exactly these.
     fn start(&self, version: Version, installer: &[u8]) -> Result<(), Failed> {
         // Windows also loads libraries from the folder of a program, so nothing else may be there.
-        self.empty_folder().map_err(Failed::not_downloaded)?;
+        self.empty_folder().map_err(Failed::not_installed)?;
         let path = self.folder.join(version.installer());
-        fsutil::write(&path, installer).map_err(Failed::not_downloaded)?;
+        fsutil::write(&path, installer).map_err(Failed::not_installed)?;
         let (file, program) = hold_checked(&path, installer)?;
         self.system
             .start(&Start {
@@ -367,7 +374,7 @@ impl<'a> Updates<'a> {
                 args: OPTIONS.map(Into::into).into(),
                 hidden: false,
             })
-            .map_err(Failed::not_downloaded)?;
+            .map_err(Failed::not_installed)?;
         // Stays open until the app ends, because the installer reads its own file again after the
         // start.
         std::mem::forget(file);
@@ -381,13 +388,13 @@ impl<'a> Updates<'a> {
 /// start would leave a moment between the two. So the file is opened first, in a way that Windows
 /// lets nobody write, replace, move or delete it, and only then compared.
 fn hold_checked(path: &Path, checked: &[u8]) -> Result<(File, PathBuf), Failed> {
-    let (file, program) = hold(path).map_err(Failed::not_downloaded)?;
+    let (file, program) = hold(path).map_err(Failed::not_installed)?;
     let mut written = Vec::with_capacity(checked.len() + 1);
     (&file)
         .take(checked.len() as u64 + 1)
         .read_to_end(&mut written)
         .map_err(Error::system(|| "read the installer"))
-        .map_err(Failed::not_downloaded)?;
+        .map_err(Failed::not_installed)?;
     if written != checked {
         let changed = Error::unexpected("the installer has changed on the disk");
         return Err(Failed::not_genuine(changed));

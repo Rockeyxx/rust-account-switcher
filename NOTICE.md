@@ -8,7 +8,7 @@ RASwitcher is licensed under the GNU General Public License, version 3 only. The
 
 <https://github.com/TCNOco/TcNo-Acc-Switcher>, version 4.0.10, GPL-3.0.
 
-The switching logic in `crates/core` is a port of this Go program to Rust, made from December 2026 on. [`port/keep.txt`](port/keep.txt) lists the functions that were ported. The section "Tools for the port" of [the design](docs/designs/raswitcher.md) lists what works differently on purpose. `crates/core/data/Platforms.json` is an unchanged copy.
+The switching logic in `crates/core` is a port of this Go program to Rust, made from December 2026 on. [`port/keep.txt`](port/keep.txt) lists the functions that were ported. The section "Tools for the port" of [the design](docs/designs/raswitcher.md) lists what works differently on purpose. `crates/core/data/Platforms.json` is an unchanged copy. `crates/core/tests/files/tcno/question-mark.webp`, only for a test, is its picture `QuestionMark.webp`.
 
 ## steam-go
 

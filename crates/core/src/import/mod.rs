@@ -14,6 +14,7 @@ use crate::safe_delete::without_case;
 
 pub mod accounts;
 pub mod index;
+pub mod pictures;
 pub mod riot;
 pub mod saved;
 pub mod steam;

@@ -84,6 +84,11 @@ impl Pc {
         assert!(!self.update_folder().exists(), "it was written to the disk");
     }
 
+    fn not_installed(&self) {
+        let (problem, error) = self.refused();
+        assert_eq!(problem, Problem::UpdateNotInstalled, "{error}");
+    }
+
     fn not_downloaded(&self) -> String {
         let (problem, error) = self.refused();
         assert_eq!(problem, Problem::UpdateNotDownloaded, "{error}");
@@ -382,14 +387,14 @@ fn a_release_that_was_withdrawn_is_not_installed_and_a_newer_one_is() {
 fn an_installer_that_cannot_be_written_is_not_started() {
     let pc = Pc::new();
     fs::write(pc.app(), b"").unwrap();
-    pc.not_downloaded();
+    pc.not_installed();
 }
 
 #[test]
 fn an_installer_that_does_not_start_can_be_tried_again() {
     let pc = Pc::new();
     pc.fake.fail(Call::Start, 1, 5);
-    pc.not_downloaded();
+    pc.not_installed();
     pc.install().unwrap();
 }
 

@@ -24,7 +24,10 @@ use raswitcher::{
 };
 use raswitcher_core::{
     error::{Problem, Result},
-    os::{Clock, fake::Fake},
+    os::{
+        Clock,
+        fake::{Call, Fake},
+    },
     settings,
 };
 use shared::{PLAIN, made_up::World, real};
@@ -300,6 +303,24 @@ fn a_failed_download_can_be_tried_again() {
     assert!(log(&world).contains("doing=\"update\""), "{}", log(&world));
 
     offer(pc(&world), INSTALLER, BY_MAIN);
+    app.desk.yes();
+    app.finish();
+    assert!(app.desk.is_over());
+    assert_eq!(pc(&world).started().len(), 1);
+}
+
+#[test]
+fn an_installer_that_does_not_start_is_told_and_can_be_tried_again() {
+    let world = world();
+    let backend = start(&world);
+    backend.look_for_update();
+    let mut app = App::new(backend);
+    pc(&world).fail(Call::Start, 1, 5);
+    app.desk.update();
+    app.finish();
+    assert_eq!(*app.problem(), Problem::UpdateNotInstalled);
+    assert!(!app.desk.is_over());
+
     app.desk.yes();
     app.finish();
     assert!(app.desk.is_over());
