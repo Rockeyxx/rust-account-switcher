@@ -21,7 +21,7 @@ internal/basic/descriptor_variables.go	181	mapSavedLevelDBReference	16	recipe/va
 internal/basic/epic_new_launcher.go	74	isCredentialSessionFlow	3	recipe/epic.rs
 internal/basic/epic_new_launcher.go	78	credentialSessionConfiguration	60	recipe/epic.rs
 internal/basic/epic_new_launcher.go	139	validCredentialSessionFileName	25	recipe/epic.rs
-internal/basic/epic_new_launcher.go	165	validateCredentialSessionPath	19	recipe/epic.rs
+internal/basic/epic_new_launcher.go	165	validateCredentialSessionPath	19	recipe/clear.rs
 internal/basic/epic_new_launcher.go	185	readCredentialSessionFile	27	recipe/epic.rs
 internal/basic/epic_new_launcher.go	213	readCredentialSessionFiles	35	recipe/epic.rs
 internal/basic/epic_new_launcher.go	249	validateCredentialSessionFiles	34	recipe/epic.rs
@@ -184,9 +184,9 @@ internal/basic/profile_pic_platforms.go	137	platformProfileImageSourceFromSavedA
 internal/basic/profile_pic_platforms.go	172	descriptorBuiltInProfileSource	14	recipe/pictures.rs
 internal/basic/profile_pic_platforms.go	187	builtInPatternFallbacks	9	recipe/pictures.rs
 internal/basic/profile_pic_platforms.go	197	builtInPatternPath	11	recipe/pictures.rs
-internal/basic/profile_pic_platforms.go	209	mapLiveBuiltInToSavedPattern	12	recipe/pictures.rs
-internal/basic/profile_pic_platforms.go	222	mapLivePathToSavedPath	21	recipe/pictures.rs
-internal/basic/profile_pic_platforms.go	244	nonGlobPrefix	15	recipe/pictures.rs
+internal/basic/profile_pic_platforms.go	209	mapLiveBuiltInToSavedPattern	12	recipe/variables.rs
+internal/basic/profile_pic_platforms.go	222	mapLivePathToSavedPath	21	recipe/variables.rs
+internal/basic/profile_pic_platforms.go	244	nonGlobPrefix	15	recipe/variables.rs
 internal/basic/profile_pic_platforms.go	262	referencesEmptyDescriptorVariable	8	recipe/pictures.rs
 internal/basic/riot_client_api.go	19	isRiotClientAPI	3	recipe/riot.rs
 internal/basic/riot_client_api.go	23	resolveRiotClientAPIValue	22	recipe/riot.rs

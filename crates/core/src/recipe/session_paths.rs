@@ -60,6 +60,28 @@ impl SessionFolders<'_> {
         Ok(asides)
     }
 
+    /// What an earlier job has left aside, the oldest first.
+    pub fn left_aside(&self, recipe: &Recipe, protected: &[&str]) -> Result<Vec<Aside>> {
+        let mut found = Vec::new();
+        for path in self.configured(recipe, protected)?.iter().map(Path::new) {
+            let parent = path.parent().unwrap_or(path);
+            let names = fsutil::names_in(parent).unwrap_or_default();
+            let mut holders: Vec<(u32, _)> = names
+                .iter()
+                .filter_map(|name| {
+                    let number = name.to_str()?.strip_prefix(HOLDER)?.parse().ok()?;
+                    Some((number, parent.join(name).join(MOVED)))
+                })
+                .collect();
+            holders.sort();
+            found.extend(holders.into_iter().map(|(_, backup)| Aside {
+                path: path.to_owned(),
+                backup,
+            }));
+        }
+        Ok(found)
+    }
+
     /// The folders that the recipe clears. Each one also has to be a cache folder of the recipe.
     fn configured(&self, recipe: &Recipe, protected: &[&str]) -> Result<Vec<String>> {
         let mut found: Vec<String> = Vec::new();
@@ -315,8 +337,13 @@ fn new_holder(path: &Path) -> Result<PathBuf> {
 }
 
 fn rename(from: &Path, to: &Path, step: &str, aside: &Aside) -> Result<()> {
-    fsutil::retry(|| fs::rename(from, to))
-        .map_err(Error::system(|| format!("{step} {}", aside.path.display())))
+    fsutil::rename(from, to).map_err(|error| match error {
+        Error::System { source, .. } => Error::System {
+            tried: format!("{step} {}", aside.path.display()),
+            source,
+        },
+        error => error,
+    })
 }
 
 fn names_in(folder: &Path) -> Result<Vec<std::ffi::OsString>> {

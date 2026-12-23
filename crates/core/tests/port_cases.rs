@@ -37,18 +37,36 @@ mod import_index;
 mod import_mod;
 #[path = "port_cases/import_riot.rs"]
 mod import_riot;
+#[path = "port_cases/installation.rs"]
+mod installation;
 #[path = "port_cases/lnk.rs"]
 mod lnk;
 #[path = "port_cases/paths.rs"]
 mod paths;
 #[path = "port_cases/recipe_catalog.rs"]
 mod recipe_catalog;
+#[path = "port_cases/recipe_clear.rs"]
+mod recipe_clear;
+#[path = "port_cases/recipe_epic.rs"]
+mod recipe_epic;
+#[path = "port_cases/recipe_install.rs"]
+mod recipe_install;
 #[path = "port_cases/recipe_launcher_data.rs"]
 mod recipe_launcher_data;
 #[path = "port_cases/recipe_leveldb.rs"]
 mod recipe_leveldb;
+#[path = "port_cases/recipe_overrides.rs"]
+mod recipe_overrides;
+#[path = "port_cases/recipe_pictures.rs"]
+mod recipe_pictures;
 #[path = "port_cases/recipe_registry_dump.rs"]
 mod recipe_registry_dump;
+#[path = "port_cases/recipe_restore.rs"]
+mod recipe_restore;
+#[path = "port_cases/recipe_riot.rs"]
+mod recipe_riot;
+#[path = "port_cases/recipe_save.rs"]
+mod recipe_save;
 #[path = "port_cases/recipe_select.rs"]
 mod recipe_select;
 #[path = "port_cases/recipe_session_paths.rs"]
@@ -57,6 +75,8 @@ mod recipe_session_paths;
 mod recipe_sqlite;
 #[path = "port_cases/recipe_transforms.rs"]
 mod recipe_transforms;
+#[path = "port_cases/recipe_unique_id.rs"]
+mod recipe_unique_id;
 #[path = "port_cases/recipe_variables.rs"]
 mod recipe_variables;
 #[path = "port_cases/registry.rs"]
@@ -84,13 +104,22 @@ units! {
     paths
     recipe_catalog
     recipe_launcher_data
+    recipe_clear
+    recipe_epic
+    recipe_install
     recipe_leveldb
+    recipe_overrides
+    recipe_pictures
     recipe_registry_dump
+    recipe_restore
+    recipe_riot
+    recipe_save
     recipe_select
     recipe_session_paths
     recipe_sqlite
     recipe_transforms
     recipe_variables
+    recipe_unique_id
     registry
     safe_delete
     steam_login_users

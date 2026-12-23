@@ -78,6 +78,13 @@ pub trait Launcher {
 
     fn signed_in(&self) -> Result<SignedIn>;
 
+    /// Whether a file is missing that the saved copy of the signed-in account has. Then the launcher
+    /// has signed out by itself, although `signed_in` still finds a name. `switch.rs` saves nothing
+    /// then, and goes on as if nobody was signed in.
+    fn has_signed_out(&self, _saved: &Account) -> Result<bool> {
+        Ok(false)
+    }
+
     /// Whether one of its programs runs for this Windows user.
     fn is_open(&self) -> Result<bool>;
 

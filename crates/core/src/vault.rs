@@ -6,6 +6,7 @@
 pub mod archive;
 mod sealed;
 
+use std::collections::BTreeMap;
 use std::fs::{self, File};
 use std::io::{self, Read, Write};
 use std::path::{Path, PathBuf};
@@ -92,6 +93,13 @@ impl Vault {
         let path = self.path(launcher, file)?;
         self.read(&path, launcher, file, archive::test)?;
         Ok(())
+    }
+
+    /// The files of a login with their sizes, and with `/` between the names. Like `check`, it writes
+    /// nothing and fails with `LoginUnusable`.
+    pub fn files(&self, launcher: &str, file: &str) -> Result<BTreeMap<String, u64>> {
+        let path = self.path(launcher, file)?;
+        self.read(&path, launcher, file, archive::files)
     }
 
     /// It is no error if there is no copy.
@@ -307,6 +315,20 @@ mod tests {
             assert!(!bytes.windows(word.len()).any(|w| w == word));
         }
         assert!(test.work_is_empty());
+    }
+
+    #[test]
+    fn the_files_of_a_login_can_be_listed_without_unpacking_it() {
+        let test = Test::new();
+        test.save("a1", "coyote").unwrap();
+        let files = test.vault.files(RIOT, "a1").unwrap();
+        let expected = [("Config/user.yaml".to_owned(), 6), ("empty".to_owned(), 0)];
+        assert_eq!(files, expected.into());
+        assert!(test.work_is_empty());
+
+        assert!(unusable(test.vault.files(RIOT, "b2")));
+        fs::write(test.copy("a1"), "damaged").unwrap();
+        assert!(unusable(test.vault.files(RIOT, "a1")));
     }
 
     #[test]

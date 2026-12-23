@@ -1,5 +1,6 @@
 //! Packs a folder into one stream and unpacks it, like `packDir` and `unpackDir` in TcNo.
 
+use std::collections::BTreeMap;
 use std::fs::{self, File};
 use std::io::{self, Read, Write};
 use std::path::{Component, Path, PathBuf};
@@ -112,6 +113,19 @@ pub fn unpack(from: impl Read, folder: &Path) -> io::Result<Contents> {
 /// Reads everything to the end without writing it.
 pub fn test(from: impl Read) -> io::Result<Contents> {
     read(from, |_, entry| io::copy(entry, &mut io::sink()).map(drop))
+}
+
+/// All files with their sizes, and with `/` between the names. Reads everything to the end as well.
+pub fn files(from: impl Read) -> io::Result<BTreeMap<String, u64>> {
+    let mut files = BTreeMap::new();
+    read(from, |path, entry| {
+        if entry.header().entry_type() == EntryType::Regular {
+            let names: Vec<_> = path.iter().map(|name| name.to_string_lossy()).collect();
+            files.insert(names.join("/"), entry.size());
+        }
+        io::copy(entry, &mut io::sink()).map(drop)
+    })?;
+    Ok(files)
 }
 
 type Entry<'a, R> = tar::Entry<'a, GzDecoder<R>>;

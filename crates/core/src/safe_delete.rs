@@ -1,5 +1,6 @@
 //! Decides which paths of a recipe may be deleted.
 
+use std::collections::BTreeSet;
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -78,19 +79,19 @@ fn danger(path: &str, folders: &dyn Folders, launcher_folder: &str) -> Option<&'
         return Some("is written in a way that hides what it is");
     }
     let is_folder_of_pattern = path.ends_with(paths::is_separator);
-    let real = real_path(Path::new(&clean), is_folder_of_pattern);
-    for folder in protected_folders(folders, launcher_folder) {
-        if is_in(&folder, &clean) {
-            return Some("resolves to placeholder base");
-        }
-        let folder = real_path(Path::new(&folder), true);
-        if let (Some(folder), Some(real)) = (folder, &real)
-            && is_in(&folder, real)
-        {
-            return Some("resolves to placeholder base");
-        }
-    }
-    None
+    let real = real_path(Path::new(&clean), is_folder_of_pattern).map(|real| parts(&real));
+    let named = parts(&clean);
+    let is_inside = |folder: &String| {
+        let is_in_real = |real: &Vec<String>| {
+            let folder = real_path(Path::new(folder), true);
+            folder.is_some_and(|folder| parts(&folder).starts_with(real))
+        };
+        parts(folder).starts_with(&named) || real.as_ref().is_some_and(is_in_real)
+    };
+    let mut protected = protected_folders(folders, launcher_folder).into_iter();
+    protected
+        .any(|folder| is_inside(&folder))
+        .then_some("resolves to placeholder base")
 }
 
 /// Such as `\\?\C:\Users`, or `C:\Users::$INDEX_ALLOCATION`.
@@ -116,7 +117,7 @@ fn real_path(path: &Path, follow: bool) -> Option<String> {
     Some(real.to_string_lossy().into_owned())
 }
 
-fn protected_folders(folders: &dyn Folders, launcher_folder: &str) -> Vec<String> {
+fn protected_folders(folders: &dyn Folders, launcher_folder: &str) -> BTreeSet<String> {
     let known = [
         Folder::Home,
         Folder::Roaming,
