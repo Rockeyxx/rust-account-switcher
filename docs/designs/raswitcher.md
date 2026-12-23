@@ -549,6 +549,7 @@ A job stops when it meets a problem. The display then shows a title, one sentenc
 | The Windows account itself has no administrator rights | **RASwitcher can't close Steam from this Windows account.** Close it yourself, then switch again. | OK |
 | It was not found | **Steam was not found.** Choose its program file. | Cancel, Choose program |
 | The saved login is missing or damaged | **Coyote needs a new sign-in.** Its saved login is missing or damaged. | Cancel, Sign in |
+| The status from the menu cannot be set | **The status of Jellyfish can't be set.** Steam has no readable settings for it on this PC. Friends would see its last status. | Cancel, Switch anyway |
 | Windows does not know the Microsoft account any more | **Windows no longer knows this account.** Sign in to it once more. | Cancel, Sign in |
 | A file of the launcher and its backup cannot be read | **Steam's account list can't be read.** Nothing was changed. | OK |
 | The disk is too full | **Not enough space on drive C.** RASwitcher needs 2 GB to save the login of Coyote. | OK |

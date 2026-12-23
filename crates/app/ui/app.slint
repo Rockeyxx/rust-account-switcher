@@ -7,6 +7,7 @@ import { AccountsPage, AccountsFoot } from "accounts.slint";
 import { ImportPage, ImportFoot } from "import.slint";
 import { KnownPage, KnownFoot } from "known.slint";
 import { LaunchersPage, LaunchersFoot } from "launchers.slint";
+import { AccountMenu } from "menu.slint";
 import { SettingsPage, SettingsFoot } from "settings.slint";
 import { StatsPage, StatsFoot } from "stats.slint";
 
@@ -177,6 +178,7 @@ export component App inherits Window {
         }
         Seam { x: 181px; y: 169px; }
         Seam { x: 181px; y: parent.height - 58px; }
+        if State.menu-open: AccountMenu { }
     }
 
     function key(event: KeyEvent) -> EventResult {
@@ -187,6 +189,9 @@ export component App inherits Window {
             State.switch-to("");
         } else if (event.text == Key.F2) {
             State.edit(State.row);
+        } else if (event.text == Key.Menu || (event.text == Key.F10 && event.modifiers.shift)) {
+            State.menu-row = State.row != "" ? State.row : State.picked;
+            State.menu-round += 1;
         } else if (event.text == Key.F9) {
             State.example(!event.modifiers.shift);
         } else if (event.text == Key.DownArrow || event.text == Key.UpArrow) {

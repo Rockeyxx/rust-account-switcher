@@ -157,6 +157,7 @@ fn meta_horizon_link_takes_the_place_of_oculus() {
 
     // A job of Oculus was interrupted, so its question needs the launcher.
     let note = Note {
+        offline: None,
         kind: Kind::Switch,
         launcher: OLD.into(),
         previous: None,

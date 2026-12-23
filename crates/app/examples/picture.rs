@@ -6,6 +6,7 @@
 //! `launcher:epic`, `pick:night`, `edit:garage`, `type:Main`, `search:pug`, `page:settings`,
 //! `scroll:200` and `warn:off` do what the user does. `problem:0` shows the first problem of the
 //! design's table, and `wait:1.2` lets the jobs run for so many seconds. After `page:import`, `import:`
+//! `menu:jelly` opens the menu of an account, `games` its list of games, and `keys:` presses keys.
 //! copies the accounts, and `tcno:missing`, `encrypted`, `unreadable` and `failed` show what can go wrong.
 
 use std::{
@@ -18,12 +19,12 @@ use raswitcher::{
     demo::{self, Demo},
     desk::Desk,
     texts,
-    ui::{Page, State},
+    ui::{MenuAction, Page, State},
     window::Window,
     worker::{Address, Backend, TcnoState},
 };
 use raswitcher_core::error::Problem;
-use slint::{ComponentHandle, LogicalPosition, LogicalSize, platform::WindowEvent};
+use slint::{ComponentHandle, LogicalPosition, LogicalSize, Model, platform::WindowEvent};
 
 type Error = Box<dyn std::error::Error>;
 
@@ -165,6 +166,32 @@ fn act(window: &Window, action: &str) -> Result<(), Error> {
         }),
         "pick" => change(&|desk| desk.pick(value)),
         "search" => change(&|desk| desk.search(value)),
+        "menu" => {
+            let state = window.ui().global::<State>();
+            state.set_menu_x(300.0);
+            state.set_menu_y(268.0);
+            state.invoke_open_menu(value.into());
+        }
+        "games" => {
+            let state = window.ui().global::<State>();
+            state.invoke_do_in_menu(MenuAction::Games, 0);
+            while state.get_menu().row_count() < 2 {
+                settle(window);
+            }
+        }
+        // Presses keys, such as `keys:↓↓` or letters.
+        "keys" => {
+            for key in value.chars() {
+                let text = match key {
+                    '↓' => slint::platform::Key::DownArrow.into(),
+                    '↑' => slint::platform::Key::UpArrow.into(),
+                    letter => slint::SharedString::from(letter),
+                };
+                let window = window.ui().window();
+                window.dispatch_event(WindowEvent::KeyPressed { text: text.clone() });
+                window.dispatch_event(WindowEvent::KeyReleased { text });
+            }
+        }
         "switch" => change(&Desk::switch_to_picked),
         "add" => change(&Desk::add),
         "renew" => change(&Desk::renew),

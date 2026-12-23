@@ -37,7 +37,10 @@ use raswitcher_core::{
         install::{is_shown, show_new, successor},
     },
     settings::{self, WindowPlace},
-    steam::renew::Outcome,
+    steam::{
+        library::{self, Game},
+        renew::Outcome,
+    },
     switch,
     vault::random_name,
 };
@@ -610,6 +613,13 @@ impl Backend for Real {
         Ok(true)
     }
 
+    fn games(&self) -> Vec<Game> {
+        let launchers = self.launchers(&self.jobs.settings.read().unwrap_or_default());
+        let steam = launchers.iter().find(|launcher| launcher.key() == STEAM);
+        let found = steam.and_then(|steam| steam.find());
+        found.map_or_else(Vec::new, |steam| library::installed(&steam.folder))
+    }
+
     fn known_microsoft_accounts(&self) -> Result<Vec<KnownAccount>> {
         // The signed-in account is in the window before its first switch, although it is not saved.
         let content = self.content();
@@ -938,7 +948,11 @@ impl Real {
     /// The job that another copy of the app has left, as the window knows it.
     pub fn job_of(&self, request: Request) -> Job {
         let (launcher, task) = match request.task {
-            jobs::Task::Switch { launcher, account } => (launcher, Task::Switch(account)),
+            jobs::Task::Switch {
+                launcher,
+                account,
+                wish,
+            } => (launcher, Task::Switch(account, wish)),
             jobs::Task::SignIn { launcher, account } => (launcher, Task::SignIn(account)),
             jobs::Task::Remove { launcher, account } => (launcher, Task::Remove(account)),
             jobs::Task::Add { launcher } => (launcher, Task::Add),
@@ -1071,9 +1085,10 @@ impl Real {
 fn task(job: &Job) -> Option<jobs::Task> {
     let launcher = job.launcher.clone();
     Some(match &job.task {
-        Task::Switch(account) => jobs::Task::Switch {
+        Task::Switch(account, wish) => jobs::Task::Switch {
             launcher,
             account: account.clone(),
+            wish: *wish,
         },
         Task::SignIn(account) => jobs::Task::SignIn {
             launcher,
@@ -1097,11 +1112,18 @@ fn task(job: &Job) -> Option<jobs::Task> {
 
 fn translated(done: switch::Done) -> Done {
     match done {
-        switch::Done::Switched { confirmed, .. } => Done::Switched(if confirmed {
-            Confirmation::Confirmed
-        } else {
-            Confirmation::NotConfirmed
-        }),
+        switch::Done::Switched {
+            confirmed,
+            game_started,
+            ..
+        } => Done::Switched {
+            confirmation: if confirmed {
+                Confirmation::Confirmed
+            } else {
+                Confirmation::NotConfirmed
+            },
+            game_started,
+        },
         switch::Done::SignedIn {
             account,
             was_saved,

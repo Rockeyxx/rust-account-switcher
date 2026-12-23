@@ -82,7 +82,7 @@ pub fn switch_to(name: &str, life: Life) -> String {
 /// The main button during a job.
 pub fn busy(task: &Task) -> &'static str {
     match task {
-        Task::Switch(_) | Task::SignIn(_) => "Switching",
+        Task::Switch(_, _) | Task::SignIn(_) => "Switching",
         Task::Add => "Adding",
         Task::Renew(_) => "Renewing",
         Task::Open(_) => "Starting",
@@ -181,6 +181,56 @@ pub fn switched(launcher: &Launcher, confirmation: Confirmation, seconds: &str) 
         Confirmation::Refused => format!("{name} needs a new sign-in for this account."),
     }
 }
+
+/// Steam does not say whether it runs in offline mode.
+pub fn in_offline_mode(launcher: &str) -> String {
+    format!("{launcher} starts in offline mode with this account.")
+}
+
+/// After a switch that should start a game.
+pub fn with_game(
+    launcher: &Launcher,
+    confirmation: Confirmation,
+    started: bool,
+    seconds: &str,
+) -> String {
+    match confirmation {
+        Confirmation::Confirmed if started => {
+            format!(
+                "{}. The game starts now.",
+                switched(launcher, confirmation, seconds)
+            )
+        }
+        Confirmation::Confirmed => format!(
+            "{}, but the game did not start.",
+            switched(launcher, confirmation, seconds)
+        ),
+        _ => format!(
+            "{} has not confirmed the account, so the game was not started.",
+            launcher.name
+        ),
+    }
+}
+
+/// After a sign-in in place of a switch that should start a game.
+pub fn without_game(note: Option<String>) -> String {
+    let text = "The game was not started.";
+    note.map_or_else(
+        || text.into(),
+        |note| format!("{}. {text}", note.trim_end_matches('.')),
+    )
+}
+
+pub fn link_copied(name: &str) -> String {
+    format!("The profile link of {name} was copied")
+}
+
+pub fn id_copied(name: &str) -> String {
+    format!("The Steam ID of {name} was copied")
+}
+
+/// Follows the question about a login that cannot be used, if the menu of Steam has started the job.
+pub const WISH_DOES_NOT_COUNT: &str = "Your choice in the menu does not count for the sign-in.";
 
 /// The line after a renewal. `failed` holds the names of the logins that were not renewed, and
 /// `refused` those that have ended.
@@ -644,6 +694,12 @@ pub fn problem(problem: &Problem, names: Names) -> Question {
             "Its saved login is missing or damaged.".into(),
             "Sign in",
         ),
+        P::StatusNotSet => ask(
+            Sign::Warning,
+            format!("The status of {target} can't be set"),
+            format!("{steam} has no readable settings for it on this PC. Friends would see its last status."),
+            "Switch anyway",
+        ),
         P::AccountUnknownToWindows => ask(
             Sign::Warning,
             "Windows no longer knows this account".into(),
@@ -863,7 +919,7 @@ mod tests {
             active: Some("Coyote"),
             target: Some("Bulldog"),
         };
-        let switch = Task::Switch("e2".into());
+        let switch = Task::Switch("e2".into(), None);
         let line = |at, task: &Task| step(at, task, names(&epic));
         assert_eq!(line(Step::Closing, &switch), "Closing Epic Games");
         assert_eq!(line(Step::Saving, &switch), "Saving Coyote's login");

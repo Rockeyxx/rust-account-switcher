@@ -28,7 +28,7 @@ use serde::{Deserialize, Serialize};
 use time::OffsetDateTime;
 
 use crate::accounts::Account;
-use crate::error::{Problem, Result};
+use crate::error::{Error, Problem, Result};
 use crate::journal::{Before, Note};
 
 /// The keys of all launchers: Steam and the 27 others as `Platforms.json` names them, Xbox and the
@@ -154,6 +154,12 @@ pub trait Launcher {
 
     /// Step 6. Waits until the launcher shows the account, but no longer than its limit.
     fn confirm(&mut self, target: &Account, job: &Job<'_>) -> Result<Confirmation>;
+
+    /// Steam only: starts the game with this number. It runs with the account that is signed in, so
+    /// this comes only after a confirmed switch.
+    fn start_game(&mut self, _number: u32) -> Result<()> {
+        Err(Error::unexpected("this launcher starts no games"))
+    }
 
     /// Ends the job, however it went: starts a service that is still stopped, and deletes files that
     /// were moved aside. The next start of the app calls it as well if the app was ended in between.

@@ -7,6 +7,7 @@ pub mod daily;
 #[cfg(feature = "demo")]
 pub mod demo;
 pub mod desk;
+pub mod menu;
 pub mod os;
 pub mod pictures;
 pub mod place;
