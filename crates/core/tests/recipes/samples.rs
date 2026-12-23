@@ -438,15 +438,15 @@ pub static SAMPLES: [Sample; 27] = [
         program: r"MTGA\MTGALauncher\MTGALauncher.exe",
         login: &[
             (
-                r"REG:HKCU\SOFTWARE\Wizards Of The Coast\MTGA:LastLoginString_h123",
+                r"REG:HKCU\SOFTWARE\Wizards Of The Coast\MTGA:LastLoginString_h2517025721",
                 "hex:{mail}",
             ),
             (
-                r"REG:HKCU\SOFTWARE\Wizards Of The Coast\MTGA:LastLoginDate_h456",
+                r"REG:HKCU\SOFTWARE\Wizards Of The Coast\MTGA:LastLoginDate_h202577560",
                 "hex:{user} {n}",
             ),
             (
-                r"REG:HKCU\SOFTWARE\Wizards Of The Coast\MTGA:WAS-RefreshToken_h789",
+                r"REG:HKCU\SOFTWARE\Wizards Of The Coast\MTGA:WAS-RefreshToken_h992839947",
                 "hex:{user} {n}",
             ),
             (
@@ -457,15 +457,15 @@ pub static SAMPLES: [Sample; 27] = [
         others: &[r"REG:HKCU\SOFTWARE\Wizards Of The Coast\MTGA:Screenmanager_h2"],
         signs_out: &[
             (
-                r"REG:HKCU\SOFTWARE\Wizards Of The Coast\MTGA:LastLoginString_h123",
+                r"REG:HKCU\SOFTWARE\Wizards Of The Coast\MTGA:LastLoginString_h2517025721",
                 None,
             ),
             (
-                r"REG:HKCU\SOFTWARE\Wizards Of The Coast\MTGA:LastLoginDate_h456",
+                r"REG:HKCU\SOFTWARE\Wizards Of The Coast\MTGA:LastLoginDate_h202577560",
                 None,
             ),
             (
-                r"REG:HKCU\SOFTWARE\Wizards Of The Coast\MTGA:WAS-RefreshToken_h789",
+                r"REG:HKCU\SOFTWARE\Wizards Of The Coast\MTGA:WAS-RefreshToken_h992839947",
                 None,
             ),
             (
@@ -767,3 +767,30 @@ pub static SAMPLES: [Sample; 27] = [
         ..NONE
     },
 ];
+
+/// Does something for every launcher, several at once. Reports all launchers for which it fails.
+pub fn for_each(test: impl Fn(&'static Sample) + Sync) {
+    let next = std::sync::atomic::AtomicUsize::new(0);
+    let failed = std::sync::Mutex::new(Vec::new());
+    let work = || {
+        while let Some(sample) = SAMPLES.get(next.fetch_add(1, std::sync::atomic::Ordering::SeqCst))
+        {
+            let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| test(sample)));
+            if result.is_err() {
+                failed.lock().unwrap().push(sample.key);
+            }
+        }
+    };
+    let threads = std::thread::available_parallelism().map_or(4, usize::from);
+    std::thread::scope(|scope| {
+        for _ in 0..threads {
+            scope.spawn(work);
+        }
+    });
+    let failed = failed.into_inner().unwrap();
+    assert!(failed.is_empty(), "fails for {failed:?}");
+}
+
+pub fn sample(key: &str) -> &'static Sample {
+    SAMPLES.iter().find(|sample| sample.key == key).unwrap()
+}

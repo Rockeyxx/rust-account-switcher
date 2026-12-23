@@ -12,8 +12,11 @@ use crate::os::Folders;
 use crate::paths::{clean, join};
 use crate::safe_delete::without_case;
 
+pub mod accounts;
 pub mod index;
 pub mod riot;
+pub mod saved;
+pub mod steam;
 
 const DATA_FOLDER: &str = "TcNo Account Switcher";
 const SETTINGS: &str = "TcNo-Acc-Switcher.settings.json";
@@ -32,6 +35,19 @@ pub fn find(program_folder: Option<&str>, folders: &dyn Folders) -> Option<Strin
         .unwrap_or_default();
     data_folder(program_folder, &settings.user_data_path, folders)
         .filter(|folder| Path::new(folder).join(index::LOGINS).is_dir())
+}
+
+/// The same in a folder that the user names. That can be the one with TcNo's program, the one with its
+/// data, or `LoginCache` itself.
+pub fn find_in(chosen: &Path, folders: &dyn Folders) -> Option<String> {
+    let is_logins = chosen
+        .file_name()
+        .is_some_and(|name| name.eq_ignore_ascii_case(index::LOGINS));
+    let above = chosen.parent().filter(|_| is_logins);
+    let mut data = above.into_iter().chain([chosen]);
+    data.find(|folder| folder.join(index::LOGINS).is_dir())
+        .map(|folder| folder.to_str().map(str::to_owned))
+        .unwrap_or_else(|| find(chosen.to_str(), folders))
 }
 
 /// The folder that the user has chosen in TcNo, the one of a portable copy, or the usual one.

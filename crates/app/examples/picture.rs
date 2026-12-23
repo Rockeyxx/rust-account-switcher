@@ -5,7 +5,8 @@
 //! `size:680x480` sets the size, and `accounts:1` leaves only so many of the first launcher.
 //! `launcher:epic`, `pick:night`, `edit:garage`, `type:Main`, `search:pug`, `page:settings`,
 //! `scroll:200` and `warn:off` do what the user does. `problem:0` shows the first problem of the
-//! design's table, and `wait:1.2` lets the jobs run for so many seconds.
+//! design's table, and `wait:1.2` lets the jobs run for so many seconds. After `page:import`, `import:`
+//! copies the accounts, and `tcno:missing`, `encrypted`, `unreadable` and `failed` show what can go wrong.
 
 use std::{
     sync::Arc,
@@ -16,10 +17,12 @@ use i_slint_backend_testing::{TestingBackend, TestingBackendOptions, mock_elapse
 use raswitcher::{
     demo::{self, Demo},
     desk::Desk,
+    texts,
     ui::{Page, State},
     window::Window,
-    worker::{Address, Backend},
+    worker::{Address, Backend, TcnoState},
 };
+use raswitcher_core::error::Problem;
 use slint::{ComponentHandle, LogicalPosition, LogicalSize, platform::WindowEvent};
 
 type Error = Box<dyn std::error::Error>;
@@ -144,6 +147,21 @@ fn act(window: &Window, action: &str) -> Result<(), Error> {
                 "stats" => desk.open_page(Page::Stats),
                 _ => desk.open_page(Page::Settings),
             };
+        }),
+        "import" => change(&Desk::run_import),
+        "tcno" => change(&|desk| match value {
+            "missing" => desk.tcno_folder_chosen(Err(Problem::TcnoNotFound.into())),
+            "encrypted" => desk.tcno_folder_chosen(Err(Problem::TcnoEncrypted.into())),
+            "unreadable" => desk.import_unreadable = vec!["Discord".into(), "Ubisoft".into()],
+            _ => {
+                let first = desk
+                    .import_accounts
+                    .iter()
+                    .find(|a| a.state == TcnoState::Ready);
+                let failed = first.map(|a| (a.launcher.clone(), a.id.clone()));
+                desk.import_failed = failed.into_iter().collect();
+                desk.page_note = Some(texts::partly_imported(3, 1));
+            }
         }),
         "pick" => change(&|desk| desk.pick(value)),
         "search" => change(&|desk| desk.search(value)),

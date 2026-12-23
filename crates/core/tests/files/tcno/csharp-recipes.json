@@ -1,0 +1,225 @@
+{
+  "Escape from Tarkov": {
+    "LoginFiles": {
+      "%AppData%\\Battlestate Games\\BsgLauncher\\settings": "settings"
+    },
+    "UniqueIdMethod": ""
+  },
+  "OBS Studio": {
+    "LoginFiles": {
+      "%AppData%\\obs-studio\\global.ini": "global.ini",
+      "%AppData%\\obs-studio\\basic\\*": "basic\\",
+      "%AppData%\\obs-studio\\TcNoAccSwitcher-ID.instance": "TcNoAccSwitcher-ID.instance"
+    },
+    "UniqueIdMethod": "CREATE_ID_FILE"
+  },
+  "Epic Games": {
+    "LoginFiles": {
+      "%LocalAppData%\\EpicGamesLauncher\\Saved\\Config\\WindowsEditor\\GameUserSettings.ini": "GameUserSettings.ini",
+      "REG:HKCU\\Software\\Epic Games\\Unreal Engine\\Identifiers:AccountId": "UNIQUE_ID"
+    },
+    "UniqueIdMethod": "REGKEY"
+  },
+  "GOG Galaxy": {
+    "LoginFiles": {
+      "%LocalAppData%\\GOG.com\\Galaxy\\Configuration\\config.json": "LocalAppData\\config.json",
+      "REG:HKCU\\Software\\GOG.com\\Galaxy\\settings:username": "userId",
+      "REG:HKCU\\Software\\GOG.com\\Galaxy:refreshToken": "refreshToken",
+      "REG:HKCU\\Software\\GOG.com\\Galaxy\\settings:userId": "UNIQUE_ID",
+      "%ProgramData%\\GOG.com\\Galaxy\\webcache\\common\\Session Storage\\*.log": "ProgramData\\Session Storage\\",
+      "%ProgramData%\\GOG.com\\Galaxy\\webcache\\common\\Cache\\index": "ProgramData\\Cache\\index",
+      "%ProgramData%\\GOG.com\\Galaxy\\webcache\\common\\Cache\\data_*": "ProgramData\\Cache\\",
+      "%ProgramData%\\GOG.com\\Galaxy\\webcache\\common\\Code Cache\\js\\index-dir\\the-real-index": "ProgramData\\Code Cache\\js\\index-dir\\the-real-index",
+      "%ProgramData%\\GOG.com\\Galaxy\\webcache\\common\\GPUCache\\index": "ProgramData\\GPUCache\\index",
+      "%ProgramData%\\GOG.com\\Galaxy\\webcache\\common\\Local Storage\\leveldb": "ProgramData\\Local Storage\\leveldb\\",
+      "%ProgramData%\\GOG.com\\Galaxy\\webcache\\common\\Session Storage\\*.ldb": "ProgramData\\Session Storage\\",
+      "%ProgramData%\\GOG.com\\Galaxy\\webcache\\common\\Cookies": "ProgramData\\Cookies",
+      "%ProgramData%\\GOG.com\\Galaxy\\storage\\etags.db": "ProgramData\\storage\\etags.db",
+      "%ProgramData%\\GOG.com\\Galaxy\\storage\\galaxy-2.0.db*": "ProgramData\\storage\\",
+      "%ProgramData%\\GOG.com\\Galaxy\\config.json": "ProgramData\\config.json"
+    },
+    "UniqueIdMethod": "REGKEY"
+  },
+  "Discord": {
+    "LoginFiles": {
+      "%AppData%\\discord\\settings.json": "settings.json",
+      "%AppData%\\discord\\Network Persistent State": "Network Persistent State",
+      "%AppData%\\discord\\Preferences": "Preferences",
+      "%AppData%\\discord\\TransportSecurity": "TransportSecurity",
+      "%AppData%\\discord\\Cache\\index": "Cache\\index",
+      "%AppData%\\discord\\Cache\\data_*": "Cache\\",
+      "%AppData%\\discord\\Code Cache\\js\\index-dir\\the-real-index": "Code Cache\\js\\index-dir\\the-real-index",
+      "%AppData%\\discord\\GPUCache\\index": "GPUCache\\index",
+      "%AppData%\\discord\\Local Storage\\leveldb": "Local Storage\\leveldb\\",
+      "%AppData%\\discord\\Session Storage\\*.log": "Session Storage\\",
+      "%AppData%\\discord\\Session Storage\\*.ldb": "Session Storage\\",
+      "%AppData%\\discord\\blob_storage": "blob_storage\\",
+      "%AppData%\\discord\\TcNoAccSwitcher-ID.instance": "TcNoAccSwitcher-ID.instance"
+    },
+    "UniqueIdMethod": "CREATE_ID_FILE"
+  },
+  "Discord Canary": {
+    "LoginFiles": {
+      "%AppData%\\discordcanary\\settings.json": "settings.json",
+      "%AppData%\\discordcanary\\Network Persistent State": "Network Persistent State",
+      "%AppData%\\discordcanary\\Preferences": "Preferences",
+      "%AppData%\\discordcanary\\TransportSecurity": "TransportSecurity",
+      "%AppData%\\discordcanary\\Cache\\index": "Cache\\index",
+      "%AppData%\\discordcanary\\Cache\\data_*": "Cache\\",
+      "%AppData%\\discordcanary\\Code Cache\\js\\index-dir\\the-real-index": "Code Cache\\js\\index-dir\\the-real-index",
+      "%AppData%\\discordcanary\\GPUCache\\index": "GPUCache\\index",
+      "%AppData%\\discordcanary\\Local Storage\\leveldb": "Local Storage\\leveldb\\",
+      "%AppData%\\discordcanary\\Session Storage\\*.log": "Session Storage\\",
+      "%AppData%\\discordcanary\\Session Storage\\*.ldb": "Session Storage\\",
+      "%AppData%\\discordcanary\\blob_storage": "blob_storage\\",
+      "%AppData%\\discordcanary\\TcNoAccSwitcher-ID.instance": "TcNoAccSwitcher-ID.instance"
+    },
+    "UniqueIdMethod": "CREATE_ID_FILE"
+  },
+  "Discord PTB": {
+    "LoginFiles": {
+      "%AppData%\\discordptb\\settings.json": "settings.json",
+      "%AppData%\\discordptb\\Network Persistent State": "Network Persistent State",
+      "%AppData%\\discordptb\\Preferences": "Preferences",
+      "%AppData%\\discordptb\\TransportSecurity": "TransportSecurity",
+      "%AppData%\\discordptb\\Cache\\index": "Cache\\index",
+      "%AppData%\\discordptb\\Cache\\data_*": "Cache\\",
+      "%AppData%\\discordptb\\Code Cache\\js\\index-dir\\the-real-index": "Code Cache\\js\\index-dir\\the-real-index",
+      "%AppData%\\discordptb\\GPUCache\\index": "GPUCache\\index",
+      "%AppData%\\discordptb\\Local Storage\\leveldb\\": "Local Storage\\leveldb\\",
+      "%AppData%\\discordptb\\Session Storage\\*.log": "Session Storage\\",
+      "%AppData%\\discordptb\\Session Storage\\*.ldb": "Session Storage\\",
+      "%AppData%\\discordptb\\blob_storage": "blob_storage\\",
+      "%AppData%\\discordptb\\TcNoAccSwitcher-ID.instance": "TcNoAccSwitcher-ID.instance"
+    },
+    "UniqueIdMethod": "CREATE_ID_FILE"
+  },
+  "Riot Games": {
+    "LoginFiles": {
+      "%LocalAppData%\\Riot Games\\Riot Client\\Data\\Cookies\\": "Cookies",
+      "%LocalAppData%\\Riot Games\\Riot Client\\Data\\Sessions\\": "Sessions",
+      "%LocalAppData%\\Riot Games\\Riot Client\\Data": "RiotClientPrivateSettings.yaml",
+      "%LocalAppData%\\Riot Games\\Riot Client\\Config": "RiotClientSettings.yaml",
+      "%LocalAppData%\\Riot Games\\Riot Client\\TcNoAccSwitcher-ID.instance": "TcNoAccSwitcher-ID.instance"
+    },
+    "UniqueIdMethod": "CREATE_ID_FILE"
+  },
+  "Origin": {
+    "LoginFiles": {
+      "%AppData%\\Origin\\ConsolidatedCache\\": "AppData\\ConsolidatedCache",
+      "%AppData%\\Origin\\Logs\\": "AppData\\Logs",
+      "%AppData%\\Origin\\NucleusCache\\": "AppData\\NucleusCache",
+      "%AppData%\\Origin\\*.xml": "AppData\\",
+      "%AppData%\\Origin\\Logs\\dserrors.data": "AppData\\Logs\\dserrors.data",
+      "%ProgramData%\\Origin\\AchievementCache\\": "ProgramData\\AchievementCache",
+      "%ProgramData%\\Origin\\Subscription\\": "ProgramData\\Subscription",
+      "%ProgramData%\\Origin\\local.xml": "ProgramData\\local.xml",
+      "%ProgramData%\\Origin\\*.olc": "ProgramData\\",
+      "%ProgramData%\\Origin\\TcNoAccSwitcher-ID.instance": "TcNoAccSwitcher-ID.instance"
+    },
+    "UniqueIdMethod": "CREATE_ID_FILE"
+  },
+  "EA Desktop": {
+    "LoginFiles": {
+      "%LocalAppData%\\Electronic Arts\\EA Desktop\\": "LocalAppData\\"
+    },
+    "UniqueIdMethod": ""
+  },
+  "GeForce Now": {
+    "LoginFiles": {
+      "%LocalAppData%\\NVIDIA Corporation\\GeForceNOW\\sharedstorage.json": "LocalAppData\\sharedstorage.json",
+      "%LocalAppData%\\NVIDIA Corporation\\GeForceNOW\\TcNoAccSwitcher-ID.instance": "TcNoAccSwitcher-ID.instance"
+    },
+    "UniqueIdMethod": "CREATE_ID_FILE"
+  },
+  "Ubisoft": {
+    "LoginFiles": {
+      "%Platform_Folder%\\logs\\launcher_log.txt": "logs\\launcher_log.txt",
+      "%LocalAppData%\\Ubisoft Game Launcher\\ConnectSecureStorage.dat": "ConnectSecureStorage.dat",
+      "%LocalAppData%\\Ubisoft Game Launcher\\settings.yaml": "settings.yaml",
+      "%LocalAppData%\\Ubisoft Game Launcher\\user.dat": "user.dat"
+    },
+    "UniqueIdMethod": ""
+  },
+  "Oculus": {
+    "LoginFiles": {
+      "%AppData%\\Oculus\\sessions\\": "AppData-OculusSessions\\",
+      "%AppData%\\OculusClient\\Cache\\index": "Cache\\index",
+      "%AppData%\\OculusClient\\Cache\\data_*": "Cache\\",
+      "%AppData%\\OculusClient\\Local Storage\\leveldb\\": "Local Storage\\leveldb\\",
+      "%AppData%\\OculusClient\\GPUCache\\index": "GPUCache\\index",
+      "%AppData%\\OculusClient\\Cookies": "Cookies",
+      "%AppData%\\OculusClient\\Network Persistent State": "Network Persistent State",
+      "%AppData%\\OculusClient\\blob_storage": "blob_storage\\",
+      "%AppData%\\Oculus\\TcNoAccSwitcher-ID.instance": "TcNoAccSwitcher-ID.instance"
+    },
+    "UniqueIdMethod": "CREATE_ID_FILE"
+  },
+  "Magic Arena": {
+    "LoginFiles": {
+      "REG:HKCU\\SOFTWARE\\Wizards Of The Coast\\MTGA:LastLoginString_h2517025721": "UNIQUE_ID",
+      "REG:HKCU\\SOFTWARE\\Wizards Of The Coast\\MTGA:LastLoginDate_h202577560": "",
+      "REG:HKCU\\SOFTWARE\\Wizards Of The Coast\\MTGA:RefreshToken_h992839947": "",
+      "REG:HKCU\\SOFTWARE\\Wizards Of The Coast\\MTGA:RememberMe_h1678977314": "",
+      "REG:HKCU\\SOFTWARE\\Wizards Of The Coast\\MTGA:WAS-RememberMe_h1678977314": "",
+      "REG:HKCU\\SOFTWARE\\Wizards Of The Coast\\MTGA:WAS-RefreshToken_h992839947": ""
+    },
+    "UniqueIdMethod": "REGKEY"
+  },
+  "PS Remote Play": {
+    "LoginFiles": {
+      "%LocalAppData%\\Sony Corporation\\PS Remote Play\\setting.cache": "setting.cache",
+      "%LocalAppData%\\Sony Corporation\\PS Remote Play\\TcNoAccSwitcher-ID.instance": "TcNoAccSwitcher-ID.instance"
+    },
+    "UniqueIdMethod": "CREATE_ID_FILE"
+  },
+  "Albion Online": {
+    "LoginFiles": {
+      "REG:HKCU\\Software\\Sandbox Interactive GmbH\\Albion Online Client:LastUsedAccountId_h136571812": "UNIQUE_ID",
+      "REG:HKCU\\Software\\Sandbox Interactive GmbH\\Albion Online Client:login.last_h1502067074": "",
+      "REG:HKCU\\Software\\Sandbox Interactive GmbH\\Albion Online Client:login.hash_h1501923354": "",
+      "REG:HKCU\\Software\\Sandbox Interactive GmbH\\Albion Online Client:login.accountname_h1930415854": ""
+    },
+    "UniqueIdMethod": "REGKEY"
+  },
+  "Rockstar": {
+    "LoginFiles": {
+      "%LocalAppData%\\Rockstar Games\\Launcher\\settings_user.dat": "settings_user.dat",
+      "%ProgramData%\\Rockstar Games\\Launcher\\settings_machine.dat": "settings_machine.dat",
+      "%Documents%\\Rockstar Games\\Social Club\\Profiles\\*": "Profiles\\",
+      "%ProgramData%\\Rockstar Games\\TcNoAccSwitcher-ID.instance": "TcNoAccSwitcher-ID.instance"
+    },
+    "UniqueIdMethod": "CREATE_ID_FILE"
+  },
+  "BattleNet": {
+    "LoginFiles": {
+      "JSON_SELECT_FIRST,::%AppData%\\Battle.net\\Battle.net.config::$.Client.SavedAccountNames": "email.json"
+    },
+    "UniqueIdMethod": "JSON_SELECT_FIRST,"
+  },
+  "Arena Breakout: Infinite": {
+    "LoginFiles": {
+      "%AppData%\\arena_breakout_infinite_launcher\\last_user.dat": "last_user.dat",
+      "%AppData%\\arena_breakout_infinite_launcher\\production_gl_launcher.db": "production_gl_launcher.db",
+      "%AppData%\\arena_breakout_infinite_launcher\\psd.dat": "psd.dat",
+      "%AppData%\\arena_breakout_infinite_launcher\\30061\\service\\intl_auth.txt": "intl_auth.txt",
+      "%AppData%\\arena_breakout_infinite_launcher_Steam\\last_user.dat": "last_user.dat",
+      "%AppData%\\arena_breakout_infinite_launcher_Steam\\production_gl_launcher.db": "production_gl_launcher.db",
+      "%AppData%\\arena_breakout_infinite_launcher_Steam\\psd.dat": "psd.dat",
+      "%AppData%\\arena_breakout_infinite_launcher_Steam\\30061\\service\\intl_auth.txt": "intl_auth.txt"
+    },
+    "UniqueIdMethod": "CREATE_ID_FILE"
+  },
+  "Jagex": {
+    "LoginFiles": {
+      "%LocalAppData%\\jagex launcher\\settings.json": "settings.json",
+      "%LocalAppData%\\jagex launcher\\launcher-win.production.json": "launcher-win.production.json",
+      "%LocalAppData%\\jagex launcher\\auth\\*": "auth\\",
+      "%LocalAppData%\\jagex launcher\\cefcache\\*": "cefcache\\",
+      "%LocalAppData%\\jagex launcher\\logs\\*": "logs\\",
+      "%LocalAppData%\\jagex launcher\\TcNoAccSwitcher-ID.instance": "TcNoAccSwitcher-ID.instance",
+      "%LocalAppData%\\Microsoft\\Credentials\\C5F6B4FF052E05B4F26961945E953169": "LocalAppData\\Microsoft\\Credentials\\C5F6B4FF052E05B4F26961945E953169"
+    },
+    "UniqueIdMethod": "CREATE_ID_FILE"
+  }
+}

@@ -88,6 +88,7 @@ pub fn busy(task: &Task) -> &'static str {
         Task::Remove(_) => "Removing",
         Task::PutBack(_) | Task::LeaveIt => "Going back",
         Task::Update(_) => "Updating",
+        Task::Import(_) => "Importing",
     }
 }
 
@@ -396,15 +397,47 @@ pub fn import_button(selected: usize) -> String {
     }
 }
 
+pub const IMPORT: &str = "Import from TcNo";
+
+/// The display during an import. `at` is counted from 1.
+pub fn copying(launcher: &str, at: usize, of: usize) -> String {
+    format!("Copying from TcNo: {launcher}, {at} of {of}")
+}
+
 pub fn imported(count: usize) -> String {
     format!("{} copied from TcNo.", plural(count, "account"))
 }
 
+/// Follows the line after an import if the user had to turn the encryption off for it.
+pub const ENCRYPT_AGAIN: &str = "You can turn on TcNo's encryption again.";
+
+/// The line on the page of the import if accounts are missing.
+pub fn partly_imported(copied: usize, failed: usize) -> String {
+    let failed = format!("{} could not be copied.", plural(failed, "account"));
+    if copied == 0 {
+        failed
+    } else {
+        format!("{} {failed}", imported(copied))
+    }
+}
+
+pub fn tcno_unreadable(launchers: &[String]) -> String {
+    let names: Vec<_> = launchers.iter().map(String::as_str).collect();
+    let lists = if names.len() == 1 { "list" } else { "lists" };
+    format!(
+        "{APP_NAME} could not read TcNo's {lists} of {}.",
+        listed(&names)
+    )
+}
+
 pub const ALREADY_HERE: &str = "Already here";
 pub const NEEDS_SIGN_IN: &str = "Needs a new sign-in";
+pub const NO_LAUNCHER_HERE: &str = "Launcher not found";
+pub const NOT_COPIED: &str = "Could not be copied";
 pub const KNOWN_NOT_READ: &str =
     "RASwitcher could not read the Microsoft accounts that Windows knows.";
 pub const TCNO_NOT_READ: &str = "RASwitcher could not read TcNo's account list.";
+pub const NOT_ALL_COPIED: &str = "RASwitcher could not copy all accounts.";
 
 pub fn tcno_problem(error: &raswitcher_core::error::Error) -> String {
     use raswitcher_core::error::Error;

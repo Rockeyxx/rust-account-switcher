@@ -824,14 +824,20 @@ The names in Windows, as found on the test PC. Microsoft does not document them:
 
 | File in `crates/core/src/import/` | From TcNo | What it does | Checked by |
 | --- | --- | --- | --- |
-| `mod.rs` | 76 | Finds TcNo's folder, lists its accounts and copies the chosen ones in the same order, by the rules below | Go, Tests |
+| `mod.rs` | 76 | Finds TcNo's folder, also in a folder that the user names | Go, Tests |
+| `accounts.rs` | | Lists the accounts and copies the chosen ones in the same order, by the rules below | Tests |
+| `saved.rs` | | Says whose login it is and whether a switch could use it, and copies it into the layout of version 4 | Tests |
+| `steam.rs` | | Reads TcNo's own list of Steam accounts | Tests |
 | `index.rs` | 178 | Reads the account list of version 4 and of the C# version. It converts the old one only in memory | Go |
 | `riot.rs` | 80 | Converts older Riot logins to the new layout in a temporary copy | Go |
 
 Rules of the import:
 
 *   The name in TcNo becomes the label. A picture comes along only if TcNo marks it as chosen by the user.
-*   An account is listed as "Needs a new sign-in" and cannot be selected if a required file is missing, or if it has no login file except the ID file.
+*   An account is listed as "Needs a new sign-in" and cannot be selected if a required file is missing, if it has no login file except the ID file, or if its files do not say whose login it is. The last one is so for Rockstar accounts of the C# version.
+*   An account is listed as "Launcher not found" and cannot be selected if its launcher is not on this PC. A launcher that gets an account is shown from then on.
+*   The ID comes from the files of the login, because the C# version made up some IDs. If TcNo has an account twice, the one with the launcher's own ID counts, or else the one used last.
+*   The copy of a login is checked in RASwitcher's work folder before it is saved. An account that cannot be copied leaves nothing behind, the others still come, and the page marks it with "Could not be copied".
 *   A Steam account is listed only if Steam's own list has lost it. TcNo keeps a second list in `LoginCache\Steam\accounts.json`.
 *   The "Epic Games" of the C# version is today's `Epic Games (Legacy)`. The file `GameUserSettings.ini` in the account's folder shows this.
 *   TcNo's saved accounts are encrypted if `savedAccountDataEncrypted` is true in `Security\security.json`. Then nothing can be imported until the user has turned this off in TcNo. A TcNo password alone does not matter.

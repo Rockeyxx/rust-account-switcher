@@ -66,5 +66,9 @@ windows = { workspace = true, features = [
 tempfile.workspace = true
 
 [[test]]
+name = "import"
+required-features = ["step-in"]
+
+[[test]]
 name = "recipes"
 required-features = ["step-in"]

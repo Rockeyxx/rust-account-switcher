@@ -501,6 +501,7 @@ fn the_import_page_toggles_selection_and_copies_accounts() {
         screen.choose("Import");
         assert_eq!(state.get_import_count(), 4);
         screen.choose("Import 4 accounts");
+        screen.until_idle();
         assert_eq!(state.get_page(), Page::Accounts);
         assert_eq!(state.get_launcher(), "epic");
         assert_eq!(screen.text(), "4 accounts copied from TcNo.");
@@ -1092,7 +1093,7 @@ fn failing_backend_shows_errors_in_list_pages_and_footer() {
         pictures::Picture,
         texts,
         views::{Content, Settings},
-        worker::{Address, Backend, Done, Job, KnownAccount, Stopped, Talk, TcnoAccount},
+        worker::{Address, Backend, Done, Job, KnownAccount, Stopped, Talk, TcnoList},
     };
     use raswitcher_core::error::{Problem, Result};
 
@@ -1125,11 +1126,11 @@ fn failing_backend_shows_errors_in_list_pages_and_footer() {
         fn add_microsoft_account(&self, _: &str) -> Result<String> {
             Err(Problem::AccountListUnreadable.into())
         }
-        fn tcno_accounts(&self) -> Result<Vec<TcnoAccount>> {
+        fn tcno_accounts(&self) -> Result<TcnoList> {
             Err(Problem::TcnoEncrypted.into())
         }
-        fn import_tcno(&self, _: &[(String, String)]) -> Result<usize> {
-            Err(Problem::AccountListUnreadable.into())
+        fn choose_tcno_folder(&self) -> Result<bool> {
+            Err(Problem::TcnoNotFound.into())
         }
         fn choose_picture(&self) -> Option<Vec<u8>> {
             None
@@ -1175,4 +1176,15 @@ fn failing_backend_shows_errors_in_list_pages_and_footer() {
         state.get_import_error(),
         "TcNo has encrypted its accounts. Turn this off in TcNo, then import again."
     );
+    assert!(screen.find("Choose folder").is_none());
+    for _ in 0..2 {
+        state.invoke_choose_tcno_folder();
+        screen.settle();
+        assert_eq!(
+            state.get_import_error(),
+            "TcNo was not found. Choose its folder."
+        );
+        // Only then the page has a button for it.
+        screen.choose("Choose folder");
+    }
 }

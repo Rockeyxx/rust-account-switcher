@@ -17,8 +17,14 @@ use std::{
 use raswitcher_core::{
     APP_NAME,
     accounts::{self, Account, Accounts, Row},
+    dates::Ago,
     error::{Error, Problem, Result},
-    fsutil, jobs,
+    fsutil,
+    import::{
+        self,
+        accounts::{Found, State, Tcno},
+    },
+    jobs,
     jobs::{Jobs, Request, web_pictures::Missing},
     launcher::{Confirmation, KEYS, Known, Launcher, Picture as Stored, SignedIn},
     log::Detail,
@@ -34,14 +40,17 @@ use raswitcher_core::{
     switch,
     vault::random_name,
 };
-use time::OffsetDateTime;
+use time::{OffsetDateTime, format_description::well_known::Rfc3339};
 
 use crate::{
     os::{self, Wanted, autostart},
     pictures::Picture,
     update::{self, Source, Updates, Version},
     views::{self, Content, Kind, LauncherEntry, OnClose, Renewal, launcher_icon},
-    worker::{Address, Backend, Done, Job, KnownAccount, NewLogin, Report, Stopped, Talk, Task},
+    worker::{
+        Address, Backend, Done, Imported, Job, KnownAccount, NewLogin, Report, Stopped, Talk, Task,
+        TcnoAccount, TcnoId, TcnoList, TcnoState,
+    },
 };
 
 pub type Launchers = Vec<Box<dyn Launcher>>;
@@ -76,6 +85,8 @@ pub struct Real {
     update_folder: Mutex<()>,
     /// The pictures that could not be loaded since the start.
     failed: Mutex<HashSet<Missing>>,
+    /// TcNo's folder, if the user has chosen it.
+    tcno: Mutex<Option<PathBuf>>,
 }
 
 /// A picture is read again only if this has changed.
@@ -109,6 +120,7 @@ impl Real {
             updates: None,
             update_folder: Mutex::default(),
             failed: Mutex::default(),
+            tcno: Mutex::default(),
         };
         let lost = real.note_error("look_at_list", lost).unwrap_or_default();
         real.list_lost.store(lost, Ordering::Relaxed);
@@ -608,14 +620,40 @@ impl Backend for Real {
         Ok(known.id)
     }
 
-    // Step 6 of the design reads TcNo's saved accounts and copies the selected ones. Until then
-    // nothing is found.
-    fn tcno_accounts(&self) -> Result<Vec<crate::worker::TcnoAccount>> {
-        Ok(Vec::new())
+    fn tcno_accounts(&self) -> Result<TcnoList> {
+        let here = self.jobs.accounts.read()?;
+        let list = self.with_tcno(|tcno| tcno.list(&here))?;
+        let accounts = list.accounts.into_iter().map(|found| TcnoAccount {
+            launcher: found.launcher.into(),
+            launcher_name: shown_name(found.launcher).into(),
+            used: OffsetDateTime::parse(&found.last_used, &Rfc3339)
+                .map(|used| Ago::of(Some(used), &*self.system).to_string())
+                .unwrap_or_default(),
+            id: found.id,
+            name: found.name,
+            state: match found.state {
+                State::Ready => TcnoState::Ready,
+                State::AlreadyHere => TcnoState::AlreadyHere,
+                State::NeedsSignIn => TcnoState::NeedsSignIn,
+                State::NoLauncher => TcnoState::NoLauncher,
+            },
+        });
+        Ok(TcnoList {
+            accounts: accounts.collect(),
+            unreadable: list
+                .unreadable
+                .into_iter()
+                .map(|key| shown_name(key).into())
+                .collect(),
+        })
     }
 
-    fn import_tcno(&self, _accounts: &[(String, String)]) -> Result<usize> {
-        Ok(0)
+    fn choose_tcno_folder(&self) -> Result<bool> {
+        let Some(folder) = os::choose(Wanted::Folder) else {
+            return Ok(false);
+        };
+        self.use_tcno_folder(folder)?;
+        Ok(true)
     }
 
     fn first_job(&self) -> Result<Option<Job>, Problem> {
@@ -723,6 +761,9 @@ impl Backend for Real {
         if let Task::Update(version) = job.task {
             return self.update(version, talk);
         }
+        if let Task::Import(chosen) = &job.task {
+            return Ok(Done::Imported(self.import(chosen, talk)?));
+        }
         let Some(task) = task(job) else {
             // Step 4 of the design renews logins. Until then the window has no button for it.
             return Err(Problem::SwitchFailed.into());
@@ -810,6 +851,90 @@ impl Real {
         Ok(())
     }
 
+    /// Looks for the accounts of TcNo in this folder until the app ends.
+    pub fn use_tcno_folder(&self, folder: PathBuf) -> Result<()> {
+        import::find_in(&folder, &*self.system).ok_or(Problem::TcnoNotFound)?;
+        *lock(&self.tcno) = Some(folder);
+        Ok(())
+    }
+
+    fn with_tcno<T>(&self, work: impl FnOnce(&Tcno) -> Result<T>) -> Result<T> {
+        let chosen = lock(&self.tcno).clone();
+        let chosen = chosen.and_then(|folder| import::find_in(&folder, &*self.system));
+        let data = chosen.or_else(|| import::find(None, &*self.system));
+        let data = data.ok_or(Problem::TcnoNotFound)?;
+        let settings = self.jobs.settings.read()?;
+        let launchers = self.launchers(&settings);
+        let found = launchers.iter().filter(|l| l.find().is_some());
+        let found: HashSet<_> = found.map(|l| l.key()).collect();
+        let steam = settings.launchers.get(STEAM);
+        work(&Tcno {
+            data: &data,
+            system: &*self.system,
+            steam: steam.and_then(|steam| steam.program.as_deref()),
+            // The window does not show a launcher that has a successor on this PC.
+            has_launcher: &|key| {
+                found.contains(key) && !successor(key).is_some_and(|new| found.contains(new))
+            },
+        })
+    }
+
+    /// Copies the accounts, and shows every launcher that has got one.
+    fn import(&self, chosen: &[TcnoId], talk: &Talk) -> Result<Imported> {
+        let is = |id: &TcnoId, found: &Found| id.0 == found.launcher && id.1 == found.id;
+        let mut next = |found: &Found| {
+            if let Some(at) = chosen.iter().position(|id| is(id, found)) {
+                talk.report(Report::Copying(at));
+            }
+        };
+        let (results, guard) = self.with_tcno(|tcno| tcno.import(&self.jobs, chosen, &mut next))?;
+        // One that TcNo has deleted meanwhile has no result.
+        let mut failed = chosen.to_vec();
+        let mut already_here = Vec::new();
+        let mut launchers = Vec::new();
+        for result in results {
+            let found = result.account;
+            if found.state == State::AlreadyHere {
+                failed.retain(|id| !is(id, &found));
+                already_here.push((found.launcher.into(), found.id));
+                continue;
+            }
+            let Ok(account) = result.result else {
+                continue;
+            };
+            failed.retain(|id| !is(id, &found));
+            launchers.push(found.launcher);
+            if let Some(picture) = &found.picture {
+                let taken = self.take_picture(found.launcher, &account, picture);
+                self.note_error("import_picture", taken);
+            }
+        }
+        let shown = self.jobs.settings.change(|settings| {
+            for key in &launchers {
+                let launcher = settings.launchers.entry((*key).into());
+                launcher.or_default().shown = true;
+            }
+        });
+        self.note_error("show_imported", shown);
+        drop(guard);
+        self.read_again();
+        Ok(Imported {
+            failed,
+            already_here,
+            launcher: launchers.first().map(|key| (*key).into()),
+        })
+    }
+
+    /// Keeps a copy of this picture as the one that the user has chosen.
+    fn take_picture(&self, key: &str, account: &accounts::Account, file: &Path) -> Result<()> {
+        let picture = read_picture(file).and_then(|bytes| Picture::from_file(&bytes).ok());
+        let picture = picture.ok_or(Problem::PictureUnusable)?;
+        let png = picture.png().ok_or(Problem::PictureUnusable)?;
+        fsutil::write(&self.jobs.picture(key, &account.file, true), png)?;
+        let accounts = &self.jobs.accounts;
+        accounts.change(|accounts| accounts.set_picture(key, &account.id, true))
+    }
+
     fn name_of(&self, launcher: &str, id: &str) -> String {
         let content = self.content();
         let account = content.launcher(launcher).and_then(|l| l.account(id));
@@ -817,7 +942,7 @@ impl Real {
     }
 }
 
-/// The job for `core`. Nothing for a renewal or an update.
+/// The job for `core`. Nothing for a renewal, an update or an import.
 fn task(job: &Job) -> Option<jobs::Task> {
     let launcher = job.launcher.clone();
     Some(match &job.task {
@@ -837,7 +962,7 @@ fn task(job: &Job) -> Option<jobs::Task> {
         Task::Open(_) => jobs::Task::Open { launcher },
         Task::PutBack(_) => jobs::Task::PutBack,
         Task::LeaveIt => jobs::Task::LeaveIt,
-        Task::Renew(_) | Task::Update(_) => return None,
+        Task::Renew(_) | Task::Update(_) | Task::Import(_) => return None,
     })
 }
 
