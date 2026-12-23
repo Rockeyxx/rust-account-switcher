@@ -114,6 +114,7 @@ impl Run<'_> {
             if self.display.cancelled() {
                 return Ok(Some(Early::Cancelled));
             }
+            self.display.account(&account.id);
             let Some(outcome) = self.renew_one(&account)? else {
                 // During an update of Steam, Cancel ends the wait for the logon as well.
                 return Ok(Some(if self.display.cancelled() {

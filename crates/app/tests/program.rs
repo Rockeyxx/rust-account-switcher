@@ -20,7 +20,7 @@ mod screen;
 use std::time::Duration;
 
 use pc::{Copy, HIDDEN, Pc, SHOWN};
-use raswitcher::os::{autostart, sync_daily_task};
+use raswitcher::os::autostart;
 use raswitcher_core::os::windows::Windows;
 use screen::{DOWN, ENTER, TAB, within};
 
@@ -44,6 +44,9 @@ fn the_whole_program() {
         window,
         &SHOWN.map(raswitcher_core::recipe::catalog::shown_name),
     );
+
+    // A saved Steam login can end, so the first start makes the daily task.
+    assert!(within(PATIENCE, pc::has_daily_task), "{}", pc.log());
 
     screen::key(window, DOWN);
     screen::key(window, ENTER);
@@ -87,8 +90,6 @@ fn the_whole_program() {
 
     // The uninstaller ends the app and leaves no start entry and no daily task behind.
     autostart::start_with_windows(&Windows, pc::program(), true).unwrap();
-    sync_daily_task(true).unwrap();
-    assert!(pc::has_daily_task());
     let mut app = Copy::start(&["--tray"]);
     std::thread::sleep(Duration::from_secs(2));
     assert!(app.runs() && !app.has_window());
@@ -102,4 +103,12 @@ fn the_whole_program() {
     for bad in ["left_out", "ignored", "Unexpected"] {
         assert!(!log.contains(bad), "{log}");
     }
+
+    // The daily check has no window. It ends by itself or, if Windows shows no notification here,
+    // when it is asked to.
+    let mut check = Copy::start(&["--daily"]);
+    std::thread::sleep(Duration::from_secs(2));
+    assert!(!check.has_window());
+    assert!(Copy::start(&["--quit"]).ends_well());
+    assert!(check.ends_well());
 }

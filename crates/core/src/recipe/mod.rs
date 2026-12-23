@@ -222,21 +222,10 @@ impl RecipeLauncher {
         let kind = kind_of(self.recipe);
         let mut others = Vec::new();
         if kind == games::Kind::WithKeys {
-            others = self
-                .search
-                .all(&*self.system)
-                .filter(|(key, ..)| *key != self.key)
-                .map(|(_, recipe, found)| (kind_of(recipe), run::program_names(recipe), found))
-                .collect();
+            others = on_this_pc(&*self.system, &self.search);
+            others.retain(|other| other.key != self.key);
         }
-        let others: Vec<_> = others
-            .iter()
-            .map(|(kind, names, found)| Closes {
-                kind: *kind,
-                names,
-                folder: &found.folder,
-            })
-            .collect();
+        let others: Vec<_> = others.iter().map(OnThisPc::closes).collect();
         let launcher = Closes {
             kind,
             names: &names,
@@ -342,6 +331,48 @@ fn discard_aside(installed: &Installed) -> Result<()> {
         installed.session()?.discard_aside()?;
     }
     installed.discard_aside()
+}
+
+/// A launcher with a recipe that was found.
+struct OnThisPc {
+    key: &'static str,
+    kind: games::Kind,
+    names: Vec<String>,
+    found: Found,
+}
+
+impl OnThisPc {
+    fn closes(&self) -> Closes<'_> {
+        Closes {
+            kind: self.kind,
+            names: &self.names,
+            folder: &self.found.folder,
+        }
+    }
+}
+
+fn on_this_pc(system: &dyn System, search: &Search) -> Vec<OnThisPc> {
+    let found = search.all(system);
+    found
+        .map(|(key, recipe, found)| OnThisPc {
+            key,
+            kind: kind_of(recipe),
+            names: run::program_names(recipe),
+            found,
+        })
+        .collect()
+}
+
+/// Whether nobody uses the PC, and no game of Steam, of the Xbox app or of one of these launchers
+/// runs.
+pub fn user_is_away(system: &dyn System, search: &Search) -> Result<bool> {
+    // The search takes longer, and most of the time this is the answer.
+    if games::user_is_here(system) {
+        return Ok(false);
+    }
+    let launchers = on_this_pc(system, search);
+    let launchers: Vec<_> = launchers.iter().map(OnThisPc::closes).collect();
+    games::user_is_away(system, &launchers)
 }
 
 fn kind_of(recipe: &Recipe) -> games::Kind {
@@ -555,8 +586,35 @@ impl Launcher for RecipeLauncher {
 
 #[cfg(test)]
 mod tests {
+    use std::time::Duration;
+
     use super::*;
-    use crate::os::fake::Fake;
+    use crate::os::{
+        Screen,
+        fake::{Fake, Running},
+    };
+
+    #[test]
+    fn nobody_is_away_while_a_game_of_a_launcher_runs() {
+        let folder = tempfile::tempdir().unwrap();
+        let program = folder.path().join("EpicGamesLauncher.exe");
+        std::fs::write(&program, "").unwrap();
+        let search = Search::new([("Epic Games".into(), program.clone())].into());
+        let system = Fake::new("/pc");
+        let away = |search: &Search| user_is_away(&system, search).unwrap();
+        system.set_screen(Screen::Normal, Duration::ZERO);
+        assert!(!away(&search));
+        system.set_screen(Screen::Locked, Duration::ZERO);
+        let launcher = system.run(Running::new(&program));
+        assert!(away(&search));
+        system.run(Running {
+            parent: launcher,
+            window: Some("Game".into()),
+            ..Running::new("/games/game.exe")
+        });
+        assert!(!away(&search));
+        assert!(away(&Search::new([].into())));
+    }
 
     /// Then `write` can keep a half login from having a name.
     #[test]

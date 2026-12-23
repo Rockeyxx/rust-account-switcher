@@ -201,6 +201,11 @@ export global State {
 
     callback add;
     callback renew-all;
+    // The Renew button of a notification, with the code of its link.
+    callback renew-by-link(string);
+    // Windows has started the daily check.
+    callback begin-check;
+    callback show-example;
     callback install-update;
     callback cancel-job;
     callback signed-in;

@@ -10,8 +10,7 @@ pub use crate::start::{OPEN_LINK, RENEW_LINK_PREFIX, is_valid_renew_code};
 
 /// AppUserModelID registered by `installer/raswitcher.iss` on the Start menu shortcut.
 pub const APP_ID: &str = "Rockeyxx.RASwitcher";
-/// Fixed tag and group so each new notification replaces the previous one.
-pub const TOAST_TAG: &str = "login-warning";
+/// Group of all notifications of the app.
 pub const TOAST_GROUP: &str = "raswitcher";
 
 /// What the primary button of a notification opens.
@@ -23,6 +22,19 @@ pub enum ToastAction {
     Open { label: String },
     /// No primary button (for example, when Steam refused the login).
     None,
+}
+
+impl ToastAction {
+    /// A new notification replaces the earlier one with the same tag. So a new warning replaces the
+    /// old one, whose code does not work any more, but nothing replaces a refused login or takes the
+    /// button of a warning away.
+    pub fn tag(&self) -> &'static str {
+        match self {
+            Self::Renew { .. } => "login-warning",
+            Self::Open { .. } => "example",
+            Self::None => "login-refused",
+        }
+    }
 }
 
 /// Finished content for a Windows toast notification.
@@ -178,7 +190,7 @@ mod imp {
         core::HSTRING,
     };
 
-    use super::{APP_ID, TOAST_GROUP, TOAST_TAG, Toast, ToastError, build_toast_xml};
+    use super::{APP_ID, TOAST_GROUP, Toast, ToastError, build_toast_xml};
 
     fn map_err(err: windows::core::Error) -> ToastError {
         ToastError::Windows {
@@ -189,13 +201,14 @@ mod imp {
     // Do not pair this with `RoUninitialize`: `windows-core` initializes the MTA via
     // `CoIncrementMTAUsage` inside `load_factory` and caches activation factories in static
     // memory, so tearing WinRT down can leave dangling pointers to unloaded DLLs.
-    pub(super) fn create_notification(xml: &str) -> Result<ToastNotification, ToastError> {
+    pub(super) fn create_notification(
+        xml: &str,
+        tag: &str,
+    ) -> Result<ToastNotification, ToastError> {
         let doc = XmlDocument::new().map_err(map_err)?;
         doc.LoadXml(&HSTRING::from(xml)).map_err(map_err)?;
         let notification = ToastNotification::CreateToastNotification(&doc).map_err(map_err)?;
-        notification
-            .SetTag(&HSTRING::from(TOAST_TAG))
-            .map_err(map_err)?;
+        notification.SetTag(&HSTRING::from(tag)).map_err(map_err)?;
         notification
             .SetGroup(&HSTRING::from(TOAST_GROUP))
             .map_err(map_err)?;
@@ -206,7 +219,7 @@ mod imp {
     /// same tag and group.
     pub fn show_toast(toast: &Toast<'_>) -> Result<(), ToastError> {
         let xml = build_toast_xml(toast)?;
-        let notification = create_notification(&xml)?;
+        let notification = create_notification(&xml, toast.action.tag())?;
         let notifier = ToastNotificationManager::CreateToastNotifierWithId(&HSTRING::from(APP_ID))
             .map_err(map_err)?;
         notifier.Show(&notification).map_err(map_err)?;
@@ -357,20 +370,27 @@ mod tests {
         // valid without manual RoInitialize/RoUninitialize calls.
         for run in 0..2 {
             let xml = xml.clone();
-            std::thread::spawn(move || match imp::create_notification(&xml) {
-                Ok(notification) => {
-                    assert_eq!(notification.Tag().unwrap().to_string_lossy(), TOAST_TAG);
-                    assert_eq!(notification.Group().unwrap().to_string_lossy(), TOAST_GROUP);
-                }
-                Err(ToastError::Windows { hresult })
-                    if super::super::is_wine()
-                        && matches!(hresult as u32, 0x80040154 | 0x80004001) =>
-                {
-                    // REGDB_E_CLASSNOTREG or E_NOTIMPL under Wine.
-                    eprintln!("skipping WinRT toast test under Wine (run {run}): 0x{hresult:08X}");
-                }
-                Err(err) => panic!("unexpected toast error (run {run}): {err}"),
-            })
+            std::thread::spawn(
+                move || match imp::create_notification(&xml, "login-warning") {
+                    Ok(notification) => {
+                        assert_eq!(
+                            notification.Tag().unwrap().to_string_lossy(),
+                            "login-warning"
+                        );
+                        assert_eq!(notification.Group().unwrap().to_string_lossy(), TOAST_GROUP);
+                    }
+                    Err(ToastError::Windows { hresult })
+                        if super::super::is_wine()
+                            && matches!(hresult as u32, 0x80040154 | 0x80004001) =>
+                    {
+                        // REGDB_E_CLASSNOTREG or E_NOTIMPL under Wine.
+                        eprintln!(
+                            "skipping WinRT toast test under Wine (run {run}): 0x{hresult:08X}"
+                        );
+                    }
+                    Err(err) => panic!("unexpected toast error (run {run}): {err}"),
+                },
+            )
             .join()
             .unwrap();
         }

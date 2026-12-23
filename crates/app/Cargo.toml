@@ -51,6 +51,7 @@ slint-build.workspace = true
 winresource.workspace = true
 
 [dev-dependencies]
+crc32fast.workspace = true
 i-slint-backend-testing.workspace = true
 i-slint-core.workspace = true
 tempfile.workspace = true

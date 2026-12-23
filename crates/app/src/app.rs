@@ -10,6 +10,7 @@ use raswitcher_core::{
 
 use crate::{
     copies::{Copies, Taken, end_others, take_or_tell},
+    daily,
     os::autostart,
     real,
     start::{Message, Start},
@@ -30,6 +31,8 @@ pub enum Next<P> {
     Window(Option<P>),
     /// Only the icon next to the clock.
     Icon(Option<P>),
+    /// Only the check of the Steam logins, without a window.
+    Daily(P),
     /// Only this job, with administrator rights. After it a normal copy starts.
     OneJob(Option<P>, Request),
     /// Only this problem, and then the app ends.
@@ -52,14 +55,14 @@ pub fn next<C: Copies>(
             let Some(_place) = end_others(copies, clock) else {
                 return Ok(Next::End(false));
             };
-            // Step 4 of the design removes the daily task here.
             autostart::start_with_windows(clock, Path::new(""), false)?;
             Next::End(true)
         }
         Start::Resume { process, user } => return resume(*process, user, system, copies),
         Start::Daily => match take_or_tell(copies, clock, Some(&Message::Daily)) {
-            // Step 4 of the design looks for an interrupted job here and checks the Steam logins.
-            Taken::Place(_) | Taken::PassedOn => Next::End(true),
+            Taken::Place(_) if daily::is_needless(clock, &real::jobs(system)?) => Next::End(true),
+            Taken::Place(place) => Next::Daily(place),
+            Taken::PassedOn => Next::End(true),
             Taken::NoAnswer => Next::End(false),
         },
         start => {
@@ -239,7 +242,7 @@ mod tests {
             (Start::Window, Next::Window(Some("place"))),
             (Start::Renew("a1".into()), Next::Window(Some("place"))),
             (Start::Tray, Next::Icon(Some("place"))),
-            (Start::Daily, Next::End(true)),
+            (Start::Daily, Next::Daily("place")),
             (Start::Quit, Next::End(true)),
             (Start::Uninstall, Next::End(true)),
         ] {

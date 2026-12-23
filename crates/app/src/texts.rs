@@ -4,6 +4,7 @@ use raswitcher_core::{
     APP_NAME,
     error::Problem,
     launcher::{Confirmation, Step},
+    steam::renew::Early,
 };
 use time::{Date, macros::format_description};
 
@@ -93,6 +94,8 @@ pub fn busy(task: &Task) -> &'static str {
 }
 
 pub const NEW_ACCOUNT: &str = "New account";
+/// A job of the user waits for the end of an automatic renewal.
+pub const RENEWAL_FIRST: &str = "Finishing a Steam renewal first";
 
 /// The names that a step or a problem speaks of.
 #[derive(Clone, Copy, Debug)]
@@ -179,22 +182,40 @@ pub fn switched(launcher: &Launcher, confirmation: Confirmation, seconds: &str) 
     }
 }
 
-/// The line after a renewal. `failed` holds the names of the logins that were not renewed.
-pub fn renewed(launcher: &str, count: usize, until: Date, failed: &[&str]) -> String {
-    let mut text = String::new();
+/// The line after a renewal. `failed` holds the names of the logins that were not renewed, and
+/// `refused` those that have ended.
+pub fn renewed(
+    launcher: &str,
+    count: usize,
+    until: Date,
+    failed: &[&str],
+    refused: &[&str],
+    early: Option<Early>,
+) -> String {
+    let mut parts = vec![];
     if count > 0 {
         let last = if count == 1 { "It lasts" } else { "They last" };
-        text = format!(
+        parts.push(format!(
             "{} renewed. {last} until {}.",
             plural(count, "login"),
             date(until)
-        );
+        ));
     }
     if !failed.is_empty() {
-        let space = if text.is_empty() { "" } else { " " };
-        text += &format!("{space}{launcher} did not renew {}.", failed.join(", "));
+        parts.push(format!("{launcher} did not renew {}.", failed.join(", ")));
     }
-    text
+    if !refused.is_empty() {
+        let need = if refused.len() == 1 { "needs" } else { "need" };
+        parts.push(format!("{} {need} a new sign-in.", refused.join(", ")));
+    }
+    match early {
+        Some(Early::NotConfirmed) => parts.push(format!(
+            "{launcher} did not sign in in time. Try again later."
+        )),
+        Some(Early::Cancelled) => parts.push("The renewal was cancelled.".into()),
+        None => {}
+    }
+    parts.join(" ")
 }
 
 /// "21 July 2027"
@@ -323,11 +344,21 @@ pub fn due_logins_notice(logins: &[DueLogin<'_>]) -> Option<NoticeText> {
     }
 }
 
-/// Text for the notification when Steam refuses a saved login during an automatic renewal.
-pub fn steam_refused_notice(name: &str) -> NoticeText {
+/// Text for the notification when Steam refuses saved logins during an automatic renewal.
+pub fn steam_refused_notice(names: &[&str]) -> NoticeText {
+    let (title, refused) = match names {
+        [name] => (
+            format!("{name} needs a new sign-in"),
+            "this saved login".into(),
+        ),
+        names => (
+            format!("{} Steam accounts need a new sign-in", names.len()),
+            format!("the saved logins of {}", listed(names)),
+        ),
+    };
     NoticeText {
-        title: format!("{name} needs a new sign-in"),
-        body: format!("Steam refused this saved login. Open {APP_NAME} to sign in again."),
+        title,
+        body: format!("Steam refused {refused}. Open {APP_NAME} to sign in again."),
         action: None,
         dismiss: "Close",
     }
@@ -871,16 +902,31 @@ mod tests {
     fn a_renewal_names_what_it_did_and_what_not() {
         let until = date!(2027 - 07 - 21);
         assert_eq!(
-            renewed("Steam", 2, until, &[]),
+            renewed("Steam", 2, until, &[], &[], None),
             "2 logins renewed. They last until 21 July 2027."
         );
         assert_eq!(
-            renewed("Steam", 1, until, &["LAN spare"]),
+            renewed("Steam", 1, until, &["LAN spare"], &[], None),
             "1 login renewed. It lasts until 21 July 2027. Steam did not renew LAN spare."
         );
         assert_eq!(
-            renewed("Steam", 0, until, &["LAN spare", "Garage sale"]),
+            renewed("Steam", 0, until, &["LAN spare", "Garage sale"], &[], None),
             "Steam did not renew LAN spare, Garage sale."
+        );
+        let refused = |names| renewed("Steam", 0, until, &[], names, None);
+        assert_eq!(refused(&["LAN spare"]), "LAN spare needs a new sign-in.");
+        assert_eq!(
+            refused(&["LAN spare", "Garage sale"]),
+            "LAN spare, Garage sale need a new sign-in."
+        );
+        assert_eq!(
+            renewed("Steam", 0, until, &[], &[], Some(Early::NotConfirmed)),
+            "Steam did not sign in in time. Try again later."
+        );
+        assert_eq!(
+            renewed("Steam", 1, until, &[], &["Pug"], Some(Early::Cancelled)),
+            "1 login renewed. It lasts until 21 July 2027. Pug needs a new sign-in. The renewal was \
+             cancelled."
         );
     }
 
@@ -1159,13 +1205,19 @@ mod tests {
         );
 
         assert_eq!(
-            steam_refused_notice("Coyote"),
+            steam_refused_notice(&["Coyote"]),
             NoticeText {
                 title: "Coyote needs a new sign-in".into(),
                 body: "Steam refused this saved login. Open RASwitcher to sign in again.".into(),
                 action: None,
                 dismiss: "Close",
             }
+        );
+        let several = steam_refused_notice(&["Coyote", "Pug"]);
+        assert_eq!(several.title, "2 Steam accounts need a new sign-in");
+        assert_eq!(
+            several.body,
+            "Steam refused the saved logins of Coyote and Pug. Open RASwitcher to sign in again."
         );
     }
 }

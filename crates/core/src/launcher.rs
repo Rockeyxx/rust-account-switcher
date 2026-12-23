@@ -256,6 +256,8 @@ pub struct Job<'a> {
 /// What the display shows, and what the user has pressed on it.
 pub trait Progress {
     fn step(&self, step: Step);
+    /// A renewal has reached the account with this ID.
+    fn account(&self, _id: &str) {}
     /// Whether the user has pressed Cancel. Only `WaitingForUpdate` and the steps that wait for a
     /// sign-in ask for it. `close` then fails with [`Error::Cancelled`](crate::error::Error).
     fn cancelled(&self) -> bool;

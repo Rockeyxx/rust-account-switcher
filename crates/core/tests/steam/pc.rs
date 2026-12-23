@@ -56,12 +56,18 @@ pub struct Plan {
 
 pub struct Shown {
     pub steps: Mutex<Vec<Step>>,
+    /// The accounts that a renewal has named.
+    pub accounts: Mutex<Vec<String>>,
     pub cancel: AtomicBool,
 }
 
 impl Progress for Shown {
     fn step(&self, step: Step) {
         lock(&self.steps).push(step);
+    }
+
+    fn account(&self, id: &str) {
+        lock(&self.accounts).push(id.into());
     }
 
     fn cancelled(&self) -> bool {
@@ -337,6 +343,7 @@ impl Pc {
             launchers: vec![Box::new(Steam::new(fake.clone(), &app, None))],
             shown: Arc::new(Shown {
                 steps: Mutex::default(),
+                accounts: Mutex::default(),
                 cancel: AtomicBool::new(false),
             }),
             job: Arc::default(),
