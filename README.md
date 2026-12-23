@@ -50,9 +50,11 @@ Only TcNo has:
 - Discord status and control with a gamepad.
 - Experimental builds for Linux and macOS.
 
+Ten of these are planned for updates after version 1: themes, the languages that TcNo has (translated by AI at first), tags, notes, your own order of the accounts, a streamer mode, desktop icons, a command line, start options for a launcher, and launchers that you describe yourself.
+
 ## Linux
 
-The Linux version is the next one, after the release for Windows. It has no date yet.
+The Linux version comes after the release for Windows. It has no date yet.
 
 Most of the code is written on Linux and already tested there. Finding, closing and starting the launchers on Linux is still missing. The Linux version will begin with what TcNo can switch there: Steam, Discord and OBS Studio. The Xbox app and the Microsoft Store exist only on Windows, so they will not be part of it.
 
