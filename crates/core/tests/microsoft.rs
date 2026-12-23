@@ -483,6 +483,91 @@ fn the_xbox_app_is_closed_until_all_of_its_parts_are_gone() {
     assert!(app.pc.fake.program_file(others).is_some());
 }
 
+/// Windows runs parts of many apps in programs of its own. Such a program has the package name of the
+/// app, no parent in the package, and a name that other apps use as well.
+fn helper(package: &str) -> Running {
+    Running {
+        package: Some(package.into()),
+        ..Running::new("/windows/System32/RuntimeBroker.exe")
+    }
+}
+
+/// On the owner's PC, one `RuntimeBroker.exe` of the closed Xbox app made every switch fail.
+#[test]
+fn a_helper_of_windows_is_closed_and_the_one_of_another_app_stays() {
+    for (launcher, of) in [
+        (XBOX, XBOX_APP),
+        (MICROSOFT_STORE, XBOX_APP),
+        (MICROSOFT_STORE, STORE_APP),
+    ] {
+        for open in OPEN {
+            let case = format!("{launcher}, helper of {of}, open: {open:?}");
+            let mut app = App::with_open(open);
+            let left = app.pc.fake.run(helper(of));
+            let others = app.pc.fake.run(helper("Example.Other_1234567890abc"));
+            let begin = app.pc.fake.now();
+            let ends = app.run(&switch(launcher, &COYOTE));
+            assert_eq!(ends, "switched to Coyote", "{case}");
+            assert_eq!(app.pc.fake.program_file(left), None, "{case}");
+            assert!(app.pc.fake.program_file(others).is_some(), "{case}");
+            assert!((app.pc.fake.now() - begin).whole_seconds() <= 5, "{case}");
+            the_other_is_untouched(&app, launcher, &case);
+            // A helper alone does not mean that the app was open.
+            let other = app_of(other(launcher));
+            let was_open = open.contains(&other);
+            assert_eq!(app.pc.is_open(other), was_open, "{case}: as before");
+        }
+    }
+}
+
+#[test]
+fn a_helper_of_windows_alone_is_not_an_open_app() {
+    for launcher in [XBOX, MICROSOFT_STORE] {
+        let package = app_of(launcher);
+        // The app does not appear, and only its helper does.
+        let mut app = App::new();
+        app.pc
+            .fake
+            .on(Changed::PackageOpened(package.into()), move |fake| {
+                fake.end(&format!("{}.exe", package.split('_').next().unwrap()));
+                fake.run(helper(package));
+            });
+        let ends = app.run(&switch(launcher, &COYOTE));
+        assert_eq!(ends, "DidNotStart, then Open");
+        let at = usize::from(launcher == MICROSOFT_STORE);
+        assert!(!app.launchers[at].is_open().unwrap());
+        app.pc.fake.run(Running {
+            package: Some(package.into()),
+            ..Running::new("/apps/of_its_own.exe")
+        });
+        assert!(app.launchers[at].is_open().unwrap());
+    }
+}
+
+/// Nobody knows whether such a helper writes the profile, so none may run while the app writes.
+#[test]
+fn a_helper_that_starts_in_between_stops_the_switch() {
+    for (launcher, of) in [
+        (XBOX, XBOX_APP),
+        (MICROSOFT_STORE, XBOX_APP),
+        (MICROSOFT_STORE, STORE_APP),
+    ] {
+        let mut app = App::with_open(&[XBOX_APP]);
+        let mut started = false;
+        app.pc.fake.before(Call::StopService, move |fake| {
+            if !std::mem::replace(&mut started, true) {
+                fake.run(helper(of));
+            }
+            Ok(())
+        });
+        let case = format!("{launcher}, helper of {of}");
+        let ends = app.run(&switch(launcher, &COYOTE));
+        assert_eq!(ends, "SwitchFailed", "{case}");
+        assert_eq!(app.signed_in(launcher), "Grizzly", "{case}");
+        the_other_is_untouched(&app, launcher, &case);
+    }
+}
+
 #[test]
 fn an_app_that_does_not_close_stops_the_switch_before_any_change() {
     for (launcher, stubborn) in [
@@ -777,13 +862,17 @@ fn a_failure_at_any_change_of_a_switch_leaves_one_of_the_two_accounts() {
 type UserAct = fn(&Pc);
 
 /// What the user does after the app was ended, and before it starts again.
-const IN_BETWEEN: [(&str, UserAct); 5] = [
+const IN_BETWEEN: [(&str, UserAct); 6] = [
     ("nothing", |_| {}),
     ("opens the Xbox app", |pc| pc.open(XBOX_APP)),
     ("opens the Store", |pc| pc.open(STORE_APP)),
     ("opens and closes the Xbox app", |pc| {
         pc.open(XBOX_APP);
         pc.close(XBOX_APP);
+    }),
+    ("leaves a helper of the Xbox app", |pc| {
+        pc.close(XBOX_APP);
+        pc.fake.run(helper(XBOX_APP));
     }),
     ("restarts the PC", |pc| {
         pc.close(XBOX_APP);
