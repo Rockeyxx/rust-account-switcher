@@ -46,7 +46,9 @@ fn change(folder: &Path, id: &str, status: Status) -> Result<Option<(PathBuf, Do
         return Ok(None);
     }
     if fs::metadata(&path).is_ok_and(|file| file.permissions().readonly()) {
-        return Err(Error::unexpected("the settings of the account are read-only"));
+        return Err(Error::unexpected(
+            "the settings of the account are read-only",
+        ));
     }
     Ok(Some((path, after)))
 }
@@ -133,4 +135,108 @@ fn with_number(json: &str, status: u8) -> Option<String> {
     };
     wanted.insert(STATUS.into(), status.into());
     (object(&new)? == wanted).then_some(new)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const ID: &str = "76561197960265730";
+
+    /// Other settings with JSON in JSON, a cut letter, a comment, and another account of a chat.
+    const BEFORE: &[u8] = b"\"UserLocalConfigStore\"\r\n{\r\n\t\"friends\"\r\n\t{\r\n\
+        \t\t\"PersonaName\"\t\t\"Coy\\\"ote\\\" \\\\ \xe6\xb0\xb4 \xf0\x9f\"\r\n\t}\r\n";
+    const OTHERS: &str = "\t\"WebStorage\" // chat\r\n\t{\r\n\
+        \t\t\"FriendStoreLocalPrefs_9\"\t\t\"{\\\"ePersonaState\\\":1}\"\r\n\
+        \t\t\"Rooms_2\"\t\t\"[{\\\"a\\\":\\\"\\\\\\\"ePersonaState\\\\\\\":1\\\"}]\"\r\n";
+    const END: &str = "\t}\r\n}\r\n";
+
+    fn file(others: &str) -> Vec<u8> {
+        [BEFORE, others.as_bytes()].concat()
+    }
+
+    fn entry(json: &str) -> String {
+        let json = json.replace('\\', r"\\").replace('"', "\\\"");
+        format!("\t\t\"FriendStoreLocalPrefs_2\"\t\t\"{json}\"\r\n")
+    }
+
+    fn after(before: &[u8], status: Status) -> Option<Vec<u8>> {
+        let steam = tempfile::tempdir().unwrap();
+        let path = steam.path().join("userdata/2/config/localconfig.vdf");
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::write(&path, before).unwrap();
+        let can = can_set_status(steam.path(), ID, status);
+        assert_eq!(fs::read(&path).unwrap(), before);
+        let set = set_status(steam.path(), ID, status);
+        assert_eq!(can.is_ok(), set.is_ok());
+        let after = fs::read(&path).unwrap();
+        assert!(set.is_ok() || after == before);
+        set.is_ok().then_some(after)
+    }
+
+    #[test]
+    fn only_the_number_changes() {
+        for json in [
+            r#"{"ePersonaState":NUMBER,"strNonFriendsAllowedToMsg":""}"#,
+            r#"{ "z":"水母 \\ \"x\"", "ePersonaState" : NUMBER , "a":{"b":[1.50,null]}}"#,
+        ] {
+            let with =
+                |n: &str| file(&(OTHERS.to_owned() + &entry(&json.replace("NUMBER", n)) + END));
+            for (status, number) in [
+                (Status::Online, "1"),
+                (Status::Away, "3"),
+                (Status::Invisible, "7"),
+            ] {
+                for before in ["1", "3", "7", "-1"] {
+                    assert_eq!(after(&with(before), status), Some(with(number)));
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn a_missing_entry_is_added() {
+        let new = entry(r#"{"ePersonaState":7,"strNonFriendsAllowedToMsg":""}"#);
+        let without = file(&(OTHERS.to_owned() + END));
+        let with = file(&(OTHERS.to_owned() + &new + END));
+        assert_eq!(after(&without, Status::Invisible), Some(with));
+
+        let with = file(&format!("\t\"WebStorage\"\r\n\t{{\r\n{new}{END}"));
+        assert_eq!(after(&file("}\r\n"), Status::Invisible), Some(with));
+
+        for (json, new) in [
+            ("{}", r#"{"ePersonaState":7}"#),
+            (r#"{"a":1}"#, r#"{"ePersonaState":7,"a":1}"#),
+        ] {
+            let with = |json| file(&(OTHERS.to_owned() + &entry(json) + END));
+            assert_eq!(after(&with(json), Status::Invisible), Some(with(new)));
+        }
+    }
+
+    #[test]
+    fn what_cannot_be_read_stays() {
+        let with = |json: &str| file(&(OTHERS.to_owned() + &entry(json) + END));
+        let mut cut = with(r#"{"a":"x","ePersonaState":1}"#);
+        let at = cut.windows(3).rposition(|w| w == b"x\\\"").unwrap();
+        cut[at] = 0xf0;
+        for before in [
+            Vec::new(),
+            vec![0; 100],
+            file(""),
+            b"\"users\" { }".to_vec(),
+            with(""),
+            with("7"),
+            with("[1]"),
+            with(r#"{"ePersonaState":1"#),
+            with(r#"{"ePersonaState":"1"}"#),
+            // Steam's own text escaped once more, as an old version of TcNo has left it.
+            with(r#"{\"ePersonaState\":1}"#),
+            cut,
+        ] {
+            assert_eq!(after(&before, Status::Invisible), None);
+        }
+        let empty = tempfile::tempdir().unwrap();
+        assert!(set_status(empty.path(), ID, Status::Away).is_err());
+        assert!(!empty.path().join("userdata").exists());
+    }
 }

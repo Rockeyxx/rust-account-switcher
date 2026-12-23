@@ -306,12 +306,10 @@ impl<'a> Run<'a> {
             Goal::Switch(..) => lost.iter().any(|p| self.work.answers.agreed(p)),
             Goal::Add | Goal::SignIn(_) => true,
         };
-        if let Goal::Switch(_, Some(wish)) = goal {
-            // The user signs in in Steam's own window then, and nobody knows yet to which account.
-            if signs_in && matches!(wish, Wish::Appear(_)) {
-                self.work.answers.ask(Problem::StatusNotSet)?;
-            }
-            self.wish = (!signs_in).then_some(wish);
+        if let Goal::Switch(_, wish) = goal {
+            // Nobody knows yet to which account the user signs in then. The question says that the
+            // wish does not count.
+            self.wish = wish.filter(|_| !signs_in);
         }
         if self.work.launcher.signed_in()? == SignedIn::Unreadable {
             self.work.answers.ask(Problem::SignedInUnreadable)?;
@@ -504,6 +502,12 @@ impl<'a> Run<'a> {
             return self.wait_for_sign_in(Step::WaitingForSignIn, Some(target));
         }
         let confirmed = confirmed == Confirmation::Confirmed;
+        if let (true, Some(Wish::Game(game))) = (confirmed, self.wish) {
+            let details = [("number", Detail::Number(game.into()))];
+            self.work
+                .log
+                .write(self.work.system.now(), "game", &details);
+        }
         self.count(&target.id, confirmed);
         Ok(Done::Switched {
             account: target,

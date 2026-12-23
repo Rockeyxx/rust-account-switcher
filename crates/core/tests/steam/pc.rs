@@ -52,6 +52,10 @@ pub struct Plan {
     pub vanishes: u32,
     /// Steam does not get to a logon.
     pub offline: bool,
+    /// What friends have seen at each logon: the account and the number of its status.
+    pub seen: Vec<(String, String)>,
+    /// The games that Steam was told to start, and who was signed in then.
+    pub games: Vec<(String, String)>,
 }
 
 pub struct Shown {
@@ -244,6 +248,10 @@ fn signs_in_by_itself(fake: &Fake, of_steam: &Arc<Mutex<Plan>>) {
         return;
     }
     let number = number_of(&id).unwrap();
+    let settings = fs::read_to_string(local_config(fake, &id)).unwrap_or_default();
+    let status = settings.split_once(r#"ePersonaState\":"#);
+    let status = status.map_or("1", |(_, rest)| &rest[..1]);
+    plan.seen.push((login.clone(), status.into()));
     let ends = plan
         .ends
         .get(&*login)
@@ -273,6 +281,13 @@ fn signs_in_by_itself(fake: &Fake, of_steam: &Arc<Mutex<Plan>>) {
             lock(&plan).ends.insert(name_of(&id), ends);
         });
     }
+}
+
+/// Where Steam keeps the status that friends see.
+pub fn local_config(fake: &Fake, id: &str) -> PathBuf {
+    let number = number_of(id).unwrap().to_string();
+    let folder = steam_folder(fake).join("userdata").join(number);
+    folder.join("config").join("localconfig.vdf")
 }
 
 /// The two marks for the offline mode of an account in Steam's list: whether Steam starts in it, and
@@ -348,6 +363,23 @@ impl Pc {
         let starts = Arc::new(AtomicU32::new(0));
         let of_steam = plan.clone();
         fake.on_start("steam.exe", move |fake| {
+            let args = fake.started().pop().unwrap().args;
+            if let Some(game) = args
+                .first()
+                .and_then(|a| a.strip_prefix("steam://rungameid/"))
+            {
+                let log = steam_folder(fake).join("logs").join("connection_log.txt");
+                let log = fs::read_to_string(log).unwrap();
+                let logon = log
+                    .lines()
+                    .rfind(|line| line.contains("processing complete"));
+                let ids = [GRIZZLY, COYOTE, JELLYFISH];
+                let number = |id: &&str| format!("[U:1:{}]", number_of(id).unwrap());
+                let id = ids.iter().find(|id| logon.unwrap().contains(&number(id)));
+                let game = (game.into(), name_of(id.unwrap()).into());
+                lock(&of_steam).games.push(game);
+                return Ok(());
+            }
             let this = starts.fetch_add(1, Ordering::SeqCst) + 1;
             if lock(&of_steam).vanishes > 0 {
                 lock(&of_steam).vanishes -= 1;

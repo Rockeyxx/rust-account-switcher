@@ -2,11 +2,18 @@
 //! there again after the app has come back to an account by itself.
 
 use std::fs;
+use std::time::Duration;
 
-use raswitcher_core::jobs::Task;
+use raswitcher_core::error::Problem;
+use raswitcher_core::jobs::{Request, Task};
+use raswitcher_core::launcher::{Status, Wish};
+use raswitcher_core::os::Clock;
 use raswitcher_core::os::fake::Call;
 
-use crate::pc::{COYOTE, GRIZZLY, Pc, app_folder, goes_offline, lock, offline, renewal};
+use crate::pc::{
+    COYOTE, GRIZZLY, JELLYFISH, Pc, app_folder, goes_offline, local_config, lock, offline, renewal,
+    sign_in, write,
+};
 use crate::{LOCKED, cut_off};
 
 // Offline mode comes back
@@ -37,7 +44,8 @@ fn an_account_in_offline_mode_is_in_it_again_after_the_app_has_come_back() {
         ("coyote Renewed, grizzly Renewed, done", |pc| {
             let mut plan = lock(&pc.plan);
             plan.ends.insert("grizzly", "Sun Jan 31 18:00:03 2027");
-            plan.saves.insert("grizzly", (4, "Tue Jul 20 18:00:03 2027"));
+            plan.saves
+                .insert("grizzly", (4, "Tue Jul 20 18:00:03 2027"));
             drop(plan);
             pc.run(renewal(&[GRIZZLY, COYOTE], true))
         }),
@@ -68,7 +76,11 @@ fn an_account_in_offline_mode_is_in_it_again_after_the_app_has_come_back() {
             let mut pc = grizzly_is_offline(without_question);
             assert_eq!(job(&mut pc), result);
             assert_eq!(pc.selected(), "grizzly", "{result}");
-            assert_eq!(offline(&pc.fake, GRIZZLY), marks(without_question), "{result}");
+            assert_eq!(
+                offline(&pc.fake, GRIZZLY),
+                marks(without_question),
+                "{result}"
+            );
         }
     }
 }
@@ -96,4 +108,158 @@ fn a_normal_switch_signs_in_online() {
     // Only the logon proves that the login works.
     assert_eq!(pc.switch_to(GRIZZLY), "switched to grizzly");
     assert_eq!(offline(&pc.fake, GRIZZLY), ("0".into(), "0".into()));
+}
+
+// Wishes
+
+fn wish(wish: Wish) -> Request {
+    Request::new(Task::Switch {
+        launcher: "Steam".into(),
+        account: COYOTE.into(),
+        wish: Some(wish),
+    })
+}
+
+const SETTINGS: &str = "\"UserLocalConfigStore\"\n{\n}\n";
+
+fn with_settings() -> Pc {
+    let pc = Pc::new();
+    write(&pc.fake, &local_config(&pc.fake, COYOTE), SETTINGS);
+    lock(&pc.plan).seen.clear();
+    pc
+}
+
+fn seen(pc: &Pc) -> Vec<(String, String)> {
+    lock(&pc.plan).seen.clone()
+}
+
+fn pair(one: &str, other: &str) -> (String, String) {
+    (one.into(), other.into())
+}
+
+#[test]
+fn friends_see_the_status_from_the_first_logon_on() {
+    let mut pc = with_settings();
+    for (status, number) in [
+        (Status::Invisible, "7"),
+        (Status::Away, "3"),
+        (Status::Online, "1"),
+        (Status::Invisible, "7"),
+    ] {
+        lock(&pc.plan).seen.clear();
+        assert_eq!(
+            pc.request(&wish(Wish::Appear(status))),
+            "switched to coyote"
+        );
+        assert_eq!(seen(&pc), [pair("coyote", number)]);
+    }
+    // Steam keeps it for the next normal switch.
+    pc.switch_to(GRIZZLY);
+    pc.switch_to(COYOTE);
+    assert_eq!(seen(&pc).pop(), Some(pair("coyote", "7")));
+    assert_eq!(offline(&pc.fake, COYOTE).0, "0");
+}
+
+#[test]
+fn a_status_that_cannot_be_set_leads_to_a_question() {
+    let mut request = wish(Wish::Appear(Status::Invisible));
+    for settings in [None, Some("\"UserLocalConfigStore\" {")] {
+        let mut pc = Pc::new();
+        if let Some(settings) = settings {
+            write(&pc.fake, &local_config(&pc.fake, COYOTE), settings);
+        }
+        let (list, starts) = (pc.list_text(), pc.starts());
+        request.answers = Default::default();
+        assert_eq!(pc.request(&request), "StatusNotSet");
+        assert_eq!((pc.list_text(), pc.starts()), (list, starts));
+        assert!(pc.is_open());
+
+        request.answers.agree(Problem::StatusNotSet);
+        assert_eq!(pc.request(&request), "switched to coyote");
+    }
+
+    // The file breaks after the check, while Steam closes.
+    let mut pc = with_settings();
+    pc.fake.before(Call::Close, |fake| {
+        write(fake, &local_config(fake, COYOTE), "\"");
+        Ok(())
+    });
+    request.answers = Default::default();
+    assert_eq!(pc.request(&request), "StatusNotSet");
+    assert_eq!(pc.selected(), "grizzly");
+    pc.pass(60);
+    assert!(seen(&pc).iter().all(|(who, _)| who == "grizzly"));
+}
+
+#[test]
+fn a_switch_in_offline_mode_does_not_wait_for_a_logon() {
+    let mut pc = with_settings();
+    let begin = pc.fake.now();
+    let request = wish(Wish::OfflineMode);
+    assert_eq!(pc.request(&request), "switched to coyote, not confirmed");
+    assert!(pc.fake.now() - begin < Duration::from_secs(30));
+    assert_eq!(offline(&pc.fake, COYOTE), marks(true));
+    assert!(seen(&pc).is_empty() && pc.is_open());
+    assert_eq!(pc.selected(), "coyote");
+    let settings = local_config(&pc.fake, COYOTE);
+    assert_eq!(pc.read(&settings), SETTINGS);
+
+    // Steam is started again if it vanishes.
+    let mut pc = with_settings();
+    lock(&pc.plan).vanishes = 1;
+    assert_eq!(pc.request(&request), "switched to coyote, not confirmed");
+    assert!(pc.is_open());
+}
+
+#[test]
+fn an_ended_login_is_named_before_a_switch_in_offline_mode() {
+    let mut pc = Pc::new();
+    lock(&pc.plan)
+        .ends
+        .insert("coyote", "Wed Feb  3 18:00:03 2027");
+    pc.switch_to(COYOTE);
+    pc.switch_to(GRIZZLY);
+    pc.rows();
+    pc.pass(400 * 24 * 3600);
+    let list = pc.list_text();
+    assert_eq!(pc.request(&wish(Wish::OfflineMode)), "LoginUnusable");
+    assert_eq!(pc.list_text(), list);
+}
+
+#[test]
+fn a_game_starts_only_with_the_confirmed_account() {
+    let games = |pc: &Pc| lock(&pc.plan).games.clone();
+    let game = wish(Wish::Game(440));
+    let mut pc = Pc::new();
+    assert_eq!(pc.request(&game), "switched to coyote");
+    assert_eq!(games(&pc), [pair("440", "coyote")]);
+    let logs = app_folder(&pc.fake).join("Logs");
+    let logs = fs::read_dir(logs).unwrap();
+    let log: String = logs.map(|f| pc.read(&f.unwrap().path())).collect();
+    assert!(log.contains("440") && !log.contains(COYOTE), "{log}");
+
+    let mut pc = Pc::new();
+    lock(&pc.plan).offline = true;
+    assert_eq!(pc.request(&game), "switched to coyote, not confirmed");
+    assert_eq!(games(&pc), []);
+
+    // Steam refuses the login, and the user signs in to another account.
+    let mut pc = Pc::new();
+    lock(&pc.plan).refused.insert("coyote");
+    pc.after(40, |fake| sign_in(fake, JELLYFISH, true));
+    assert_eq!(pc.request(&game), "signed in jellyfish, instead of coyote");
+    assert_eq!(games(&pc), []);
+}
+
+#[test]
+fn a_wish_survives_a_copy_of_the_app_with_more_rights() {
+    for kind in [
+        Wish::Appear(Status::Invisible),
+        Wish::OfflineMode,
+        Wish::Game(440),
+    ] {
+        let request = wish(kind);
+        let text = serde_json::to_string(&request).unwrap();
+        assert_eq!(serde_json::from_str::<Request>(&text).unwrap(), request);
+    }
 }

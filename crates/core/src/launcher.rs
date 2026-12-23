@@ -210,6 +210,8 @@ pub struct Offline {
 pub enum Wish {
     Appear(Status),
     OfflineMode,
+    /// Starts the game with this number after the account is confirmed.
+    Game(u32),
 }
 
 /// What friends see.

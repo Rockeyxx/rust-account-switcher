@@ -5,10 +5,10 @@
 mod log_sample;
 #[path = "steam/pc.rs"]
 mod pc;
-#[path = "steam/wishes.rs"]
-mod wishes;
 #[path = "steam/renew.rs"]
 mod renew;
+#[path = "steam/wishes.rs"]
+mod wishes;
 
 use std::fs;
 use std::sync::{Arc, Mutex};
