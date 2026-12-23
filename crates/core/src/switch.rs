@@ -584,7 +584,12 @@ impl<'a> Run<'a> {
     fn repair(&mut self, used: bool) -> Result<Done, Stopped> {
         let launcher = &self.work.launcher;
         let can_be_believed = launcher.find().is_some() && !launcher.can_name_half_a_login();
-        if used && can_be_believed && self.previous_is_signed_in() {
+        let already_there = if used {
+            can_be_believed && self.previous_is_signed_in()
+        } else {
+            self.stays_as_it_is()
+        };
+        if already_there {
             // If the note stays, because a service does not start or it cannot be deleted, the older
             // login may come back only after a question, also when the launcher is closed again.
             let marked = self.mark_opened();
@@ -592,6 +597,9 @@ impl<'a> Run<'a> {
             self.finish(true)
                 .map_err(|error| self.stopped(error, Again::PutBack))?;
             self.delete_note();
+            if !used {
+                return Ok(Done::PutBack(self.previous.clone()));
+            }
             return Err(self.stopped(Problem::AlreadySignedIn, Again::Same));
         }
         if used {
@@ -613,7 +621,16 @@ impl<'a> Run<'a> {
     fn put_previous_back(&mut self, start: bool) -> Result<(), Stopped> {
         self.display.going_back.set(true);
         self.step(Step::GoingBack);
-        let Err(error) = self.write_previous() else {
+        let stays = self.stays_as_it_is();
+        let written = if stays { Ok(()) } else { self.write_previous() };
+        let Err(error) = written else {
+            // `write` repairs what the job has done to other accounts. Without it, `finish` has to do
+            // that, and it needs the note.
+            if stays && let Err(problem) = self.finish(true) {
+                let marked = self.mark_opened();
+                self.log_error("note", marked);
+                return Err(self.stopped(problem, Again::PutBack));
+            }
             self.delete_note();
             if start {
                 let started = caught(|| launcher_call!(self, start(false)));
@@ -643,11 +660,6 @@ impl<'a> Run<'a> {
     }
 
     fn write_previous(&mut self) -> Result<()> {
-        // Such a launcher cannot go back to nobody, so a new sign-in stays there.
-        let stays = self.previous.is_none() || self.previous_is_signed_in();
-        if !self.work.launcher.can_sign_out() && stays {
-            return Ok(());
-        }
         let previous = self.previous.clone();
         let mut result = Ok(());
         for _ in 0..TRIES {
@@ -663,6 +675,13 @@ impl<'a> Run<'a> {
             }
         }
         result
+    }
+
+    /// The Xbox app and the Store cannot go back to nobody, so a new sign-in stays there. They are
+    /// also left alone if the previous account is still signed in.
+    fn stays_as_it_is(&self) -> bool {
+        let stays = self.previous.is_none() || self.previous_is_signed_in();
+        !self.work.launcher.can_sign_out() && stays
     }
 
     /// Whether the launcher itself names the previous account. It does that only for a whole login.

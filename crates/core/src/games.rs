@@ -1,6 +1,4 @@
 //! Whether a game runs, and whether the user is away.
-//!
-//! The sign for games from the Xbox app follows together with the Store packages.
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -8,7 +6,7 @@ use std::time::Duration;
 
 use crate::error::{Problem, Result};
 use crate::launcher::Answers;
-use crate::os::{Hive, Key, Owner, Program, Programs, Registry, Screen, Session, Value};
+use crate::os::{Hive, Key, Owner, Packages, Program, Programs, Registry, Screen, Session, Value};
 
 /// Games that a recipe names among the programs of its launcher.
 const GAMES: [&str; 8] = [
@@ -21,6 +19,13 @@ const GAMES: [&str; 8] = [
     "Albion-Online.exe",
     "RobloxPlayerBeta.exe",
 ];
+
+/// Folders that hold only games from the Xbox app and the Store.
+const GAME_FOLDERS: [&str; 2] = ["XboxGames", "ModifiableWindowsApps"];
+/// Every package of a game has this file.
+const GAME_FILE: &str = "MicrosoftGame.config";
+/// The Xbox app and its helpers have that file as well.
+const NO_GAMES: [&str; 2] = ["microsoft.gaming", "microsoft.xbox"];
 
 const AWAY_AFTER: Duration = Duration::from_secs(5 * 60);
 
@@ -45,7 +50,7 @@ pub enum Kind {
 /// `check`. `others` are the other launchers on this PC. They count only for Discord and Spotify,
 /// because a game of any launcher could notice the keys.
 pub fn ask_before_closing(
-    system: &(impl Programs + Registry + Session + ?Sized),
+    system: &(impl Programs + Registry + Session + Packages + ?Sized),
     launcher: Closes<'_>,
     others: &[Closes<'_>],
     answers: &Answers,
@@ -63,8 +68,11 @@ pub fn ask_before_closing(
     if launcher.kind == Kind::WithKeys {
         // Closing takes these programs with it, so the question names each of them.
         ask_about(&started, answers)?;
-        let noticed =
-            game || full || !started.is_empty() || any_has_started(system, others, &programs)?;
+        let noticed = game
+            || full
+            || !started.is_empty()
+            || has_xbox_game(system, &programs)
+            || any_has_started(system, others, &programs)?;
         if noticed {
             answers.ask(Problem::GameNoticesKeys)?;
         }
@@ -92,7 +100,7 @@ fn ask_about(titles: &[String], answers: &Answers) -> Result<()> {
 /// Whether nobody uses the PC: no game runs, and the screen is locked or there was no input for 5
 /// minutes.
 pub fn user_is_away(
-    system: &(impl Programs + Registry + Session + ?Sized),
+    system: &(impl Programs + Registry + Session + Packages + ?Sized),
     launchers: &[Closes<'_>],
 ) -> Result<bool> {
     let quiet = match system.screen() {
@@ -104,10 +112,48 @@ pub fn user_is_away(
         return Ok(false);
     }
     let programs = own_programs(system)?;
-    if programs.iter().any(is_game) {
+    if programs.iter().any(is_game) || has_xbox_game(system, &programs) {
         return Ok(false);
     }
     Ok(!any_has_started(system, launchers, &programs)?)
+}
+
+/// Stops an Xbox or Store job while a game from the Xbox app runs, because the job restarts a service
+/// that the game needs.
+pub fn refuse_while_xbox_game_runs(system: &(impl Programs + Packages + ?Sized)) -> Result<()> {
+    if xbox_game_runs(system)? {
+        return Err(Problem::XboxGameRuns.into());
+    }
+    Ok(())
+}
+
+/// Whether a game from the Xbox app runs for any Windows user. They all share its service.
+pub fn xbox_game_runs(system: &(impl Programs + Packages + ?Sized)) -> Result<bool> {
+    Ok(has_xbox_game(system, &system.programs()?))
+}
+
+fn has_xbox_game(system: &(impl Programs + Packages + ?Sized), programs: &[Program]) -> bool {
+    programs.iter().any(|p| is_xbox_game(system, p.id))
+}
+
+fn is_xbox_game(system: &(impl Programs + Packages + ?Sized), program: u32) -> bool {
+    let package = system.package_of(program);
+    if let Some(package) = &package {
+        let name = package.to_lowercase();
+        if NO_GAMES.iter().any(|start| name.starts_with(start)) {
+            return false;
+        }
+    }
+    let folder = package.and_then(|package| system.package_folder(&package));
+    if folder.is_some_and(|folder| folder.join(GAME_FILE).is_file()) {
+        return true;
+    }
+    let file = system.program_file(program).unwrap_or_default();
+    let mut parts = file.parent().into_iter().flat_map(Path::components);
+    parts.any(|part| {
+        let part = part.as_os_str().to_string_lossy();
+        GAME_FOLDERS.iter().any(|folder| same(folder, &part))
+    })
 }
 
 /// Whether a program with a window runs that one of these launchers has started.
@@ -355,6 +401,72 @@ mod tests {
             // It does not close together with Discord, so no question names it.
             pc.run("Game.exe", id, Some("A game in a window"));
             assert_eq!(pc.questions_with(&[epic]), asked);
+        }
+    }
+
+    /// The file of a program, the package it belongs to, and whether it is a game.
+    const XBOX_GAMES: [(&str, Option<&str>, bool); 8] = [
+        ("games/Example Game/game.exe", Some("Example.Game_1"), true),
+        ("apps/notes.exe", Some("Example.Notes_1"), false),
+        ("XboxGames/Example/Content/game.exe", None, true),
+        (
+            "xboxgames/Example/Content/game.exe",
+            Some("Missing_1"),
+            true,
+        ),
+        ("ModifiableWindowsApps/Example/game.exe", None, true),
+        ("apps/XboxGames.exe", None, false),
+        (
+            "xbox/app.exe",
+            Some("Microsoft.GamingApp_8wekyb3d8bbwe"),
+            false,
+        ),
+        (
+            "bar/app.exe",
+            Some("Microsoft.XboxGamingOverlay_8wekyb3d8bbwe"),
+            false,
+        ),
+    ];
+
+    #[test]
+    fn a_game_from_the_xbox_app_is_known_by_its_package_or_its_folder() {
+        for (file, package, game) in XBOX_GAMES {
+            for owner in [Owner::User, Owner::OtherUser] {
+                let case = format!("{file}, {package:?}, {owner:?}");
+                let folder = tempfile::tempdir().unwrap();
+                let discord = Pc {
+                    fake: Fake::new(folder.path()),
+                    ..Pc::new(Kind::WithKeys, &["Discord.exe"])
+                };
+                let file = folder.path().join(file);
+                let of_package = file.parent().unwrap();
+                std::fs::create_dir_all(of_package).unwrap();
+                if let Some(package) = package.filter(|package| *package != "Missing_1") {
+                    discord.fake.install_package(package, of_package);
+                    // The Xbox app has this file too.
+                    if !package.contains("Notes") {
+                        std::fs::write(of_package.join("MicrosoftGame.config"), "").unwrap();
+                    }
+                }
+                discord.fake.run(Running {
+                    owner,
+                    package: package.map(Into::into),
+                    ..Running::new(&file)
+                });
+                assert_eq!(xbox_game_runs(&discord.fake).unwrap(), game, "{case}");
+                let refused = refuse_while_xbox_game_runs(&discord.fake).is_err();
+                assert_eq!(refused, game, "{case}");
+
+                let own = game && owner == Owner::User;
+                let asked = if own {
+                    vec![Problem::GameNoticesKeys]
+                } else {
+                    vec![]
+                };
+                assert_eq!(discord.questions(), asked, "{case}");
+                discord.fake.set_screen(Screen::Locked, Duration::ZERO);
+                assert_eq!(discord.away(), !own, "{case}");
+            }
         }
     }
 
