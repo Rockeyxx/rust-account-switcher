@@ -23,6 +23,8 @@ There is no release yet. This is what version 1 does according to [its design](d
 - The same launcher files, registry values and credentials that it reads, when you switch an account.
 - A small ID file next to the login of the 11 launchers that do not show who is signed in. It holds a random number.
 - One line in Ubisoft Connect's settings, so that Ubisoft Connect ends when its window is closed.
+- A daily task in Windows, while a Steam account is saved and the warning or the automatic renewal is on. It starts the app for the check of the logins.
+- An entry that starts the app with Windows, if you turn that on.
 
 ### Deletes
 

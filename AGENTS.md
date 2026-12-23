@@ -2,7 +2,7 @@
 
 RASwitcher switches accounts in game launchers. Version 1 is for Windows, and a Linux version comes after it. The app will be a Rust port of [TcNo Account Switcher](https://github.com/TCNOco/TcNo-Acc-Switcher) v4.0.10, with lasting Steam logins and account switching in the Xbox app and the Microsoft Store added.
 
-Status: step 1 of the plan in the design, "Code for any system", is done. Steps 2 to 6 are written except for the daily check of the Steam logins, and step 7, the first release, is in work.
+Status: step 1 of the plan in the design, "Code for any system", is done. The code of steps 2 to 6 is written. Step 7, the first release, is in work.
 
 | Part of step 1 | State |
 | --- | --- |
@@ -27,10 +27,10 @@ Parts of steps 2 to 6:
 | Microsoft accounts page | 5 | Done, also with the accounts that Windows knows |
 | Xbox app and Microsoft Store | 5 | Done in `crates/core/src/microsoft/`, as two launchers that do not depend on each other. `tests/microsoft.rs` runs them against a made-up PC |
 | Installer | 4 | Done. `installer/check.ps1` tests it on GitHub's Windows machine when a file of the installer changes |
-| Notification and daily task | 4 | Done: `os/toast.rs`, `os/task.rs`, and `--uninstall` removes the task. No code of the app shows the notification or creates the task yet. That comes with the daily check |
+| Notification and daily task | 4 | Done: `os/toast.rs`, `os/task.rs`, and `--uninstall` removes the task. The app makes or removes the task at each start with a window, after each job, each reading of the accounts and each change of a setting |
 | Stats page | 6 | Done |
 | Import from TcNo | 6 | Done. `crates/core/tests/import.rs` imports made-up accounts of all 27 recipes from TcNo 4, and the ones that the C# version knew, and switches them. `crates/app/tests/import.rs` does the same on the page |
-| Renewing Steam logins, and the daily check | 4 | The renewal and the rules of the check are done in `core` with the stand-in: `steam/renew.rs` and `steam/daily.rs`. In work: `src/daily.rs`, the Renew button and the notification |
+| Renewing Steam logins, and the daily check | 4 | Done with the stand-in: `steam/renew.rs` and `steam/daily.rs` in `core`, `src/daily.rs` in the app. `tests/daily.rs` runs the check with a made-up Steam, and `tests/daily_window.rs` how the window and the link behave. What needs the real Steam waits in `docs/testing-on-windows.md` |
 | The Update button | 7 | Done with made-up keys. `update.rs` finds a newer release, and downloads, checks and starts its installer, and `real.rs` connects it with the window. `tests/update.rs` and `tests/update_button.rs` test it with signed files. Only a build with the feature `demo` offers updates, because the project has no keys yet: `Source::of_this_build` in `update.rs` gets them before the first release. `programs.yml` checks that a normal program neither reads the variables for tests nor has the key of the tests |
 | Pictures of the accounts | 3 | Done, also the copies of the pictures that GOG Galaxy and Origin keep on the PC. `worker.rs` of the app has the thread that loads them |
 | Release files | 7 | `release.yml` builds a draft release from a version tag, and `installer/sign.sh` signs its installer on the owner's PC. `installer/scripts-test.sh` tests the scripts. No release was made yet, and `release.yml` has not run. Missing: the real keys `crates/app/assets/update.pub` and `update-spare.pub`, and their use in `Source::of_this_build`. Until the keys are in the program, `release.yml` stops by itself |
