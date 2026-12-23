@@ -20,12 +20,15 @@ use raswitcher_core::{
     error::{Error, Problem, Result},
     fsutil, jobs,
     jobs::{Jobs, Request, web_pictures::Missing},
-    launcher::{Confirmation, Known, Launcher, Picture as Stored, SignedIn},
+    launcher::{Confirmation, KEYS, Known, Launcher, Picture as Stored, SignedIn},
     log::Detail,
     microsoft,
     os::{Clock, Folder, System},
     picture::MAX_BYTES,
-    recipe::{catalog::shown_name, install::show_new},
+    recipe::{
+        catalog::shown_name,
+        install::{is_shown, show_new, successor},
+    },
     settings::{self, WindowPlace},
     steam::renew::Outcome,
     switch,
@@ -207,10 +210,12 @@ impl Real {
         // The question about an interrupted job needs its launcher, also a hidden one.
         let noted = self.jobs.interrupted().ok().flatten();
         let noted = noted.map(|note| note.launcher);
+        let found = launchers.iter().filter(|l| l.find().is_some());
+        let found: HashSet<_> = found.map(|l| l.key()).collect();
         let is_shown = |key: &str| {
             noted.as_deref() == Some(key)
                 || match known {
-                    Some(settings) => settings.launchers.get(key).is_some_and(|l| l.shown),
+                    Some(settings) => is_shown(settings, key, |key| found.contains(key)),
                     // The file cannot be read at the moment.
                     None => before.launcher(key).is_some(),
                 }
@@ -231,8 +236,13 @@ impl Real {
             id: l.key().into(),
             name: shown_name(l.key()).into(),
             icon: launcher_icon(l.key()),
-            found: l.find().is_some(),
+            found: found.contains(l.key()),
             shown: shown.iter().any(|view| view.id == l.key()),
+        });
+        // Of two names for the same program, one is enough.
+        let all_launchers = all_launchers.filter(|entry| match successor(&entry.id) {
+            Some(new) => entry.found && !found.contains(new),
+            None => true,
         });
         let since = known.and_then(|settings| settings.stats_since);
         Content {
@@ -540,11 +550,16 @@ impl Backend for Real {
     }
 
     fn show_launcher(&self, id: &str, shown: bool) -> Result<()> {
+        let all = self.content().all_launchers;
+        let is_installed = |key: &str| all.iter().any(|entry| entry.id == key && entry.found);
         let is_last = self.jobs.settings.change(|settings| {
-            let mut others = settings.launchers.iter().filter(|(key, _)| *key != id);
-            let is_last = !shown && !others.any(|(_, launcher)| launcher.shown);
+            let mut new = settings.clone();
+            new.launchers.entry(id.into()).or_default().shown = shown;
+            let is_last = !KEYS
+                .into_iter()
+                .any(|key| is_shown(&new, key, is_installed));
             if !is_last {
-                settings.launchers.entry(id.into()).or_default().shown = shown;
+                *settings = new;
             }
             is_last
         })?;

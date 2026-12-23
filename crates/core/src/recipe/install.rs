@@ -8,7 +8,7 @@ use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 
 use super::catalog::{CATALOG, Recipe};
-use crate::launcher::Found;
+use crate::launcher::{Found, KEYS};
 use crate::os::{Folders, System};
 use crate::settings::Settings;
 use crate::{lnk, paths};
@@ -209,5 +209,55 @@ pub fn show_new(settings: &mut Settings, keys: &[&str], is_installed: impl Fn(&s
     let shows_nothing = !settings.launchers.values().any(|launcher| launcher.shown);
     if is_first_start && shows_nothing {
         settings.launchers.entry("Steam".into()).or_default().shown = true;
+    }
+}
+
+/// The launcher that has taken the place of this one. Meta gave its program Oculus a new name, and
+/// both keep the login in the same folder, so a switch in one changes the other as well.
+pub fn successor(key: &str) -> Option<&'static str> {
+    (key == "Oculus").then_some("Meta Horizon Link")
+}
+
+/// Whether the window shows this launcher. One with a [`successor`] on this PC is not shown, and the
+/// successor takes its place until the user turns it off.
+pub fn is_shown(settings: &Settings, key: &str, is_installed: impl Fn(&str) -> bool) -> bool {
+    let is_on = |key: &str| settings.launchers.get(key).map(|launcher| launcher.shown);
+    if successor(key).is_some_and(&is_installed) {
+        return false;
+    }
+    is_on(key).unwrap_or_else(|| {
+        let mut replaced = KEYS.into_iter().filter(|old| successor(old) == Some(key));
+        is_installed(key) && replaced.any(|old| is_on(old) == Some(true))
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_new_program_of_meta_takes_the_place_of_oculus() {
+        const OLD: &str = "Oculus";
+        const NEW: &str = "Meta Horizon Link";
+        let shown = |on: &[(&str, bool)], installed: &[&str]| {
+            let mut settings = Settings::default();
+            for (key, shown) in on {
+                let launcher = settings.launchers.entry((*key).into()).or_default();
+                launcher.shown = *shown;
+            }
+            [OLD, NEW].map(|key| is_shown(&settings, key, |key| installed.contains(&key)))
+        };
+        let both = [(OLD, true), (NEW, true)];
+        assert_eq!(shown(&both, &[OLD, NEW]), [false, true]);
+        assert_eq!(shown(&both, &[OLD]), [true, true]);
+        // Accounts of a program that is gone stay in the window, as for every launcher.
+        assert_eq!(shown(&[(OLD, true)], &[]), [true, false]);
+        // An update has brought the new program.
+        assert_eq!(shown(&[(OLD, true)], &[OLD, NEW]), [false, true]);
+        assert_eq!(shown(&[(OLD, true)], &[NEW]), [false, true]);
+        // The user does not want to see it.
+        assert_eq!(shown(&[(OLD, false)], &[NEW]), [false, false]);
+        assert_eq!(shown(&[(OLD, true), (NEW, false)], &[NEW]), [false, false]);
+        assert_eq!(shown(&[], &[OLD, NEW]), [false, false]);
     }
 }
