@@ -114,6 +114,14 @@ impl Document {
         Self::parse(bytes)
     }
 
+    /// Whether `Entry::set` with the same text would leave the file as it is. It would not if Steam
+    /// has cut a letter in half, or has written it in another way.
+    pub fn is_exact(&self, entry: &Entry) -> bool {
+        let bytes = self.bytes.get(entry.value_place.clone());
+        let same = |text| bytes == Some(quoted(text).as_bytes());
+        entry.text().is_some_and(same)
+    }
+
     /// Takes an entry out, with its line if nothing else is on it.
     pub fn remove(&self, entry: &Entry) -> Change {
         let before = self.blanks_before(entry.place.start);
@@ -183,13 +191,17 @@ impl Entry {
     pub fn set(&self, text: &str) -> Change {
         Change {
             place: self.value_place.clone(),
-            text: format!("\"{}\"", escape(text)),
+            text: quoted(text),
         }
     }
 }
 
+fn quoted(text: &str) -> String {
+    format!("\"{}\"", escape(text))
+}
+
 fn line(indent: &str, key: &str, value: &str) -> String {
-    format!("{indent}\"{}\"\t\t\"{}\"", escape(key), escape(value))
+    format!("{indent}{}\t\t{}", quoted(key), quoted(value))
 }
 
 fn damaged() -> Error {
@@ -432,7 +444,10 @@ mod tests {
     fn bytes_that_are_no_text_stay() {
         let mut bytes = b"\xef\xbb\xbf\"a\" { \"name\" \"cut \xf0\x9f\" \"mark\" \"0\" }".to_vec();
         let document = Document::parse(bytes.clone()).unwrap();
-        let mark = &document.root().unwrap().entries()[1];
+        let [name, mark] = document.root().unwrap().entries() else {
+            panic!("two texts")
+        };
+        assert!(document.is_exact(mark) && !document.is_exact(name));
         let new = document.with(vec![mark.set("1")]).unwrap();
         let at = bytes.len() - 4;
         bytes[at] = b'1';

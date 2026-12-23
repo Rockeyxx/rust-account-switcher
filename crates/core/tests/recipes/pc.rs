@@ -692,6 +692,7 @@ impl Pc {
         Task::Switch {
             launcher: self.sample.key.into(),
             account: self.id(user),
+            wish: None,
         }
     }
 

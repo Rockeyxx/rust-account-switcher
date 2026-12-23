@@ -146,6 +146,7 @@ fn switch(launcher: &str, user: &User) -> Request {
     Request::new(Task::Switch {
         launcher: launcher.into(),
         account: id(launcher, user),
+        wish: None,
     })
 }
 

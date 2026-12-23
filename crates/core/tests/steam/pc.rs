@@ -236,6 +236,9 @@ fn signs_in_by_itself(fake: &Fake, of_steam: &Arc<Mutex<Plan>>) {
     if logins.is_some_and(|logins| logins.checksum(&login).is_none()) {
         return;
     }
+    if offline(fake, &id).0 == "1" {
+        return;
+    }
     let mut plan = lock(of_steam);
     if plan.offline {
         return;
@@ -270,6 +273,28 @@ fn signs_in_by_itself(fake: &Fake, of_steam: &Arc<Mutex<Plan>>) {
             lock(&plan).ends.insert(name_of(&id), ends);
         });
     }
+}
+
+/// The two marks for the offline mode of an account in Steam's list: whether Steam starts in it, and
+/// whether it does that without a question.
+pub fn offline(fake: &Fake, id: &str) -> (String, String) {
+    let list = LoginUsers::read(&steam_folder(fake)).unwrap();
+    let user = list.find(id).unwrap();
+    let mark = |name| user.text(name).to_owned();
+    (mark("WantsOfflineMode"), mark("SkipOfflineModeWarning"))
+}
+
+/// The user chooses offline mode in Steam, with or without its question at each start.
+pub fn goes_offline(fake: &Fake, id: &str, without_question: bool) {
+    let text = fs::read_to_string(login_users(fake)).unwrap();
+    let skip = u8::from(without_question);
+    let row = text.find(id).unwrap();
+    let marks = text[row..].replacen(
+        "\"WantsOfflineMode\"\t\t\"0\"",
+        &format!("\"WantsOfflineMode\"\t\t\"1\"\n\t\t\"SkipOfflineModeWarning\"\t\t\"{skip}\""),
+        1,
+    );
+    write(fake, &login_users(fake), &(text[..row].to_owned() + &marks));
 }
 
 /// The PC as it is at this moment, with its files and their times.
@@ -431,6 +456,7 @@ impl Pc {
         self.run(Task::Switch {
             launcher: STEAM.into(),
             account: id.into(),
+            wish: None,
         })
     }
 

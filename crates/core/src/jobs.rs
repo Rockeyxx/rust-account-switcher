@@ -12,7 +12,7 @@ use crate::accounts::{self, Accounts, Row};
 use crate::error::{Cause, Error, Problem, Result};
 use crate::fsutil;
 use crate::journal::{Journal, Note};
-use crate::launcher::{Answers, Forgotten, Launcher, Progress, SignedIn};
+use crate::launcher::{Answers, Forgotten, Launcher, Progress, SignedIn, Wish};
 use crate::log::{Detail, Log};
 use crate::os::{JobGuard, System};
 use crate::picture::Pictures;
@@ -31,6 +31,8 @@ pub enum Task {
     Switch {
         launcher: String,
         account: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        wish: Option<Wish>,
     },
     Add {
         launcher: String,
@@ -154,9 +156,11 @@ impl Jobs {
             return Ok(done);
         }
         match &request.task {
-            Task::Switch { launcher, account } => {
-                switch::run(jobs.work(launcher)?, Goal::Switch(account))
-            }
+            Task::Switch {
+                launcher,
+                account,
+                wish,
+            } => switch::run(jobs.work(launcher)?, Goal::Switch(account, *wish)),
             Task::Add { launcher } => switch::run(jobs.work(launcher)?, Goal::Add),
             Task::SignIn { launcher, account } => {
                 switch::run(jobs.work(launcher)?, Goal::SignIn(account))

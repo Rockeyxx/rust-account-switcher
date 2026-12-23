@@ -191,6 +191,44 @@ pub struct Known {
     pub picture: Option<Picture>,
     /// Steam only: the user has signed in without "Remember me", so the login lasts only 30 days.
     pub not_remembered: bool,
+    /// Steam only.
+    pub offline: Option<Offline>,
+}
+
+/// What Steam's list says about the offline mode of an account.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Offline {
+    /// Steam starts without signing in to its servers.
+    pub wanted: bool,
+    /// It does that without asking at each start.
+    pub without_question: bool,
+}
+
+/// How the user wants to start an account, besides the usual way. Only Steam knows these wishes.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Wish {
+    Appear(Status),
+    OfflineMode,
+}
+
+/// What friends see.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Status {
+    Online,
+    Away,
+    Invisible,
+}
+
+/// How the launcher has to start the account that a job sets. Only Steam looks at it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum How {
+    /// Online, and with the status that the account had last.
+    Usual,
+    Wish(Wish),
+    /// On the way back: in offline mode if it was before. Nothing if an older note does not say it.
+    AsBefore(Option<Offline>),
 }
 
 /// What Steam's files say about a saved login while a renewal runs.
@@ -249,6 +287,7 @@ pub enum Confirmation {
 /// The job that a launcher works for.
 pub struct Job<'a> {
     pub started: OffsetDateTime,
+    pub how: How,
     pub answers: &'a Answers,
     pub progress: &'a dyn Progress,
 }

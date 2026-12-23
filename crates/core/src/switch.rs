@@ -16,7 +16,9 @@ use time::OffsetDateTime;
 use crate::accounts::{Account, Accounts};
 use crate::error::{Cause, Error, Problem, Result};
 use crate::journal::{Before, Journal, Kind, Note};
-use crate::launcher::{Answers, Confirmation, Known, Launcher, Progress, Saving, SignedIn, Step};
+use crate::launcher::{
+    Answers, Confirmation, How, Known, Launcher, Offline, Progress, Saving, SignedIn, Step, Wish,
+};
 use crate::log::{Detail, Log};
 use crate::os::System;
 use crate::settings::{DataFile, Settings};
@@ -28,6 +30,7 @@ macro_rules! launcher_call {
     ($run:expr, $function:ident($($argument:expr),*)) => {
         $run.work.launcher.$function($($argument,)* &$crate::launcher::Job {
             started: $run.started,
+            how: $run.how(),
             answers: $run.work.answers,
             progress: &$run.display,
         })
@@ -58,7 +61,7 @@ pub struct Work<'a> {
 /// What the user wants. The text is the ID of an account.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Goal<'a> {
-    Switch(&'a str),
+    Switch(&'a str, Option<Wish>),
     /// A new account.
     Add,
     /// A new sign-in to a saved account.
@@ -164,6 +167,7 @@ pub fn put_back(work: Work<'_>, note: Note) -> Result<Done, Stopped> {
     let mut run = Run::new(work);
     run.renews = note.kind == Kind::Renew;
     run.previous.clone_from(&note.previous);
+    run.offline = note.offline;
     let launcher = &*run.work.launcher;
     let used = note.opened
         || launcher.find().is_none()
@@ -205,8 +209,12 @@ pub(crate) struct Run<'a> {
     /// A renewal goes back while the user can already have started a game. It leaves the launcher
     /// without its window, and closed if nobody was signed in.
     pub(crate) renews: bool,
+    /// How the user wants to start the target.
+    wish: Option<Wish>,
     /// Who was signed in before the job.
     previous: Option<Account>,
+    /// Whether that account was in offline mode.
+    offline: Option<Offline>,
     /// Somebody was signed in, but the app cannot save this login. The user knows that.
     previous_is_lost: bool,
     note: Option<Note>,
@@ -270,7 +278,9 @@ impl<'a> Run<'a> {
             reached: Reached::Start,
             was_open: false,
             renews: false,
+            wish: None,
             previous: None,
+            offline: None,
             previous_is_lost: false,
             note: None,
         }
@@ -284,7 +294,7 @@ impl<'a> Run<'a> {
             return Err(Problem::LauncherNotFound.into());
         }
         let (target, not_listed) = match goal {
-            Goal::Switch(id) | Goal::SignIn(id) => {
+            Goal::Switch(id, _) | Goal::SignIn(id) => {
                 let (account, known) = self.account(id)?;
                 (Some(account), known)
             }
@@ -293,9 +303,16 @@ impl<'a> Run<'a> {
         // The user can also agree to a new sign-in after `check` has found that the login is lost.
         let lost = [Problem::LoginUnusable, Problem::AccountUnknownToWindows];
         let signs_in = match goal {
-            Goal::Switch(_) => lost.iter().any(|p| self.work.answers.agreed(p)),
+            Goal::Switch(..) => lost.iter().any(|p| self.work.answers.agreed(p)),
             Goal::Add | Goal::SignIn(_) => true,
         };
+        if let Goal::Switch(_, Some(wish)) = goal {
+            // The user signs in in Steam's own window then, and nobody knows yet to which account.
+            if signs_in && matches!(wish, Wish::Appear(_)) {
+                self.work.answers.ask(Problem::StatusNotSet)?;
+            }
+            self.wish = (!signs_in).then_some(wish);
+        }
         if self.work.launcher.signed_in()? == SignedIn::Unreadable {
             self.work.answers.ask(Problem::SignedInUnreadable)?;
         }
@@ -371,6 +388,7 @@ impl<'a> Run<'a> {
             }
         }
         let (saved, _) = self.save(known.as_ref(), None, Saving::BeforeSwitch)?;
+        self.offline = known.and_then(|known| known.offline);
         self.previous = Some(saved);
         Ok(())
     }
@@ -435,6 +453,7 @@ impl<'a> Run<'a> {
             kind,
             launcher: self.key().into(),
             previous: self.previous.clone(),
+            offline: self.offline,
             target: target.cloned(),
             before,
             started: self.work.system.now(),
@@ -752,6 +771,14 @@ impl<'a> Run<'a> {
     }
 
     // What both ways share
+
+    pub(crate) fn how(&self) -> How {
+        if self.display.going_back.get() {
+            How::AsBefore(self.offline)
+        } else {
+            self.wish.map_or(How::Usual, How::Wish)
+        }
+    }
 
     pub(crate) fn key(&self) -> &str {
         self.work.launcher.key()
