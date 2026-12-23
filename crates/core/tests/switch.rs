@@ -123,6 +123,7 @@ impl App {
         Request::new(Task::Switch {
             launcher: KEY.into(),
             account: self.id(user),
+            wish: None,
         })
     }
 

@@ -44,6 +44,8 @@ pub enum Problem {
     NotAnAdministrator,
     LauncherNotFound,
     LoginUnusable,
+    /// Steam only: the user wants friends to see another status, and the app cannot set it.
+    StatusNotSet,
     /// Windows does not know the Microsoft account any more.
     AccountUnknownToWindows,
     /// A file of the launcher and its backup cannot be read.
@@ -104,6 +106,7 @@ impl Problem {
             Self::NotAnAdministrator => "NotAnAdministrator",
             Self::LauncherNotFound => "LauncherNotFound",
             Self::LoginUnusable => "LoginUnusable",
+            Self::StatusNotSet => "StatusNotSet",
             Self::AccountUnknownToWindows => "AccountUnknownToWindows",
             Self::AccountListUnreadable => "AccountListUnreadable",
             Self::DiskFull { .. } => "DiskFull",

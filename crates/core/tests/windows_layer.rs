@@ -1063,6 +1063,7 @@ fn a_whole_switch_keeps_every_login() {
     let switch = |account: &str| Task::Switch {
         launcher: launcher.clone(),
         account: account.into(),
+        wish: None,
     };
     // Each start uses the login up, so the second round needs what the first one has saved.
     for user in ["coyote", "grizzly", "coyote", "grizzly"] {
