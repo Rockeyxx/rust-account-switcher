@@ -71,12 +71,17 @@ pub fn run(work: Work<'_>, order: &Order<'_>) -> Result<Done, Stopped> {
         Ok(early) => run.go_back().map(|()| Done::Renewed { logins, early }),
         Err(error) => Err(run.back(error)),
     };
-    let as_planned = match &result {
-        Ok(Done::Renewed { early, .. }) => *early != Some(Early::NotConfirmed),
-        Ok(_) => true,
-        Err(stopped) => matches!(stopped.error, Error::Cancelled),
+    let was_stopped = match &result {
+        Ok(done) => matches!(
+            done,
+            Done::Renewed {
+                early: Some(Early::NotConfirmed),
+                ..
+            }
+        ),
+        Err(stopped) => !matches!(stopped.error, Error::Cancelled),
     };
-    if order.automatic && as_planned {
+    if order.automatic && !was_stopped {
         let ended = order.file.has_ended();
         run.log_error("renew_file", ended);
     }
@@ -159,7 +164,7 @@ impl Run<'_> {
             }
         };
         // Until Steam logs a date, the app counts 210 days, if it has seen that the login is new.
-        Ok(Some(if long.unwrap_or(can_tell && saved) {
+        Ok(Some(if long.unwrap_or(can_tell) {
             Outcome::Renewed
         } else {
             Outcome::NotRenewed
