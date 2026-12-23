@@ -695,7 +695,7 @@ Intended differences to Go. First the direct port is compared and must show none
 | Steam's registry value `RunningAppID` is not 0 | Steam. If it is 431960, which is Wallpaper Engine, the question names this program, because it ends together with Steam. It does not count for Discord and Spotify |
 | One of these programs runs: `EscapeFromTarkov.exe`, `League of Legends.exe`, `LoR.exe`, `VALORANT.exe`, `VALORANT-Win64-Shipping.exe`, `MTGA.exe`, `Albion-Online.exe`, `RobloxPlayerBeta.exe` | The launcher whose recipe names the program |
 | A program runs from a Store package that contains `MicrosoftGame.config`, or from a folder named `XboxGames` or `ModifiableWindowsApps` | Xbox and Microsoft Store |
-| A program runs that the launcher has started and that its recipe does not name, and it has a window of its own, also a minimized one | That launcher |
+| A program runs that the launcher has started and that its recipe does not name, and it has a window of its own, also a minimized one | That launcher. Not for Xbox and Microsoft Store, because these two switches leave such programs open |
 | Windows' function `SHQueryUserNotificationState` answers 2, 3 or 4, which means that something fills the whole screen | Every launcher |
 | Any of these signs | Discord and Spotify, because closing them sends a key press. Also the check whether the user is away |
 
@@ -804,7 +804,7 @@ Meta Horizon Link is the new name of Oculus, and TcNo has a recipe for each. The
 
 | File in `crates/core/src/microsoft/` | What it does | Checked by |
 | --- | --- | --- |
-| `mod.rs` | Closes and opens both apps. It ends each program that has the package name of the app, by its ID, until all of them have been gone for 2 seconds. Programs of the same name that belong to another app stay. Windows runs parts of an app in helpers such as `RuntimeBroker.exe`, which can outlive it. They are ended too, but one alone does not mean that the app is open | Tests, Windows |
+| `mod.rs` | Closes and opens both apps. It ends each program that has the package name of the app, by its ID, until all of them have been gone for 2 seconds. Programs of the same name that belong to another app stay, and so does what the Xbox app has started, such as Steam from its library. Windows runs parts of an app in helpers such as `RuntimeBroker.exe`, which can outlive it. They are ended too, but one alone does not mean that the app is open | Tests, Windows |
 | `accounts.rs` | The Microsoft accounts that Windows knows, with mail address and ID, from the registry key `IdentityCRL\UserExtendedProperties`. An account with several addresses is one row. It shows the address in `XboxLive\UserName` if that is one of them, otherwise the first | Tests |
 | `gaming_services.rs` | Stops and starts the service `GamingServices`. On the test PC every signed-in user may do that. If Windows refuses it, the app asks for administrator rights. The service is always started again, also after a failure, and at the next start if the app was ended in between | Tests, Windows |
 | `xbox.rs` | The launcher functions for the Xbox app. It writes `Xuid` and `AccountIdV1` to the key `GamingServicesAuth` while the service is stopped, and confirms the account with the key `XboxLive`, where it also finds the gamertag. Version 1 does not read the Xbox picture. It shows the first letter of the name until the user sets a picture | Tests, Windows |

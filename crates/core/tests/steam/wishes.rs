@@ -34,10 +34,10 @@ fn marks(without_question: bool) -> (String, String) {
 fn an_account_in_offline_mode_is_in_it_again_after_the_app_has_come_back() {
     type Case = (&'static str, fn(&mut Pc) -> String);
     let cases: [Case; 7] = [
-        ("coyote Renewed, done", |pc| {
+        ("coyote NotNeeded, done", |pc| {
             pc.run(renewal(&[COYOTE], false))
         }),
-        ("coyote Renewed, done", |pc| {
+        ("coyote NotNeeded, done", |pc| {
             pc.run(renewal(&[COYOTE], true))
         }),
         // Its own login is renewed as well, so Steam opens it online twice.

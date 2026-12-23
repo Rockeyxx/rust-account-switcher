@@ -429,11 +429,15 @@ impl Fake {
     }
 
     /// Takes programs away together with everything that they have started.
-    fn remove(&self, ids: &[u32]) {
+    /// Launchers end together with everything that they have started, and Store packages do not.
+    fn remove(&self, ids: &[u32], with_children: bool) {
         let mut state = self.state();
         let mut gone = ids.to_vec();
         while let Some(id) = gone.pop() {
             state.running.remove(&id);
+            if !with_children {
+                continue;
+            }
             let children = state.running.iter().filter(|(_, p)| p.parent == id);
             gone.extend(children.map(|(id, _)| *id).collect::<Vec<_>>());
         }
@@ -518,7 +522,7 @@ impl Programs for Fake {
                 Duration::from_secs(35)
             }
         };
-        self.end_all(ours, patience)
+        self.end_all(ours, patience, true)
     }
 
     fn start(&self, start: &Start) -> Result<()> {
@@ -552,7 +556,12 @@ impl Fake {
     }
 
     /// Gives these programs so much time to close, and then ends them.
-    fn end_all(&self, ours: Vec<(u32, Running)>, patience: Duration) -> Result<()> {
+    fn end_all(
+        &self,
+        ours: Vec<(u32, Running)>,
+        patience: Duration,
+        with_children: bool,
+    ) -> Result<()> {
         let closes = |p: &Running| match p.closing {
             Closing::After(time) if time <= patience => Some(time),
             _ => None,
@@ -563,7 +572,8 @@ impl Fake {
         let (stubborn, gone): (Vec<_>, Vec<_>) = ours
             .into_iter()
             .partition(|(_, p)| p.closing == Closing::Never);
-        self.remove(&gone.iter().map(|(id, _)| *id).collect::<Vec<_>>());
+        let gone: Vec<_> = gone.iter().map(|(id, _)| *id).collect();
+        self.remove(&gone, with_children);
         if stubborn.is_empty() {
             return Ok(());
         }
@@ -768,7 +778,7 @@ impl Packages for Fake {
             found.map(|(id, p)| (*id, p.clone())).collect()
         };
         self.check_rights(&ours)?;
-        self.end_all(ours, Duration::ZERO)
+        self.end_all(ours, Duration::ZERO, false)
     }
 
     fn open_package(&self, family: &str) -> Result<()> {

@@ -364,6 +364,8 @@ pub(super) fn ask_to_close(programs: &[u32]) -> bool {
 pub(super) struct Family<'a> {
     /// Whether a program is meant itself, and not only because one of the others has started it.
     is_own: &'a dyn Fn(&Seen) -> bool,
+    /// Whether the programs that they have started are members too.
+    takes_started: bool,
     session: u32,
     members: Vec<Member>,
 }
@@ -399,6 +401,7 @@ impl<'a> Family<'a> {
     fn new(is_own: &'a dyn Fn(&Seen) -> bool) -> Result<Self> {
         Ok(Self {
             is_own,
+            takes_started: true,
             session: own_session()?,
             members: Vec::new(),
         })
@@ -417,7 +420,7 @@ impl<'a> Family<'a> {
                 seen.session == self.session
                     && !spared.contains(&Some(seen.id))
                     && !self.members.iter().any(|m| m.seen.is(seen))
-                    && ((self.is_own)(seen) || self.has_started(seen, &all))
+                    && ((self.is_own)(seen) || self.takes_started && self.has_started(seen, &all))
             });
             let Some(new) = new else {
                 return Ok(());
@@ -510,9 +513,12 @@ fn look_into(seen: &Seen) -> Option<Handle> {
     (start_time(program.0).ok()? == seen.started).then_some(program)
 }
 
-/// Ends the programs of this Windows user that `is_own` picks, and what they have started.
+/// Ends the programs of this Windows user that `is_own` picks. What they have started stays.
 pub(super) fn end(is_own: impl Fn(&Handle) -> bool) -> Result<()> {
-    Family::new(&|seen| look_into(seen).is_some_and(|program| is_own(&program)))?.end()
+    let is_own = |seen: &Seen| look_into(seen).is_some_and(|program| is_own(&program));
+    let mut family = Family::new(&is_own)?;
+    family.takes_started = false;
+    family.end()
 }
 
 fn could_be_parent(parent: &Seen, child: &Seen) -> bool {
@@ -652,6 +658,7 @@ mod tests {
     fn counts(launcher: &Seen, child: &Seen, all: &[Seen]) -> bool {
         let family = Family {
             is_own: &|_| false,
+            takes_started: true,
             session: 1,
             members: vec![Member {
                 seen: launcher.clone(),
@@ -697,24 +704,37 @@ mod tests {
     }
 
     #[test]
-    fn a_program_is_ended_by_its_id_and_another_one_of_the_same_name_stays() {
+    fn only_the_program_that_is_meant_ends() {
         use std::process::{Child, Command, Stdio};
-        // It waits until somebody writes to it.
+        // The inner one waits until somebody writes to it, and the outer one waits for the inner one.
         let start = || {
             let mut program = Command::new("cmd.exe");
-            program.args(["/c", "set /p answer="]);
+            program.args(["/c", "cmd.exe /c set /p answer="]);
             let program = program.stdin(Stdio::piped()).stdout(Stdio::null());
             program.spawn().unwrap()
         };
         let runs = |program: &mut Child| program.try_wait().unwrap().is_none();
         let [mut meant, mut other] = [start(), start()];
         let id = meant.id();
+        let begin = Instant::now();
+        let started = loop {
+            let all = look().unwrap();
+            if let Some(started) = all.into_iter().find(|p| p.parent == id) {
+                break hold(&started).unwrap().unwrap();
+            }
+            assert!(begin.elapsed() < 4 * PATIENCE);
+            std::thread::sleep(PAUSE);
+        };
         // SAFETY: the handle is open.
         end(|program| unsafe { GetProcessId(program.0) } == id).unwrap();
         assert!(!runs(&mut meant));
-        assert!(runs(&mut other));
-        other.kill().unwrap();
-        other.wait().unwrap();
+        assert!(!has_ended(&started), "what it has started stays");
+        assert!(runs(&mut other), "another one with the same name stays");
+        // Both read the end of their input now and end.
+        for mut program in [meant, other] {
+            drop(program.stdin.take());
+            program.wait().unwrap();
+        }
     }
 
     #[test]

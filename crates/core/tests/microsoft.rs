@@ -482,6 +482,22 @@ fn the_xbox_app_is_closed_until_all_of_its_parts_are_gone() {
     assert!(app.pc.fake.program_file(others).is_some());
 }
 
+/// The Xbox app can start Steam and Battle.net from its library.
+#[test]
+fn a_program_that_the_xbox_app_has_started_stays_open_without_a_question() {
+    for launcher in [XBOX, MICROSOFT_STORE] {
+        let mut app = App::with_open(&[XBOX_APP]);
+        let xbox = app.pc.fake.programs().unwrap()[0].id;
+        let steam = app.pc.fake.run(Running {
+            parent: xbox,
+            window: Some("Steam".into()),
+            ..Running::new("/steam/steam.exe")
+        });
+        assert_eq!(app.run(&switch(launcher, &COYOTE)), "switched to Coyote");
+        assert!(app.pc.fake.program_file(steam).is_some());
+    }
+}
+
 /// Windows runs parts of many apps in programs of its own. Such a program has the package name of the
 /// app, no parent in the package, and a name that other apps use as well.
 fn helper(package: &str) -> Running {

@@ -8,9 +8,8 @@
 use std::time::Duration;
 
 use crate::error::{Error, Problem, Result};
-use crate::games::{self, Closes};
 use crate::launcher::{Answers, Found, Job, Step};
-use crate::os::{Owner, Program, System, wait_until};
+use crate::os::{Owner, Program, Screen, System, wait_until};
 
 pub mod accounts;
 pub mod gaming_services;
@@ -80,15 +79,12 @@ fn while_closed(system: &dyn System, app: &str, change: impl FnOnce() -> Result<
 
 /// Stops the job if something runs that a switch would harm.
 fn check_programs(system: &dyn System, apps: &[&str], answers: &Answers) -> Result<()> {
-    let open = programs(system, apps)?;
-    let names: Vec<String> = open.iter().map(|p| p.name.clone()).collect();
-    let closes = Closes {
-        kind: games::Kind::Other,
-        names: &names,
-        folder: std::path::Path::new(""),
-    };
-    games::ask_before_closing(system, closes, &[], answers)?;
-    if open.iter().any(|p| system.needs_administrator_to_end(p.id)) {
+    // What the apps have started stays open, such as Steam from the library of the Xbox app.
+    if system.screen() == Screen::Full {
+        answers.ask(Problem::FullScreen)?;
+    }
+    let mut open = programs(system, apps)?.into_iter();
+    if open.any(|p| system.needs_administrator_to_end(p.id)) {
         return Err(Problem::RunsAsAdministrator.into());
     }
     Ok(())
