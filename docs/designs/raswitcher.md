@@ -43,7 +43,7 @@ The measurements behind this section are in [the feasibility note](../feasibilit
 
 *   TcNo's extras: the Steam Guard authenticator, the windows that open Steam's website signed in as a saved account, the CS2 server picker, Discord status and gamepad control.
 *   Sending usage stats or crash reports to a server. TcNo can send both to its own.
-*   A Linux version within version 1. It comes next, see Future Improvements.
+*   A Linux version within version 1. It comes later, see Future Improvements.
 *   A macOS version.
 *   Xbox consoles and cloud gaming.
 *   Saving passwords, or getting around a sign-in or a two-factor code.
@@ -383,9 +383,15 @@ The app asks Windows for the names and folders of running programs, which progra
 
 ### Future Improvements
 
-*   **Linux.** This is the next version. TcNo has Linux recipes for Steam, Discord and OBS Studio, but its Steam recipe does not know Steam as a Flatpak. Only 5 of the 527 functions check which system they run on, and the port keeps their Linux part. `port/keep.txt` was made from TcNo's Windows build, so its Linux functions have to be listed then. The Xbox app and the Microsoft Store exist only on Windows.
-*   **Other languages.** The texts are ready for translation. Arabic also needs a window that runs from right to left.
-*   **Settings per launcher.** TcNo can start a launcher with extra options or as administrator.
+*   **Linux.** The owner decides when this version comes. TcNo has Linux recipes for Steam, Discord and OBS Studio, but its Steam recipe does not know Steam as a Flatpak. Only 5 of the 527 functions check which system they run on, and the port keeps their Linux part. `port/keep.txt` was made from TcNo's Windows build, so its Linux functions have to be listed then. The Xbox app and the Microsoft Store exist only on Windows.
+*   **Ten features of TcNo.** The owner chose them on 23 December 2026 for updates after version 1. They get a design of their own before anybody builds them:
+    *   Themes.
+    *   The languages that TcNo has, without its pirate English. About 410 texts have to be translated, and only 21 of them are the same in TcNo. AI translates them, the app says so, and people can correct them. Arabic, Hebrew and Persian also need a window that runs from right to left.
+    *   Tags and notes for an account, and an order of the accounts that the user sets.
+    *   A streamer mode that hides names and IDs.
+    *   Desktop icons that switch to an account or start a game with it, and a command line.
+    *   Start options for a launcher, also as administrator.
+    *   Launchers that the user describes.
 *   **Names for more launchers.** For 17 of the 27 launchers TcNo cannot read a name, so their accounts are called "Account 1", "Account 2" and so on until the user sets a label.
 *   **A picture by dropping a file on the display.** Version 1 opens a file dialog.
 *   **A certificate for the installer.** [SignPath Foundation](https://signpath.org/) signs open-source programs for free. This is possible once the repository is public.
