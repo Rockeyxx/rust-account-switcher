@@ -504,12 +504,6 @@ impl Launcher for Steam {
             };
             if let Some(confirmation) = confirmation {
                 self.stop_watch();
-                // Before the logon Steam would drop the game, or start it with another account.
-                if let (Confirmation::Confirmed, How::Wish(Wish::Game(game))) =
-                    (confirmation, job.how)
-                {
-                    process::start_game(&*self.system, &self.steam()?, game)?;
-                }
                 return Ok(confirmation);
             }
             let updated = std::mem::replace(&mut updates, self.updates_itself()?);
@@ -528,6 +522,10 @@ impl Launcher for Steam {
             }
             self.system.sleep(PAUSE);
         }
+    }
+
+    fn start_game(&mut self, number: u32) -> Result<()> {
+        process::start_game(&*self.system, &self.steam()?, number)
     }
 
     fn finish(&mut self, _settled: bool) -> Result<()> {

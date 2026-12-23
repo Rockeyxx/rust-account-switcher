@@ -231,7 +231,7 @@ fn a_game_starts_only_with_the_confirmed_account() {
     let games = |pc: &Pc| lock(&pc.plan).games.clone();
     let game = wish(Wish::Game(440));
     let mut pc = Pc::new();
-    assert_eq!(pc.request(&game), "switched to coyote");
+    assert_eq!(pc.request(&game), "switched to coyote, with a game");
     assert_eq!(games(&pc), [pair("440", "coyote")]);
     let logs = app_folder(&pc.fake).join("Logs");
     let logs = fs::read_dir(logs).unwrap();
@@ -242,6 +242,18 @@ fn a_game_starts_only_with_the_confirmed_account() {
     lock(&pc.plan).offline = true;
     assert_eq!(pc.request(&game), "switched to coyote, not confirmed");
     assert_eq!(games(&pc), []);
+
+    // The switch has worked, also if the game cannot be started.
+    let mut pc = Pc::new();
+    let mut steam_started = false;
+    pc.fake.before(Call::Start, move |_| {
+        match std::mem::replace(&mut steam_started, true) {
+            true => Err(Problem::DidNotStart.into()),
+            false => Ok(()),
+        }
+    });
+    assert_eq!(pc.request(&game), "switched to coyote");
+    assert_eq!((games(&pc), pc.selected()), (vec![], "coyote".into()));
 
     // Steam refuses the login, and the user signs in to another account.
     let mut pc = Pc::new();

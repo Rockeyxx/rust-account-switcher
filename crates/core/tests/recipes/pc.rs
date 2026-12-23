@@ -1047,7 +1047,9 @@ fn in_words(result: &Result<Done, Stopped>) -> String {
         label.unwrap_or(&account.id).clone()
     };
     match result {
-        Ok(Done::Switched { account, confirmed }) => {
+        Ok(Done::Switched {
+            account, confirmed, ..
+        }) => {
             let sure = if *confirmed { "" } else { ", not confirmed" };
             format!("switched to {}{sure}", shown(account))
         }

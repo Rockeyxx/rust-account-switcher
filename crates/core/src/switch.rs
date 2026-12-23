@@ -74,6 +74,8 @@ pub enum Done {
         account: Account,
         /// Whether the launcher has shown the account. If not, the display says so.
         confirmed: bool,
+        /// Whether the game was started that the user has chosen for this switch.
+        game_started: bool,
     },
     SignedIn {
         account: Account,
@@ -506,17 +508,25 @@ impl<'a> Run<'a> {
             return self.wait_for_sign_in(Step::WaitingForSignIn, Some(target));
         }
         let confirmed = confirmed == Confirmation::Confirmed;
-        if let (true, Some(Wish::Game(game))) = (confirmed, self.wish) {
-            let details = [("number", Detail::Number(game.into()))];
-            self.work
-                .log
-                .write(self.work.system.now(), "game", &details);
-        }
+        // Before the logon Steam would drop the game, or start it with another account.
+        let game_started = confirmed && self.start_game();
         self.count(&target.id, confirmed);
         Ok(Done::Switched {
             account: target,
             confirmed,
+            game_started,
         })
+    }
+
+    fn start_game(&mut self) -> bool {
+        let Some(Wish::Game(game)) = self.wish else {
+            return false;
+        };
+        let details = [("number", Detail::Number(game.into()))];
+        let now = self.work.system.now();
+        self.work.log.write(now, "game", &details);
+        let started = caught(|| self.work.launcher.start_game(game));
+        self.log_error("start_game", started).is_some()
     }
 
     /// Notes the use of the account, and the time of a confirmed switch if the user wants stats.

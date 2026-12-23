@@ -21,12 +21,15 @@ use time::OffsetDateTime;
 
 use crate::{
     desk::{Asking, Desk, Draft, Focus, Mode, Trouble, Working},
+    menu,
     pictures::{Gallery, Place},
     place,
     start::Message,
     texts::{self, Names, Question, Sign},
     tray::Tray,
-    ui::{self, AccountItem, App, Glyphs, LauncherItem, Level, Page, Pin, State, Status},
+    ui::{
+        self, AccountItem, App, Glyphs, LauncherItem, Level, MenuAction, Page, Pin, State, Status,
+    },
     views::{
         Account, Content, Kind, Launcher, Life, OnClose, RENEWABLE, Renewal, Settings,
         launcher_icon,
@@ -277,6 +280,9 @@ impl Window {
                 if id.is_empty() { desk.switch_to_picked() } else { desk.switch(&id) }
             };
             on_edit(id: SharedString) => |desk: &mut Desk, id: SharedString| desk.edit(&id);
+            on_open_menu(id: SharedString) => |desk: &mut Desk, id: SharedString| desk.open_menu(&id);
+            on_close_menu() => Desk::close_menu;
+            on_do_in_menu(action: MenuAction, game: i32) => Desk::do_in_menu;
             on_add() => Desk::add;
             on_renew_all() => Desk::renew;
             on_renew_by_link(code: SharedString) => |desk: &mut Desk, code: SharedString| desk.renew_by_link(&code);
@@ -305,6 +311,14 @@ impl Window {
             on_save() => Desk::save;
             on_cancel_edit() => Desk::cancel_edit;
         }
+        let ui = self.ui.as_weak();
+        state.on_find_game(move |typed, at| {
+            let ui = ui.upgrade();
+            let items = ui.map(|ui| ui.global::<State>().get_menu());
+            let items: Vec<_> = items.iter().flat_map(ModelRc::iter).collect();
+            let found = menu::find_game(&items, &typed, usize::try_from(at).unwrap_or(0));
+            found.map_or(-1, |at| at as i32)
+        });
         let table = Rc::clone(&self.table);
         state.on_answer(move |yes| table.answer(yes));
         let table = Rc::clone(&self.table);
@@ -644,6 +658,23 @@ impl Painter<'_> {
         self.list(desk, launcher);
         self.foot(desk, launcher);
         self.display(desk, launcher);
+        self.menu(desk, launcher);
+    }
+
+    fn menu(&self, desk: &Desk, launcher: &Launcher) {
+        let state = &self.state;
+        let open = desk.menu.as_ref();
+        let open = open.and_then(|menu| Some((menu, launcher.account(&menu.account)?)));
+        let Some((menu, account)) = open else {
+            state.set_menu_open(false);
+            return;
+        };
+        let items = menu::items(menu, launcher, account, launcher.life(account, self.now));
+        state.set_menu(updated(&state.get_menu(), items));
+        state.set_menu_note(menu::note(menu).into());
+        state.set_menu_name(account.shown_name().into());
+        state.set_menu_games(!matches!(menu.page, menu::Page::Actions));
+        state.set_menu_open(true);
     }
 
     fn launcher_catalog(&self, desk: &Desk) {
@@ -1001,10 +1032,16 @@ impl Painter<'_> {
         let Question {
             sign,
             title,
-            text,
+            mut text,
             no,
             yes,
         } = question;
+        if let Asking::Stopped(trouble) = asking
+            && trouble.problem == Problem::LoginUnusable
+            && matches!(trouble.again.task, Task::Switch(_, Some(_)))
+        {
+            text = format!("{text} {}", texts::WISH_DOES_NOT_COUNT);
+        }
         self.state.set_no(no.into());
         self.state.set_yes(yes.unwrap_or_default().into());
         let status = removed.map_or_else(

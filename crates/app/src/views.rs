@@ -414,10 +414,10 @@ impl Launcher {
             WaitingForSignOut, Writing,
         };
         match task {
-            Task::Switch(_) if self.kind.copies_logins() && self.active().is_some() => {
+            Task::Switch(_, _) if self.kind.copies_logins() && self.active().is_some() => {
                 &[Closing, Saving, Writing, Starting, Confirming]
             }
-            Task::Switch(_) => &[Closing, Writing, Starting, Confirming],
+            Task::Switch(_, _) => &[Closing, Writing, Starting, Confirming],
             Task::SignIn(_) | Task::Add if self.kind == Kind::Xbox => &[
                 Closing,
                 Writing,
@@ -635,7 +635,7 @@ mod tests {
             Stage::of(l, &job(task), step, account).map(|p| (p.at, p.of))
         };
 
-        let switch = || Task::Switch("b".into());
+        let switch = || Task::Switch("b".into(), None);
         assert_eq!(place(&steam, switch(), Step::Writing, None), Some((2, 4)));
         assert_eq!(place(&recipe, switch(), Step::Writing, None), Some((3, 5)));
         assert_eq!(place(&steam, switch(), Step::WaitingForUpdate, None), None);

@@ -230,7 +230,9 @@ fn shown(account: &raswitcher_core::accounts::Account) -> String {
 
 fn in_words(result: &Result<Done, Stopped>) -> String {
     match result {
-        Ok(Done::Switched { account, confirmed }) => {
+        Ok(Done::Switched {
+            account, confirmed, ..
+        }) => {
             let sure = if *confirmed { "" } else { ", not confirmed" };
             format!("switched to {}{sure}", shown(account))
         }

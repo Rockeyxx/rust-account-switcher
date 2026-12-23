@@ -1096,7 +1096,7 @@ fn a_whole_switch_keeps_every_login() {
     for user in ["coyote", "grizzly", "coyote", "grizzly"] {
         let done = run(switch(user), &|_| {}).unwrap();
         assert!(
-            matches!(&done, Done::Switched { account, confirmed: true } if account.id == user),
+            matches!(&done, Done::Switched { account, confirmed: true, .. } if account.id == user),
             "{done:?}"
         );
     }

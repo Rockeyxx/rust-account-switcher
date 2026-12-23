@@ -164,7 +164,9 @@ fn add(launcher: &str) -> Request {
 fn in_words(result: &Result<Done, Stopped>) -> String {
     let user = |account: &raswitcher_core::accounts::Account| account.shown_name().to_owned();
     match result {
-        Ok(Done::Switched { account, confirmed }) => {
+        Ok(Done::Switched {
+            account, confirmed, ..
+        }) => {
             let sure = if *confirmed { "" } else { ", not confirmed" };
             format!("switched to {}{sure}", user(account))
         }

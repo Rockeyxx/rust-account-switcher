@@ -566,9 +566,14 @@ pub fn renewal(ids: &[&str], automatic: bool) -> Task {
 
 fn in_words(result: &Result<Done, Stopped>) -> String {
     match result {
-        Ok(Done::Switched { account, confirmed }) => {
+        Ok(Done::Switched {
+            account,
+            confirmed,
+            game_started,
+        }) => {
             let sure = if *confirmed { "" } else { ", not confirmed" };
-            format!("switched to {}{sure}", name_of(&account.id))
+            let game = if *game_started { ", with a game" } else { "" };
+            format!("switched to {}{sure}{game}", name_of(&account.id))
         }
         Ok(Done::SignedIn {
             account,

@@ -163,11 +163,21 @@ impl Screen {
     }
 
     fn click(&self, name: &str) {
-        let control = self.find(name);
+        self.click_with(name, PointerEventButton::Left);
+    }
+
+    fn click_with(&self, name: &str, button: PointerEventButton) {
+        // An open menu lies above everything else, and is the last one in the window.
+        let control = match self.state().get_menu_open() {
+            true => self
+                .controls()
+                .into_iter()
+                .rfind(|c| name_of(c).as_deref() == Some(name)),
+            false => self.find(name),
+        };
         let control = control.unwrap_or_else(|| panic!("{name:?} is not in the window"));
         let middle = control.map_to_native_window(control.geometry().center());
         let position = logical_position_to_api(middle);
-        let button = PointerEventButton::Left;
         let window = self.window.ui().window();
         window.dispatch_event(WindowEvent::PointerMoved { position });
         window.dispatch_event(WindowEvent::PointerPressed { position, button });
@@ -229,6 +239,41 @@ impl Screen {
             }
         }
         self.settle();
+    }
+
+    /// Opens the menu of an account, which has to be selected for the keyboard.
+    fn open_menu(&self, name: &str) {
+        match self.hand {
+            Mouse => self.click_with(name, PointerEventButton::Right),
+            Keyboard => self.press_with_shift(Key::F10),
+        }
+        self.settle();
+        assert!(self.state().get_menu_open());
+    }
+
+    /// Presses an entry of the open menu.
+    fn choose_in_menu(&self, name: &str) {
+        match self.hand {
+            Mouse => self.click(name),
+            Keyboard => {
+                let count = self.state().get_menu().row_count();
+                let reached = (0..count).any(|_| {
+                    let there = self.focused().as_deref() == Some(name);
+                    if !there {
+                        self.press(Key::DownArrow);
+                    }
+                    there
+                });
+                assert!(reached, "the arrows do not reach {name:?}");
+                self.press(Key::Return);
+            }
+        }
+        self.settle();
+    }
+
+    fn menu(&self) -> Vec<String> {
+        let items = self.state().get_menu();
+        items.iter().map(|item| item.text.into()).collect()
     }
 
     /// Goes to a text field.
@@ -870,6 +915,178 @@ fn the_warning_moves() {
         }
         assert_eq!(screen.state().get_settings().warn_days, 30);
     });
+}
+
+// The menu of an account.
+
+#[test]
+fn the_menu_starts_a_steam_account_as_the_user_wants() {
+    for (entry, text) in [
+        ("Switch to Jellyfish", "Signed in to Steam in"),
+        ("Online", "Signed in to Steam in"),
+        ("Away", "Signed in to Steam in"),
+        ("Invisible", "Signed in to Steam in"),
+        (
+            "Switch in offline mode",
+            "Steam starts in offline mode with this account.",
+        ),
+    ] {
+        with_both(|screen| {
+            screen.open_menu("Jellyfish");
+            screen.choose_in_menu(entry);
+            assert!(!screen.state().get_menu_open());
+            screen.until_idle();
+            assert_eq!(screen.title(), "Jellyfish");
+            assert!(screen.text().starts_with(text), "{}", screen.text());
+        });
+    }
+}
+
+#[test]
+fn a_game_is_found_and_started_from_the_menu() {
+    with_both(|screen| {
+        screen.open_menu("Jellyfish");
+        screen.choose_in_menu("Switch and start a game");
+        screen.until(|state| state.get_menu().row_count() > 20);
+        // Typing works in both ways, and a blank belongs to the name.
+        screen.write("portal 2");
+        assert_eq!(screen.focused().as_deref(), Some("Portal 2"));
+        (0..4).for_each(|_| screen.settle());
+        screen.press("t");
+        assert_eq!(screen.focused().as_deref(), Some("Team Fortress 2"));
+        screen.press(Key::End);
+        assert_eq!(screen.focused().as_deref(), Some("Undertale"));
+
+        // Escape goes back to the menu, and then out of it.
+        screen.press(Key::Escape);
+        assert_eq!(screen.menu()[0], "Switch to Jellyfish");
+        assert_eq!(screen.focused().as_deref(), Some("Switch and start a game"));
+        screen.press(Key::Return);
+        screen.until(|state| state.get_menu().row_count() > 20);
+        screen.choose_in_menu("Among Us");
+        screen.until_idle();
+        assert!(screen.text().ends_with("seconds. The game starts now."));
+    });
+}
+
+#[test]
+fn the_menu_closes_without_a_choice() {
+    with_both(|screen| {
+        screen.open_menu("Jellyfish");
+        match screen.hand {
+            // Somewhere else in the window.
+            Mouse => {
+                let position = slint::LogicalPosition::new(20.0, 600.0);
+                let button = PointerEventButton::Left;
+                let window = screen.window.ui().window();
+                window.dispatch_event(WindowEvent::PointerPressed { position, button });
+                window.dispatch_event(WindowEvent::PointerReleased { position, button });
+                screen.settle();
+            }
+            Keyboard => screen.press(Key::Escape),
+        }
+        assert!(!screen.state().get_menu_open());
+        assert_eq!(screen.focused().as_deref(), Some("Jellyfish"));
+        assert_eq!(screen.state().get_mode(), Mode::Idle);
+        // The arrows belong to the list again.
+        screen.press(Key::DownArrow);
+        assert_ne!(screen.focused().as_deref(), Some("Jellyfish"));
+    });
+}
+
+#[test]
+fn the_menu_changes_copies_and_removes() {
+    with_both(|screen| {
+        screen.open_menu("Jellyfish");
+        screen.choose_in_menu("Copy profile link");
+        assert_eq!(screen.text(), "The profile link of Jellyfish was copied");
+        let platform = screen.inner().context().platform();
+        let clipboard = i_slint_core::platform::Clipboard::DefaultClipboard;
+        let copied = platform.clipboard_text(clipboard);
+        assert_eq!(
+            copied.as_deref(),
+            Some("https://steamcommunity.com/profiles/jelly")
+        );
+        screen.open_menu("Jellyfish");
+        screen.choose_in_menu("Change name or picture");
+        assert_eq!(screen.state().get_mode(), Mode::Edit);
+        screen.press(Key::Escape);
+        screen.open_menu("Jellyfish");
+        screen.choose_in_menu("Remove account");
+        assert_eq!(screen.state().get_mode(), Mode::Question);
+        screen.choose("Remove");
+        screen.until_idle();
+        assert!(screen.row("jelly").is_none());
+    });
+}
+
+#[test]
+fn the_keys_in_the_menu_work_while_it_is_open() {
+    with_both(|screen| {
+        screen.open_menu("Jellyfish");
+        screen.press(Key::F2);
+        assert_eq!(screen.state().get_mode(), Mode::Edit);
+        assert!(!screen.state().get_menu_open());
+        screen.press(Key::Escape);
+        screen.open_menu("Jellyfish");
+        screen.press(Key::Return);
+        screen.until_idle();
+        assert_eq!(screen.title(), "Jellyfish");
+        // The account in use has no switch.
+        screen.click_with("Jellyfish", PointerEventButton::Right);
+        screen.settle();
+        screen.press(Key::Return);
+        assert!(screen.state().get_menu_open());
+    });
+}
+
+#[test]
+fn the_menu_offers_only_what_fits_the_account() {
+    let screen = open(Mouse);
+    screen.click_with("Grizzly", PointerEventButton::Right);
+    screen.settle();
+    let of_active = [
+        "Copy profile link",
+        "Copy Steam ID",
+        "Change name or picture",
+    ];
+    assert_eq!(screen.menu(), of_active);
+    // A page or a job closes it.
+    screen.state().invoke_open_page(Page::Settings);
+    screen.settle();
+    assert!(!screen.state().get_menu_open());
+
+    screen.choose("Epic Games");
+    let other = screen.state().get_accounts();
+    let other = other.iter().find(|row| !row.active).unwrap();
+    screen.click_with(&other.name, PointerEventButton::Right);
+    screen.settle();
+    let switch = format!("Switch to {}", other.name);
+    let of_epic = [&*switch, "Change name or picture", "Remove account"];
+    assert_eq!(screen.menu(), of_epic);
+    screen.state().invoke_switch_to(other.id);
+    screen.settle();
+    assert!(!screen.state().get_menu_open());
+}
+
+#[test]
+fn the_menu_stays_in_the_smallest_window() {
+    let demo = Demo::accounts().with_second(Duration::ZERO);
+    let screen = open_with(demo, Mouse, LogicalSize::new(680.0, 480.0));
+    let last = screen.state().get_accounts().row_data(3).unwrap();
+    screen.click_with(&last.name, PointerEventButton::Right);
+    screen.settle();
+    for games in [false, true] {
+        if games {
+            screen.choose_in_menu("Switch and start a game");
+            screen.until(|state| state.get_menu().row_count() > 20);
+        }
+        screen.press(Key::End);
+        let entry = screen.focused().unwrap();
+        let entry = screen.find(&entry).unwrap();
+        let corner = entry.map_to_native_window(entry.geometry().max());
+        assert!(corner.x < 680.0 && corner.y < 480.0, "{corner:?}");
+    }
 }
 
 // What holds for all of it.
