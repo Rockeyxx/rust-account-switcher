@@ -20,6 +20,7 @@ Parts of later steps that are done already:
 
 | Part | Step | State |
 | --- | --- | --- |
+| The Windows layer, `os/windows/` | 2 and 3 | Done. `tests/windows_layer.rs` closes, starts and switches a dummy launcher with real files and a real registry key. To run only some of these tests, first build it with `cargo build --example dummy_launcher`. What needs a Windows PC waits in `docs/testing-on-windows.md` |
 | The window with the real accounts | 2 | Done with made-up launchers: `real.rs` (the real `Backend`), `app.rs` (what each start option does), the named pipe, and the icon next to the clock. `system()` and `launchers()` in `crates/app/src/os/mod.rs` give it the Windows layer and the launchers as soon as they are in `main`. Until then the program shows no launcher without `--demo` |
 | Icons of all launchers | 3 | Done. `tests/launcher_icons.rs` checks that each launcher has one |
 | Add launcher page | 3 | Done |

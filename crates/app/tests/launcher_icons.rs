@@ -1,10 +1,6 @@
 //! Every launcher has an icon file, and every icon file is readable and visible.
 
-use std::{
-    collections::BTreeSet,
-    fs,
-    path::{Path, PathBuf},
-};
+use std::{collections::BTreeSet, fs, path::PathBuf};
 
 use i_slint_core::graphics::{Image, IntSize, image_to_rgba8_with_target_size};
 use raswitcher_core::{
@@ -12,8 +8,10 @@ use raswitcher_core::{
     recipe::catalog::{CATALOG, icon},
 };
 
+/// Cargo starts the tests in the folder of the package, also in the sandbox, where the full path is
+/// another one.
 fn icons() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("assets/launchers")
+    "assets/launchers".into()
 }
 
 #[test]

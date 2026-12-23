@@ -19,6 +19,22 @@ The full text of the numbered checks is in the Verification Plan of [the design]
 | Microsoft accounts page (Microsoft Store only): known accounts with Already here or Add, Cancel, Sign in to another account, and long, Arabic and emoji addresses, with keyboard and Narrator | 2026-12-23 | the same |
 | Animations turned off in Windows: the dots and bars jump to their new state | 2026-12-22 | the same |
 | RAM and CPU time of the open window in Task Manager, as in check 10 | 2026-12-22 | the same |
+| Started as administrator, RASwitcher starts a launcher, and Task Manager shows the launcher as not elevated (column Elevated). The same with a hidden start | 2026-12-23 | an account with the usual administrator question |
+| The same while Explorer is ended. The launcher must not start at all | 2026-12-23 | the same |
+| RASwitcher runs normally and the launcher runs as administrator: closing it stops with the question for administrator rights, and nothing was closed | 2026-12-23 | the same |
+| Starting a program that needs administrator rights: Yes starts it, and No shows that the user refused | 2026-12-23 | the same |
+| Restart as administrator from an account without administrator rights, with the password of another account. The launcher then starts for the user of the desktop, or not at all while Explorer is ended | 2026-12-23 | a second Windows account |
+| Another signed-in user has the launcher open. It stays open, and RASwitcher says so. While RASwitcher does a job there, it says here that it is busy | 2026-12-23 | a second Windows account |
+| A locked screen, a full-screen game and a borderless game are noticed, and a maximized window is not one | 2026-12-23 | a game |
+| Discord and Spotify close from their window and from the icon next to the clock, each with the login still there afterwards, also while another window is in front | 2026-12-23 | both launchers |
+| Steam and other launchers with only an icon next to the clock close by themselves within 5 seconds | 2026-12-23 | the launchers |
+| Ending RASwitcher in Task Manager with `End process tree` leaves the launcher open | 2026-12-23 | any launcher |
+| The PC does not go to sleep during a job, and does again afterwards. `powercfg /requests` shows it | 2026-12-23 | nothing more |
+| Opening the Xbox app and Spotify from the Microsoft Store. RASwitcher knows their running programs as Store packages | 2026-12-23 | both apps |
+| `GamingServices` stops and starts with administrator rights. Without them RASwitcher asks for them | 2026-12-23 | the Xbox app |
+| Credentials of Epic Games and others are there again after a switch, in both forms of their name | 2026-12-23 | the launchers |
+| Loading a file over https from a real server, also behind a proxy, and the message without internet | 2026-12-23 | internet |
+| The Riot Client answers RASwitcher while it runs | 2026-12-23 | the Riot Client |
 | Check 8: install and uninstall in a Windows account without administrator rights (no UAC prompt, nothing written outside the user's folders and `HKCU`) | 2026-12-22 | `raswitcher-installer` from the PR's checks, and a standard Windows account |
 | Check 8: update while the real `raswitcher.exe` runs (`--quit`, wait up to 3 minutes, relaunch after install; busy message if it does not stop) | 2026-12-22 | the same |
 | Check 8: uninstall removes the daily task and Start with Windows entry (`--uninstall`) | 2026-12-22 | the same. The daily task comes with step 4 |

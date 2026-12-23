@@ -188,7 +188,8 @@ impl Cause {
     /// The numbers stand in `winerror.h`.
     fn of_windows(code: i32) -> Self {
         match code {
-            2 | 3 => Self::NotFound,
+            // The last one is a service that does not exist.
+            2 | 3 | 1060 => Self::NotFound,
             5 => Self::AccessDenied,
             32 | 33 => Self::Locked,
             39 | 112 => Self::DiskFull,
@@ -241,10 +242,11 @@ mod tests {
 
     #[test]
     fn windows_errors_are_known_by_number() {
-        let causes = [2, 3, 5, 32, 33, 39, 112, 740, 87].map(Cause::of_windows);
+        let causes = [2, 3, 1060, 5, 32, 33, 39, 112, 740, 87].map(Cause::of_windows);
         assert_eq!(
             causes,
             [
+                Cause::NotFound,
                 Cause::NotFound,
                 Cause::NotFound,
                 Cause::AccessDenied,
