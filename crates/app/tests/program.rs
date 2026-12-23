@@ -21,7 +21,7 @@ use std::time::Duration;
 
 use pc::{Copy, HIDDEN, Pc, SHOWN};
 use raswitcher::os::autostart;
-use raswitcher_core::os::windows::Windows;
+use raswitcher_core::os::{Session, windows::Windows};
 use screen::{DOWN, ENTER, TAB, within};
 
 /// More than any step here takes. A switch waits 5 seconds before it looks who is signed in.
@@ -101,9 +101,10 @@ fn the_whole_program() {
     assert!(!pc::has_daily_task());
 
     println!("reading all launchers again took {:?}", pc.reading());
-    // The program asks GitHub once a day for a newer version. Without the internet, as in the sandbox,
-    // or before the first release, that fails, and this may be the only thing that does.
-    assert!(pc.looked_for_update());
+    // The program asks GitHub once a day for a newer version, but never with administrator rights,
+    // which it has on GitHub's machine. Without the internet, as in the sandbox, or before the first
+    // release, that fails, and this may be the only thing that does.
+    assert_eq!(pc.looked_for_update(), !Windows.is_elevated());
     let log = pc.log();
     let others = log.lines().filter(|line| !line.contains(LOOK_FOR_UPDATE));
     for line in others {
