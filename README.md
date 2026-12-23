@@ -4,20 +4,57 @@ RASwitcher switches between saved accounts in game launchers such as Steam, Epic
 
 <p align="center"><img src="docs/images/accounts.png" width="640" alt="The window of RASwitcher with 7 made-up Steam accounts, when each was used last, and how many days its login lasts"></p>
 
-The app is being built and there is no release yet. [The design](docs/designs/raswitcher.md) describes version 1, and [`AGENTS.md`](AGENTS.md) says how far the work is.
+Version 1 for Windows is written and passes its automatic tests. It is now being tried on a Windows PC with real launchers, and [a list](docs/testing-on-windows.md#launchers-and-who-tested-them) says which ones have been tried. There is nothing to download yet. The first version will be on [the releases page](https://github.com/Rockeyxx/rust-account-switcher/releases).
 
-## What version 1 will do
+## What it does
 
-- Switch accounts in Steam and 27 other launchers, the same ones as [TcNo Account Switcher](https://github.com/TCNOco/TcNo-Acc-Switcher) v4.0.10.
-- Switch the profile in the Xbox app. The Microsoft Store account stays as it is.
-- Switch the account in the Microsoft Store, which holds the bought games and Game Pass. The Xbox profile stays as it is.
-- Start a Steam account as invisible, in offline mode or with a game, from the menu that a right-click opens.
-- Show how many days each saved Steam login has left, and renew it before it ends.
-- Import the accounts saved in TcNo Account Switcher.
+- Switches accounts in Steam and 27 other launchers: Albion Online, Arena Breakout: Infinite, Battle.net, Delta Force, Discord (also Canary and PTB), EA app, Epic Games (also the older launcher), Escape from Tarkov, GeForce NOW, GOG Galaxy, Jagex, Magic Arena, Meta Horizon Link, OBS Studio, Oculus, Origin, PS Remote Play, Riot Games, Roblox, Rockstar, Spotify, Telegram Desktop, Ubisoft Connect and WhatsApp.
+- Switches the profile in the Xbox app. The Microsoft Store account stays as it is.
+- Switches the account in the Microsoft Store, which holds the bought games and Game Pass. The Xbox profile stays as it is.
+- Shows how many days each saved Steam login has left, and can renew it before it ends.
+- Starts a Steam account as invisible, in offline mode or with a game, from the menu that a right-click opens.
+- Gives each account your own name and picture, and switches from the icon next to the clock.
+- Counts your switches. The numbers stay on your PC, and you can turn this off.
+- Imports the accounts saved in TcNo Account Switcher.
 
 <p align="center"><img src="docs/images/switch.png" width="380" alt="A switch to another account, with a bar for the progress and the seconds since it began"> <img src="docs/images/settings.png" width="380" alt="The settings, with a slider for how many days before the end of a login a warning comes"></p>
 
-It runs on Windows 10 version 22H2 and Windows 11. A Linux version comes after it.
+It runs on Windows 10 version 22H2 and Windows 11.
+
+## Compared with TcNo Account Switcher
+
+RASwitcher uses the switching logic of [TcNo Account Switcher](https://github.com/TCNOco/TcNo-Acc-Switcher) v4.0.10 and supports the same 28 launchers. This compares it with that version.
+
+Only RASwitcher has:
+
+- Account switching in the Xbox app and in the Microsoft Store.
+- The days that a Steam login has left. You can renew it with a button, get a warning before it ends, or let the app renew it while you are away. The warning and the automatic renewal are off until you turn them on.
+- A way back in every launcher. If the login cannot be exchanged, or the app is ended in the middle of a switch, the account from before is put back. After a failed exchange, TcNo does this only in Epic Games.
+- Saving an account that it does not know yet before it switches away from it. TcNo does not save such an account.
+- Encryption of the saved logins from the start and without a password. In TcNo you turn it on yourself, and it needs a password for the app.
+- A window without a browser inside. TcNo draws its window with WebView2, the browser part of Windows.
+
+Only TcNo has:
+
+- A Steam Guard authenticator, with login codes and confirmations.
+- Steam's website signed in as a saved account, trade links, and the VAC and ban status.
+- Game statistics, the rank and the cooldown in Counter-Strike 2, and a server picker for some games.
+- Desktop icons that switch to an account or start a game with it, a command line, and links for other programs.
+- Tags, notes and your own order of the accounts.
+- Themes, own backgrounds and 38 language files. RASwitcher has one look and speaks only English.
+- A streamer mode that hides names and IDs.
+- Start options for a launcher, starting it as administrator, and launchers that you describe yourself.
+- Copies of game settings, and tools that clean the login history.
+- A password for the app, and a portable version without an installer.
+- More Steam statuses, such as Busy and Snooze. RASwitcher has Online, Away and Invisible.
+- Discord status and control with a gamepad.
+- Experimental builds for Linux and macOS.
+
+## Linux
+
+The Linux version is the next one, after the release for Windows. It has no date yet.
+
+Most of the code is written on Linux and already tested there. Finding, closing and starting the launchers on Linux is still missing. The Linux version will begin with what TcNo can switch there: Steam, Discord and OBS Studio. The Xbox app and the Microsoft Store exist only on Windows, so they will not be part of it.
 
 ## Your data
 
