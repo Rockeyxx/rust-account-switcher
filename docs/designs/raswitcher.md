@@ -599,6 +599,7 @@ Every file below is new, except where the table says Modify or Done. A file with
 | `NOTICE.md` | TcNo's copyright line and what was changed, `steam-go` (MIT), Slint (used under GPL-3.0), the fonts (OFL) with their source and the command that cut them to the weights below, Simple Icons (CC0), and that all logos belong to their owners |
 | `README.md` | What the app does, how to install it, what Windows' warning means, where the data is, how to build it (with the installer from step 4 on), credits, how to get an account back by hand, that anybody who can use the same Windows account can open the saved logins, and the limits. One limit is the 11 launchers without a readable account ID, see `unique_id.rs` |
 | `SECURITY.md` | How to report a security hole, what the app reads, writes and deletes, among it a leftover game file in Ubisoft's folder, which keys it sends to Discord and Spotify, and every server it contacts |
+| `CONTRIBUTING.md` | The rules for problems, ideas and pull requests: nothing goes directly to `main`, tests for each change, no private data, and the license |
 | `AGENTS.md` (Modify) | The new status, and the commands for build and tests |
 | `.github/workflows/ci.yml` | For every pull request: format, lints, tests and `cargo deny` on Linux, build, lints, tests and coverage on Windows. Actions are pinned to full commit IDs |
 | `.github/workflows/programs.yml` | Started by hand: builds `raswitcher.exe` with and without the feature `demo`. Both can be downloaded for 7 days, so the Windows PC needs no build tools |

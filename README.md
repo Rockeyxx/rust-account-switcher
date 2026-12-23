@@ -56,6 +56,10 @@ ISCC.exe "/DAppVersion=$version" installer\raswitcher.iss
 
 This writes `target\installer\RASwitcher-<version>-setup.exe`. It installs for the current user into `%LocalAppData%\Programs\RASwitcher`, adds the Start menu entry with the app ID, registers the `raswitcher:` link type, and places `about.html`, `LICENSE`, `NOTICE.md`, and both font license texts next to `raswitcher.exe`.
 
+## Contribute
+
+Problems, ideas and pull requests are welcome. [`CONTRIBUTING.md`](CONTRIBUTING.md) has the rules.
+
 ## Credits
 
 RASwitcher is a Rust port of the switching logic in [TcNo Account Switcher](https://github.com/TCNOco/TcNo-Acc-Switcher) by TroubleChute (Wesley Pyburn). It is a separate project, and TroubleChute has nothing to do with it. [`NOTICE.md`](NOTICE.md) names every other source.

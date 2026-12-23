@@ -71,6 +71,7 @@ On a Linux PC with Wine, a Windows program may start through Wine by itself. `ca
 
 - Versions of all libraries stand in the root `Cargo.toml`, and the design lists which ones to use. Add a library together with the first code that needs it, because Cargo warns about unused ones.
 - GitHub gives a private repository a small amount of free machine time per month, and Windows costs the most. So test everything here first, push once per pull request, and start the workflow Programs (`gh workflow run programs.yml`) only at the end of a step or after a change to the release build. Pull requests do not check the release build.
-- Pull requests are squashed. The title is a short conventional message, such as `feat(core): read the shortcuts of the start menu`.
+- `main` is protected on GitHub: changes come in only through pull requests, and only as a squash. The title is a short conventional message, such as `feat(core): read the shortcuts of the start menu`. `CONTRIBUTING.md` has the rules for everybody.
+- A published release can never be changed, because immutable releases are on. `release.yml` makes a draft, and everything has to be in it before the owner publishes it.
 
 EGM artifact directory: .egm
