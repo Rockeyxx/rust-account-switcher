@@ -167,7 +167,7 @@ mod tests {
             "RuntimeBroker.exe steam.exe"
         );
         assert_eq!(
-            named(&[r"C:\Users\coyote\a.exe", "coyote's game.exe"]),
+            named(&[r"C:\folder\a.exe", "coyote's game.exe"]),
             "other other"
         );
         let many: Vec<String> = (10..30).map(|i| format!("program{i}.exe")).collect();

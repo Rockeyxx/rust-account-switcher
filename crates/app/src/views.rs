@@ -418,7 +418,14 @@ impl Launcher {
                 &[Closing, Saving, Writing, Starting, Confirming]
             }
             Task::Switch(_) => &[Closing, Writing, Starting, Confirming],
-            Task::SignIn(_) | Task::Add if self.kind.uses_windows_accounts() => &[
+            Task::SignIn(_) | Task::Add if self.kind == Kind::Xbox => &[
+                Closing,
+                Writing,
+                Starting,
+                WaitingForSignIn,
+                FinishingSignIn,
+            ],
+            Task::SignIn(_) | Task::Add if self.kind == Kind::Store => &[
                 Starting,
                 WaitingForSignOut,
                 WaitingForSignIn,

@@ -1143,7 +1143,7 @@ fn a_repair_without_the_right_to_stop_the_service_keeps_the_profile() {
     }
 }
 
-/// In the Xbox app the job itself changes nothing but opening it, so a Cancel follows the sign-out.
+/// In the Xbox app a Cancel follows the sign-out.
 fn at_every_change_of_a_sign_in(
     launcher: &'static str,
     how: How,
@@ -1152,7 +1152,6 @@ fn at_every_change_of_a_sign_in(
     let start = || {
         let app = App::with_open(&[XBOX_APP]);
         if launcher == XBOX {
-            app.pc.after(3, |pc| pc.xbox_signs_out());
             app.pc
                 .after(6, |pc| pc.cancel.store(true, Ordering::SeqCst));
         } else {
@@ -1259,32 +1258,102 @@ fn an_app_that_does_not_appear_did_not_start() {
     }
 }
 
-/// The display follows what the user does.
+/// The display follows what the user does. In the Xbox app, the app signs out itself.
 #[test]
-fn a_sign_in_by_hand_shows_each_step() {
+fn a_sign_in_shows_each_step() {
     use raswitcher_core::launcher::Step::*;
-    for launcher in [XBOX, MICROSOFT_STORE] {
-        let mut app = App::new();
-        app.pc.after(3, move |pc| user_signs_out(pc, launcher));
-        app.pc.after(6, move |pc| {
-            user_signs_in(pc, launcher, &JELLYFISH);
-            if launcher == XBOX {
-                let live = key(pc::XBOX_LIVE);
-                pc.set(&live, "Gamertag", Value::Text(String::new()));
-                pc.after(2, |pc| pc.xbox_signs_in(&JELLYFISH));
-            }
-        });
-        app.run(&add(launcher));
-        let shown = lock(&app.pc.steps).clone();
-        let expected = [WaitingForSignOut, WaitingForSignIn, FinishingSignIn];
-        assert_eq!(shown[3..], expected, "{launcher}");
-    }
+    let mut app = App::new();
+    app.pc.after(3, |pc| {
+        assert_eq!(pc.xbox(), "nobody");
+        pc.xbox_signs_in(&JELLYFISH);
+        pc.set(&key(pc::XBOX_LIVE), "Gamertag", Value::Text(String::new()));
+        pc.after(2, |pc| pc.xbox_signs_in(&JELLYFISH));
+    });
+    app.run(&add(XBOX));
+    let expected = [
+        Checking,
+        Closing,
+        Saving,
+        Writing,
+        Starting,
+        WaitingForSignIn,
+        FinishingSignIn,
+    ];
+    assert_eq!(*lock(&app.pc.steps), expected);
+
+    let mut app = App::new();
+    app.pc.after(3, |pc| pc.store_signs_out());
+    app.pc.after(6, |pc| pc.store_signs_in(&JELLYFISH));
+    app.run(&add(MICROSOFT_STORE));
+    let expected = [WaitingForSignOut, WaitingForSignIn, FinishingSignIn];
+    assert_eq!(lock(&app.pc.steps)[3..], expected);
+
     // Nobody has to sign out first.
     let mut app = App::new();
-    app.pc.xbox_signs_out();
-    app.pc.after(3, |pc| pc.xbox_signs_in(&JELLYFISH));
-    app.run(&add(XBOX));
-    assert_eq!(lock(&app.pc.steps).last(), Some(&WaitingForSignIn));
+    app.pc.store_signs_out();
+    app.pc.after(3, |pc| pc.store_signs_in(&JELLYFISH));
+    app.run(&add(MICROSOFT_STORE));
+    assert!(lock(&app.pc.steps).contains(&WaitingForSignIn));
+}
+
+/// After the sign-out, `XboxLive` still names the old account. It is not taken for a new sign-in.
+#[test]
+fn the_old_account_is_not_the_new_sign_in() {
+    let mut app = App::with_open(&[XBOX_APP]);
+    app.pc.after(60, |pc| {
+        let live = pc.fake.value(&key(pc::XBOX_LIVE), "Gamertag").unwrap();
+        assert_eq!(live, Some(Value::Text("Grizzly".into())));
+        pc.xbox_signs_in(&GRIZZLY);
+    });
+    assert_eq!(app.run(&add(XBOX)), "signed in Grizzly, was saved");
+    the_other_is_untouched(&app, XBOX, "the same account");
+}
+
+/// The same for a switch: Windows refuses the login while `XboxLive` names the account already.
+#[test]
+fn an_old_name_does_not_confirm_a_switch() {
+    let mut app = App::new();
+    app.pc.by_itself(|| {
+        for name in ["Xuid", "AccountIdV1"] {
+            app.pc.fake.delete_value(&key(GAMING_AUTH), name).unwrap();
+        }
+    });
+    let pc = Arc::downgrade(&app.pc);
+    let refused = AtomicBool::new(false);
+    let opened = Changed::PackageOpened(XBOX_APP.into());
+    app.pc.fake.on(opened, move |_| {
+        if !refused.swap(true, Ordering::SeqCst) {
+            pc.upgrade().unwrap().after(3, |pc| pc.xbox_signs_out());
+        }
+    });
+    app.pc.after(30, |pc| pc.xbox_signs_in(&GRIZZLY));
+    assert_eq!(
+        app.run(&switch(XBOX, &GRIZZLY)),
+        "signed in Grizzly, was saved"
+    );
+}
+
+/// Nobody has used the Xbox app since, so the app brings the profile back without a question.
+#[test]
+fn a_restart_after_the_sign_out_brings_the_profile_back() {
+    let mut app = App::with_open(&[XBOX_APP]);
+    // Close, the service stops, two deletes: then the service has not started yet.
+    for number in [3, 4, 5] {
+        let (_, copy) = plan(&app.pc, number, How::Ends);
+        app.pc
+            .after(9, |pc| pc.cancel.store(true, Ordering::SeqCst));
+        assert_eq!(app.run(&add(XBOX)), "Cancelled");
+        assert_eq!(app.pc.xbox(), "Grizzly");
+        let cut_off = lock(&copy).take().unwrap();
+        let signed_out = ["Grizzly", "half", "nobody"][number as usize - 3];
+        assert_eq!(cut_off.xbox(), signed_out);
+        cut_off.fake.set_service(SERVICE, ServiceState::Running);
+        let mut after = App::start(cut_off);
+        assert_eq!(after.run(&Request::new(Task::PutBack)), "put back Grizzly");
+        assert_eq!(after.pc.xbox_after_opening(), "Grizzly");
+        the_other_is_untouched(&after, XBOX, "restarted");
+        app = App::with_open(&[XBOX_APP]);
+    }
 }
 
 /// The gamertag comes a moment after the ID. The account waits a little for it, and not for long.

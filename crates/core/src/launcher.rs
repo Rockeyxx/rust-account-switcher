@@ -88,10 +88,16 @@ pub trait Launcher {
     /// Whether one of its programs runs for this Windows user.
     fn is_open(&self) -> Result<bool>;
 
-    /// Whether the app can write an empty login. It cannot for the Xbox app and the Store, so the
-    /// user signs out there by hand.
+    /// Whether the app can write an empty login. It cannot for the Store, so the user signs out there
+    /// by hand.
     fn can_sign_out(&self) -> bool {
         true
+    }
+
+    /// Whether the way back changes nothing if `signed_in` names the previous account. The Xbox app
+    /// and the Store need a Windows service for each change, and a game can need it at that moment.
+    fn stays_if_signed_in(&self) -> bool {
+        false
     }
 
     /// Whether the launcher has to be closed before its new login can be saved after "I'm signed

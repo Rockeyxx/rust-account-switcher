@@ -142,12 +142,12 @@ struct SignIns {
 }
 
 impl SignIns {
-    fn from(first: Option<String>) -> Self {
+    /// `shown` is the step with which `switch.rs` begins to wait.
+    fn from(first: Option<String>, shown: Step) -> Self {
         Self {
             signed_out: first.is_none(),
             first,
-            // `switch.rs` begins with this one.
-            shown: Step::WaitingForSignOut,
+            shown,
         }
     }
 

@@ -48,7 +48,7 @@ impl Store {
         Self {
             system,
             journal: Journal::new(app),
-            sign_ins: SignIns::from(None),
+            sign_ins: SignIns::from(None, Step::WaitingForSignOut),
             reopens_xbox: false,
             used_service: false,
         }
@@ -196,6 +196,10 @@ impl Launcher for Store {
         false
     }
 
+    fn stays_if_signed_in(&self) -> bool {
+        true
+    }
+
     fn check(&mut self, target: Option<&Account>, job: &Job<'_>) -> Result<()> {
         let system = &*self.system;
         games::refuse_while_xbox_game_runs(system)?;
@@ -248,7 +252,7 @@ impl Launcher for Store {
     }
 
     fn start(&mut self, _quietly: bool, _job: &Job<'_>) -> Result<()> {
-        self.sign_ins = SignIns::from(self.current()?);
+        self.sign_ins = SignIns::from(self.current()?, Step::WaitingForSignOut);
         super::open(&*self.system, STORE_APP)?;
         // The Store is what the user has asked for. `finish` tries this once more.
         let _ = self.reopen_xbox();
