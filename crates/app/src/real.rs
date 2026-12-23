@@ -190,7 +190,12 @@ impl Real {
         let _one_at_a_time = lock(&self.update_folder);
         let installed = updates.install(version, |step| talk.report(Report::Update(step)));
         if let Err(failed) = installed {
-            self.note_error::<()>("update", Err(failed.error));
+            // The log has only a code of an error. Without one, the problem says more.
+            let error = match failed.error {
+                Error::Unexpected(_) => failed.problem.clone().into(),
+                error => error,
+            };
+            self.note_error::<()>("update", Err(error));
             return Err(failed.problem.into());
         }
         self.system.sleep(LAST_LINE);
