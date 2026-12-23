@@ -111,7 +111,12 @@ impl Run<'_> {
                 return Ok(Some(Early::Cancelled));
             }
             let Some(outcome) = self.renew_one(&account)? else {
-                return Ok(Some(Early::NotConfirmed));
+                // During an update of Steam, Cancel ends the wait for the logon as well.
+                return Ok(Some(if self.display.cancelled() {
+                    Early::Cancelled
+                } else {
+                    Early::NotConfirmed
+                }));
             };
             let last = Try {
                 at: self.work.system.now(),
@@ -267,6 +272,8 @@ pub struct State {
     /// When the last automatic renewal began that did not end as planned.
     #[serde(with = "time::serde::rfc3339::option")]
     pub stopped_at: Option<OffsetDateTime>,
+    /// How many of them were stopped in a row.
+    pub stops: u32,
     /// The last try of each login, by the ID of the account.
     pub tries: BTreeMap<String, Try>,
 }
@@ -396,11 +403,17 @@ impl RenewFile {
 
     /// An automatic renewal begins. Until it has ended as planned, the daily check starts no other.
     fn begins(&self, now: OffsetDateTime) -> Result<()> {
-        self.change(|state| state.stopped_at = Some(now))
+        self.change(|state| {
+            state.stopped_at = Some(now);
+            state.stops = state.stops.saturating_add(1);
+        })
     }
 
     fn has_ended(&self) -> Result<()> {
-        self.change(|state| state.stopped_at = None)
+        self.change(|state| {
+            state.stopped_at = None;
+            state.stops = 0;
+        })
     }
 }
 
@@ -507,8 +520,11 @@ mod tests {
         assert_eq!(state.stopped_at, Some(now));
         assert_eq!(state.tries["a"], Try { told: true, ..last });
         assert_eq!(state.tries["b"], last);
+        file.begins(now).unwrap();
+        assert_eq!(file.read().unwrap().stops, 2);
         again.has_ended().unwrap();
-        assert_eq!(file.read().unwrap().stopped_at, None);
+        let ended = file.read().unwrap();
+        assert_eq!((ended.stopped_at, ended.stops), (None, 0));
         let text = std::fs::read_to_string(&file.path).unwrap();
         assert!(text.contains("\"last_check\": \"2026-12-22\""), "{text}");
     }

@@ -254,6 +254,48 @@ fn without_a_logon_it_goes_back_and_blames_no_login() {
 }
 
 #[test]
+fn a_login_can_be_refused_at_the_second_logon() {
+    let mut pc = renewable();
+    let plan = pc.plan.clone();
+    pc.after(14, move |_| {
+        lock(&plan).refused.insert("coyote");
+    });
+    assert_eq!(pc.renew(&[COYOTE]), "coyote Refused, done");
+    assert_eq!(left(&pc, COYOTE), None);
+    is_back(&pc);
+}
+
+#[test]
+fn what_was_renewed_before_the_network_went_away_counts() {
+    let mut pc = two_renewable();
+    let plan = pc.plan.clone();
+    // Both logons of the first account need less than 30 seconds.
+    pc.after(30, move |_| lock(&plan).offline = true);
+    let result = pc.run(renewal(&[COYOTE, JELLYFISH], true));
+    assert!(result.ends_with(" Renewed, NotConfirmed"), "{result}");
+    let tried = [COYOTE, JELLYFISH].map(|id| outcome(&pc, id));
+    assert_eq!(tried.iter().flatten().count(), 1);
+    assert!(rests(&pc));
+    assert_eq!(pc.selected(), "grizzly");
+}
+
+#[test]
+fn a_user_who_comes_back_during_an_update_ends_the_wait() {
+    // The update begins after Steam has started as Coyote.
+    let mut pc = renewable();
+    lock(&pc.plan).offline = true;
+    pc.after(3, crate::update_begins);
+    pc.cancel_after(600);
+    // The way back has to wait for its end too.
+    pc.after(700, crate::update_ends);
+    let before = pc.fake.now();
+    assert_eq!(pc.run(renewal(&[COYOTE], true)), "Cancelled");
+    assert!(pc.fake.now() - before >= Duration::from_secs(600));
+    assert!(!rests(&pc));
+    assert_eq!(outcome(&pc, COYOTE), None);
+}
+
+#[test]
 fn cancel_counts_after_the_current_account() {
     for automatic in [false, true] {
         let mut pc = two_renewable();

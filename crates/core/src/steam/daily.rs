@@ -14,7 +14,8 @@ const GIVES_UP_AFTER: Duration = Duration::hours(23);
 /// After a try that brought no new date.
 const LEFT_ALONE: Duration = Duration::days(7);
 /// After an automatic renewal that Steam, the network or a crash has stopped. Without it, Steam
-/// would open and close every minute, the whole night.
+/// would open and close every minute, the whole night. The pause doubles each time, up to
+/// [`LEFT_ALONE`], because the reason can be one that stays.
 const PAUSE: Duration = Duration::hours(4);
 
 /// All that the check knows at one moment.
@@ -98,9 +99,10 @@ pub fn next(moment: &Moment<'_>) -> Action {
     if left.is_empty() {
         return Action::End;
     }
+    let pause = (PAUSE * 2_i32.pow(state.stops.clamp(1, 7) - 1)).min(LEFT_ALONE);
     let pauses = state
         .stopped_at
-        .is_some_and(|at| is_near(at, moment.now, PAUSE));
+        .is_some_and(|at| is_near(at, moment.now, pause));
     if moment.away && moment.online && !pauses {
         Action::Renew(left)
     } else {
@@ -404,20 +406,31 @@ mod tests {
     fn a_renewal_that_was_stopped_is_not_repeated_at_once() {
         let settings = away();
         let accounts = [login("a", Duration::days(30))];
-        let hours = Duration::hours(4);
-        for (ago, action) in [
-            (Duration::ZERO, Action::Wait),
-            (hours - Duration::SECOND, Action::Wait),
-            (hours, Action::Renew(ids(&["a"]))),
-            (-Duration::HOUR, Action::Wait),
-            (-hours, Action::Renew(ids(&["a"]))),
+        // After the first, second, sixth, seventh and every later one.
+        for (stops, hours) in [
+            (1, 4),
+            (2, 8),
+            (6, 128),
+            (7, 168),
+            (8, 168),
+            (u32::MAX, 168),
         ] {
-            let state = State {
-                stopped_at: Some(NOW - ago),
-                ..State::default()
-            };
-            let action_now = next(&moment(&settings, &accounts, &state));
-            assert_eq!(action_now, action, "{ago}");
+            let pause = Duration::hours(hours);
+            for (ago, action) in [
+                (Duration::ZERO, Action::Wait),
+                (pause - Duration::SECOND, Action::Wait),
+                (pause, Action::Renew(ids(&["a"]))),
+                (-Duration::HOUR, Action::Wait),
+                (-pause, Action::Renew(ids(&["a"]))),
+            ] {
+                let state = State {
+                    stopped_at: Some(NOW - ago),
+                    stops,
+                    ..State::default()
+                };
+                let action_now = next(&moment(&settings, &accounts, &state));
+                assert_eq!(action_now, action, "{ago} after {stops}");
+            }
         }
     }
 

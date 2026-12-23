@@ -423,7 +423,7 @@ The program is `raswitcher.exe`. Its packages are `raswitcher-core` and `raswitc
 | Steam to log on | 60 seconds | Not confirmed. A renewal stops there and goes back to the earlier account, because the reason is Steam or the network and not this login |
 | Steam to save the login again during a renewal | 60 seconds after the logon | Not renewed, the next account follows |
 | Steam to log the new end date after its second start | 60 seconds | The app counts 210 days until Steam logs the date |
-| The next automatic renewal, after Steam, the network or a crash has stopped one | 4 hours | The daily check tries again. If the user came back, it does not wait |
+| The next automatic renewal, after Steam, the network or a crash has stopped one | 4 hours, and twice as long each time that this happens again, up to 7 days | The daily check tries again. If the user came back, it does not wait |
 | Another launcher to still name the account 5 seconds after its start | 15 seconds | Not confirmed |
 | The Xbox app to show the account | 30 seconds | Not confirmed |
 | The Store to keep the account | 15 seconds | Not confirmed |
