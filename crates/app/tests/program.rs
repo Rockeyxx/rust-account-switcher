@@ -21,11 +21,12 @@ use std::time::Duration;
 
 use pc::{Copy, HIDDEN, Pc, SHOWN};
 use raswitcher::os::autostart;
-use raswitcher_core::os::windows::Windows;
+use raswitcher_core::os::{Session, windows::Windows};
 use screen::{DOWN, ENTER, TAB, within};
 
 /// More than any step here takes. A switch waits 5 seconds before it looks who is signed in.
 const PATIENCE: Duration = Duration::from_secs(25);
+const LOOK_FOR_UPDATE: &str = r#"ignored doing="look_for_update" "#;
 
 #[test]
 #[ignore = "it uses the folders of the real launchers, so it runs only on a PC for tests"]
@@ -100,9 +101,16 @@ fn the_whole_program() {
     assert!(!pc::has_daily_task());
 
     println!("reading all launchers again took {:?}", pc.reading());
+    // The program asks GitHub once a day for a newer version, but never with administrator rights,
+    // which it has on GitHub's machine. Without the internet, as in the sandbox, or before the first
+    // release, that fails, and this may be the only thing that does.
+    assert_eq!(pc.looked_for_update(), !Windows.is_elevated());
     let log = pc.log();
-    for bad in ["left_out", "ignored", "Unexpected"] {
-        assert!(!log.contains(bad), "{log}");
+    let others = log.lines().filter(|line| !line.contains(LOOK_FOR_UPDATE));
+    for line in others {
+        for bad in ["left_out", "ignored", "Unexpected"] {
+            assert!(!line.contains(bad), "{log}");
+        }
     }
 
     // The daily check has no window. It ends by itself or, if Windows shows no notification here,

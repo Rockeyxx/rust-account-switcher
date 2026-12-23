@@ -292,6 +292,11 @@ impl Pc {
         Real::new(system, Box::new(launchers), program().into()).unwrap()
     }
 
+    pub fn looked_for_update(&self) -> bool {
+        let settings = self.jobs.settings.read().unwrap();
+        settings.last_update_check.is_some()
+    }
+
     pub fn log(&self) -> String {
         let file = self.jobs.folder().join(r"Logs\raswitcher.log");
         fs::read_to_string(file).unwrap_or_default()
