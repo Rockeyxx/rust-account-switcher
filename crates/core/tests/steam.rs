@@ -3,6 +3,8 @@
 
 #[path = "steam/pc.rs"]
 mod pc;
+#[path = "steam/renew.rs"]
+mod renew;
 
 use std::fs;
 use std::time::Duration;
@@ -155,6 +157,8 @@ fn a_failure_while_writing_puts_the_previous_account_back() {
     assert_eq!(pc.selected(), "grizzly");
     pc.pass(20);
     assert!(pc.is_open());
+    // The user has pressed Switch, so Steam comes back with its window.
+    assert!(pc.fake.started().last().unwrap().args.is_empty());
 }
 
 #[test]

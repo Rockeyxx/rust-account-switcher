@@ -13,7 +13,7 @@ use crate::fsutil;
 use crate::os::Clock;
 
 /// Steam renews a login only if it is used in this time before its end.
-const RENEWED_BEFORE_END: Duration = Duration::days(60);
+pub(super) const RENEWED_BEFORE_END: Duration = Duration::days(60);
 /// The shortest life that was measured for a login with "Remember me". The longest was 212 days.
 const LIFE: Duration = Duration::days(210);
 const LIFE_IF_NOT_REMEMBERED: Duration = Duration::days(30);

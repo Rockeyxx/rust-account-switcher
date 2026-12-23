@@ -112,6 +112,11 @@ pub trait Launcher {
         Ok(())
     }
 
+    /// Steam only: what can be seen of a saved login right now.
+    fn login_now(&self, _account: &Account) -> Result<LoginNow> {
+        Ok(LoginNow::default())
+    }
+
     /// Step 1. Fails with the problem that would stop the job later, while nothing has changed yet:
     /// a running game, a launcher that is open for another Windows user, a full disk, or a saved
     /// login of the target that cannot be used. Without a target the job writes an empty login.
@@ -186,6 +191,15 @@ pub struct Known {
     pub picture: Option<Picture>,
     /// Steam only: the user has signed in without "Remember me", so the login lasts only 30 days.
     pub not_remembered: bool,
+}
+
+/// What Steam's files say about a saved login while a renewal runs.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct LoginNow {
+    /// Checksum of its entry in `local.vdf`. Nothing if there is none or it cannot be read.
+    pub entry: Option<u32>,
+    /// The end date that Steam has logged since the app has started it.
+    pub ends: Option<OffsetDateTime>,
 }
 
 /// Where the launcher keeps the picture of an account.

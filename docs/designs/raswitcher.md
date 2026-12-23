@@ -423,6 +423,7 @@ The program is `raswitcher.exe`. Its packages are `raswitcher-core` and `raswitc
 | Steam to log on | 60 seconds | Not confirmed. A renewal stops there and goes back to the earlier account, because the reason is Steam or the network and not this login |
 | Steam to save the login again during a renewal | 60 seconds after the logon | Not renewed, the next account follows |
 | Steam to log the new end date after its second start | 60 seconds | The app counts 210 days until Steam logs the date |
+| The next automatic renewal, after Steam, the network or a crash has stopped one | 4 hours, and twice as long each time that this happens again, up to 7 days | The daily check tries again. If the user came back, it does not wait |
 | Another launcher to still name the account 5 seconds after its start | 15 seconds | Not confirmed |
 | The Xbox app to show the account | 30 seconds | Not confirmed |
 | The Store to keep the account | 15 seconds | Not confirmed |
@@ -482,7 +483,10 @@ switch.json              the note of the running job: its kind, the launcher, th
                          job has opened the launcher again; for Steam, Xbox and the Store
                          also the values that were there before
 renew.json               one-time code and its accounts, day of the last check and of the
-                         last notification, and per account its last try and the result
+                         last notification, when the last automatic renewal was stopped, and
+                         per account its last try, the result, and whether the user knows it.
+                         It has no second copy, because that could bring back a used code.
+                         If it is damaged, no code is valid
 pending.json             one job for the copy that runs as administrator: its kind, the
                          Windows user, the launcher, the accounts and the answers. Deleted
                          as soon as it is read, and ignored when it is older than 2 minutes
@@ -517,6 +521,8 @@ start(quietly)     opens the launcher; quietly means without Steam's window, for
 new_sign_in()      the account that has signed in since the job began, or nothing;
                    the 27 launchers never know
 confirm(target)    confirmed, refused or not confirmed
+login_now(account) Steam only: its entry in local.vdf and the end date logged since the
+                   start, for Renew
 forget(account)    deletes the saved login
 ```
 
@@ -717,7 +723,7 @@ The user is away when there is no such sign, and the screen is locked (answer 1 
 | `process.rs` | 168 | Closes Steam and starts it. Closing means `steam.exe`, `steamwebhelper.exe` and `GameOverlayUI.exe`, and is skipped if none of them runs. If the last lines of Steam's `bootstrap_log.txt` show an update that has not ended, it waits for the end first. After the start it watches for up to 15 seconds and starts Steam once more if it disappears. The watch ends as soon as the account is confirmed, so it cannot undo a later switch | Windows |
 | `end_dates.rs` | | Reads end dates, logons and refusals from `connection_log*.txt`. The newest date that Steam has logged always counts. Only if the entry in `local.vdf` has changed after a later logon with fewer than 60 days left, the app counts 210 days from that logon, until Steam logs the next date. The same goes for a new account, whose first sign-in with a password has no date in the log. Steam saves a login some seconds after the logon, so a missing entry counts only after a minute. If Steam refused the login after the last logon, it has ended | Tests |
 | `connect_cache.rs` | | Finds the entry of an account in `local.vdf`. The file tells whether the entry is there and whether it changed, and removes it for a removed account | Tests |
-| `renew.rs` | | The renewal by opening Steam, for one account after the other, then back to the earlier one. If nobody was signed in before, Steam stays closed with nobody selected. If the log already shows 60 days or more at the first logon, nothing is left to do for that account. It also keeps `renew.json` | Tests |
+| `renew.rs` | | The renewal by opening Steam, for one account after the other, then back to the earlier one. If nobody was signed in before, Steam stays closed with nobody selected. If the log already shows 60 days or more at the first logon, nothing is left to do for that account. Before each close, also on the way back, it asks about a running game, because the user can have started one in between. It also keeps `renew.json` | Tests |
 | `daily.rs` | | The rules of the daily check, which stand in part 10, as one function: from the time, the settings, the end dates, `renew.json`, the last input and running games it answers whether to notify, renew, wait or end | Tests |
 
 Three words describe the days left:
@@ -913,7 +919,7 @@ The rules of the daily check. `steam/daily.rs` in `core` decides by them, and `s
 2.  If a job was interrupted, the app repairs that first. If this needs a question, it ends and leaves the question for the window.
 3.  If the check of this day is done, it ends.
 4.  With Renew automatically off, it shows one notification for all due logins and ends.
-5.  With While you're away, it waits until the user is away and the PC is online. Then it renews every login that can be renewed, and the one that ends first comes first. If a try brings no new end date, it leaves that login alone for 7 days.
+5.  With While you're away, it waits until the user is away and the PC is online. A check belongs to the day of its start, also after midnight. Then it renews every login that can be renewed, and the one that ends first comes first. If a try brings no new end date, it leaves that login alone for 7 days.
 6.  If a login is due although Renew automatically is on, the notification appears as well, also with the warning turned off, and the app goes on trying.
 7.  An automatic renewal never asks and never opens the window. A question or a problem, such as a running game or missing administrator rights, only means that the moment is wrong, and the app closes nothing. If Steam refuses a login, one notification says that this account needs a new sign-in.
 8.  It ends when no login is left to renew, or after 23 hours. The next day's start goes on. Waiting is not a job, so the user can switch accounts in the meantime.

@@ -11,16 +11,18 @@ use crate::error::{Problem, Result};
 use crate::games::{self, Closes, ask_before_closing};
 use crate::journal::{Before, Journal, Note};
 use crate::launcher::{
-    Confirmation, Forgotten, Found, Job, Known, Launcher, Picture, Saving, SignedIn, Step,
+    Confirmation, Forgotten, Found, Job, Known, Launcher, LoginNow, Picture, Saving, SignedIn, Step,
 };
 use crate::os::{Folder, Owner, Registry, System, Value};
 use crate::settings::DataFile;
 use crate::vault::random_name;
 
 pub mod connect_cache;
+pub mod daily;
 pub mod end_dates;
 pub mod login_users;
 pub mod process;
+pub mod renew;
 pub mod root;
 pub mod vdf;
 
@@ -29,7 +31,7 @@ use end_dates::{Event, History, LogEnd, Number, Saved, number_of};
 use login_users::{LoginUsers, User};
 use process::{PAUSE, UpdateLog, Watch};
 
-const KEY: &str = "Steam";
+pub(crate) const KEY: &str = "Steam";
 const AUTO_LOGIN_USER: &str = "AutoLoginUser";
 const LOGS_ON_WITHIN: Duration = Duration::from_secs(60);
 
@@ -320,6 +322,24 @@ impl Launcher for Steam {
             end_dates::update(account, &history, login, remembered, self.system.now());
         }
         Ok(())
+    }
+
+    fn login_now(&self, account: &Account) -> Result<LoginNow> {
+        let steam = self.steam()?;
+        let list = LoginUsers::read(&steam.folder)?;
+        let login = list.login_name(account).unwrap_or(&account.login);
+        let entry = self.logins().and_then(|logins| logins.checksum(login));
+        let mut ends = None;
+        if let Some((log, _)) = self.opened.as_ref().and_then(|o| o.logs.as_ref()) {
+            for (number, event) in log.events_since(&steam.folder)? {
+                if let Event::Uses(local) = event
+                    && Some(number) == number_of(&account.id)
+                {
+                    ends = Some(self.system.local_to_utc(local));
+                }
+            }
+        }
+        Ok(LoginNow { entry, ends })
     }
 
     fn check(&mut self, target: Option<&Account>, job: &Job<'_>) -> Result<()> {

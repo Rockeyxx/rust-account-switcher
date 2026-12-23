@@ -43,6 +43,8 @@ pub enum Kind {
     Add,
     /// A new sign-in to a saved account.
     SignIn,
+    /// Steam only: opens accounts to renew their logins.
+    Renew,
 }
 
 #[derive(Serialize)]

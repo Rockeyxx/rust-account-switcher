@@ -45,6 +45,9 @@ pub struct Plan {
     pub ends: BTreeMap<&'static str, &'static str>,
     /// Steam saves a new login after the next logon.
     pub renews: bool,
+    /// Steam saves these logins again after the next logon: how many seconds later, and the end date
+    /// that it logs from the next logon on.
+    pub saves: BTreeMap<&'static str, (u64, &'static str)>,
     /// How many of the next starts end again at once.
     pub vanishes: u32,
     /// Steam does not get to a logon.
@@ -209,7 +212,7 @@ pub fn auto_login(fake: &Fake) -> Option<String> {
 }
 
 /// Steam signs in by itself, if the registry names an account with a saved login.
-fn signs_in_by_itself(fake: &Fake, plan: &Mutex<Plan>) {
+fn signs_in_by_itself(fake: &Fake, of_steam: &Arc<Mutex<Plan>>) {
     let Some(login) = auto_login(fake) else {
         return;
     };
@@ -227,7 +230,7 @@ fn signs_in_by_itself(fake: &Fake, plan: &Mutex<Plan>) {
     if logins.is_some_and(|logins| logins.checksum(&login).is_none()) {
         return;
     }
-    let mut plan = lock(plan);
+    let mut plan = lock(of_steam);
     if plan.offline {
         return;
     }
@@ -252,6 +255,40 @@ fn signs_in_by_itself(fake: &Fake, plan: &Mutex<Plan>) {
     if std::mem::take(&mut plan.renews) {
         save_login(fake, &login);
     }
+    if !plan.refused.contains(&*login)
+        && let Some((after, ends)) = plan.saves.remove(&*login)
+    {
+        let plan = of_steam.clone();
+        fake.after(Duration::from_secs(after), move |fake| {
+            save_login(fake, &login);
+            lock(&plan).ends.insert(name_of(&id), ends);
+        });
+    }
+}
+
+/// The PC as it is at this moment, with its files and their times.
+pub fn copy(fake: &Fake) -> (tempfile::TempDir, Fake) {
+    fn copy_files(from: &Path, to: &Path) {
+        fs::create_dir_all(to).unwrap();
+        for entry in fs::read_dir(from).unwrap() {
+            let from = entry.unwrap().path();
+            let to = to.join(from.file_name().unwrap());
+            if from.is_dir() {
+                copy_files(&from, &to);
+            } else {
+                fs::copy(&from, &to).unwrap();
+                let time = fs::metadata(&from).unwrap().modified().unwrap();
+                let file = File::options().write(true).open(&to).unwrap();
+                file.set_modified(time).unwrap();
+            }
+        }
+    }
+    let folder = tempfile::tempdir().unwrap();
+    let local = |fake: &Fake| fake.folder(Folder::Local).unwrap();
+    let copy = fake.copy_to(folder.path());
+    copy_files(&steam_folder(fake), &steam_folder(&copy));
+    copy_files(&local(fake), &local(&copy));
+    (folder, copy)
 }
 
 impl Pc {
@@ -307,6 +344,11 @@ impl Pc {
             fake,
             _folder: folder,
         }
+    }
+
+    /// This PC as `copy` has kept it. The app and its Steam know nothing of what happened later.
+    pub fn from_copy((folder, fake): (tempfile::TempDir, Fake)) -> Self {
+        Self::with(folder, Arc::new(fake), Arc::default())
     }
 
     /// The same PC after the app was ended. Its Steam and its files stay.
@@ -398,6 +440,10 @@ impl Pc {
         })
     }
 
+    pub fn renew(&mut self, ids: &[&str]) -> String {
+        self.run(renewal(ids, false))
+    }
+
     pub fn run(&mut self, task: Task) -> String {
         self.request(&Request::new(task))
     }
@@ -446,6 +492,13 @@ impl Pc {
     }
 }
 
+pub fn renewal(ids: &[&str], automatic: bool) -> Task {
+    Task::Renew {
+        accounts: ids.iter().map(|&id| id.into()).collect(),
+        automatic,
+    }
+}
+
 fn in_words(result: &Result<Done, Stopped>) -> String {
     match result {
         Ok(Done::Switched { account, confirmed }) => {
@@ -473,6 +526,13 @@ fn in_words(result: &Result<Done, Stopped>) -> String {
         Ok(Done::PutBack(account)) => {
             let account = account.as_ref().map_or("nobody", |a| name_of(&a.id));
             format!("put back {account}")
+        }
+        Ok(Done::Renewed { logins, early }) => {
+            let mut words = String::new();
+            for (account, outcome) in logins {
+                words += &format!("{} {outcome:?}, ", name_of(&account.id));
+            }
+            words + &early.map_or("done".into(), |early| format!("{early:?}"))
         }
         Ok(Done::Nothing) => "nothing".into(),
         Err(stopped) => {

@@ -17,6 +17,8 @@ use crate::log::{Detail, Log};
 use crate::os::System;
 use crate::paths::windows_file_name;
 use crate::settings::{DataFile, Settings};
+use crate::steam;
+use crate::steam::renew::{self, Order, RenewFile};
 use crate::switch::{self, Again, Done, Goal, Stopped, Work};
 use crate::vault::{Vault, is_file_name};
 
@@ -35,6 +37,12 @@ pub enum Task {
     SignIn {
         launcher: String,
         account: String,
+    },
+    /// Renews saved Steam logins. The daily check does this without the user, and then `automatic`
+    /// is true.
+    Renew {
+        accounts: Vec<String>,
+        automatic: bool,
     },
     /// Only starts the launcher.
     Open {
@@ -75,6 +83,7 @@ pub struct Jobs {
     pub accounts: DataFile<Accounts>,
     pub vault: Vault,
     pub log: Log,
+    pub renewals: RenewFile,
     journal: Journal,
 }
 
@@ -87,6 +96,7 @@ impl Jobs {
             accounts: DataFile::new(&folder, "accounts"),
             vault: Vault::new(folder.join("Vault"), system.clone()),
             log: Log::new(folder.join("Logs")),
+            renewals: RenewFile::new(&folder),
             journal: Journal::new(&folder),
             system,
             folder,
@@ -160,6 +170,17 @@ impl Jobs {
             Task::Add { launcher } => switch::run(jobs.work(launcher)?, Goal::Add),
             Task::SignIn { launcher, account } => {
                 switch::run(jobs.work(launcher)?, Goal::SignIn(account))
+            }
+            Task::Renew {
+                accounts,
+                automatic,
+            } => {
+                let order = Order {
+                    accounts,
+                    automatic: *automatic,
+                    file: &self.renewals,
+                };
+                renew::run(jobs.work(steam::KEY)?, &order)
             }
             Task::Open { launcher } => switch::open(jobs.work(launcher)?),
             Task::Remove { launcher, account } => {
