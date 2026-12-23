@@ -13,6 +13,7 @@ pub mod real;
 pub mod start;
 pub mod texts;
 pub mod tray;
+pub mod update;
 pub mod views;
 pub mod window;
 pub mod worker;

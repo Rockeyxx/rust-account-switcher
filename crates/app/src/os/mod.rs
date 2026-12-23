@@ -27,6 +27,9 @@ mod dialog;
 #[cfg(windows)]
 #[allow(unsafe_code)]
 mod frame;
+#[cfg(windows)]
+#[allow(unsafe_code)]
+mod hold;
 #[cfg(not(windows))]
 mod other;
 #[cfg(windows)]
@@ -37,13 +40,14 @@ pub mod toast;
 
 #[cfg(not(windows))]
 pub use other::{
-    Held, Listening, Pipe, choose, remove_daily_task, round_corners, show_toast, sync_daily_task,
-    to_front,
+    Held, Listening, Pipe, choose, hold, remove_daily_task, round_corners, show_toast,
+    sync_daily_task, to_front,
 };
 #[cfg(windows)]
 pub use {
     dialog::choose,
     frame::{round_corners, to_front},
+    hold::hold,
     pipe::{Held, Listening, Pipe},
     task::{remove_daily_task, sync_daily_task},
     toast::show_toast,
