@@ -1,8 +1,13 @@
-//! The second thread. It does one job at a time and reports each step to the window.
+//! The second thread, which does one job at a time and reports each step to the window, and the
+//! third one, which loads pictures.
 
 use std::{
     panic::{AssertUnwindSafe, catch_unwind},
-    sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError, mpsc},
+    sync::{
+        Arc, Condvar, Mutex, MutexGuard, PoisonError,
+        atomic::{AtomicBool, Ordering},
+        mpsc,
+    },
     thread,
     time::{Duration, Instant},
 };
@@ -115,6 +120,11 @@ pub trait Backend: Send + Sync {
     /// Reads the launchers and accounts again. Until then, `content` gives the ones from before.
     /// Only the second thread calls it.
     fn read_again(&self) {}
+
+    /// Loads the account pictures that are missing, one after the other, while `is_open` says that
+    /// the window is open. It calls `loaded` after each one that is in `content` now. Only the third
+    /// thread calls it.
+    fn load_pictures(&self, _is_open: &dyn Fn() -> bool, _loaded: &dyn Fn()) {}
 
     /// Does a job. Only the second thread calls it.
     fn run(&self, job: &Job, talk: &Talk) -> Result<Done, Stopped>;
@@ -274,6 +284,8 @@ pub enum Report {
     Ended(Result<Done, Stopped>),
     /// The accounts were read again.
     Read,
+    /// The picture of an account was loaded.
+    Picture,
 }
 
 /// The jobs of the window. Jobs that arrive during another one wait.
@@ -352,6 +364,55 @@ impl Worker {
                 wake();
             }
         });
+    }
+}
+
+/// The third thread. A job never waits for a picture.
+pub struct PictureLoader {
+    asks: mpsc::Sender<()>,
+    is_open: Arc<AtomicBool>,
+}
+
+impl PictureLoader {
+    /// After every report it calls `wake`, like the [`Worker`].
+    pub fn start(
+        backend: Arc<dyn Backend>,
+        reports: mpsc::Sender<Report>,
+        wake: impl Fn() + Send + 'static,
+    ) -> Self {
+        let (asks, waiting) = mpsc::channel();
+        let is_open = Arc::new(AtomicBool::new(false));
+        let window = Arc::clone(&is_open);
+        thread::spawn(move || {
+            let is_open = || window.load(Ordering::Relaxed);
+            let loaded = || {
+                if reports.send(Report::Picture).is_ok() {
+                    wake();
+                }
+            };
+            while waiting.recv().is_ok() {
+                // One look is enough for all that have asked until now.
+                while waiting.try_recv().is_ok() {}
+                // A crash must not end the thread.
+                let _ = catch_unwind(AssertUnwindSafe(|| {
+                    backend.load_pictures(&is_open, &loaded);
+                }));
+            }
+        });
+        Self { asks, is_open }
+    }
+
+    /// The app goes online only while its window is open.
+    pub fn window_is_open(&self, is_open: bool) {
+        self.is_open.store(is_open, Ordering::Relaxed);
+        self.look();
+    }
+
+    /// Looks for missing pictures.
+    pub fn look(&self) {
+        if self.is_open.load(Ordering::Relaxed) {
+            let _ = self.asks.send(());
+        }
     }
 }
 

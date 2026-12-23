@@ -466,6 +466,7 @@ accounts.json
       login, name        what the launcher calls the account
       label, picture     set by the user; empty means the launcher's own
       picture_url        address of the launcher's picture, read when the login was saved
+      picture_from       address of the picture that is in Pictures; left out when empty
       order              position from the import, for accounts never used here
       last_used, uses    time of the last switch, number of switches
       ends, ends_from    last day of the login; logged by Steam or counted by the app
@@ -637,7 +638,7 @@ Intended differences to Go. First the direct port is compared and must show none
 | `recipe/clear.rs` | Files that Add account deletes in addition to the login, such as four cookie files of Battle.net, are moved aside and come back after Cancel. If one of them did not exist before, Cancel deletes the one that the sign-in has created |
 | `recipe/unique_id.rs` | When the user signs in to a saved account again, the account keeps its ID. TcNo makes a new one. Add account also deletes the ID file of OBS Studio, whose recipe clears nothing |
 | `recipe/select.rs`, `recipe/overrides.rs` | Only the text of the changed value is replaced, and every other byte stays. TcNo writes the whole YAML file again. Ubisoft's own setting is changed only while Ubisoft Connect is closed. TcNo also changes it while the launcher runs |
-| `recipe/install.rs` | The two versions of the Epic Games Launcher are told apart by the folder of the program. Spotify and WhatsApp count as installed only if Windows has their package. In TcNo they always do |
+| `recipe/install.rs` | The two versions of the Epic Games Launcher are told apart by the folder of the program. Spotify and WhatsApp count as installed only if Windows has their package. In TcNo they always do. Oculus is hidden when Meta Horizon Link is found |
 | `recipe/epic.rs` | It writes no recovery copies to `SessionRecovery`, because `Vault` and the note of the job cover the same case. Epic's browser files, which it moves aside during a switch, are deleted when the switch has ended. In TcNo they stay for the next three switches |
 | `recipe/leveldb.rs` | It always reads a temporary copy. TcNo makes one only if the database is locked |
 | `recipe/registry_dump.rs` | A registry value that exists but is empty stays empty when a login is restored, and keeps its type. TcNo deletes it. A value that did not exist is deleted. In copies from TcNo, an empty text means that the value did not exist. The owner decided this |
@@ -664,7 +665,7 @@ Intended differences to Go. First the direct port is compared and must show none
 | `Cargo.toml` | | Package and libraries, see the table below | |
 | `src/lib.rs` | | The parts that the window may use | |
 | `src/error.rs` | 50 | One error type with the problems above, the step and a code for the log. It recognizes Windows' errors by number | Go, Tests |
-| `src/fsutil.rs` | 259 | Reads, writes, copies and finds files. A new version goes into a temporary file first, is written to the disk completely and then replaces the old one. A locked file is tried again for 5 seconds. It does not follow links | Go |
+| `src/fsutil.rs` | 259 | Reads, writes, copies and finds files. A new version goes into a temporary file first, is written to the disk completely and then replaces the old one. A locked file is tried again for 5 seconds, except for a picture, because no job may wait for one. It does not follow links | Go |
 | `src/safe_delete.rs` | 132 | Refuses to delete a drive, a user folder itself, or a path with a placeholder that was not filled in | Go |
 | `src/paths.rs` | 186 | Fills in placeholders such as `%AppData%` and makes safe file names | Go |
 | `src/registry.rs` | 225 | Turns registry values into text and back, so that they can be saved with a login | Go |
@@ -673,12 +674,13 @@ Intended differences to Go. First the direct port is compared and must show none
 | `src/dates.rs` | | Days left, "3 weeks ago", and the date format of Steam's log. It counts full days, so a login with 59 days and 23 hours left has 59 | Tests |
 | `src/settings.rs` | | `settings.json`, with the last good copy and the rule for files of a newer version | Tests |
 | `src/accounts.rs` | 54 | `accounts.json`: labels, order, last use, counts and average time. The signed-in account comes first, then the last used ones. It is listed even before its login has been saved for the first time | Go, Tests |
-| `src/picture.rs` | | Turns a PNG, JPEG, WebP, GIF or BMP file of up to 20 MB into a square PNG with 256 pixels per side | Tests |
+| `src/picture.rs` | | Turns a PNG, JPEG, WebP, GIF or BMP file of up to 20 MB into a square PNG with 256 pixels per side. It also keeps a copy of the picture that a launcher has on the PC. The job waits for it at most a second, and a picture that fails never fails the job | Tests |
 | `src/vault.rs` | 102 | Packs the files of a login as TcNo does, with their times, and encrypts them in pieces of 1 MB, so that a large login needs little RAM. Each file begins with its own random key, which Windows protects. The new copy goes next to the old one, is opened once as a test and only then replaces it. It refuses paths that lead out of the folder. A copy that Windows can no longer open stays, and the account needs a new sign-in | Go, Tests |
 | `src/journal.rs` | | `switch.json`, the note of the running job. It is on the disk before the first change, also before `GamingServices` is stopped. Every start of the app looks for it before any other job, also with `--tray`, `--daily` or a link. If the job had not opened the launcher again and nobody has used it since, the app starts `GamingServices` again if it is stopped, writes the login of the previous account, or an empty one if nobody was signed in, and deletes the note. Otherwise it waits for the window. If `signed_in()` then names the previous account, the app writes and saves nothing, deletes the note and says that this account is already signed in, as the owner decided. The login there is newer than the saved copy, and the next switch saves it. In every other case the app asks first. A login that is only half there never has a name, because `write` deletes the ID first and writes it last. For a launcher that cannot do that, the app always asks. The launcher counts as used when it is open, when one of its login files is newer than the note, or when a registry value is neither the old nor the new one. This repair never saves the files that it finds | Tests |
 | `src/launcher.rs` | | The launcher interface and the list of all launchers | |
 | `src/switch.rs` | 34 | The six steps, adding an account with the results in the table above, and the way back after a failure | Tests |
 | `src/jobs.rs` | | The jobs, their steps, the lock for the whole PC, answers to questions, Cancel, and `pending.json` | Tests |
+| `src/jobs/web_pictures.rs` | | Lists the accounts whose picture is missing or has another address, and loads one from the servers that `SECURITY.md` lists. It writes nothing if the account was removed in the meantime | Tests |
 | `src/games.rs` | | Whether a game runs and whether the user is away, by the rules below | Tests, Windows |
 
 `games.rs` knows these signs of a running game:
@@ -757,7 +759,7 @@ What the app reads in Steam's files. These names come from both test PCs. Valve 
 | `data/Platforms.json` | the file itself | TcNo's recipes, unchanged, so a later version can be copied over it | |
 | `src/recipe/mod.rs` | 248 | The launcher functions for a recipe. `check` opens the saved copy of the target and looks whether the disk has twice the space that the files of the current login need. `close` also waits until the launcher's Windows service has ended | Tests |
 | `src/recipe/catalog.rs` | 231 | Reads the recipes. It also holds the names and icons that the recipes lack, see below | Go |
-| `src/recipe/install.rs` | 490 | Finds a launcher: the program the user chose, the usual places, the Start menu. At the first start the app shows every launcher it finds, except the 9 that TcNo turns off by default. If it finds none, it shows Steam. Later it looks only for launchers that an update has added. Both versions of the Epic Games Launcher have the same name in the Start menu, so the folder of the program decides which recipe is used: a program below `Portal\Binaries\` belongs to `Epic Games (Legacy)`, any other to `Epic Games`. Spotify and WhatsApp are found by the Store package that their recipe opens | Go, Windows |
+| `src/recipe/install.rs` | 490 | Finds a launcher: the program the user chose, the usual places, the Start menu. At the first start the app shows every launcher it finds, except the 9 that TcNo turns off by default. If it finds none, it shows Steam. Later it looks only for launchers that an update has added. Both versions of the Epic Games Launcher have the same name in the Start menu, so the folder of the program decides which recipe is used: a program below `Portal\Binaries\` belongs to `Epic Games (Legacy)`, any other to `Epic Games`. Oculus gives way to Meta Horizon Link, see below. Spotify and WhatsApp are found by the Store package that their recipe opens | Go, Windows |
 | `src/recipe/save.rs` | 435 | Copies files, registry values and credentials of the signed-in account, and checks that required files are there. A file is required if the recipe says so, or if the recipe names it in full and the saved copy of this account has it. After "I'm signed in" the second rule does not count. So if an update of a launcher drops a file for good, one new sign-in is enough | Go |
 | `src/recipe/restore.rs` | 205 | Puts such a copy back, and the files keep their old times. The recipes of EA app, Riot Games and Rockstar take the newest file to find out who is signed in | Go |
 | `src/recipe/clear.rs` | 201 | Clears the login, so that the launcher opens its sign-in page. The Ubisoft recipe also names a file that Rainbow Six Siege leaves behind for the last account, `multiexe\RainbowSix.exe` in the folder of the game. The app finds it before it closes the launcher and deletes it before the start, as TcNo does. If the file is locked, the switch goes on | Go |
@@ -773,7 +775,7 @@ What the app reads in Steam's files. These names come from both test PCs. Valve 
 | `src/recipe/epic.rs` | 599 | The new Epic Games Launcher: login files together with the Windows credential. If one of them cannot be written, both go back. During a switch it moves Epic's browser files into a folder next to them, whose name begins with `.raswitcher-`, and deletes that folder when the switch has ended | Go, Windows |
 | `src/recipe/launcher_data.rs` | 451 | Names, IDs and pictures from the cache files of EA, Rockstar and GeForce NOW | Go |
 | `src/recipe/riot.rs` | 103 | Asks the running Riot Client for the number of the profile picture | Go, Windows |
-| `src/recipe/pictures.rs` | 411 | Where the picture of an account comes from. It reads the address while the login is saved, because later the launcher's files belong to another account. It loads a picture from the internet only while the window is open, and only from the servers that `SECURITY.md` lists: `raw.communitydragon.org` for Riot Games, `avatars.ubisoft.com`, `cdn.discordapp.com` and, for Rockstar, `prod-avatars.akamaized.net`. TcNo takes EA's server from EA's cache files. Step 3 looks there which one it is, and until it is in the list, EA accounts show the first letter | Go |
+| `src/recipe/pictures.rs` | 411 | Where the picture of an account comes from. It reads the address while the login is saved, because later the launcher's files belong to another account. It accepts only addresses on the servers that `SECURITY.md` lists: `raw.communitydragon.org` for Riot Games, `avatars.ubisoft.com`, `cdn.discordapp.com` and, for Rockstar, `prod-avatars.akamaized.net`. TcNo takes EA's server from EA's cache files. Step 3 looks there which one it is, and until it is in the list, EA accounts show the first letter | Go |
 
 The names in the recipes are also the shown names, with six exceptions: EA app (`EA Desktop`), Battle.net (`BattleNet`), Ubisoft Connect (`Ubisoft`), GeForce NOW (`GeForce Now`), Spotify (`Spotify (Windows Store)`) and WhatsApp (`WhatsApp (Microsoft Store)`). The recipes also say what is special about a launcher:
 
@@ -786,6 +788,8 @@ The names in the recipes are also the shown names, with six exceptions: EA app (
 | Closed with Alt+F4 | Discord, Discord Canary, Discord PTB, Spotify |
 | Files that all Windows users of the PC share | Arena Breakout: Infinite, Delta Force, EA app, GOG Galaxy, Origin, Rockstar, Ubisoft Connect (its log), and Telegram Desktop if it is not in the user's own folder. The app sees this from the paths in the recipe |
 | Picture from the internet | Discord, Discord Canary, Discord PTB, EA app, Riot Games, Rockstar, Ubisoft Connect |
+
+Meta Horizon Link is the new name of Oculus, and TcNo has a recipe for each. The owner decided that Oculus does not appear anywhere in the app when Meta Horizon Link is found, because both keep a part of the login in the folder `%AppData%\Oculus\sessions`, so a switch in one would also change the other. If only the old program is there, Oculus appears like every other launcher. If neither is there, the Add launcher page offers only Meta Horizon Link. The saved accounts of Oculus stay on the PC while it is hidden, and they come back when the new program is gone. An interrupted switch of Oculus is still repaired, and Oculus is in the window until then. If Oculus was in the window, Meta Horizon Link takes its place there after an update of the program, until the user turns it off.
 
 #### 6. Xbox app and Microsoft Store
 
@@ -895,14 +899,15 @@ Five recipes do not restore everything, and `tests/recipes.rs` expects this:
 | `build.rs` | Translates the window files to Rust and puts icon, version and manifest into `raswitcher.exe`. The manifest asks for normal rights and sharp drawing at every scale |
 | `src/main.rs` | Reads the start option and passes it on if another copy runs. Otherwise it looks for the note of an interrupted job and then starts the window, the icon or the daily check |
 | `src/start.rs` | The start options as data, with tests. An unknown option or link opens the window, and so does a Renew link with a wrong, old or used code |
-| `src/worker.rs` | The second thread. It does one job at a time and reports each step to the window. A Renew that arrives during a job waits until the job has ended |
+| `src/worker.rs` | The second thread. It does one job at a time and reports each step to the window. A Renew that arrives during a job waits until the job has ended. A third thread loads the missing pictures, one after the other and only while the window is open, so that no job waits for them |
 | `src/window.rs` | Connects the window to jobs and settings. It reads the accounts again when the window gets the focus, so nothing runs on a timer |
 | `src/views.rs` | Turns accounts and settings into rows for the window: search in labels and names, order, color by days left, stats |
 | `src/texts.rs` | All texts that do not stand in a `.slint` file: steps, problems, notes, notifications |
 | `src/tray.rs` | The icon next to the clock with the 5 accounts used last, Open RASwitcher and Quit. Signed-in accounts, ended logins and hidden launchers are left out |
 | `src/daily.rs` | The daily check, by the rules below |
 | `src/update.rs` | Looks for a new release once a day while the window is open, downloads the installer, checks its signature, version and file name, starts it and ends the app. It does nothing while the app has administrator rights |
-| `src/pictures.rs` | Loads pictures in the sizes of the window with rounded corners. While the window is open and the app has normal rights, it asks for missing ones |
+| `src/pictures.rs` | Loads pictures in the sizes of the window with rounded corners |
+| `src/real.rs` | The launchers and the saved accounts of this PC, for the window. It loads missing pictures only with normal rights and for launchers that are shown. A picture that fails is tried again after the next start of the app |
 | `src/demo.rs` | Made-up accounts for `--demo`, with pictures drawn in code. For the checks, builds with the feature `demo` also read four variables: `RASWITCHER_PAUSE` makes a switch wait 30 seconds while it writes the login, `RASWITCHER_DAYS` moves today's date forward by that many days, `RASWITCHER_UPDATE_URL` and `RASWITCHER_UPDATE_KEY` replace the address and the key for updates |
 | `src/os/mod.rs` | The Windows parts that need no launcher, and `other.rs` in their place on Linux. It also reads whether animations are turned off in Windows |
 | `src/os/pipe.rs` | The named pipe. It knows four messages: show, daily, renew with a code, quit. Every running copy holds it, also the daily one and one with administrator rights |

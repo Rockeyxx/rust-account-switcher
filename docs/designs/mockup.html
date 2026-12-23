@@ -289,7 +289,7 @@ const CLOSING = {
 };
 // Every launcher the app knows. The first group was found on this PC.
 const FOUND = ['steam', 'epic', 'riot', 'xbox', 'msstore', ['Battle.net', 'BattleNet'], ['EA app', 'EA Desktop'], ['Ubisoft Connect', 'Ubisoft'], ['Discord', 'Discord'], ['Spotify', 'Spotify']];
-const missing = () => ['Albion Online', 'Arena Breakout Infinite', 'Delta Force', 'Escape from Tarkov', 'GeForce Now', 'GOG Galaxy', 'Jagex', 'Magic Arena', 'Meta Horizon Link', 'OBS Studio', 'Oculus', 'Origin', 'PS Remote Play', 'Roblox', 'Rockstar', 'Telegram Desktop', 'WhatsApp'].filter((n) => MORE[n]).map((n) => [n, n]);
+const missing = () => ['Albion Online', 'Arena Breakout Infinite', 'Delta Force', 'Escape from Tarkov', 'GeForce Now', 'GOG Galaxy', 'Jagex', 'Magic Arena', 'Meta Horizon Link', 'OBS Studio', 'Origin', 'PS Remote Play', 'Roblox', 'Rockstar', 'Telegram Desktop', 'WhatsApp'].filter((n) => MORE[n]).map((n) => [n, n]);
 const known = (x) => typeof x === 'string' ? launchers.find((l) => l.id === x) || shelf[x] : launchers.find((l) => l.mask === x[1]) || { id: x[1], name: x[0], mask: x[1], accounts: [], avg: 0 };
 const shelf = {};
 const OLD = [

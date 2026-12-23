@@ -10,15 +10,19 @@ mod samples;
 
 use std::cell::RefCell;
 use std::fs::File;
+use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::time::Duration;
 
+use image::{Rgb, RgbImage};
 use pc::{Pc, change_freely, id_of};
 use raswitcher_core::error::{Error, Problem};
+use raswitcher_core::fsutil;
 use raswitcher_core::jobs::Task;
 use raswitcher_core::launcher::{KEYS, SignedIn};
 use raswitcher_core::os::fake::Call;
 use raswitcher_core::os::{Folder, Folders, Hive, Key, Registry, ServiceState, Services, Value};
+use raswitcher_core::picture::{MAX_BYTES, Pictures};
 use raswitcher_core::recipe::Installed;
 use raswitcher_core::recipe::catalog::CATALOG;
 use samples::{SAMPLES, Sample};
@@ -656,5 +660,102 @@ fn the_open_riot_client_names_the_picture() {
         assert_eq!(pc.switch_to("grizzly"), "switched to grizzly");
         assert_eq!(pc.account("coyote").picture_url, picture);
         assert_eq!(pc.system.asked(), [address]);
+    }
+}
+
+/// Where GOG Galaxy keeps the picture of this account.
+fn picture_of_gog(pc: &Pc, user: &str) -> PathBuf {
+    let shared = pc.system.folder(Folder::ProgramData).unwrap();
+    let folder = shared.join("GOG.com/Galaxy/webcache").join(id_of(user));
+    folder.join("user/picture.jpg")
+}
+
+fn write_picture(place: &Path, color: [u8; 3]) {
+    std::fs::create_dir_all(place.parent().unwrap()).unwrap();
+    RgbImage::from_pixel(64, 64, Rgb(color))
+        .save(place)
+        .unwrap();
+}
+
+/// The color of the copy, or nothing if there is none.
+fn copied_color(pc: &Pc, user: &str) -> Option<[u8; 3]> {
+    let copy = pc.jobs.picture("GOG Galaxy", &pc.account(user).file, false);
+    let picture = image::open(copy).ok()?.into_rgb8();
+    // JPEG changes the colors a little.
+    Some(picture.get_pixel(128, 128).0.map(|part| part / 128 * 255))
+}
+
+#[test]
+fn the_picture_on_the_pc_is_copied_with_the_login() {
+    const RED: [u8; 3] = [255, 0, 0];
+    const BLUE: [u8; 3] = [0, 0, 255];
+    let mut pc = Pc::new(sample("GOG Galaxy"));
+    let pictures = Pictures::new(&pc.app());
+    pc.use_pictures(pictures.waiting_at_most(Duration::from_secs(60)));
+    write_picture(&picture_of_gog(&pc, "coyote"), RED);
+    let mut pc = pc.and_two_accounts();
+    assert_eq!(copied_color(&pc, "coyote"), Some(RED));
+    assert_eq!(copied_color(&pc, "grizzly"), None);
+
+    // The user has chosen another one for Coyote, and Coyote changes the one in the launcher.
+    let coyote = pc.account("coyote");
+    let own = pc.jobs.picture("GOG Galaxy", &coyote.file, true);
+    fsutil::write(&own, b"chosen").unwrap();
+    assert_eq!(pc.switch_to("coyote"), "switched to coyote");
+    write_picture(&picture_of_gog(&pc, "coyote"), BLUE);
+    assert_eq!(pc.switch_to("grizzly"), "switched to grizzly");
+    assert_eq!(copied_color(&pc, "coyote"), Some(BLUE));
+    assert_eq!(std::fs::read(&own).unwrap(), b"chosen");
+
+    // A launcher that has no picture at the moment does not take the copy away.
+    assert_eq!(pc.switch_to("coyote"), "switched to coyote");
+    std::fs::remove_file(picture_of_gog(&pc, "coyote")).unwrap();
+    assert_eq!(pc.switch_to("grizzly"), "switched to grizzly");
+    assert_eq!(copied_color(&pc, "coyote"), Some(BLUE));
+
+    let copy = pc.jobs.picture("GOG Galaxy", &coyote.file, false);
+    assert!(copy.exists());
+    pc.run(Task::Remove {
+        launcher: "GOG Galaxy".into(),
+        account: coyote.id,
+    });
+    assert!(!copy.exists() && !own.exists());
+}
+
+#[test]
+fn a_picture_that_cannot_be_copied_never_harms_the_login() {
+    type Spoil = fn(&mut Pc);
+    let picture = |pc: &Pc| picture_of_gog(pc, "coyote");
+    let cases: [(&str, Spoil); 4] = [
+        ("damaged", |pc| {
+            let picture = picture_of_gog(pc, "coyote");
+            std::fs::write(picture, b"no picture").unwrap();
+        }),
+        ("too large", |pc| {
+            let picture = File::options()
+                .write(true)
+                .open(picture_of_gog(pc, "coyote"));
+            picture.unwrap().set_len(MAX_BYTES + 1).unwrap();
+        }),
+        ("a crash", |pc| {
+            let app = pc.app();
+            pc.use_pictures(Pictures::converted_by(&app, |_| panic!("a crash")));
+        }),
+        ("no folder", |pc| {
+            std::fs::create_dir_all(pc.app()).unwrap();
+            std::fs::write(pc.app().join("Pictures"), b"a file").unwrap();
+        }),
+    ];
+    for (name, spoil) in cases {
+        let mut pc = Pc::new(sample("GOG Galaxy"));
+        write_picture(&picture(&pc), [255, 0, 0]);
+        spoil(&mut pc);
+        let mut pc = pc.and_two_accounts();
+        for user in ["coyote", "grizzly", "coyote"] {
+            assert_eq!(pc.switch_to(user), format!("switched to {user}"), "{name}");
+            pc.close_launcher();
+            assert_eq!(pc.differences(user), "", "{name}");
+        }
+        assert_eq!(copied_color(&pc, "coyote"), None, "{name}");
     }
 }

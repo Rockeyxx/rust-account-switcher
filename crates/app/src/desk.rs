@@ -783,6 +783,9 @@ impl Desk {
 
     pub fn report(&mut self, report: Report) {
         self.content = self.backend.content();
+        if matches!(report, Report::Picture) {
+            return;
+        }
         if let (Report::Read, false) = (&report, self.working()) {
             self.after_reading();
             return;
@@ -791,7 +794,7 @@ impl Desk {
             return;
         };
         match report {
-            Report::Read => {}
+            Report::Read | Report::Picture => {}
             Report::Account(id) => working.account = Some(id),
             Report::Update(step) => working.reach_in_update(step),
             Report::Step(step) => {

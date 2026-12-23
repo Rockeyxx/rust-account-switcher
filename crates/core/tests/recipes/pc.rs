@@ -23,6 +23,7 @@ use raswitcher_core::os::{
     Clock, Credential, Credentials, Folder, Folders, Hive, Key, Owner, Protection, Registry,
     ServiceState, Value,
 };
+use raswitcher_core::picture::Pictures;
 use raswitcher_core::recipe::RecipeLauncher;
 use raswitcher_core::recipe::catalog::CATALOG;
 use raswitcher_core::recipe::install;
@@ -149,7 +150,6 @@ impl Pc {
     fn with(sample: &'static Sample, root: tempfile::TempDir, system: Fake) -> Self {
         let system = Arc::new(system);
         let app = system.folder(Folder::Local).unwrap().join("RASwitcher");
-        let vault = Vault::new(app.join("Vault"), system.clone());
         let writer = Writer {
             sample,
             root: root.path().into(),
@@ -165,18 +165,32 @@ impl Pc {
             user: Arc::default(),
             root,
         };
-        let chosen = [(sample.key.to_owned(), pc.writer.program())].into();
-        let search = Arc::new(install::Search::new(chosen));
-        let launcher = RecipeLauncher::new(sample.key, pc.system.clone(), vault, search);
-        pc.launchers = vec![Box::new(launcher.unwrap())];
+        pc.use_pictures(pc.jobs.pictures.clone());
         pc.let_the_launcher_start();
         pc
+    }
+
+    /// Starts the app with these pictures.
+    pub fn use_pictures(&mut self, pictures: Pictures) {
+        let vault = Vault::new(self.app().join("Vault"), self.system.clone());
+        let chosen = [(self.sample.key.to_owned(), self.writer.program())].into();
+        let search = Arc::new(install::Search::new(chosen));
+        let system = self.system.clone();
+        let launcher =
+            RecipeLauncher::new(self.sample.key, system, vault, search, pictures.clone());
+        self.launchers = vec![Box::new(launcher.unwrap())];
+        self.jobs.pictures = pictures;
     }
 
     /// Coyote and Grizzly are saved, both by the jobs of the app. Grizzly is signed in, and the
     /// launcher is closed.
     pub fn with_two_accounts(sample: &'static Sample) -> Self {
-        let mut pc = Self::new(sample);
+        Self::new(sample).and_two_accounts()
+    }
+
+    pub fn and_two_accounts(self) -> Self {
+        let mut pc = self;
+        let sample = pc.sample;
         pc.sign_in("coyote");
         // The app gives this account its ID here, if it has to.
         let done = pc.add("grizzly");

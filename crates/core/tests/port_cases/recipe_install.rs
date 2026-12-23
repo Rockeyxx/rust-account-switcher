@@ -3,6 +3,11 @@ use raswitcher_core::recipe::install::{
     all_shortcuts, programs_of_shortcuts, show_new, with_title,
 };
 use raswitcher_core::settings::Settings;
+#[cfg(windows)]
+use raswitcher_core::{
+    os::{Folder, Folders, fake::Fake},
+    recipe::install::Search,
+};
 use serde_json::{Value, json};
 
 use super::Answer;
@@ -86,4 +91,36 @@ fn shortcut_to(target: &str) -> Vec<u8> {
     }
     data.extend(path);
     data
+}
+
+/// Oculus and its successor have the same shortcut, but not the same program.
+#[cfg(windows)]
+#[test]
+fn a_shortcut_leads_only_to_the_launcher_whose_program_is_there() {
+    let root = tempfile::tempdir().unwrap();
+    let system = Fake::new(root.path());
+    let menu = system.folder(Folder::Roaming).unwrap();
+    let menu = menu.join("Microsoft/Windows/Start Menu/Programs");
+    std::fs::create_dir_all(&menu).unwrap();
+    let programs = [
+        ("Oculus", "OculusClient.exe"),
+        ("Meta Horizon Link", "Client.exe"),
+    ];
+    for (there, name) in programs {
+        let program = root.path().join("Games").join(there).join(name);
+        std::fs::create_dir_all(program.parent().unwrap()).unwrap();
+        std::fs::write(&program, "").unwrap();
+        let shortcut = shortcut_to(program.to_str().unwrap());
+        std::fs::write(menu.join("Meta Quest Link.lnk"), shortcut).unwrap();
+        for (key, _) in programs {
+            let search = Search::default();
+            let found = search.find(&system, key, CATALOG.recipe(key).unwrap());
+            let wanted = (key == there).then(|| program.clone());
+            assert_eq!(
+                found.map(|found| found.program),
+                wanted,
+                "{key} with {there}"
+            );
+        }
+    }
 }

@@ -9,10 +9,11 @@ use crate::error::{Cause, Error, Problem, Result};
 use crate::games::{self, Closes, ask_before_closing};
 use crate::journal::{Before, Note};
 use crate::launcher::{
-    Confirmation, Forgotten, Found, Job, KEYS, Known, Launcher, Saving, SignedIn,
+    Confirmation, Forgotten, Found, Job, KEYS, Known, Launcher, Picture, Saving, SignedIn,
 };
 use crate::os::{Folder, Owner, System, wait_until};
 use crate::paths::{self, Context};
+use crate::picture::Pictures;
 use crate::vault::{Vault, WorkFolder};
 use crate::{fsutil, safe_delete};
 use catalog::{CATALOG, Closing, Recipe};
@@ -159,6 +160,7 @@ pub struct RecipeLauncher {
     system: Arc<dyn System>,
     vault: Vault,
     search: Arc<Search>,
+    pictures: Pictures,
     /// The services that `write` has stopped.
     ///
     /// If the app is ended before `finish`, nobody knows them any more. The launcher starts its
@@ -181,6 +183,7 @@ impl RecipeLauncher {
         system: Arc<dyn System>,
         vault: Vault,
         search: Arc<Search>,
+        pictures: Pictures,
     ) -> Result<Self> {
         let recipe = CATALOG.recipe(key)?;
         let key = KEYS.into_iter().find(|known| *known == key);
@@ -190,6 +193,7 @@ impl RecipeLauncher {
             system,
             vault,
             search,
+            pictures,
             stopped: Vec::new(),
             riot_icon: None,
         })
@@ -456,10 +460,15 @@ impl Launcher for RecipeLauncher {
         // After a sign-in the client is still open.
         let icon = icon.or_else(|| installed.riot_icon());
         let icon = icon.filter(|(of, _)| *of == id).map(|(_, icon)| icon);
+        let picture = installed.picture(&id, icon.as_deref());
+        if let Some(Picture::File(from)) = &picture {
+            // The login is saved. Without its picture the account shows a letter.
+            let _ = self.pictures.copy(self.key, &into.file, from);
+        }
         Ok(Known {
             // A login without a name is a good one too.
             name: installed.account_name().ok().flatten().unwrap_or_default(),
-            picture: installed.picture(&id, icon.as_deref()),
+            picture,
             id,
             ..Known::default()
         })

@@ -14,7 +14,7 @@ use raswitcher_core::{
     error::{Error, Problem, Result},
     launcher::{Confirmation, KEYS, Progress, Step},
     os::Clock,
-    recipe::catalog::shown_name,
+    recipe::{catalog::shown_name, install::successor},
 };
 use slint::ComponentHandle;
 use time::{Date, Duration as Days, Month, OffsetDateTime};
@@ -831,7 +831,7 @@ fn reveal_launcher(store: &mut Store, id: &str, name: String, icon: &'static [u8
     store.content.launchers.push(found);
 }
 
-/// All 30 launchers in the order of the mockup: 10 found (5 shown) and 20 not found.
+/// The launchers of the page in the order of the mockup: 10 found (5 shown) and 19 not found.
 fn all_launchers() -> Vec<LauncherEntry> {
     let shown = [
         ("steam", "Steam"),
@@ -869,6 +869,7 @@ fn all_launchers() -> Vec<LauncherEntry> {
     let mut missing: Vec<&str> = KEYS
         .into_iter()
         .filter(|key| !shown.iter().any(|(_, shown_key)| shown_key == key) && !hidden.contains(key))
+        .filter(|key| successor(key).is_none())
         .collect();
     missing.sort_by_key(|key| shown_name(key).to_lowercase());
     for key in missing {

@@ -79,6 +79,8 @@ pub enum Call {
     Unprotect,
     OpenPackage,
     RestartAsAdministrator,
+    /// A download that was allowed.
+    Get,
 }
 
 /// What has changed on the made-up PC. Windows and the launchers react to it, see [`Fake::on`].
@@ -875,6 +877,7 @@ impl Network for Fake {
         if !request.hosts.iter().any(allowed) {
             return Err(Error::unexpected("this server is not allowed"));
         }
+        self.step_in(Call::Get)?;
         let body = self.answer_to(request.url.into())?;
         if body.len() as u64 > request.max_bytes {
             return Err(Error::unexpected("the answer is too long"));

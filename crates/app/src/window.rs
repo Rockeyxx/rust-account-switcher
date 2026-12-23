@@ -28,7 +28,7 @@ use crate::{
     tray::Tray,
     ui::{self, AccountItem, App, Glyphs, LauncherItem, Level, Page, Pin, State, Status},
     views::{Account, Content, Kind, Launcher, Life, OnClose, RENEWABLE, Renewal, Settings},
-    worker::{Backend, Job, Report, Task, Wish},
+    worker::{Backend, Job, PictureLoader, Report, Task, Wish},
 };
 
 /// How often the seconds of a running job are painted.
@@ -70,6 +70,7 @@ struct Table {
     ui: slint::Weak<App>,
     backend: Arc<dyn Backend>,
     desk: RefCell<Desk>,
+    loader: PictureLoader,
     reports: mpsc::Receiver<Report>,
     gallery: Gallery,
     /// Runs only during a job.
@@ -96,6 +97,7 @@ impl Window {
         };
         let table = Rc::new(Table {
             ui: ui.as_weak(),
+            loader: PictureLoader::start(Arc::clone(&backend), sender.clone(), wake.clone()),
             desk: RefCell::new(Desk::new(Arc::clone(&backend), sender, wake)),
             backend,
             reports,
@@ -293,12 +295,16 @@ impl Window {
         });
         let table = Rc::clone(&self.table);
         state.on_reported(move || {
+            let mut can_miss_pictures = false;
             table.change(|desk| {
-                table
-                    .reports
-                    .try_iter()
-                    .for_each(|report| desk.report(report))
+                for report in table.reports.try_iter() {
+                    can_miss_pictures |= matches!(report, Report::Read | Report::Ended(_));
+                    desk.report(report);
+                }
             });
+            if can_miss_pictures {
+                table.loader.look();
+            }
         });
     }
 }
@@ -356,6 +362,7 @@ impl Table {
             ui.show()?;
         }
         window.set_minimized(false);
+        self.loader.window_is_open(true);
         // The system has the window only after the event loop has begun.
         let _ = self.ui.upgrade_in_event_loop(|ui| {
             let window = ui.window();
@@ -380,6 +387,7 @@ impl Table {
     }
 
     fn hide(&self, ui: &App) {
+        self.loader.window_is_open(false);
         if ui.window().is_visible() {
             let launcher = self.desk.borrow().open_now().to_owned();
             self.backend

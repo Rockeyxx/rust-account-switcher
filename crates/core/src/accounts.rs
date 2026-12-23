@@ -50,6 +50,9 @@ pub struct Account {
     /// The address of the launcher's picture, read when the login was saved.
     #[serde(skip_serializing_if = "String::is_empty")]
     pub picture_url: String,
+    /// The address that the picture in `Pictures` was loaded from.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub picture_from: String,
     /// The position from the import, for an account that was never used here.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub order: Option<u32>,
@@ -118,7 +121,7 @@ impl Accounts {
         self.of(launcher).iter().find(|account| account.id == id)
     }
 
-    fn find_mut(&mut self, launcher: &str, id: &str) -> Option<&mut Account> {
+    pub(crate) fn find_mut(&mut self, launcher: &str, id: &str) -> Option<&mut Account> {
         let saved = self.launchers.get_mut(launcher)?;
         saved.accounts.iter_mut().find(|account| account.id == id)
     }

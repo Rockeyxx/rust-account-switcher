@@ -15,12 +15,14 @@ use crate::journal::{Journal, Note};
 use crate::launcher::{Answers, Forgotten, Launcher, Progress, SignedIn};
 use crate::log::{Detail, Log};
 use crate::os::System;
-use crate::paths::windows_file_name;
+use crate::picture::Pictures;
 use crate::settings::{DataFile, Settings};
 use crate::steam;
 use crate::steam::renew::{self, Order, RenewFile};
 use crate::switch::{self, Again, Done, Goal, Stopped, Work};
 use crate::vault::{Vault, is_file_name};
+
+pub mod web_pictures;
 
 /// What the user or the app wants. A launcher is named by its key, an account by its ID.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -82,6 +84,7 @@ pub struct Jobs {
     pub settings: DataFile<Settings>,
     pub accounts: DataFile<Accounts>,
     pub vault: Vault,
+    pub pictures: Pictures,
     pub log: Log,
     pub renewals: RenewFile,
     journal: Journal,
@@ -95,6 +98,7 @@ impl Jobs {
             settings: DataFile::new(&folder, "settings"),
             accounts: DataFile::new(&folder, "accounts"),
             vault: Vault::new(folder.join("Vault"), system.clone()),
+            pictures: Pictures::new(&folder),
             log: Log::new(folder.join("Logs")),
             renewals: RenewFile::new(&folder),
             journal: Journal::new(&folder),
@@ -228,11 +232,7 @@ impl Jobs {
 
     /// Where the picture of an account is: the user's own, or a copy of the launcher's.
     pub fn picture(&self, launcher: &str, file: &str, own: bool) -> PathBuf {
-        let end = if own { "user.png" } else { "png" };
-        self.folder
-            .join("Pictures")
-            .join(windows_file_name(launcher, None))
-            .join(format!("{file}.{end}"))
+        self.pictures.place(launcher, file, own)
     }
 
     // The job for a copy that runs as administrator

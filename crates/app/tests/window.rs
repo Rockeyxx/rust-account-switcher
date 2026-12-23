@@ -346,7 +346,7 @@ fn the_launchers_page_shows_all_launchers_and_changes_which_are_shown() {
         screen.choose("Add launcher");
         assert_eq!(state.get_page(), Page::Launchers);
         assert_eq!(state.get_found_launchers().row_count(), 10);
-        assert_eq!(state.get_missing_launchers().row_count(), 20);
+        assert_eq!(state.get_missing_launchers().row_count(), 19);
         assert!(state.get_can_hide_launcher());
 
         // Turning off the open launcher moves the selection while keeping this page open.
@@ -375,7 +375,7 @@ fn the_launchers_page_shows_all_launchers_and_changes_which_are_shown() {
 
         screen.choose("Choose program for Albion Online");
         assert_eq!(state.get_found_launchers().row_count(), 11);
-        assert_eq!(state.get_missing_launchers().row_count(), 19);
+        assert_eq!(state.get_missing_launchers().row_count(), 18);
         assert!(
             state
                 .get_launchers()
