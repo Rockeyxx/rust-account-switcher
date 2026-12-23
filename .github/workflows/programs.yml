@@ -1,7 +1,8 @@
 name: Programs
 
-# Builds both programs for a Windows PC. Somebody starts this by hand, because it takes as long as
-# all tests together and nobody downloads the programs of every pull request.
+# Builds both programs for a Windows PC, and the download RASwitcher-test for the final tests. Somebody
+# starts this by hand, because it takes as long as all tests together and nobody downloads the programs
+# of every pull request.
 on: workflow_dispatch
 
 permissions:
@@ -21,26 +22,86 @@ jobs:
         with:
           persist-credentials: false
       - run: rustup toolchain install
+      - uses: taiki-e/install-action@cb21635faa06ceaf680d847699fdb2eecaf38b39 # v2.91.6
+        with:
+          tool: cargo-about@0.9.3
       # Both programs come from one target folder, so the libraries are compiled once. The second build
       # replaces the first program, so that one is copied before.
-      - run: cargo build --release --package raswitcher --locked --features demo
-      - shell: bash
-        run: mkdir demo && cp target/release/raswitcher.exe demo/
-      - run: cargo build --release --package raswitcher --locked
+      #
+      # The demo gets a lower version. In the final tests it is installed first, and its Update button
+      # replaces it with the normal program.
+      - name: Build the demo
+        shell: bash
+        run: |
+          sed -i '0,/^version = .*/s//version = "0.0.1"/' Cargo.toml
+          cargo update --workspace
+          cargo build --release --package raswitcher --locked --features demo
+          git checkout -- Cargo.toml Cargo.lock
+          mkdir -p parts/demo parts/normal
+          cp target/release/raswitcher.exe parts/demo/
+      - name: Build the normal program
+        shell: bash
+        run: |
+          cargo build --release --package raswitcher --locked
+          cp target/release/raswitcher.exe parts/normal/
       # The searches in the demo show that the script would find the variables and the key of the tests.
       - name: raswitcher.exe has nothing that is only for tests
         shell: bash
         run: |
-          grep -a -q RASWITCHER_DAYS demo/raswitcher.exe
-          grep -a -q -F "$(tail -n 1 crates/app/tests/update/main.pub)" demo/raswitcher.exe
-          installer/check-program.sh target/release/raswitcher.exe
+          grep -a -q RASWITCHER_DAYS parts/demo/raswitcher.exe
+          grep -a -q -F "$(tail -n 1 crates/app/tests/update/main.pub)" parts/demo/raswitcher.exe
+          installer/check-program.sh parts/normal/raswitcher.exe
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: raswitcher
-          path: target/release/raswitcher.exe
+          path: parts/normal/raswitcher.exe
           retention-days: 7
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: raswitcher-demo
-          path: demo/raswitcher.exe
+          path: parts/demo/raswitcher.exe
           retention-days: 7
+
+      # From here on for the final tests.
+      - name: Generate third-party license page
+        run: cargo about generate about.hbs --locked --manifest-path crates/app/Cargo.toml -o target/about.html
+      - name: Download and verify Inno Setup
+        shell: pwsh
+        run: ./installer/inno-setup.ps1
+      - name: Build both installers
+        shell: pwsh
+        run: |
+          $version = (Select-String -Path Cargo.toml -Pattern '^version = "([^"]+)"' | Select-Object -First 1).Matches[0].Groups[1].Value
+          foreach ($build in @(@('0.0.1', 'demo'), @($version, 'normal'))) {
+            & $env:INNO_ISCC /Qp "/DAppVersion=$($build[0])" "/DAppExe=$PWD\parts\$($build[1])\raswitcher.exe" "/DOutputDir=$PWD\parts" installer\raswitcher.iss
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-parts
+          path: parts
+          if-no-files-found: error
+          retention-days: 1
+
+  # Signs the update with a key for this one download, and adds the script and its list. minisign is a
+  # package of Ubuntu, and this machine costs less.
+  test-download:
+    needs: windows
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: test-parts
+          path: parts
+      - run: sudo apt-get update && sudo apt-get install --yes --no-install-recommends minisign
+      - run: installer/test-download.sh parts RASwitcher-test
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: RASwitcher-test
+          path: RASwitcher-test
+          if-no-files-found: error
+          retention-days: 30
