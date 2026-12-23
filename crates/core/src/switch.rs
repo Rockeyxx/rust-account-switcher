@@ -828,9 +828,13 @@ impl<'a> Run<'a> {
     // The log
 
     fn log_failure(&self, error: &Error) {
-        self.work
-            .log
-            .write(self.work.system.now(), "failed", &[("code", error.into())]);
+        let mut details = vec![("code", error.into())];
+        if let Error::Problem(Problem::DidNotClose(names) | Problem::XboxDidNotClose(names)) = error
+        {
+            details.push(("running", Detail::Programs(names)));
+        }
+        let now = self.work.system.now();
+        self.work.log.write(now, "failed", &details);
     }
 
     /// For an error that does not change what the job does.

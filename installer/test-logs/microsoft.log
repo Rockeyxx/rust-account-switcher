@@ -25,6 +25,7 @@
 2026-12-22T06:00:08.400Z step step="Saving"
 2026-12-22T06:00:08.400Z step step="Starting"
 2026-12-22T06:00:08.400Z step step="WaitingForSignOut"
+2026-12-22T06:00:11.400Z step step="FinishingSignIn"
 2026-12-22T06:00:14.100Z end result="ok" seconds=5
 2026-12-22T06:00:14.100Z job launcher="Microsoft Store"
 2026-12-22T06:00:14.100Z step step="Checking"

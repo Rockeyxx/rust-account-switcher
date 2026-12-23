@@ -509,12 +509,7 @@ impl Programs for Fake {
             .into_iter()
             .filter(|(_, p)| p.owner == Owner::User)
             .collect();
-        if ours
-            .iter()
-            .any(|(id, _)| self.needs_administrator_to_end(*id))
-        {
-            return Err(Problem::RunsAsAdministrator.into());
-        }
+        self.check_rights(&ours)?;
         let patience = match &close.method {
             CloseMethod::End => Duration::ZERO,
             CloseMethod::Ask { .. } => Duration::from_secs(5),
@@ -523,22 +518,7 @@ impl Programs for Fake {
                 Duration::from_secs(35)
             }
         };
-        let closes = |p: &Running| match p.closing {
-            Closing::After(time) if time <= patience => Some(time),
-            _ => None,
-        };
-        let slowest = ours.iter().map(|(_, p)| closes(p).unwrap_or(patience));
-        self.pass(slowest.max().unwrap_or_default());
-
-        let (stubborn, gone): (Vec<_>, Vec<_>) = ours
-            .into_iter()
-            .partition(|(_, p)| p.closing == Closing::Never);
-        self.remove(&gone.iter().map(|(id, _)| *id).collect::<Vec<_>>());
-        if stubborn.is_empty() {
-            return Ok(());
-        }
-        self.pass(Duration::from_secs(5));
-        Err(Problem::DidNotClose.into())
+        self.end_all(ours, patience)
     }
 
     fn start(&self, start: &Start) -> Result<()> {
@@ -559,6 +539,36 @@ impl Programs for Fake {
             fitting.map(|(_, step)| step.clone()).collect()
         };
         run_steps(self, steps)
+    }
+}
+
+impl Fake {
+    fn check_rights(&self, ours: &[(u32, Running)]) -> Result<()> {
+        let mut ids = ours.iter().map(|(id, _)| *id);
+        if ids.any(|id| self.needs_administrator_to_end(id)) {
+            return Err(Problem::RunsAsAdministrator.into());
+        }
+        Ok(())
+    }
+
+    /// Gives these programs so much time to close, and then ends them.
+    fn end_all(&self, ours: Vec<(u32, Running)>, patience: Duration) -> Result<()> {
+        let closes = |p: &Running| match p.closing {
+            Closing::After(time) if time <= patience => Some(time),
+            _ => None,
+        };
+        let slowest = ours.iter().map(|(_, p)| closes(p).unwrap_or(patience));
+        self.pass(slowest.max().unwrap_or_default());
+
+        let (stubborn, gone): (Vec<_>, Vec<_>) = ours
+            .into_iter()
+            .partition(|(_, p)| p.closing == Closing::Never);
+        self.remove(&gone.iter().map(|(id, _)| *id).collect::<Vec<_>>());
+        if stubborn.is_empty() {
+            return Ok(());
+        }
+        self.pass(Duration::from_secs(5));
+        Err(Problem::did_not_close(stubborn.iter().map(|(_, p)| p.name())).into())
     }
 }
 
@@ -744,6 +754,21 @@ impl Packages for Fake {
 
     fn package_of(&self, program: u32) -> Option<String> {
         self.state().running.get(&program)?.package.clone()
+    }
+
+    fn end_packages(&self, families: &[&str]) -> Result<()> {
+        self.step_in(Call::Close)?;
+        let ours = |p: &Running| {
+            let package = p.package.as_deref();
+            p.owner == Owner::User && package.is_some_and(|package| families.contains(&package))
+        };
+        let ours: Vec<_> = {
+            let state = self.state();
+            let found = state.running.iter().filter(|(_, p)| ours(p));
+            found.map(|(id, p)| (*id, p.clone())).collect()
+        };
+        self.check_rights(&ours)?;
+        self.end_all(ours, Duration::ZERO)
     }
 
     fn open_package(&self, family: &str) -> Result<()> {
@@ -959,7 +984,8 @@ mod tests {
         });
         let start = fake.now();
         let error = fake.close(&steam(Path::new("/steam"))).unwrap_err();
-        assert!(matches!(error, Error::Problem(Problem::DidNotClose)));
+        let names = vec!["steam.exe".to_owned()];
+        assert!(matches!(error, Error::Problem(Problem::DidNotClose(n)) if n == names));
         assert_eq!(fake.now() - start, 10 * SECOND);
         assert!(fake.is_running("steam.exe"));
     }

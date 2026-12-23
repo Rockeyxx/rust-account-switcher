@@ -1,5 +1,5 @@
-//! The log. A user can post it in a bug report, so it accepts only fixed texts, numbers and error
-//! codes, and no name can get in.
+//! The log. A user can post it in a bug report, so it accepts only fixed texts, numbers, error codes
+//! and the names of programs that did not close. No name of an account and no folder can get in.
 
 use std::fmt::Write as _;
 use std::fs::{self, OpenOptions};
@@ -24,12 +24,33 @@ pub struct Log {
 
 /// A detail of a line.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Detail {
+pub enum Detail<'a> {
     Text(&'static str),
     Number(i64),
+    /// File names of programs, such as `steam.exe`. An unusual one is left out.
+    Programs(&'a [String]),
 }
 
-impl Detail {
+/// `installer/test.ps1` reads values up to this length, and only with these signs.
+const LONGEST_VALUE: usize = 60;
+
+fn programs(names: &[String]) -> String {
+    let usual = |c: char| c.is_ascii_alphanumeric() || "._-".contains(c);
+    let mut text = String::new();
+    for name in names {
+        let name = match name.chars().all(usual) {
+            true => name,
+            false => "other",
+        };
+        if text.len() + 1 + name.len() <= LONGEST_VALUE {
+            text += if text.is_empty() { "" } else { " " };
+            text += name;
+        }
+    }
+    text
+}
+
+impl Detail<'_> {
     /// The name of a launcher. The log gets it from the list of all launchers, and not the text
     /// that the caller has.
     pub fn launcher(key: &str) -> Self {
@@ -38,7 +59,7 @@ impl Detail {
     }
 }
 
-impl From<&Error> for Detail {
+impl From<&Error> for Detail<'_> {
     /// Of an error of the system only its number, because the text can contain a folder name.
     fn from(error: &Error) -> Self {
         match error {
@@ -79,6 +100,7 @@ impl Log {
             let _ = match detail {
                 Detail::Text(text) => write!(line, " {name}={text:?}"),
                 Detail::Number(number) => write!(line, " {name}={number}"),
+                Detail::Programs(names) => write!(line, " {name}={:?}", programs(names)),
             };
         }
         line.push('\n');
@@ -131,6 +153,27 @@ mod tests {
             read(&folder.path().join("Logs"), "raswitcher.log"),
             "2026-12-22T06:00:01.250Z switch launcher=\"Riot Games\" seconds=12\n\
              2026-12-22T06:00:01.250Z end\n"
+        );
+    }
+
+    #[test]
+    fn programs_are_named_without_folders_and_unusual_names() {
+        let named = |names: &[&str]| {
+            let names: Vec<String> = names.iter().map(|name| (*name).into()).collect();
+            programs(&names)
+        };
+        assert_eq!(
+            named(&["RuntimeBroker.exe", "steam.exe"]),
+            "RuntimeBroker.exe steam.exe"
+        );
+        assert_eq!(
+            named(&[r"C:\Users\coyote\a.exe", "coyote's game.exe"]),
+            "other other"
+        );
+        let many: Vec<String> = (10..30).map(|i| format!("program{i}.exe")).collect();
+        assert_eq!(
+            programs(&many),
+            "program10.exe program11.exe program12.exe program13.exe"
         );
     }
 

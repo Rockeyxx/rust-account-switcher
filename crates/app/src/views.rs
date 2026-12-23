@@ -410,17 +410,20 @@ impl Launcher {
     /// The steps of a job that the display counts. The others happen inside of these.
     pub fn steps(&self, task: &Task) -> &'static [Step] {
         use Step::{
-            Closing, Confirming, GoingBack, Saving, Starting, WaitingForSignIn, WaitingForSignOut,
-            Writing,
+            Closing, Confirming, FinishingSignIn, GoingBack, Saving, Starting, WaitingForSignIn,
+            WaitingForSignOut, Writing,
         };
         match task {
             Task::Switch(_) if self.kind.copies_logins() && self.active().is_some() => {
                 &[Closing, Saving, Writing, Starting, Confirming]
             }
             Task::Switch(_) => &[Closing, Writing, Starting, Confirming],
-            Task::SignIn(_) | Task::Add if self.kind.uses_windows_accounts() => {
-                &[Starting, WaitingForSignOut]
-            }
+            Task::SignIn(_) | Task::Add if self.kind.uses_windows_accounts() => &[
+                Starting,
+                WaitingForSignOut,
+                WaitingForSignIn,
+                FinishingSignIn,
+            ],
             Task::SignIn(_) => &[Closing, Starting, WaitingForSignIn],
             Task::Add if self.kind.copies_logins() => {
                 &[Closing, Starting, WaitingForSignIn, Saving]

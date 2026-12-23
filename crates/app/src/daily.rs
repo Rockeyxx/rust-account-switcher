@@ -325,14 +325,14 @@ impl Pc<'_> {
     }
 }
 
-pub fn toast_code(error: ToastError) -> Detail {
+pub fn toast_code(error: ToastError) -> Detail<'static> {
     match error {
         ToastError::InvalidCode => Detail::Text("InvalidCode"),
         ToastError::Windows { hresult } => Detail::Number(hresult.into()),
     }
 }
 
-pub fn task_code(error: TaskError) -> Detail {
+pub fn task_code(error: TaskError) -> Detail<'static> {
     match error {
         TaskError::Windows { hresult } => Detail::Number(hresult.into()),
         _ => Detail::Text("Task"),
