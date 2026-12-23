@@ -80,8 +80,8 @@ pub struct Start {
 /// How the programs of a launcher are ended.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum CloseMethod {
-    /// The launcher's own quit command if it has one, otherwise Windows' normal close message. What
-    /// still runs after 5 seconds is ended.
+    /// The launcher's own quit command if it has one, otherwise Windows' normal close message. The
+    /// visible windows get it first. What still runs after that is ended.
     Ask { quit: Option<Start> },
     /// Ended at once, without a message.
     End,

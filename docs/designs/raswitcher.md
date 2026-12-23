@@ -412,7 +412,7 @@ The program is `raswitcher.exe`. Its packages are `raswitcher-core` and `raswitc
 | --- | --- | --- |
 | Steam to finish an update of itself | No limit. The step is called "Waiting for Steam's update" | Cancel ends it. The app never closes Steam during an update by itself, and this time does not count for the limits below. While the previous account is put back, there is no Cancel. The app then stops after 10 minutes, says that the account was not put back, and offers to try again |
 | Steam to close after `steam.exe -shutdown` | 5 seconds | It ends Steam's programs and waits 5 seconds more. If one still runs, the switch stops and nothing has changed |
-| Another launcher to close after Windows' normal close message | 5 seconds | The same with that launcher's programs. Both Epic launchers, Battle.net, Telegram and WhatsApp get no such message, as in TcNo. The app ends them at once |
+| Another launcher to close after Windows' normal close message | 2 seconds for its visible windows, then 5 seconds for all windows | The same with that launcher's programs. The hidden windows come second, because OBS Studio breaks if one of them is closed. A launcher without a visible window gets the message for all windows at once. Both Epic launchers, Battle.net, Telegram and WhatsApp get no such message, as in TcNo. The app ends them at once |
 | A launcher's Windows service to stop | 20 seconds | The app asks for administrator rights |
 | Discord or Spotify to come to the front, so that it gets the Alt+F4 | 20 seconds | The app goes on without the keys |
 | Discord or Spotify to close | 35 seconds, because Discord needs up to 26 to save its data | The app ends its programs and waits 5 seconds more. If one still runs, the switch stops and nothing has changed |
