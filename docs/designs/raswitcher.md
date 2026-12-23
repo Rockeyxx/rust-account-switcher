@@ -25,7 +25,7 @@ The measurements behind this section are in [the feasibility note](../feasibilit
 ## Goals
 
 1.  **Same switching as TcNo.** Steam and the 27 other launchers in TcNo v4.0.10's `Platforms.json` can be switched with the same result as TcNo on the same PC. The section Tools for the port lists every place where the app differs from TcNo on purpose.
-2.  **Steam logins do not expire from disuse.** The app shows how many days each saved Steam login has left. A login is renewed when the app gets the chance to do it once during that login's last 60 days. When a login comes close to its end, a Windows notification says so and has a Renew button. The user sets how early, from 5 to 60 days before the end, and 20 is the default. More than 60 would not help, because Steam does not renew a login that early. The setting Renew automatically decides who starts the renewal:
+2.  **Steam logins do not expire from disuse.** The app shows how many days each saved Steam login has left. A login is renewed when the app gets the chance to do it once during that login's last 60 days. The colors in the list and the Renew button show when a login comes close to its end. If the user turns the warning on, a Windows notification says so as well and has a Renew button. The warning is off by default, because turning it on makes Windows start the app 3 times a day without a window. The user sets how early, from 5 to 60 days before the end, and 20 is the default. More than 60 would not help, because Steam does not renew a login that early. The setting Renew automatically decides who starts the renewal:
     *   **Off**, the default. The user presses Renew.
     *   **While you're away.** The app opens Steam as that account and goes back, but only while nobody uses the PC and no game runs. It starts as soon as Steam can renew the login, so a notification comes only if this did not work.
 3.  **Xbox app switching.** The user switches the official Xbox app from one saved account to another without typing a password. Only the Xbox profile changes, which holds friends and achievements. The Microsoft Store account stays as it is.
@@ -67,7 +67,7 @@ The measurements behind this section are in [the feasibility note](../feasibilit
 
 ### CUJ 2: Keep a Steam login alive
 
-*   **Given**: Account B has not been opened for months. The app is set to warn 20 days before a login ends. Its window is closed.
+*   **Given**: Account B has not been opened for months. The user has turned the warning on, 20 days before a login ends. The window of the app is closed.
 *   **When**: B's login has 20 days left.
 *   **Then**: A Windows notification names B and the days left, and has a Renew button. The button opens Steam signed in as B, then signs the earlier account in again, which takes about 30 seconds. The app shows how long the new login lasts. If several logins are due, one notification lists them. If the user does nothing, it comes back the next day. With Renew automatically on, the app has renewed B weeks before, and the notification appears only if that did not work.
 
@@ -102,10 +102,10 @@ The measurements behind this section are in [the feasibility note](../feasibilit
 The app is a single program, `raswitcher.exe`. Each Windows user can run one copy of it, and only one copy on the whole PC does a job at a time, so two switches can never overlap. It can be started in three ways:
 
 *   **The user opens it.** The window appears.
-*   **Windows starts it every day.** It checks the Steam logins without showing a window and then ends.
+*   **Windows starts it every day**, if the user has turned on the warning or Renew automatically. It checks the Steam logins without showing a window and then ends.
 *   **The user presses Renew in a notification.** The window opens and shows how the logins named in that notification are renewed.
 
-If a copy is already running, the new one passes the request on and ends. It does this through a named pipe, the Windows channel for messages between programs. By default the app keeps running with an icon next to the clock when its window is closed. A switch from the menu of this icon runs without the window, which opens only for a question or a problem. If the user chooses Quit completely in Settings, nothing stays, and the daily start still brings the warnings. The setting Start with Windows, off by default, shows the icon as soon as the user signs in to Windows.
+If a copy is already running, the new one passes the request on and ends. It does this through a named pipe, the Windows channel for messages between programs. By default the app keeps running with an icon next to the clock when its window is closed. A switch from the menu of this icon runs without the window, which opens only for a question or a problem. If the user chooses Quit completely in Settings, nothing stays, and the daily start still brings the warnings if they are turned on. The setting Start with Windows, off by default, shows the icon as soon as the user signs in to Windows.
 
 ```text
    User opens the app     Windows, every day      Renew button in a notification
@@ -203,7 +203,7 @@ Steam also renews a login by itself when the user opens an account in its last 6
 
 **Renew.** The button appears when a login has fewer than 60 days left or an unknown date. It renews all of these, and the login that ends first comes first. The app opens Steam as the account and waits until Steam has saved the login again in `local.vdf`. In the three renewals measured so far this took at most 4 seconds, and the app waits up to 60. Then it opens Steam as the same account once more, because Steam logs the new end date only then, and only this date proves the renewal. One account takes about 30 seconds. If Steam refuses a login, that login has ended and the next account follows. In the end the app always goes back to the earlier account. If Steam was closed before, it is closed again.
 
-**Daily check.** One Windows task starts the app every day under the user's own account. If the PC was off or nobody was signed in at that time, the check runs later that day. The task exists only while a Steam account is saved and either the warning or Renew automatically is on.
+**Daily check.** One Windows task starts the app every day under the user's own account. If the PC was off or nobody was signed in at that time, the check runs later that day. The task exists only while a Steam account is saved and either the warning or Renew automatically is on. Both are off by default, so nothing runs in the background for a new user.
 
 **Warning.** A login is due when it has reached the number of days in the warning setting, or when its date is unknown. All due logins appear in one notification a day. Its Renew button opens a link that Windows passes to the app. The link carries a random code that works once and only for that notification. Any other link just opens the window, so a website cannot make the app switch accounts.
 
@@ -443,7 +443,7 @@ All files are in `%LocalAppData%\RASwitcher\`. The JSON files have a `version`, 
 
 ```text
 settings.json
-  warn, warn_days        on or off (on); 5 to 60 in steps of 5 (20)
+  warn, warn_days        on or off (off); 5 to 60 in steps of 5 (20)
   renew                  off or away (off)
   on_close               icon or quit (icon)
   stats, stats_since     on or off (on); the day counting began or was last cleared
@@ -938,7 +938,7 @@ The rules of the daily check. `steam/daily.rs` in `core` decides by them, and `s
 6.  If a login is due although Renew automatically is on, the notification appears as well, also with the warning turned off, and the app goes on trying.
 7.  An automatic renewal never asks and never opens the window. A question or a problem, such as a running game or missing administrator rights, only means that the moment is wrong, and the app closes nothing. If Steam refuses a login, one notification says that this account needs a new sign-in.
 8.  It ends when no login is left to renew, or after 23 hours. The next day's start goes on. Waiting is not a job, so the user can switch accounts in the meantime.
-9.  A switch, Quit, or a key or mouse press ends an automatic renewal after the current account. If the user closes the window with "Quit completely", a check that still waits goes on without a window and an icon, and then the app ends.
+9.  A switch, Quit, or a key or mouse press ends an automatic renewal after the current account. If the user closes the window with "Quit completely", the app ends as after Quit, also while a check still waits. This day does not count as done, so the next start by the task goes on with it.
 10. If Windows does not show a notification, for example right after the sign-in, the app tries again each minute, 10 times. Then the check goes on without it, and this day does not count as done.
 
 #### 11. The window
@@ -1005,7 +1005,7 @@ The rules of the daily check. `steam/daily.rs` in `core` decides by them, and `s
 1.  **Steam.** Ten switches in a row between two accounts. Steam's log names the right account every time. One more switch while a game runs, and one while Steam runs as administrator. After that one, Steam runs with normal rights.
 2.  **Crash.** A demo build with `RASWITCHER_PAUSE` waits while it writes the login, and `raswitcher.exe` is ended in Task Manager in that time. The next start puts the previous account back. This check is repeated in step 3 with Epic Games and in step 5 with the Xbox app and the Store.
 3.  **Each launcher.** With Microsoft Defender on: add an account, switch there and back, set a label, remove the account. After each switch the launcher's own window shows the right account and asks for no password. The size of its login is written down.
-4.  **Login warning.** With the window closed, the daily task shows the notification for a login that is due. A demo build with `RASWITCHER_DAYS` makes one due. Later makes the notification come back the next day. A Renew link that was used before only opens the window. Renew opens Steam as that account and goes back to the earlier one. With While you're away on, the PC is locked and left alone, and the same happens by itself. The new end date is checked on a login with fewer than 60 days left. If none exists at that time, this part is checked as soon as there is one, and before the first release.
+4.  **Login warning.** Without the warning and Renew automatically, there is no daily task. The warning is turned on in Settings. With the window closed, the daily task shows the notification for a login that is due. A demo build with `RASWITCHER_DAYS` makes one due. Later makes the notification come back the next day. A Renew link that was used before only opens the window. Renew opens Steam as that account and goes back to the earlier one. With While you're away on, the PC is locked and left alone, and the same happens by itself. The new end date is checked on a login with fewer than 60 days left. If none exists at that time, this part is checked as soon as there is one, and before the first release.
 5.  **Xbox app and Store.** Five switches in each direction for both. The other account is on the screen within 10 seconds. After the last switch, the other of the two apps is opened once more, and only then its registry values are compared with the ones before.
 6.  **Import.** One real account from each TcNo version switches without a new sign-in, and every file in TcNo's folder is unchanged.
 7.  **Update.** A good update installs itself and keeps all accounts, and so does one signed with the spare key. An installer with a wrong signature, an older version and a changed file are refused.

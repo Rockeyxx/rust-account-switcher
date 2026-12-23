@@ -21,7 +21,7 @@ use raswitcher::{
         toast::{Toast, ToastAction, ToastError},
     },
     real::Real,
-    views::Settings,
+    views::{Renewal, Settings},
     worker::{Backend, Report, Task},
 };
 use raswitcher_core::{
@@ -108,7 +108,10 @@ impl App {
         lock(&pc.plan).saves = saves;
         pc.jobs
             .settings
-            .change(|settings| settings.renew = renew)
+            .change(|settings| {
+                settings.warn = true;
+                settings.renew = renew;
+            })
             .unwrap();
         Self::start(pc)
     }
@@ -554,6 +557,57 @@ fn both_buttons_renew_and_go_back() {
     assert_eq!(pc.selected(), "grizzly");
     // Every job can change the accounts, so the daily task was looked at after the first one.
     assert_eq!(windows.0.lock().unwrap().tasks, [true]);
+}
+
+/// Windows must not start the app of a new user before they have asked for it.
+#[test]
+fn a_new_folder_has_no_task_until_the_user_turns_something_on() {
+    let pc = Pc::new();
+    assert!(pc.jobs.settings.read().unwrap() == raswitcher_core::settings::Settings::default());
+    let app = App::start(pc);
+    let steam = app.real.content().launcher("Steam").unwrap().clone();
+    assert!(!steam.accounts.is_empty());
+    let task = || {
+        app.real.sync_daily_task();
+        *app.asked().tasks.last().unwrap()
+    };
+    assert!(!task());
+    let settings = app.real.content().settings.unwrap();
+    for (warn, renew, wanted) in [
+        (true, Renewal::Off, true),
+        (false, Renewal::Off, false),
+        (false, Renewal::Away, true),
+        (true, Renewal::Away, true),
+        (false, Renewal::Off, false),
+    ] {
+        let settings = Settings {
+            warn,
+            renew,
+            ..settings
+        };
+        app.real.save_settings(settings).unwrap();
+        assert_eq!(task(), wanted, "{warn} {renew:?}");
+    }
+}
+
+#[test]
+fn a_check_that_was_ended_goes_on_at_the_next_start() {
+    let App { real, pc, .. } = App::new(IN_40_DAYS, Renew::Away);
+    let (sender, reports) = mpsc::channel();
+    let mut desk = Desk::new(Arc::new(real), sender, || {});
+    desk.begin_check();
+    while desk.looking() {
+        desk.report(reports.recv_timeout(Duration::from_secs(60)).unwrap());
+    }
+    assert!(!desk.check_is_over(), "it waits until the user is away");
+    desk.quit();
+    assert!(desk.is_over());
+    pc.pass(4 * HOUR);
+    let app = App::start(pc);
+    assert!(!app.is_needless());
+    app.goes_away();
+    assert!(!app.begins());
+    assert_eq!(app.days_of_coyote(), Some(210));
 }
 
 #[test]

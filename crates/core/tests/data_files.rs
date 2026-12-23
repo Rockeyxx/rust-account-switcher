@@ -63,7 +63,7 @@ fn from_newer_version<T: std::fmt::Debug>(result: Result<T>) -> bool {
 fn without_a_file_the_defaults_count_and_nothing_is_written() {
     let folder = Folder::new();
     let settings = folder.settings().read().unwrap();
-    assert!(settings.warn && settings.stats);
+    assert!(!settings.warn && settings.stats);
     assert_eq!(settings.warn_days, 20);
     assert_eq!(settings.renew, Renew::Off);
     assert_eq!(settings.on_close, OnClose::Icon);
@@ -185,7 +185,7 @@ fn a_file_from_a_newer_version_is_never_touched() {
         if name == "settings" {
             assert!(from_newer_version(folder.settings().read()));
             assert!(from_newer_version(
-                folder.settings().change(|s| s.warn = false)
+                folder.settings().change(|s| s.warn = true)
             ));
         } else {
             assert!(from_newer_version(folder.accounts().read()));
@@ -213,7 +213,7 @@ fn a_file_that_cannot_be_read_is_not_taken_for_a_damaged_one() {
         folder.settings().read(),
         Err(Error::System { .. })
     ));
-    assert!(folder.settings().change(|s| s.warn = false).is_err());
+    assert!(folder.settings().change(|s| s.warn = true).is_err());
 }
 
 #[test]

@@ -818,7 +818,10 @@ fn mockup(now: OffsetDateTime) -> Content {
     Content {
         all_launchers: all_launchers(),
         launchers,
-        settings: Some(Settings::default()),
+        settings: Some(Settings {
+            warn: true,
+            ..Settings::default()
+        }),
         update: Version::parse("1.1.0"),
         renews: true,
         stats_since: Some(Date::from_calendar_date(now.year(), Month::October, 3).unwrap()),

@@ -77,6 +77,9 @@ pub struct Desk {
     check_over: bool,
     /// `begin` waits for the end of a look, because its renewal looks like an interrupted job.
     begins_later: bool,
+    /// How often the daily task is still to be fitted. If the app ended before, nothing would start it
+    /// again.
+    syncs: usize,
     /// The code of the notification whose Renew button was pressed.
     link: Option<String>,
     /// Error note shown in the bottom bar of list pages (`launchers`, `known`, `import`).
@@ -258,6 +261,7 @@ impl Desk {
             check_again: false,
             check_over: false,
             begins_later: false,
+            syncs: 0,
             link: None,
         }
     }
@@ -344,6 +348,7 @@ impl Desk {
     pub fn is_over(&self) -> bool {
         self.quits
             && !self.looking
+            && self.syncs == 0
             && match &self.mode {
                 Mode::Working(working) => working.downloads(),
                 _ => true,
@@ -387,10 +392,6 @@ impl Desk {
         self.worker.check_logins(begins);
     }
 
-    pub fn checks(&self) -> bool {
-        self.checks
-    }
-
     pub fn looking(&self) -> bool {
         self.looking
     }
@@ -426,7 +427,8 @@ impl Desk {
     }
 
     /// Makes or removes the daily task, whichever fits.
-    pub fn sync_daily_task(&self) {
+    pub fn sync_daily_task(&mut self) {
+        self.syncs += 1;
         self.worker.sync_daily_task();
     }
 
@@ -982,10 +984,10 @@ impl Desk {
         if matches!(report, Report::Picture) {
             return;
         }
-        if let Report::Checked(goes_on) = report {
-            self.looked(goes_on);
-        } else {
-            self.take_report(report);
+        match report {
+            Report::Checked(goes_on) => self.looked(goes_on),
+            Report::TaskFits => self.syncs -= 1,
+            _ => self.take_report(report),
         }
         self.go_on();
     }
@@ -999,7 +1001,7 @@ impl Desk {
             return;
         };
         match report {
-            Report::Read | Report::Picture | Report::Checked(_) => {}
+            Report::Read | Report::Picture | Report::Checked(_) | Report::TaskFits => {}
             Report::Account(id) => working.account = Some(id),
             Report::Update(step) => working.reach_in_update(step),
             Report::Copying(at) => working.reach_copy(at),

@@ -201,6 +201,11 @@ impl Pc {
         pc
     }
 
+    /// As the switch in Settings does it.
+    pub fn turn_warning_on(&self) {
+        self.jobs.settings.change(|s| s.warn = true).unwrap();
+    }
+
     /// Signs in to coyote and then to grizzly, as the page Add does it.
     pub fn add_two_accounts(&self) {
         self.sign_in("coyote");

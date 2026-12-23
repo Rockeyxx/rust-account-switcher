@@ -250,7 +250,7 @@ mod tests {
     #[test]
     fn an_interrupted_job_comes_first() {
         let accounts = [login("a", Duration::days(1))];
-        for settings in [Settings::default(), away()] {
+        for settings in [with_warning(true, 20, Renew::Off), away()] {
             let state = State {
                 last_check: Some(DAY),
                 ..State::default()
@@ -316,7 +316,7 @@ mod tests {
 
     #[test]
     fn one_notification_a_day_names_all_due_logins() {
-        let settings = Settings::default();
+        let settings = with_warning(true, 20, Renew::Off);
         let accounts = [
             login("later", Duration::days(15)),
             login("not due", Duration::days(40)),

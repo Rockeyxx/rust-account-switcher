@@ -281,11 +281,11 @@ function editor(l) {
 // How a login gets renewed when its last days come. The text under the setting explains the chosen way.
 const RENEWAL = {
   off: ['Off', 'You press Renew. Steam opens for about 30 seconds, then goes back.'],
-  away: ["While you're away", 'The same happens by itself, but only while nobody uses the PC and no game runs.'],
+  away: ["While you're away", 'The same happens by itself while nobody uses the PC and no game runs. Windows starts RASwitcher 3 times a day for this.'],
 };
 const CLOSING = {
   icon: ['Keep the icon', 'An icon stays next to the clock and opens the window again.'],
-  quit: ['Quit completely', 'Nothing keeps running. Windows starts the app once a day to check your Steam logins, then it closes again.'],
+  quit: ['Quit completely', 'Nothing keeps running.'],
 };
 // Every launcher the app knows. The first group was found on this PC.
 const FOUND = ['steam', 'epic', 'riot', 'xbox', 'msstore', ['Battle.net', 'BattleNet'], ['EA app', 'EA Desktop'], ['Ubisoft Connect', 'Ubisoft'], ['Discord', 'Discord'], ['Spotify', 'Spotify']];
@@ -332,7 +332,7 @@ const PAGES = {
     const share = (n) => n / RENEW_WINDOW;
     const pins = steam().filter((a) => a.days > 0 && a.days < RENEW_WINDOW).map((a) => `<span class="pin ${level(a)}" style="--at:${share(a.days)}" title="${esc(a.name)}, ${daysText(a)} left">${pic(a, 22)}</span>`).join('');
     return `<div class="opts">
-      <div class="opt"><div><strong>Warn me ${app.warnDays} days before a login ends</strong><p>One Windows notification a day, for all Steam logins that are due.</p></div>${flip('warn', 'Warn me before a login ends')}</div>
+      <div class="opt"><div><strong>Warn me ${app.warnDays} days before a login ends</strong><p>Windows starts RASwitcher 3 times a day for this. You get at most one notification a day.</p></div>${flip('warn', 'Warn me before a login ends')}</div>
       <div class="early" ${app.on.warn ? '' : 'inert'}>
         <div class="lane" style="--warn:${share(app.warnDays)}">${pins}<input type="range" min="0" max="${RENEW_WINDOW}" step="5" value="${app.warnDays}" aria-label="How early to warn" aria-valuetext="${app.warnDays} days before"></div>
         <p class="ends"><span>Login ends</span><span>${RENEW_WINDOW} days left, Steam can renew from here</span></p>
@@ -340,7 +340,7 @@ const PAGES = {
       </div>
       <div class="opt"><div><strong>Renew automatically</strong><p>${RENEWAL[ui.renewal][1]}</p>
         <div class="modes" role="group" aria-label="Renew automatically">${Object.entries(RENEWAL).map(([id, [name]]) => `<button data-do="renewal:${id}" aria-pressed="${ui.renewal === id}">${name}</button>`).join('')}</div></div></div>
-      <div class="opt"><div><strong>When I close this window</strong><p>${CLOSING[ui.closing][1]}</p>
+      <div class="opt"><div><strong>When I close this window</strong><p>${CLOSING[ui.closing][1]}${ui.closing === 'quit' && (app.on.warn || ui.renewal === 'away') ? ' Windows still starts RASwitcher to check your Steam logins, then it closes again.' : ''}</p>
         <div class="modes" role="group" aria-label="When I close this window">${Object.entries(CLOSING).map(([id, [name]]) => `<button data-do="closing:${id}" aria-pressed="${ui.closing === id}">${name}</button>`).join('')}</div></div></div>
       <div class="opt"><div><strong>Start with Windows</strong><p>Puts the icon next to the clock when you sign in to Windows. Login warnings come without it too.</p></div>${flip('start', 'Start with Windows')}</div>
       <div class="opt"><div><strong>Keep usage stats</strong><p>Counts your switches on this PC. Nothing is sent anywhere.</p></div>${flip('stats', 'Keep usage stats')}</div>
@@ -387,8 +387,8 @@ const dueFrom = () => Math.min(app.warnDays, RENEW_WINDOW - 1);
 const listed = (names) => names.length < 3 ? names.join(' and ') : `${names.slice(0, 2).join(', ')} and ${names.length - 2} more`;
 function nextWarnings() {
   const now = ending().filter((a) => a.days <= dueFrom()); const later = ending().find((a) => a.days > dueFrom());
-  return [now.length && `${listed(now.map((a) => esc(a.name)))} ${now.length === 1 ? 'gets' : 'get'} a warning now.`,
-    later && `${esc(later.name)} ${now.length ? 'follows' : 'is next,'} in ${plural(later.days - dueFrom(), 'day')}.`].filter(Boolean).join(' ');
+  return [now.length && `${listed(now.map((a) => esc(a.name)))} ${!app.on.warn ? 'would get' : now.length === 1 ? 'gets' : 'get'} a warning now.`,
+    later && `${esc(later.name)} ${now.length ? 'follows' : app.on.warn ? 'is next,' : 'would be next,'} in ${plural(later.days - dueFrom(), 'day')}.`].filter(Boolean).join(' ');
 }
 function toast() {
   if (!ui.toast) return '';

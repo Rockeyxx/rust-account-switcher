@@ -373,8 +373,9 @@ pub fn cancelled(task: &Task, active: Option<&str>) -> String {
     }
 }
 
-/// Who gets a warning now, and who is next. `ending` has the shortest login first.
-pub fn warnings(ending: &[(&str, u32)], warn_days: u32) -> String {
+/// Who gets a warning now, and who is next. `ending` has the shortest login first. With the warning
+/// off, it says who would get one.
+pub fn warnings(ending: &[(&str, u32)], warn_days: u32, is_on: bool) -> String {
     // Before that, Steam cannot renew a login, so a warning would not help.
     let warn_days = warn_days.min(RENEWABLE - 1);
     let due = ending.partition_point(|(_, days)| *days <= warn_days);
@@ -382,13 +383,18 @@ pub fn warnings(ending: &[(&str, u32)], warn_days: u32) -> String {
     let mut text = String::new();
     if !now.is_empty() {
         let names: Vec<_> = now.iter().map(|(name, _)| *name).collect();
-        let get = if now.len() == 1 { "gets" } else { "get" };
+        let get = match now.len() {
+            _ if !is_on => "would get",
+            1 => "gets",
+            _ => "get",
+        };
         text = format!("{} {get} a warning now.", listed(&names));
     }
     if let Some((name, days)) = later.first() {
         let wait = plural((days - warn_days) as usize, "day");
         text += &if now.is_empty() {
-            format!("{name} is next, in {wait}.")
+            let is = if is_on { "is" } else { "would be" };
+            format!("{name} {is} next, in {wait}.")
         } else {
             format!(" {name} follows in {wait}.")
         };
@@ -897,9 +903,17 @@ mod tests {
                 "LAN spare, Garage sale and 1 more get a warning now. tiger.exe follows in 1 day.",
             ),
         ] {
-            assert_eq!(warnings(&ending, days), text);
+            assert_eq!(warnings(&ending, days, true), text);
         }
-        assert_eq!(warnings(&[], 20), "");
+        assert_eq!(warnings(&[], 20, true), "");
+        assert_eq!(
+            warnings(&ending, 5, false),
+            "LAN spare would be next, in 7 days."
+        );
+        assert_eq!(
+            warnings(&ending, 20, false),
+            "LAN spare would get a warning now. Garage sale follows in 20 days."
+        );
     }
 
     #[test]

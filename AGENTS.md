@@ -27,7 +27,7 @@ Parts of steps 2 to 6:
 | Microsoft accounts page | 5 | Done, also with the accounts that Windows knows |
 | Xbox app and Microsoft Store | 5 | Done in `crates/core/src/microsoft/`, as two launchers that do not depend on each other. `tests/microsoft.rs` runs them against a made-up PC |
 | Installer | 4 | Done. `installer/check.ps1` tests it on GitHub's Windows machine when a file of the installer changes |
-| Notification and daily task | 4 | Done: `os/toast.rs`, `os/task.rs`, and `--uninstall` removes the task. The app makes or removes the task at each start with a window, after each job, each reading of the accounts and each change of a setting |
+| Notification and daily task | 4 | Done: `os/toast.rs`, `os/task.rs`, and `--uninstall` removes the task. The app makes or removes the task at each start with a window, after each job, each reading of the accounts and each change of a setting. The warning and Renew automatically are off by default, so a new user has no task |
 | Stats page | 6 | Done |
 | Import from TcNo | 6 | Done. `crates/core/tests/import.rs` imports made-up accounts of all 27 recipes from TcNo 4, and the ones that the C# version knew, and switches them. `crates/app/tests/import.rs` does the same on the page |
 | Renewing Steam logins, and the daily check | 4 | Done with the stand-in: `steam/renew.rs` and `steam/daily.rs` in `core`, `src/daily.rs` in the app. `tests/daily.rs` runs the check with a made-up Steam, and `tests/daily_window.rs` how the window and the link behave. What needs the real Steam waits in `docs/testing-on-windows.md` |
