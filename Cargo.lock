@@ -3695,6 +3695,7 @@ dependencies = [
  "slint-build",
  "tempfile",
  "time",
+ "ttf-parser",
  "windows 0.101.0",
  "winresource",
 ]

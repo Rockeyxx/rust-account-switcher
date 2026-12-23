@@ -632,12 +632,12 @@ impl Painter<'_> {
         self.settings(desk);
 
         let Some(launcher) = desk.launcher() else {
-            state.set_status(Status {
+            state.set_status(spoken(Status {
                 title: texts::NO_LAUNCHER.into(),
                 text: texts::NO_LAUNCHER_YET.into(),
                 framed: true,
                 ..Status::default()
-            });
+            }));
             return;
         };
         state.set_launcher(launcher.id.as_str().into());
@@ -855,7 +855,7 @@ impl Painter<'_> {
             Mode::Asking(asking) => (ui::Mode::Question, self.question(launcher, asking)),
             Mode::Editing(draft) => (ui::Mode::Edit, self.editor(launcher, draft)),
         };
-        state.set_status(status);
+        state.set_status(spoken(status));
         state.set_mode(mode);
     }
 
@@ -1169,10 +1169,17 @@ fn blamed<'a>(launcher: &'a Launcher, trouble: &'a Trouble) -> Names<'a> {
     }
 }
 
+fn spoken(mut status: Status) -> Status {
+    let number = format!("{} {}", status.number, status.unit);
+    status.spoken = texts::spoken([&status.title, &status.text, &number]).into();
+    status
+}
+
 fn launcher_item(launcher: &Launcher) -> LauncherItem {
     LauncherItem {
         id: launcher.id.as_str().into(),
         name: launcher.name.as_str().into(),
+        short: texts::short_name(&launcher.name).into(),
         icon: logo(launcher),
         count: launcher.accounts.len() as i32,
     }

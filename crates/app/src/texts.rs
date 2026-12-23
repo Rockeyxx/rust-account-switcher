@@ -182,7 +182,29 @@ pub fn switched(launcher: &Launcher, confirmation: Confirmation, seconds: &str) 
     }
 }
 
-/// The line after a renewal. `failed` holds the names of the logins that were not renewed, and
+/// One text for a screen reader, with a full stop after each part that has no end of its own.
+pub fn spoken(parts: [&str; 3]) -> String {
+    let parts = parts.iter().map(|part| part.trim());
+    let whole = parts.filter(|part| !part.is_empty()).map(|part| {
+        let has_end = part.ends_with(['.', '?', '!', '…']);
+        format!("{part}{}", if has_end { "" } else { "." })
+    });
+    whole.collect::<Vec<_>>().join(" ")
+}
+
+/// The name of a launcher in the list on the left, where the longest ones do not fit.
+pub fn short_name(name: &str) -> &str {
+    match name {
+        "Arena Breakout: Infinite" => "Arena Breakout",
+        "Epic Games (Legacy)" => "Epic (Legacy)",
+        "Escape from Tarkov" => "Tarkov",
+        "Meta Horizon Link" => "Horizon Link",
+        "Telegram Desktop" => "Telegram",
+        name => name,
+    }
+}
+
+/// The line after a renewal. `not_needed` holds the names of the logins that were long enough, `failed` holds the names of the logins that were not renewed, and
 /// `refused` those that have ended.
 pub fn renewed(
     launcher: &str,
@@ -921,6 +943,33 @@ mod tests {
         let until = date!(2027 - 07 - 21);
         assert_eq!(
             renewed("Steam", 2, until, &[], &[], None),
+    #[test]
+    fn a_screen_reader_gets_whole_sentences() {
+        let texts = spoken(["Remove Pug?", "It is gone then.", " "]);
+        assert_eq!(texts, "Remove Pug? It is gone then.");
+        let texts = spoken(["Grizzly", "Signed in to Steam", "198 days left"]);
+        assert_eq!(texts, "Grizzly. Signed in to Steam. 198 days left.");
+    }
+
+    /// The list is 184 pixels wide. Its margins, the icon and the gaps take 75 of them, and the number
+    /// of accounts takes the rest.
+    #[test]
+    fn every_launcher_fits_in_the_list_next_to_two_digits() {
+        let font = include_bytes!("../assets/fonts/Archivo-450.ttf");
+        let font = ttf_parser::Face::parse(font, 0).unwrap();
+        let width = |text: &str, size: f32| {
+            let letters = text.chars().map(|letter| font.glyph_index(letter).unwrap());
+            let units: u16 = letters.map(|l| font.glyph_hor_advance(l).unwrap()).sum();
+            f32::from(units) * size / f32::from(font.units_per_em())
+        };
+        for name in
+            raswitcher_core::launcher::KEYS.map(raswitcher_core::recipe::catalog::shown_name)
+        {
+            let needed = width(short_name(name), 13.0) + width("88", 12.0);
+            assert!(needed <= 184.0 - 75.0, "{name}: {needed}");
+        }
+    }
+
             "2 logins renewed. They last until 21 July 2027."
         );
         assert_eq!(
